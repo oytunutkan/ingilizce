@@ -123,6 +123,18 @@ test('every text that git would publish is checked, whatever its name or age', a
     git('add', '-A');
     git('commit', '-m', 'birleştirme');
     assert.ok(history(repo).includes('m'.repeat(32)));
+
+    git('switch', '-c', 'bırakılan');
+    await write('bırakılan.txt', 'n'.repeat(32));
+    git('add', '-A');
+    git('commit', '-m', 'bırakılan iş');
+    git('switch', '-');
+    git('merge', '-s', 'ours', '-m', 'içeriği alınmadı', 'bırakılan');
+    git('branch', '-D', 'bırakılan'); // geçmişte yine durur ve yayımlanır
+    await write('resim.png', 'yeni resim');
+    git('commit', '-am', `yalnızca resim ${'p'.repeat(32)}`);
+    assert.ok(history(repo).includes('n'.repeat(32)), 'içeriği alınmayan dal');
+    assert.ok(history(repo).includes('p'.repeat(32)), 'yalnızca resim değiştiren commit iletisi');
   } finally {
     await rm(repo, { recursive: true, force: true });
   }

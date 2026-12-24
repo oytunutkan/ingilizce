@@ -34,8 +34,12 @@ export function publishedTexts(root) {
 }
 
 /** Depoyla birlikte yayımlanan geçmiş: bütün commit iletileri ve değişen satırlar. @param {string} root @returns {string} */
-export const history = (root) =>
-  git(root, 'log', '--branches', '-p', '-m', '--text', '--no-ext-diff', '--no-textconv', '--format=%B', '--', '.', ...BINARIES.map((type) => `:!*.${type}`));
+export function history(root) {
+  const log = (...args) => git(root, 'log', '--branches', '--tags', 'HEAD', ...args);
+  // Dosya süzgeci konunca git bazı dalları atlar; --full-history hepsini gezdirir, iletiler ayrıca süzgeçsiz okunur.
+  const changes = log('--full-history', '-p', '-m', '--text', '--no-ext-diff', '--no-textconv', '--format=', '--', '.', ...BINARIES.map((type) => `:!*.${type}`));
+  return log('--format=%B') + changes;
+}
 
 async function walk(root, name) {
   const full = path.join(root, name);
