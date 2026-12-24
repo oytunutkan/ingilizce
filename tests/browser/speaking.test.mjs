@@ -48,7 +48,7 @@ test('an answer is recorded, written down, corrected and measured', async () => 
   await expectText(p, 'Soru 2 / 5');
   const { answers } = await kept(p);
   assert.deepEqual([answers[0].id, answers[0].text], ['s1', 'I usually study at the library.']);
-  assert.ok(answers[0].metrics.speechMs >= 0 && answers[0].metrics.longPauses === 0, JSON.stringify(answers[0].metrics));
+  assert.ok(answers[0].metrics.talkMs >= 0 && answers[0].metrics.longPauses === 0, JSON.stringify(answers[0].metrics));
   assert.ok(await p.evaluate(async () => (await window.app.store.getBlob('speaking-full-s1')).size > 0));
   assert.deepEqual(p.errors, []);
 });
@@ -263,17 +263,19 @@ test('leaving during the preparation closes the microphone too', async () => {
 
 test('the result tells how each answer was given', async () => {
   const answers = [
-    { id: 's1', text: 'at the library', metrics: { speechMs: 41_200, longPauses: 2, longestMs: 2350 } },
-    { id: 's2', text: 'i went to izmir', metrics: { speechMs: 30_000, longPauses: 0, longestMs: 400 } },
+    { id: 's1', text: 'at the library', metrics: { talkMs: 41_200, longPauses: 2, longestMs: 2350 } },
+    { id: 's2', text: 'i went to izmir', metrics: { talkMs: 30_000, longPauses: 0, longestMs: 400 } },
     { id: 's3', text: 'I like villages.', metrics: null, typed: true },
     { id: 's4', text: '', metrics: null },
+    { id: 's5', text: 'Robots help doctors.', metrics: { talkMs: 0, longPauses: 0, longestMs: 0 } },
   ];
   const p = await openLevel('speaking', { events: [...STARTED, done('speaking', 'B1', { ...rated('B1'), answers })] });
   await expectText(p, 'Konuşma seviyeniz yaklaşık B1.');
   const told = async (question) => { await p.getByText(question).click(); return p.locator('details[open] .body').last().innerText(); };
-  assert.match(await told('Where do you study?'), /at the library\s+41 saniye konuştunuz, 2 kez bir saniyeden uzun durdunuz. En uzunu 2,4 saniye./);
-  assert.match(await told('What did you do last weekend?'), /30 saniye konuştunuz, uzun duraklama yok./);
+  assert.match(await told('Where do you study?'), /at the library\s+Konuşmanız 41 saniye sürdü, 2 kez bir saniyeden uzun durdunuz. En uzunu 2,4 saniye./);
+  assert.match(await told('What did you do last weekend?'), /Konuşmanız 30 saniye sürdü, uzun duraklama yok./);
   assert.match(await told('Compare cities and villages.'), /I like villages.\s+Yazarak cevapladınız./);
   assert.equal(await told('Should phones be banned in class?'), 'Boş bıraktınız.');
+  assert.equal(await told('Talk about a person who helped you.'), 'Robots help doctors.', 'sessiz kayıtta ölçülecek bir şey yok');
   assert.equal(await p.locator('audio').count(), 0, 'bu cihazda kayıt yok');
 });

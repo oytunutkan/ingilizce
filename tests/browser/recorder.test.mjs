@@ -5,7 +5,7 @@ import { openApp } from './_app.mjs';
 test('a recording is measured from its own sound', async () => {
   const p = await openApp({ route: 'ayarlar' });
   await p.mouse.click(5, 5); // ses bağlamı ancak dokunuştan sonra çalışır
-  const { type, size, loudest, speechMs, longPauses, longestMs } = await p.evaluate(async () => {
+  const { type, size, loudest, talkMs, longPauses, longestMs } = await p.evaluate(async () => {
     const { startRecording } = await import('/js/io/recorder.js');
     const { analysePauses } = await import('/js/core/pauses.js');
     const audio = new AudioContext();
@@ -24,7 +24,7 @@ test('a recording is measured from its own sound', async () => {
   assert.ok(Math.abs(loudest + 9) < 2, `yarı yükseklikteki düz ses -9 dB: ${loudest}`);
   assert.equal(longPauses, 1);
   assert.ok(longestMs > 1100 && longestMs < 1500, `susma ${longestMs} ms`);
-  assert.ok(speechMs > 1100 && speechMs < 1600, `ses ${speechMs} ms`);
+  assert.ok(talkMs > 2100 && talkMs < 2600, `konuşma ${talkMs} ms`);
 });
 
 test('a microphone pulled out ends the recording, what was said until then is kept', async () => {

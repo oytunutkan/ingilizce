@@ -103,24 +103,35 @@ test('the writing request holds the rubric, the samples and the texts', () => {
 
 test('the speaking request explains transcripts and gives the measured pauses', () => {
   const answers = [
-    { question: 'Where do you study?', text: 'i study at home', metrics: { speechMs: 41200, longPauses: 3, longestMs: 2350 } },
-    { question: 'Tell me about a trip.', text: 'we went to izmir', metrics: { speechMs: 9600, longPauses: 0, longestMs: 400 } },
-    { question: 'Who came?', text: 'my sister', metrics: { speechMs: 5000, longPauses: 1, longestMs: 1249 } },
+    { question: 'Where do you study?', text: 'i study at home', metrics: { talkMs: 41200, longPauses: 3, longestMs: 2350 } },
+    { question: 'Tell me about a trip.', text: 'we went to izmir', metrics: { talkMs: 2600, longPauses: 0, longestMs: 400 } },
+    { question: 'Who came?', text: 'my sister', metrics: { talkMs: 5000, longPauses: 1, longestMs: 1249 } },
     { question: 'Why?', text: 'because it is quiet', metrics: null },
+    { question: 'What about the exam?', text: 'it was hard', metrics: { talkMs: 0, longPauses: 0, longestMs: 0 } },
     { question: 'And your friends?', text: 'They prefer the library.', metrics: null, typed: true },
   ];
   const prompt = levelPrompt({ part: 'speaking', code: 'K7P2', rubric: RUBRIC, answers });
   for (const part of ['English speaking', 'Speaking at B1', 'automatic transcripts', 'do not mention pronunciation',
-    'Measured: 41 seconds of speech, 4 words, 3 pauses of a second or longer, the longest 2.4 seconds',
-    'Measured: 10 seconds of speech, 4 words, no pause of a second or longer',
-    'Measured: 5 seconds of speech, 2 words, 1 pause of a second or longer, the longest 1.2 seconds',
-    'Measured: 4 words, time not known',
+    'Measured: 41 seconds of talking, 4 words, 6 words a minute, 3 pauses of a second or longer, the longest 2.4 seconds',
+    'Measured: 3 seconds of talking, 4 words, 92 words a minute, no pause of a second or longer',
+    'Measured: 5 seconds of talking, 2 words, 24 words a minute, 1 pause of a second or longer, the longest 1.2 seconds',
+    'Measured: 4 words, time not known', 'Measured: 3 words, time not known',
     'Typed by the learner, nothing was measured', '"task":"level-speaking"']) assert.ok(prompt.includes(part), part);
   assert.ok(!prompt.includes('Length:'));
 });
 
+test('the closest sample decides the level, not doubt', () => {
+  const ask = (part) => levelPrompt({ part, code: 'K7P2', rubric: RUBRIC, answers: [{ question: 'Why?', text: 'I like it.', metrics: null }] });
+  for (const part of ['writing', 'speaking']) {
+    assert.ok(ask(part).includes('Each sample is an ordinary performance at its level, neither the best nor the weakest, and shows how many mistakes are normal there.'), part);
+    assert.ok(ask(part).includes('When you hesitate between two levels, choose the one whose sample is closer.'), part);
+  }
+  assert.ok(ask('speaking').includes('B2 and C1 speakers talk at about the same speed'));
+  assert.ok(!ask('writing').includes('speed'));
+});
+
 test('a question left without an answer is named as such', () => {
-  const prompt = levelPrompt({ part: 'speaking', code: 'K7P2', rubric: RUBRIC, answers: [{ question: 'Why?', text: '', metrics: { speechMs: 0, longPauses: 0, longestMs: 0 } }] });
+  const prompt = levelPrompt({ part: 'speaking', code: 'K7P2', rubric: RUBRIC, answers: [{ question: 'Why?', text: '', metrics: { talkMs: 0, longPauses: 0, longestMs: 0 } }] });
   assert.ok(prompt.includes('<answer>\n(no answer)\n</answer>\nNothing was said'));
   assert.ok(!prompt.includes('Measured: 0'));
 });

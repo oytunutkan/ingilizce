@@ -74,12 +74,12 @@ export async function score(el, ctx, { part, set, answers, signal, onDone, onCan
 
 const secondsText = (ms) => (ms / 1000).toLocaleString('tr', { maximumFractionDigits: 1 });
 
-/** Ölçülen konuşma süresi ve duraklamalar; yazıda ve ölçülemeyen kayıtta null. */
+/** Ölçülen konuşma süresi ve duraklamalar; yazıda, ölçülemeyen ve sessiz kayıtta null. */
 function measuredText({ metrics, typed }) {
   if (typed) return 'Yazarak cevapladınız.';
-  if (!metrics) return null;
-  const { speechMs, longPauses, longestMs } = metrics;
-  return `${Math.round(speechMs / 1000)} saniye konuştunuz${longPauses ? `, ${longPauses} kez bir saniyeden uzun durdunuz. En uzunu ${secondsText(longestMs)} saniye.` : ', uzun duraklama yok.'}`;
+  if (!metrics?.talkMs) return null;
+  const { talkMs, longPauses, longestMs } = metrics;
+  return `Konuşmanız ${Math.round(talkMs / 1000)} saniye sürdü${longPauses ? `, ${longPauses} kez bir saniyeden uzun durdunuz. En uzunu ${secondsText(longestMs)} saniye.` : ', uzun duraklama yok.'}`;
 }
 
 /**

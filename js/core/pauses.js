@@ -3,6 +3,7 @@
 const FLOOR_DB = -50; // bunun altı her zaman sessizliktir
 const MARGIN_DB = 10;
 const LONG_PAUSE_MS = 1000;
+const CLICK_MS = 300; // kaydı bitiren tıklamanın sesi de kayda girer, sondaki bu süreye bakılmaz
 
 // Eşik odanın gürültüsüne uyar: en sessiz %10'un biraz üstü, ama hiç susulmayan kayıtta konuşmanın kendisini sessizlik saymaz.
 function silenceLimit(db) {
@@ -12,16 +13,20 @@ function silenceLimit(db) {
   return Math.max(FLOOR_DB, Math.min(quiet + MARGIN_DB, loud - MARGIN_DB));
 }
 
-/** @param {number[]} db eşit aralıklı ses düzeyleri @param {number} frameMs iki ölçüm arası @returns {{speechMs: number, longPauses: number, longestMs: number}} */
+/**
+ * Süre ilk sözcükten son sözcüğe kadardır, aradaki duraklamalar içindedir: konuşma hızı böyle hesaplanır.
+ * @param {number[]} db eşit aralıklı ses düzeyleri @param {number} frameMs iki ölçüm arası @returns {{talkMs: number, longPauses: number, longestMs: number}}
+ */
 export function analysePauses(db, frameMs) {
   const limit = silenceLimit(db);
+  const heard = db.slice(0, -CLICK_MS / frameMs).map((level) => level >= limit);
+  const talk = heard.slice(heard.indexOf(true), heard.lastIndexOf(true) + 1);
   const pauses = [];
-  let speech = 0, silence = 0;
-  for (const level of db) {
-    if (level < limit) { silence += 1; continue; }
-    if (speech && silence) pauses.push(silence * frameMs);
-    speech += 1;
+  let silence = 0;
+  for (const sound of talk) {
+    if (!sound) { silence += 1; continue; }
+    if (silence) pauses.push(silence * frameMs);
     silence = 0;
   }
-  return { speechMs: speech * frameMs, longPauses: pauses.filter((ms) => ms >= LONG_PAUSE_MS).length, longestMs: Math.max(0, ...pauses) };
+  return { talkMs: talk.length * frameMs, longPauses: pauses.filter((ms) => ms >= LONG_PAUSE_MS).length, longestMs: Math.max(0, ...pauses) };
 }
