@@ -1,0 +1,16 @@
+{
+  "full": [
+    {"id":"s1","seconds":60,"text":"Where do you usually study or work, and what do you like about that place?"},
+    {"id":"s2","seconds":60,"text":"Tell me about something you did last weekend."},
+    {"id":"s3","seconds":90,"text":"Some people plan every detail of a trip. Others decide as they go. Which is better for you, and why?"},
+    {"id":"s4","seconds":90,"text":"Many people look at their phones as soon as they wake up. What effects can this habit have?"},
+    {"id":"s5","seconds":120,"prepare":60,"text":"Talk about a problem that you solved with someone else's help.\n\nSay:\n– what the problem was\n– who helped you and how\n– what you learned from it"}
+  ],
+  "short1": [
+    {"id":"s6","seconds":60,"text":"What do you usually do in the evening, and which part of it do you enjoy most?"},
+    {"id":"s7","seconds":60,"text":"Tell me about a meal that you remember well."},
+    {"id":"s8","seconds":90,"text":"Would you rather learn something new from a person or from videos? Explain why."},
+    {"id":"s9","seconds":90,"text":"In many cities, small shops are closing and large malls are opening. Is this a good change?"},
+    {"id":"s10","seconds":120,"prepare":60,"text":"Talk about a skill that you would like to learn.\n\nSay:\n– what the skill is\n– why you want to learn it\n– how you would start, and what might be difficult"}
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "full": [
+    {"id":"w1","seconds":540,"text":"Your friend Emma has invited you to stay at her new place next weekend, but you cannot go.\n\nWrite an email to Emma. In your email:\n– thank her for the invitation\n– explain why you cannot come\n– suggest another time and ask a question about her new place\n\nWrite about 100 words."},
+    {"id":"w2","seconds":1080,"text":"Some people think that everyone should live in another city or country for at least a year. Others believe it is better to stay close to family and friends.\n\nWhat is your opinion? Give reasons and examples from your own experience.\n\nWrite about 200 words."}
+  ],
+  "short1": [
+    {"id":"w3","seconds":600,"text":"Some people feel that cell phones have made it harder to have real conversations. Do you agree?\n\nGive reasons and examples.\n\nWrite about 130 words."}
+  ]
+}

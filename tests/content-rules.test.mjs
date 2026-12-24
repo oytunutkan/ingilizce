@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { orderFrom, formsFrom } from '../tools/import-lists.mjs';
 import { packsOf } from '../js/core/packs.js';
-import { checkWord, checkPack, checkSay, checkChoices, checkVocab, checkQuestion, checkSession, checkTips } from '../tools/check-content.mjs';
+import { checkWord, checkPack, checkSay, checkChoices, checkVocab, checkQuestion, checkSession, checkTips, checkTexts, checkPrompts, checkRubric } from '../tools/check-content.mjs';
 
 test('word order follows frequency and spreadsheet damage is repaired', () => {
   const general = 'Lemma,SFI Rank,SFI,Freq\r\nI,2,86,2\r\nthe,1,87,60910\r\nTRUE,3,50,1\r\nborrow,4,50,1\r\nlend,5,49,1\r\n';
@@ -177,4 +177,97 @@ test('there are thirty different short tips, each with an English start', () => 
   const broken = [{ tr: 'a'.repeat(111), en: 'Yes.' }, { tr: 'Deneyin  şunu', en: 'b'.repeat(91) }, { tr: 'Deneyin 2', en: '' }, { tr: 'Deneyin 4', en: 'Try number 4.' }];
   assert.deepEqual(checkTips([...broken, ...tips.slice(4)]), [
     'ipucu 1: Türkçesi 111 karakter', 'ipucu 2: İngilizcesi 91 karakter', 'ipucu 2: fazla boşluk', 'ipucu 3: İngilizcesi boş', 'iki kez: Deneyin 4']);
+});
+
+const ask = (n, turn = 0) => ({ q: `Question ${n}?`, options: ['aa', 'bb', 'cc', 'dd'], answer: ([0, 0, 1, 2, 3][n] + turn) % 4, why: 'Metinde yazıyor.' });
+const passage = (id, level, length, turn, more) => ({ id, level, title: `Title of ${id}`, text: Array(length).fill('word').join(' '), questions: [0, 1, 2, 3, 4].map((n) => ask(n, turn)), ...more });
+/** Her düzeyde gereken sayıda metin. */
+const shelf = (make) => Object.entries({ A2: 2, B1: 3, B2: 3, C1: 2 }).flatMap(([level, n]) => Array.from({ length: n }, (_, i) => [`${level}-${i}`, level])).map(([id, level], turn) => make(id, level, turn));
+const LENGTHS = { A2: 120, B1: 240, B2: 260, C1: 450 };
+const readings = (change = () => ({})) => shelf((id, level, turn) => passage(id, level, LENGTHS[level], turn, change(id)));
+const recordings = (change = () => ({})) => shelf((id, level, turn) => passage(id, level, 200, turn, { voice: 'af_heart', speed: 0.9, ...change(id) }));
+const only = (id, more) => (x) => (x === id ? more : {});
+
+test('the level texts are ten, as long as their level asks', () => {
+  assert.deepEqual(checkTexts(readings(), 'reading'), []);
+  assert.deepEqual(checkTexts(readings().slice(1), 'reading'), ['A2: 1 metin']);
+  assert.deepEqual(checkTexts(readings(only('A2-1', { level: 'A1' })), 'reading'), ['A2: 1 metin', 'A2-1: düzey "A1"']);
+  assert.deepEqual(checkTexts(readings(only('A2-1', { id: 'A2-0' })), 'reading'), ['A2-0: 2 kez']);
+  const words = (id, n) => checkTexts(readings(only(id, { text: Array(n).fill('word').join(' ') })), 'reading');
+  assert.deepEqual([words('A2-0', 119), words('A2-0', 160), words('C1-0', 349), words('C1-0', 350)], [['A2-0: 119 kelime'], [], ['C1-0: 349 kelime'], []]);
+});
+
+test('every level text asks five explained questions', () => {
+  assert.deepEqual(checkTexts(readings(only('B1-0', { questions: [0, 1, 2, 3].map((n) => ask(n)) })), 'reading'), ['B1-0: 4 soru']);
+  const bad = [{ ...ask(0), q: '' }, { ...ask(1), why: ' ' }, { ...ask(2), q: 'Why  not?' }, { ...ask(3), why: 'n'.repeat(401) }, { ...ask(4), why: 'n'.repeat(400) }];
+  assert.deepEqual(checkTexts(readings(only('B1-0', { title: '', questions: bad })), 'reading'),
+    ['B1-0: başlık boş', 'B1-0 soru 1: soru boş', 'B1-0 soru 2: açıklama boş', 'B1-0 soru 3: fazla boşluk', 'B1-0 soru 4: açıklama 401 karakter']);
+  assert.deepEqual(checkTexts(readings(only('B1-0', { text: `${Array(100).fill('word').join(' ')}\n\n ${Array(100).fill('word').join(' ')}` })), 'reading'), ['B1-0: fazla boşluk']);
+  const first = readings().map((x) => ({ ...x, questions: x.questions.map((one) => ({ ...one, answer: 0 })) }));
+  assert.ok(checkTexts(first, 'reading').includes('cevap yeri 1: %100'));
+});
+
+test('the places of the right answers follow no pattern', () => {
+  // Her metinde dört komşu soru çifti var, on metinde kırk.
+  const NEVER = [0, 1, 2, 3, 0];
+  const ONCE = [0, 0, 1, 2, 3];
+  const TWICE = [0, 0, 1, 1, 2];
+  const found = (n, some, rest) => checkTexts(readings().map((x, turn) => ({
+    ...x, questions: x.questions.map((one, i) => ({ ...one, answer: ((turn < n ? some : rest)[i] + turn) % 4 })),
+  })), 'reading');
+  assert.deepEqual(found(10, NEVER), ['art arda aynı cevap %0'], 'elle karıştırılmış yerler böyle görünür');
+  assert.deepEqual([found(3, ONCE, NEVER), found(4, ONCE, NEVER)], [['art arda aynı cevap %8'], []]);
+  assert.deepEqual([found(6, TWICE, ONCE), found(7, TWICE, ONCE)], [[], ['art arda aynı cevap %43']]);
+});
+
+test('no letter is right more than three times in one text', () => {
+  const places = (...list) => checkTexts(readings(only('B1-0', { questions: list.map((answer, n) => ({ ...ask(n), answer })) })), 'reading');
+  assert.deepEqual(places(0, 1, 0, 0, 2), []);
+  assert.deepEqual(places(0, 1, 0, 0, 0), ['B1-0: 4 soruda aynı harf doğru']);
+});
+
+test('a recording knows who speaks', () => {
+  assert.deepEqual(checkTexts(recordings(), 'listening'), []);
+  const talk = (text, voices) => checkTexts(recordings(only('B1-1', { voice: undefined, voices, text })), 'listening');
+  const two = { Can: 'am_michael', 'Professor Grant': 'bf_emma' };
+  assert.deepEqual(talk('Can: Hello.\n\nProfessor Grant: Come in, Can.', two), []);
+  assert.deepEqual(talk('Can: Hello.\n\nCome in.\n\nProfessor Grant: Sit down.', two), ['B1-1: konuşan belli değil: Come in.']);
+  assert.deepEqual(talk('Can: Hello.\n\nCan: Anyone?', two), ['B1-1: hiç konuşmayan: Professor Grant']);
+  assert.deepEqual(talk('Can: Hello.', { Can: 'tr_ali' }), ['B1-1: ses "tr_ali"']);
+  assert.deepEqual(checkTexts(recordings(only('B1-1', { voice: undefined })), 'listening'), ['B1-1: ses "undefined"']);
+  assert.deepEqual(checkTexts(recordings(only('B1-1', { speed: 9 })), 'listening'), ['B1-1: hız 9']);
+});
+
+test('writing and speaking prompts fill the minutes of their section', () => {
+  const prompt = (id, seconds, prepare) => ({ id, seconds, text: `Prompt ${id}.`, ...(prepare && { prepare }) });
+  const writing = { full: [prompt('w1', 540), prompt('w2', 1080)], short1: [prompt('w3', 600)] };
+  assert.deepEqual(checkPrompts(writing, 'writing'), []);
+  assert.deepEqual(checkPrompts({ ...writing, full: [prompt('w1', 540), prompt('w2', 900)] }, 'writing'), ['full: 24 dakika, bölüm 27 dakika']);
+  assert.deepEqual(checkPrompts({ ...writing, short1: [prompt('w1', 600)] }, 'writing'), ['w1: 2 kez']);
+  assert.deepEqual(checkPrompts({ ...writing, short1: [{ ...prompt('w3', 600), text: 'Write  about it.' }] }, 'writing'), ['w3: fazla boşluk']);
+  assert.deepEqual(checkPrompts({ full: writing.full }, 'writing'), ['short1: 0 soru']);
+  const five = (from) => [60, 60, 90, 90, 120].map((seconds, i) => prompt(`s${from + i}`, seconds, i === 4 && 60));
+  assert.deepEqual(checkPrompts({ full: five(1), short1: five(6) }, 'speaking'), []);
+  assert.deepEqual(checkPrompts({ full: five(1).slice(1), short1: five(6).map((x) => ({ ...x, prepare: 120 })) }, 'speaking'), ['full: 4 soru', 'short1: 17 dakika, bölüm 15 dakika']);
+});
+
+test('the rubric describes and shows every level, the measured line tells the truth', () => {
+  const four = (make) => ['A2', 'B1', 'B2', 'C1'].map(make);
+  const scale = (tail = '') => ({
+    criteria: { task: 't', range: 'r', accuracy: 'a', coherence: 'c' },
+    levels: Object.fromEntries(four((level) => [level, 'x'])),
+    samples: four((level) => ({ level, question: 'Why?', text: `I like it.${tail}` })),
+  });
+  const LINE = '\nMeasured: 50 seconds of talking, 3 words, 4 words a minute, 2 pauses of a second or longer, the longest 1.5 seconds';
+  const rubric = (more = {}) => ({ version: 'r1', writing: scale(), speaking: scale(LINE), ...more });
+  assert.deepEqual(checkRubric(rubric()), []);
+  assert.deepEqual(checkRubric(rubric({ version: '' })), ['sürüm yok']);
+  assert.deepEqual(checkRubric(rubric({ speaking: scale() })), four((level) => `speaking ${level}: ölçüm satırı yok`));
+  assert.deepEqual(checkRubric(rubric({ speaking: scale(LINE.replace('3 words', '4 words')) }))[0], 'speaking A2: 3 kelime, satırda 4');
+  const one = scale();
+  delete one.criteria.range;
+  one.levels.B2 = ' ';
+  one.samples.pop();
+  one.samples[1].question = 'Where?';
+  assert.deepEqual(checkRubric(rubric({ writing: one })), ['writing: ölçüt "range" yok', 'writing: B2 tanımı yok', 'writing: örnekler A2 B1 B2', 'writing: örneklerin sorusu aynı değil']);
 });
