@@ -261,7 +261,7 @@ test('the explanations of a finished set can be read again', async () => {
   await solution(p, 2).getByText('Geçmişte ve edilgen').waitFor();
   await solution(p, 7).getByText('Parçanın konusu camdır.').waitFor();
   assert.equal(await solution(p, 1).getAttribute('open'), null);
-  await solution(p, 1).getByText('Kelime', { exact: true }).click();
+  await solution(p, 1).locator('summary').click();
   await solution(p, 1).getByText('Çiftçiyi kaygılandıran azlıktır').waitFor();
   await button(p, 'Geri').click();
   await p.getByRole('heading', { name: 'Set 2.' }).waitFor();
