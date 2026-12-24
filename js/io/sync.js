@@ -1,0 +1,132 @@
+// İki cihazın olaylarını kullanıcının Google hesabındaki betik üzerinden birbirine verir (server/Code.gs).
+
+/** @typedef {{url: string, key: string}} Link */
+
+const BATCH = 500;
+const AFTER_WORK_MS = 5000;
+const TIMEOUT_MS = 60_000;
+
+/** `code`: 'offline', 'address' (cevap betikten gelmedi) ya da betiğin verdiği 'key' | 'busy' | 'setup' | 'bad'. */
+const failure = (code, cause) => Object.assign(new Error(`Eşitlenemedi: ${code}`, { cause }), { code });
+
+/** Gövde düz metindir ve başlık eklenmez; eklenirse tarayıcı önce izin ister, Apps Script o isteğe cevap vermez. */
+async function ask(fetchFn, url, body) {
+  let response;
+  try {
+    response = await fetchFn(url, { method: 'POST', body: JSON.stringify(body), signal: AbortSignal.timeout(TIMEOUT_MS) });
+  } catch (error) {
+    throw failure('offline', error);
+  }
+  let answer;
+  try {
+    answer = await response.json();
+  } catch (error) {
+    throw failure('address', error);
+  }
+  if (!answer.ok) throw failure(answer.error ?? 'bad');
+  return answer;
+}
+
+/** Adres ve anahtar doğru mu? Doğru değilse `code`lu hata atar. @param {Link} link */
+export const ping = ({ url, key }, fetchFn = (...args) => fetch(...args)) => ask(fetchFn, url, { op: 'ping', key });
+
+/** Bağlantı kodunu kullanıcının kendi adresine mail attırır. @param {Link} link */
+export const mailCode = (link, fetchFn = (...args) => fetch(...args)) =>
+  ask(fetchFn, link.url, { op: 'mailcode', key: link.key, code: makeCode(link) });
+
+/**
+ * Bir kez eşitler. Yarıda kalırsa hiçbir şey kaybolmaz, sonraki deneme kaldığı yerden sürer.
+ * @param {{store: import('./store.js').Store, url: string, key: string, app: string,
+ *   plan: (events: import('../core/events.js').Ev[]) => any[], fetchFn?: typeof fetch}} options
+ *   `app`: maildeki uygulama adresi; `plan`: birleşen olaylardan mail planı
+ * @returns {Promise<{sent: number, got: number}>}
+ */
+export async function syncOnce({ store, url, key, app, plan, fetchFn = (...args) => fetch(...args) }) {
+  let state = (await store.meta('sync')) ?? { base: null, since: 0, have: 0, plan: null };
+  let queue = state.base ? await store.own(state.have) : [];
+  let refilling = false;
+  const result = { sent: 0, got: 0 };
+
+  for (;;) {
+    const events = queue.splice(0, BATCH);
+    const r = await ask(fetchFn, url, { op: 'sync', key, dev: store.dev, since: state.since, events });
+    if (r.base !== state.base) {
+      // İlk bağlantı ya da yeniden kurulmuş tablo: bildiği her şeyi gönderir, baştan okur.
+      state = { base: r.base, since: 0, have: 0, plan: null };
+      queue = await store.all();
+      refilling = true;
+      continue;
+    }
+    result.sent += events.length;
+    result.got += await store.addRemote(r.events);
+    state = { ...state, since: r.next, have: r.have };
+    // Yeni tabloyu doldurma yarıda kalırsa baştan başlanmalı; bu yüzden durum ancak bitince yazılır.
+    if (!refilling || !queue.length) await store.setMeta('sync', state);
+    if (!queue.length) break;
+  }
+
+  const items = plan(await store.all());
+  const text = JSON.stringify([app, items]);
+  if (text !== state.plan) {
+    await ask(fetchFn, url, { op: 'plan', key, items, app });
+    await store.setMeta('sync', { ...state, plan: text });
+  }
+  return result;
+}
+
+/**
+ * Eşitlemeyi doğru zamanlarda çalıştırır: açılışta, işten 5 saniye sonra, internet gelince, uygulamadan çıkınca ve dönünce.
+ * @param {{store: import('./store.js').Store, app: string, plan: (events: any[]) => any[],
+ *   onResult: (result: {error: string|null, sent: number, got: number}) => void, fetchFn?: typeof fetch, win?: Window}} options
+ */
+export function startSync({ store, app, plan, onResult, fetchFn, win = window }) {
+  let running = null;
+  let again = false;
+  let timer = 0;
+
+  async function run() {
+    const link = await store.meta('link');
+    if (!link) return;
+    try {
+      onResult({ error: null, ...(await syncOnce({ store, ...link, app, plan, fetchFn })) });
+    } catch (error) {
+      if (!error.code) console.error(error);
+      onResult({ error: error.code ?? 'bad', sent: 0, got: 0 });
+    }
+  }
+
+  function now() {
+    clearTimeout(timer);
+    again = true;
+    running ??= (async () => {
+      while (again) { again = false; await run(); }
+    })().finally(() => { running = null; });
+    return running;
+  }
+
+  const soon = () => {
+    clearTimeout(timer);
+    timer = setTimeout(now, AFTER_WORK_MS);
+  };
+
+  win.addEventListener('online', now);
+  win.document.addEventListener('visibilitychange', now);
+  now();
+  return { now, soon };
+}
+
+/** Telefona taşınan kod. Sondaki nokta, mail programı satırı bölse de kodun bittiği yeri gösterir. @param {Link} link */
+export const makeCode = ({ url, key }) =>
+  `ING1.${btoa(JSON.stringify([url, key])).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '')}.`;
+
+/** Yapıştırılan metnin içinden kodu bulur. @param {string} text @returns {Link|null} */
+export function readCode(text) {
+  const code = text.match(/ING1\.([\w\s-]+)\./)?.[1] ?? text.match(/ING1\.([\w-]+)/)?.[1];
+  if (!code) return null;
+  try {
+    const [url, key] = JSON.parse(atob(code.replace(/\s/g, '').replaceAll('-', '+').replaceAll('_', '/')));
+    return { url, key };
+  } catch {
+    return null;
+  }
+}
