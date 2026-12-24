@@ -1,0 +1,209 @@
+{
+  "sessions": [
+    {
+      "id": 1,
+      "title": "Dinleme 1",
+      "minutes": 25,
+      "total": 16,
+      "link": "https://epe.metu.edu.tr/index_en.htm",
+      "document": "Sample Listening Comprehension",
+      "folders": [
+        "Dinleme 1"
+      ],
+      "steps": [
+        "Soru dosyasını açın: Listening Comprehension Practice 1.",
+        "Sesleri birer kez, bu sırayla dinleyin: BT1, BT2, BT3, BT4, Conv 1, Conv 2, Lecture 1, Lecture 2. Kayıttaki duraklar soruları okumanız içindir, sesi durdurmayın.",
+        "Cevaplarınızı anahtarla (Key) karşılaştırın.",
+        "Yanlış yaptığınız bölümü metinden (Script) okuyup bir kez daha dinleyin. İşinize yarayacak kelimeleri karta ekleyin."
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Okuma 1, metin 1-2",
+      "minutes": 30,
+      "total": 12,
+      "link": "https://epe.metu.edu.tr/index_en.htm",
+      "document": "Sample Careful Reading",
+      "folders": [
+        "Okuma 1"
+      ],
+      "steps": [
+        "Soru dosyasını açın: Careful Reading Practice 1.",
+        "1. ve 2. metni okuyup 17-28. soruları çözün. Her metne en çok 15 dakika ayırın, sözlüğe bakmayın.",
+        "Cevaplarınızı anahtarla (Key) karşılaştırın.",
+        "Cevabı değiştiren kelimeleri bulun, en çok beşini karta ekleyin."
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Yazma 1",
+      "minutes": 35,
+      "total": null,
+      "link": "https://epe.metu.edu.tr/index_en.htm",
+      "document": "Sample Independent Writing",
+      "folders": [
+        "Yazma 1"
+      ],
+      "steps": [
+        "Görevi açın: independent writing practice 1.",
+        "Sınavdaki gibi kâğıda, elle yazın: 35 dakikada yaklaşık 220 kelime. İlk 5 dakikada plan yapın, son 3 dakikada baştan okuyup düzeltin.",
+        "Kendinize sorun: İstenen iki nokta da var mı? İkisi de açıklama ve örnekle geliştirilmiş mi? Cümle yapıları ve kelimeler çeşitli mi?",
+        "Örnek cevabı (Expected Response) okuyun. İçinde hatalar var; siz iki düşünceyi nasıl geliştirdiğine bakın."
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Not alma ve konuşma",
+      "minutes": 25,
+      "total": 6,
+      "link": "https://epe.metu.edu.tr/index_en.htm",
+      "document": "Sample Notetaking ve Sample Speaking",
+      "folders": [
+        "Not alma",
+        "Konuşma"
+      ],
+      "steps": [
+        "Not kâğıdını (Notetaking Sheets) önünüze alın, sesi (notetaking audio) bir kez dinleyip not alın. Soruları henüz açmayın.",
+        "Soruları (Notetaking Practice Questions) 8 dakikada, yalnızca notlarınıza bakarak cevaplayın ve anahtarla karşılaştırın.",
+        "Konuşma klasöründeki beş soruya (Sample speaking questions) sesli cevap verin ve kendinizi kaydedin: ilk iki soru 1, sonraki iki soru 1,5 dakika; sonuncusu 1 dakika hazırlık, 2 dakika konuşma.",
+        "Kaydınızı dinleyin. Sonra örnek konuşmayı ve değerlendirenin notlarını (examiner comments) inceleyin."
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Okuma 1, metin 3-4",
+      "minutes": 30,
+      "total": 12,
+      "link": "https://epe.metu.edu.tr/index_en.htm",
+      "document": "Sample Careful Reading",
+      "folders": [
+        "Okuma 1"
+      ],
+      "steps": [
+        "Soru dosyasını açın: Careful Reading Practice 1.",
+        "3. ve 4. metni okuyup 29-40. soruları çözün. Her metne en çok 15 dakika ayırın, sözlüğe bakmayın.",
+        "Cevaplarınızı anahtarla (Key) karşılaştırın.",
+        "Cevabı değiştiren kelimeleri bulun, en çok beşini karta ekleyin."
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Dinleme 2",
+      "minutes": 25,
+      "total": 16,
+      "link": "https://epe.metu.edu.tr/index_en.htm",
+      "document": "Sample Listening Comprehension",
+      "folders": [
+        "Dinleme 2"
+      ],
+      "steps": [
+        "Soru dosyasını açın: Listening Comprehension Practice 2.",
+        "Sesleri birer kez, bu sırayla dinleyin: BT1, BT2, BT3, BT4, Conv1, Conv2, Lecture1, Lecture2. Kayıttaki duraklar soruları okumanız içindir, sesi durdurmayın.",
+        "Cevaplarınızı anahtarla (Key) karşılaştırın.",
+        "Yanlış yaptığınız bölümü metinden (Script) okuyup bir kez daha dinleyin. İşinize yarayacak kelimeleri karta ekleyin."
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Yazma 2",
+      "minutes": 35,
+      "total": null,
+      "link": "https://epe.metu.edu.tr/index_en.htm",
+      "document": "Sample Independent Writing",
+      "folders": [
+        "Yazma 2"
+      ],
+      "steps": [
+        "Görevi açın: independent writing practice 2.",
+        "Sınavdaki gibi kâğıda, elle yazın: 35 dakikada yaklaşık 220 kelime. İlk 5 dakikada plan yapın, son 3 dakikada baştan okuyup düzeltin.",
+        "Kendinize sorun: İstenen iki nokta da var mı? İkisi de açıklama ve örnekle geliştirilmiş mi? Cümle yapıları ve kelimeler çeşitli mi?",
+        "Örnek cevabı (Expected Response) okuyun. İçinde hatalar var; siz iki düşünceyi nasıl geliştirdiğine bakın."
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Okuma 2, metin 1-2",
+      "minutes": 30,
+      "total": 12,
+      "link": "https://epe.metu.edu.tr/index_en.htm",
+      "document": "Sample Careful Reading",
+      "folders": [
+        "Okuma 2"
+      ],
+      "steps": [
+        "Soru dosyasını açın: Careful Reading Practice 2.",
+        "1. ve 2. metni okuyup 17-28. soruları çözün. Her metne en çok 15 dakika ayırın, sözlüğe bakmayın.",
+        "Cevaplarınızı anahtarla (Key) karşılaştırın.",
+        "Cevabı değiştiren kelimeleri bulun, en çok beşini karta ekleyin."
+      ]
+    },
+    {
+      "id": 10,
+      "title": "Okuma 2, metin 3-4",
+      "minutes": 30,
+      "total": 12,
+      "link": "https://epe.metu.edu.tr/index_en.htm",
+      "document": "Sample Careful Reading",
+      "folders": [
+        "Okuma 2"
+      ],
+      "steps": [
+        "Soru dosyasını açın: Careful Reading Practice 2.",
+        "3. ve 4. metni okuyup 29-40. soruları çözün. Her metne en çok 15 dakika ayırın, sözlüğe bakmayın.",
+        "Cevaplarınızı anahtarla (Key) karşılaştırın.",
+        "Cevabı değiştiren kelimeleri bulun, en çok beşini karta ekleyin."
+      ]
+    },
+    {
+      "id": 11,
+      "title": "Kılavuz: yazma 1",
+      "minutes": 35,
+      "total": null,
+      "link": "https://epe.metu.edu.tr/index_en.htm",
+      "document": "epe booklet",
+      "folders": [
+        "Kılavuz"
+      ],
+      "steps": [
+        "Kılavuzun 48. sayfasındaki görevi açın: Independent Writing Task, Practice 1.",
+        "Sınavdaki gibi kâğıda, elle yazın: 35 dakikada yaklaşık 220 kelime. İlk 5 dakikada plan yapın, son 3 dakikada baştan okuyup düzeltin.",
+        "Kendinize sorun: İstenen iki nokta da var mı? İkisi de açıklama ve örnekle geliştirilmiş mi? Cümle yapıları ve kelimeler çeşitli mi?",
+        "49-51. sayfalarda 20, 12 ve 8 puan almış üç yazı var. Yazınız hangisine yakın? Bir sonraki yazıda düzelteceğiniz tek şeyi seçin."
+      ]
+    },
+    {
+      "id": 12,
+      "title": "Kılavuz: okuma",
+      "minutes": 15,
+      "total": 6,
+      "link": "https://epe.metu.edu.tr/index_en.htm",
+      "document": "epe booklet",
+      "folders": [
+        "Kılavuz"
+      ],
+      "steps": [
+        "Kılavuzun 36. sayfasını açın: Careful Reading Practice.",
+        "Metni okuyup altı soruyu 15 dakikada çözün, sözlüğe bakmayın.",
+        "Cevaplar 39. sayfada.",
+        "Cevabı değiştiren kelimeleri bulun, en çok beşini karta ekleyin."
+      ]
+    },
+    {
+      "id": 13,
+      "title": "Kılavuz: yazma 2",
+      "minutes": 35,
+      "total": null,
+      "link": "https://epe.metu.edu.tr/index_en.htm",
+      "document": "epe booklet",
+      "folders": [
+        "Kılavuz"
+      ],
+      "steps": [
+        "Kılavuzun 52. sayfasındaki görevi açın: Independent Writing Task, Practice 2.",
+        "Sınavdaki gibi kâğıda, elle yazın: 35 dakikada yaklaşık 220 kelime. İlk 5 dakikada plan yapın, son 3 dakikada baştan okuyup düzeltin.",
+        "Kendinize sorun: İstenen iki nokta da var mı? İkisi de açıklama ve örnekle geliştirilmiş mi? Cümle yapıları ve kelimeler çeşitli mi?",
+        "53. ve 54. sayfalarda 18 ve 10 puan almış iki yazı var. Yazınız hangisine yakın? Bir sonraki yazıda düzelteceğiniz tek şeyi seçin."
+      ]
+    }
+  ]
+}
