@@ -45,8 +45,8 @@ function fakeSheet(name) {
   };
 }
 
-/** Yeni bir Google hesabı ve içinde henüz `kur()` çalışmamış betik. */
-export function loadScript({ key = KEY, now = Date.parse('2027-01-12T17:00:00Z') } = {}) {
+/** Yeni bir Google hesabı ve içinde henüz `kur()` çalışmamış betik. `code` verilirse dosyadaki kod yerine o çalışır. */
+export function loadScript({ key = KEY, code = source.replace("'__KEY__'", JSON.stringify(key)), now = Date.parse('2027-01-12T17:00:00Z') } = {}) {
   const state = { now, mails: [], triggers: [], errors: [], files: new Map(), created: 0, lockFree: true, flushed: 0, released: 0 };
   const props = new Map();
 
@@ -114,7 +114,7 @@ export function loadScript({ key = KEY, now = Date.parse('2027-01-12T17:00:00Z')
     },
   };
   const names = ['handle', 'doPost', 'doGet', 'kur', 'sendReminders', 'pendingMail', 'openDb'];
-  const body = `${source.replace("'__KEY__'", JSON.stringify(key))}\nreturn { ${names.join(', ')} };`;
+  const body = `${code}\nreturn { ${names.join(', ')} };`;
   const script = new Function(...Object.keys(globals), body)(...Object.values(globals));
 
   return {

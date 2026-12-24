@@ -49,7 +49,7 @@ export const mailCode = (link, fetchFn = (...args) => fetch(...args)) =>
 /**
  * Bir kez eşitler. Yarıda kalırsa hiçbir şey kaybolmaz, sonraki deneme kaldığı yerden sürer.
  * @param {{store: import('./store.js').Store, url: string, key: string, app: string,
- *   plan: (events: import('../core/events.js').Ev[]) => any[], fetchFn?: typeof fetch}} options
+ *   plan: (events: import('../core/events.js').Ev[]) => any[]|Promise<any[]>, fetchFn?: typeof fetch}} options
  *   `app`: maildeki uygulama adresi; `plan`: birleşen olaylardan mail planı
  * @returns {Promise<{sent: number, got: number}>}
  */
@@ -77,7 +77,7 @@ export async function syncOnce({ store, url, key, app, plan, fetchFn = (...args)
     if (!queue.length) break;
   }
 
-  const items = plan(await store.all());
+  const items = await plan(await store.all());
   const text = JSON.stringify([app, items]);
   if (text !== state.plan) {
     await ask(fetchFn, url, { op: 'plan', key, items, app });
@@ -88,7 +88,7 @@ export async function syncOnce({ store, url, key, app, plan, fetchFn = (...args)
 
 /**
  * Eşitlemeyi doğru zamanlarda çalıştırır: açılışta, işten 5 saniye sonra, internet gelince, uygulamadan çıkınca ve dönünce.
- * @param {{store: import('./store.js').Store, app: string, plan: (events: any[]) => any[],
+ * @param {{store: import('./store.js').Store, app: string, plan: (events: any[]) => any[]|Promise<any[]>,
  *   onResult: (result: {error: string|null, sent: number, got: number}) => void, fetchFn?: typeof fetch, win?: Window}} options
  */
 export function startSync({ store, app, plan, onResult, fetchFn, win = window }) {
@@ -126,6 +126,9 @@ export function startSync({ store, app, plan, onResult, fetchFn, win = window })
   now();
   return { now, soon };
 }
+
+/** Google'daki kodun içine konan anahtar. */
+export const newKey = () => [...crypto.getRandomValues(new Uint8Array(16))].map((byte) => byte.toString(16).padStart(2, '0')).join('');
 
 /** Telefona taşınan kod. Sondaki nokta, mail programı satırı bölse de kodun bittiği yeri gösterir. @param {Link} link */
 export const makeCode = ({ url, key }) =>

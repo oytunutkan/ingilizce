@@ -70,3 +70,20 @@ test('tabs open their screens and an unknown address falls back to today', async
   await page.waitForFunction(() => document.querySelector('nav [aria-current=page]').textContent === 'Bugün');
   assert.deepEqual(page.errors, []);
 });
+
+test('the settings show the installed version and how many sounds have arrived', async () => {
+  const { page } = await openShell();
+  await button(page, 'Telefon').click();
+  await page.waitForFunction(async () => (await (await fetch('surum.json')).json()).audio.missing === 0);
+  await link(page, 'Ayarlar').click();
+  await expectText(page, /^[0-9a-f]{8}\. Sınav sesleri: 1 \/ 1 indi\.$/);
+});
+
+test('the kind of device can be changed later', async () => {
+  const page = await openApp({ device: 'pc', route: 'ayarlar' });
+  await button(page, 'Telefon').click();
+  await page.getByRole('button', { name: 'Telefon', pressed: true }).waitFor();
+  await page.reload();
+  await page.getByRole('button', { name: 'Telefon', pressed: true }).waitFor();
+  assert.equal(await page.getByRole('button', { name: 'Bilgisayar', pressed: true }).count(), 0);
+});

@@ -18,4 +18,7 @@ export function speak(text, { voice: accent, rate }) {
   synth.speak(words);
 }
 
+/** iPhone ilk sözü ancak bir dokunuşun içinde söyler. İlk dokunuşta boş söz söylenir, sonra kart kendiliğinden konuşabilir. */
+export const wakeSpeech = () => synth?.speak(new SpeechSynthesisUtterance(''));
+
 export const hush = () => synth?.cancel();

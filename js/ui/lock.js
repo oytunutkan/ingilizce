@@ -4,10 +4,12 @@ import { h } from './dom.js';
 
 const SENTENCES = 5;
 
-/** @param {HTMLElement} el @param {any} ctx @param {{missed: import('../core/schedule.js').Occ}} options */
-export function render(el, ctx, { missed }) {
+/** @param {HTMLElement} el @param {any} ctx @param {{missed: import('../core/schedule.js').Occ, signal: AbortSignal}} options */
+export function render(el, ctx, { missed, signal }) {
   const { label, minutes, short } = ctx.log.tasks.find((t) => t.id === missed.task);
   const start = (size) => () => ctx.go(`calis/${missed.id}/${size}`);
+  // Görev öbür cihazda bitmiş olabilir; yazılmakta olan cümleler silinmez.
+  ctx.changes.addEventListener('arrived', () => { if (!el.querySelector('textarea')?.value) ctx.go('bugun'); }, { signal });
 
   el.replaceChildren(h('div', { class: 'lock' },
     h('div', null,

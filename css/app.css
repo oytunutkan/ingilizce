@@ -40,6 +40,7 @@ body {
   font: 500 17px/1.4 "Familjen Grotesk", "Segoe UI", system-ui, sans-serif;
 }
 h1, h2, h3, p, form, fieldset { margin: 0; padding: 0; border: 0; }
+p { text-wrap: pretty; }
 h1, h2, h3 { font-size: inherit; font-weight: 700; line-height: 1.05; letter-spacing: -.03em; }
 button, input, textarea, select { font: inherit; color: inherit; border-radius: 0; }
 button, a { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
@@ -85,6 +86,7 @@ a { color: inherit; }
 .block .hint { font-weight: 600; }
 .block .choices { display: flex; flex-wrap: wrap; gap: 8px 24px; align-self: stretch; }
 .block .choices > .plain { min-height: 48px; display: grid; place-items: center; }
+.block > a.plain { min-height: 48px; align-content: center; }
 .block .outline { min-height: 48px; padding: 4px 20px; font-size: 17px; }
 .block + .block { border-top: 3px solid var(--paper); }
 
@@ -140,13 +142,17 @@ a { color: inherit; }
 .aside:empty { display: none; }
 .note { padding: 10px 0; max-width: 60ch; }
 
+.options { display: grid; gap: 10px; width: 100%; }
+.options button { display: flex; align-items: center; min-height: 58px; padding: 8px 18px; border: 2px solid var(--ink); font-size: 20px; font-weight: 700; line-height: 1.2; }
+.options [aria-pressed] { background: var(--en); border-color: var(--en); color: #fff; }
+
 .acts { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border-top: var(--line); }
 .acts button { min-height: 72px; padding: 0 10px; font-size: 20px; font-weight: 700; text-align: center; }
 .acts button + button:not(.main) { border-left: var(--line); }
 .acts .main { background: var(--ink); color: #fff; }
 .acts :focus-visible { outline-offset: -6px; }
 .study:not(.over) .acts { padding-bottom: env(safe-area-inset-bottom); }
-[aria-busy=true] .acts { pointer-events: none; }
+[aria-busy=true] :is(.acts, .options) { pointer-events: none; }
 
 .study.over { grid-template-rows: 1fr 1fr; }
 .over .half { justify-content: space-between; }
@@ -162,6 +168,31 @@ a { color: inherit; }
 .lock h1:not(.huge) { font-size: 42px; }
 .lock .half { align-items: stretch; margin: 0 calc(-1 * var(--edge)); }
 
+/* --- Ayarlar */
+
+.settings section, .settings .body { display: grid; gap: 14px; justify-items: start; }
+.settings .body { width: 100%; }
+.settings section { padding: 24px var(--edge) 28px; border-top: var(--line); }
+.settings .bar + section { border-top: 0; padding-top: 8px; }
+.settings .todo { background: var(--tr); }
+.settings :is(h1, h2) { font-size: 33px; }
+.settings .day h1 { font-size: inherit; }
+.settings p { max-width: 62ch; }
+.settings form, .settings details { display: grid; gap: 14px; width: 100%; max-width: 620px; }
+.settings .choices { width: 100%; max-width: 620px; }
+.settings .outline[aria-pressed=true] { background: var(--en); color: #fff; box-shadow: none; }
+.settings summary { min-height: 48px; align-content: center; cursor: pointer; font-weight: 600; }
+.settings a.plain { min-height: 48px; align-content: center; }
+.settings p:empty { display: none; }
+.settings [role=status] { display: grid; gap: 10px; }
+.hint { font-weight: 600; }
+.problem { padding-left: 12px; border-left: 6px solid var(--coral); font-weight: 600; }
+
+.steps { counter-reset: step; list-style: none; display: grid; gap: 30px; margin: 6px 0 0; padding: 0; width: 100%; }
+.steps li { counter-increment: step; display: grid; gap: 10px; justify-items: start; padding-left: 58px; position: relative; }
+.steps li::before { content: counter(step); position: absolute; left: 0; top: -9px; font-size: 52px; font-weight: 700; line-height: 1; letter-spacing: -.04em; color: var(--en); }
+.steps h3 { font-size: 23px; }
+
 /* --- Düz sayfa ve pencere */
 
 .page { gap: 18px; padding: 28px var(--edge); align-items: flex-start; }
@@ -171,7 +202,7 @@ dialog { width: min(540px, calc(100vw - 32px)); padding: 24px var(--edge); borde
 dialog::backdrop { background: rgb(5 43 46 / .65); }
 dialog form { display: grid; gap: 14px; }
 label { display: grid; gap: 6px; font-weight: 600; }
-input, select { width: 100%; min-height: 52px; padding: 6px 12px; border: 2px solid var(--ink); background: var(--paper); font-size: 18px; font-weight: 500; }
+input, select, .settings textarea { width: 100%; min-height: 52px; padding: 6px 12px; border: 2px solid var(--ink); background: var(--paper); font-size: 18px; font-weight: 500; }
 
 @media (max-width: 899px) {
   body:has(.study) #sekmeler { display: none; }
@@ -215,6 +246,15 @@ input, select { width: 100%; min-height: 52px; padding: 6px 12px; border: 2px so
   .half h1:not(.word, .sentence, .huge) { font-size: 56px; }
   .lead, .half.en .partner, .mine { font-size: 24px; }
   .half textarea { font-size: 26px; }
+  .settings section { grid-template-columns: 240px 1fr; gap: 40px; padding: 32px var(--edge) 38px; }
+  .settings .choices { grid-template-columns: 1fr 1fr; }
+  .steps li { padding-left: 76px; }
+  .steps li::before { font-size: 66px; top: -13px; }
+  .steps h3 { font-size: 26px; }
+
+  .options { counter-reset: key; }
+  .options button { min-height: 72px; font-size: 24px; }
+  .options button::before { counter-increment: key; content: counter(key) / ""; width: 1.6em; opacity: .7; }
   .study.over { grid-template-rows: 1fr; }
   .over .half.tr { align-items: flex-start; padding-bottom: 40px; }
 
@@ -235,6 +275,7 @@ input, select { width: 100%; min-height: 52px; padding: 6px 12px; border: 2px so
   .acts .main:hover { background: var(--en); }
   #sekmeler a:not([aria-current]):hover, .catch:hover { background: var(--tr-soft); }
   .sound:hover { background: #fff; color: var(--en); }
+  .options button:hover { background: var(--ink); border-color: var(--ink); color: #fff; }
 }
 
 @media (prefers-reduced-motion: reduce) {

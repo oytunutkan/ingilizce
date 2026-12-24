@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import './_helpers.mjs';
 import { KEY, loadScript, fetchTo } from './_gas.mjs';
 import { MemoryStore } from '../js/io/store.js';
-import { syncOnce, startSync, makeCode, readCode, isScriptUrl, ping } from '../js/io/sync.js';
+import { syncOnce, startSync, makeCode, newKey, readCode, isScriptUrl, ping } from '../js/io/sync.js';
 
 const LINK = { url: 'https://script.google.com/macros/s/ORNEK/exec', key: KEY };
 const APP = 'https://ornek/';
@@ -207,4 +207,17 @@ test('requests during a sync lead to one more sync, not to two at once', async (
   const job = startSync({ store: pc, app: APP, plan, onResult: () => {}, fetchFn: slow, win: watcher() });
   await Promise.all([job.now(), job.now(), job.now()]);
   assert.deepEqual([most, runs], [1, 2]);
+});
+
+test('the plan may need to read a file first', async () => {
+  const pc = MemoryStore('pc1');
+  await pc.append('card', { w: 'a', ok: true });
+  await syncOnce({ store: pc, url: LINK.url, key: KEY, app: APP, plan: async (events) => events.map((e) => e.id), fetchFn: fetchTo(gas) });
+  assert.deepEqual(gas.openDb().plan().items, ['pc1-1']);
+});
+
+test('a new key is 32 characters and never looks like the placeholder', () => {
+  const keys = Array.from({ length: 200 }, newKey);
+  assert.ok(keys.every((k) => /^[0-9a-f]{32}$/.test(k)));
+  assert.equal(new Set(keys).size, 200);
 });

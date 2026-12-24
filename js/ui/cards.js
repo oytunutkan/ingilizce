@@ -3,7 +3,7 @@ import { dayOf } from '../core/dates.js';
 import { answerDrill, dropFromDrill, refillDrill, startDrill, withGap } from '../core/drill.js';
 import { h, onKeys, whileBusy } from './dom.js';
 import { cardQueue } from './queue.js';
-import { finishView, half, listenButton, minuteText, openSession, plural, sessionHead } from './session.js';
+import { finishView, fit, half, listenButton, minuteText, openSession, plural, sessionHead } from './session.js';
 
 const FULL_MS = 10 * 60_000;
 const SHORT_CARDS = 5;
@@ -70,8 +70,7 @@ export async function render(el, ctx, { occ, signal }) {
     const asked = step.dir === 'tr-en' ? 'tr' : 'en';
     const title = (lang) => {
       const text = lang === 'en' ? step.w : word.tr;
-      const longest = Math.max(...text.split(/\s+/).map((part) => part.length));
-      return h(lang === asked ? 'h1' : 'h2', { class: lang === 'en' ? 'word' : 'word meaning', style: `--n:${longest}` }, text);
+      return h(lang === asked ? 'h1' : 'h2', { class: lang === 'en' ? 'word' : 'word meaning', style: fit(text) }, text);
     };
 
     const line = (name, text) => text && h('p', { class: name }, text);

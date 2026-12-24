@@ -41,5 +41,12 @@ export function dayLabel(day) {
   return `${d} ${MONTHS[m - 1]}`;
 }
 
+/** 'bugün 14.32' ya da '4 Ocak 21.05'. @param {number} ts @param {number} now @returns {string} */
+export function timeLabel(ts, now) {
+  const d = new Date(ts);
+  const day = dayOf(ts);
+  return `${day === dayOf(now) ? 'bugün' : dayLabel(day)} ${pad(d.getHours())}.${pad(d.getMinutes())}`;
+}
+
 /** 'Çarşamba'. @param {string} day @returns {string} */
 export const weekdayLabel = (day) => WEEKDAYS[weekday(day)];

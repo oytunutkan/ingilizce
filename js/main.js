@@ -1,13 +1,16 @@
 // Açılış, sekmeler ve bütün ekranların paylaştığı `ctx`.
 import { openContent } from './io/content.js';
-import { speak } from './io/speech.js';
+import { speak, wakeSpeech } from './io/speech.js';
 import { openStore } from './io/store.js';
+import { startSync } from './io/sync.js';
 import { mergeEvents, settingsFrom } from './core/events.js';
-import { logFrom, TASKS, todayView } from './core/schedule.js';
+import { logFrom, mailPlan, TASKS, todayView } from './core/schedule.js';
 import { h } from './ui/dom.js';
 import * as lock from './ui/lock.js';
+import * as settings from './ui/settings.js';
 import * as study from './ui/study.js';
 import * as today from './ui/today.js';
+import * as vocab from './ui/vocab.js';
 
 const local = location.hostname === 'localhost';
 const params = new URLSearchParams(location.search);
@@ -19,9 +22,10 @@ const empty = (title) => ({ title, render: (el) => { el.append(h('div', { class:
 const SCREENS = {
   bugun: { title: 'Bugün', render: today.render },
   calis: { title: 'Çalış', render: study.render },
+  sinav: { title: 'Seviye sınavı', render: vocab.render },
   yakala: empty('Yakala'),
   gelisim: empty('Gelişim'),
-  ayarlar: empty('Ayarlar'),
+  ayarlar: { title: 'Ayarlar', render: settings.render },
 };
 
 // Yalnızca geliştirirken: `?first=2027-01-01` haftalık görevleri o günden açar.
@@ -36,6 +40,10 @@ const ctx = {
   events: [],
   log: null,
   settings: null,
+  /** Son eşitleme: {at, error}. */
+  synced: await store.meta('synced'),
+  /** 'synced': bir eşitleme bitti; 'arrived': öbür cihazdan yeni olay geldi. */
+  changes: new EventTarget(),
   now: () => Date.now(),
   speak: (text) => speak(text, ctx.settings),
   /** Oturumdan çıkılınca geçmişte oturum kalmaz; geri hareketi bitmiş işi yeniden açmaz. */
@@ -49,9 +57,28 @@ const ctx = {
   leave: () => ctx.go(from),
   async record(type, data) {
     derive(mergeEvents(ctx.events, [await store.append(type, data, ctx.now())]));
+    ctx.sync.soon();
   },
-  async done() { derive(await store.all()); },
+  async done() { derive(mergeEvents(ctx.events, await store.all())); },
 };
+
+ctx.sync = startSync({
+  store,
+  app: new URL('./', location.href).href,
+  plan: async (events) => {
+    const exams = await ctx.content.loadJson('exams.json').catch(() => []);
+    return mailPlan({ ts: ctx.now(), log: logFrom(events, tasks), exams });
+  },
+  async onResult({ error, got }) {
+    ctx.synced = { at: error ? ctx.synced?.at : ctx.now(), error };
+    await store.setMeta('synced', ctx.synced);
+    if (got) {
+      await ctx.done();
+      ctx.changes.dispatchEvent(new Event('arrived'));
+    }
+    ctx.changes.dispatchEvent(new Event('synced'));
+  },
+});
 
 function derive(events) {
   ctx.events = events;
@@ -83,7 +110,7 @@ function show() {
   $('ekran').replaceChildren(el);
   scrollTo(0, 0);
   const { locked, missed } = todayView({ ts: ctx.now(), device: ctx.device, log: ctx.log });
-  if (locked && route !== 'ayarlar' && args[0] !== missed.id) return lock.render(el, ctx, { missed });
+  if (locked && route !== 'ayarlar' && args[0] !== missed.id) return lock.render(el, ctx, { missed, signal: leaving.signal });
   open(screen, el, { args, signal: leaving.signal });
 }
 
@@ -143,6 +170,7 @@ async function startWorker() {
 }
 
 addEventListener('hashchange', show);
+addEventListener('click', wakeSpeech, { once: true, capture: true });
 await ctx.done();
 show();
 if (local) window.app = Object.assign(ctx, { ready: true });

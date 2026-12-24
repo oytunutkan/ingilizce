@@ -25,6 +25,8 @@ const appServer = once(async () => {
   return s;
 });
 
+const WAIT = Number(process.env.WAIT ?? 5000); // düşmesi beklenen testler kısa beklesin diye ayarlanır
+
 export const PHONE = { width: 414, height: 896 };
 export const PC = { width: 1280, height: 800 };
 
@@ -49,11 +51,18 @@ export async function openApp({ device = 'pc', at = '2027-01-04T10:00', events =
   });
   const page = await context.newPage();
   watchErrors(page);
-  page.setDefaultTimeout(5000);
+  page.setDefaultTimeout(WAIT);
   await page.clock.install({ time: new Date(`${at}:00+03:00`) });
-  await page.addInitScript(() => { // cihazın sesi yerine söylenenler listelenir
+  await page.addInitScript(() => {
+    // cihazın sesi yerine söylenenler listelenir
     window.spoken = [];
-    speechSynthesis.speak = (u) => { if (u.text) window.spoken.push(u.text); };
+    window.woken = 0; // dokunuşun içinde söylenen boş söz
+    speechSynthesis.speak = (u) => {
+      if (u.text) window.spoken.push(u.text);
+      else if (navigator.userActivation.isActive && window.event) window.woken += 1;
+    };
+    window.copied = []; // gerçek panoya dokunulmaz
+    navigator.clipboard.writeText = async (text) => { window.copied.push(text); };
   });
   await page.goto(`${url}/bos.html`);
   await page.evaluate(async ({ device, events }) => {
@@ -85,7 +94,7 @@ export async function openShell() {
   const context = await (await browser()).newContext({ viewport: PHONE, locale: 'tr-TR' });
   const page = await context.newPage();
   watchErrors(page);
-  page.setDefaultTimeout(5000);
+  page.setDefaultTimeout(WAIT);
   await page.goto(`${server.url}/index.html?sw`);
   await page.waitForFunction(() => navigator.serviceWorker.controller);
   closers.push(async () => { await context.close(); await server.close(); await rm(dir, { recursive: true, force: true }); });
@@ -94,7 +103,7 @@ export async function openShell() {
 
 export const button = (page, name) => page.getByRole('button', { name, exact: true });
 export const link = (page, name) => page.getByRole('link', { name, exact: true });
-export const expectText = (page, text) => page.getByText(text).first().waitFor({ timeout: 5000 });
+export const expectText = (page, text) => page.getByText(text).first().waitFor();
 /** Ekrana yazılmış olması gereken bir metnin gerçekten olmadığını, görünüm oturduktan sonra söyler. */
 export async function expectNoText(page, text) {
   if (await page.getByText(text).first().isVisible()) throw new Error(`Görünmemesi gerekiyordu: ${text}`);

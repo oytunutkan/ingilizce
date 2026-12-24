@@ -5,6 +5,7 @@ import { h } from './dom.js';
 import { cardQueue } from './queue.js';
 import { saidOn } from './say.js';
 import { minuteText } from './session.js';
+import { unfinishedVocab } from './vocab.js';
 
 const TURNS = ['20:00', '21:00']; // kısa sürümün açıldığı ve son tarihin geçtiği saatler
 
@@ -13,6 +14,7 @@ export async function render(el, ctx, { signal }) {
   let timer;
   signal.addEventListener('abort', () => clearTimeout(timer));
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') draw(); }, { signal });
+  ctx.changes.addEventListener('arrived', draw, { signal });
 
   async function draw() {
     const now = ctx.now();
@@ -28,8 +30,17 @@ export async function render(el, ctx, { signal }) {
 
 const screen = (head, ...blocks) => h('div', { class: 'today' }, head, h('div', { class: 'blocks' }, ...blocks));
 
-const beforeStart = (ctx, day) => screen(dayHead(day),
-  block({ kind: 'next', title: 'Önce kelime sınavı', text: 'Kartların nereden başlayacağını belirler. 48 soru, 8 dakika.', open: () => ctx.go('sinav/kelime') }));
+async function beforeStart(ctx, day) {
+  const [half, link] = await Promise.all([unfinishedVocab(ctx), ctx.store.meta('link')]);
+  return screen(dayHead(day), block({
+    kind: 'next', title: 'Önce kelime sınavı', open: () => ctx.go('sinav/kelime'),
+    text: 'Kartların nereden başlayacağını belirler. 48 kelime, 8 dakika.',
+    ...(half
+      ? { hint: `${half.answered} soru cevaplandı, ${Math.ceil(half.left / 60_000)} dakika kaldı.`, go: 'Devam et' }
+      : { hint: 'Emin olmadığınız kelimede tahmin etmeyin, "Bilmiyorum" deyin. Yanlış cevap sonucu bozar.' }),
+  }), !link && h('section', { class: 'block notice' }, h('h2', null, 'Öbür cihazda başladınız mı?'),
+    h('p', null, 'Sınavı yeniden yapmanız gerekmez.'), h('a', { class: 'plain', href: '#/ayarlar' }, 'İki cihazı bağla')));
+}
 
 async function started(ctx, now) {
   const day = dayOf(now);
@@ -79,10 +90,10 @@ const dayHead = (day, right) => h('header', { class: 'day' }, h('h1', null, `${d
 const taskOf = (ctx, occ) => ctx.log.tasks.find((t) => t.id === occ.task);
 
 /** Bütün alan düğmedir; adı görevin adıdır. */
-const block = ({ kind, title, text, hint, open, task }) => h('section', { class: `block ${kind}`, 'data-task': task },
+const block = ({ kind, title, text, hint, open, go = 'Başla', task }) => h('section', { class: `block ${kind}`, 'data-task': task },
   h('h2', null, open ? h('button', { onclick: open }, title) : title),
   h('p', null, text), hint && h('p', { class: 'hint' }, hint),
-  open && h('span', { class: 'go', 'aria-hidden': 'true' }, 'Başla'));
+  open && h('span', { class: 'go', 'aria-hidden': 'true' }, go));
 
 function taskBlock(ctx, occ, options) {
   const { label, pcOnly } = taskOf(ctx, occ);

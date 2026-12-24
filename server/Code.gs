@@ -86,8 +86,8 @@ function handle(req, db) {
     return { ok: true };
   }
   if (req.op === 'mailcode') {
-    mailToMe('İngilizce: telefonu bağlama kodu', [
-      "Bu maili telefonda açın, kodun tamamını kopyalayın ve uygulamada Ayarlar > Bağlantı'ya yapıştırın:",
+    mailToMe('İngilizce: bağlantı kodu', [
+      "Bu maili bağlayacağınız cihazda açın, kodun tamamını kopyalayın ve uygulamada Ayarlar > Bağlantı'ya yapıştırın:",
       '',
       req.code,
       '',

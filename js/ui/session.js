@@ -60,5 +60,8 @@ export const finishView = (ctx, { text, actions = [] }) => h('div', { class: 'st
 /** Bir dilin alanı: Türkçe turkuaz, İngilizce lacivert. @param {'tr'|'en'} lang */
 export const half = (lang, ...children) => h('section', { class: `half ${lang}`, lang }, ...children);
 
+/** `.word` yazısını en uzun sözcüğe göre küçülten stil. @param {string} text */
+export const fit = (text) => `--n:${Math.max(...text.split(/\s+/).map((part) => part.length))}`;
+
 /** @param {any} ctx @param {string} text */
 export const listenButton = (ctx, text) => h('button', { class: 'sound', 'aria-label': 'Dinle', onclick: () => ctx.speak(text) });

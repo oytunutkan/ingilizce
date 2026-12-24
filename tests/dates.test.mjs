@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { T } from './_helpers.mjs';
-import { dayOf, addDays, diffDays, weekday, at, dayLabel, weekdayLabel } from '../js/core/dates.js';
+import { dayOf, addDays, diffDays, weekday, at, dayLabel, weekdayLabel, timeLabel } from '../js/core/dates.js';
 
 test('days are local', () => {
   assert.equal(dayOf(T('2027-01-05', '23:30')), '2027-01-05');
@@ -35,4 +35,9 @@ test('days and weekdays are written in Turkish', () => {
   assert.equal(dayLabel('2026-12-31'), '31 Aralık');
   assert.equal(weekdayLabel('2027-01-10'), 'Pazar');
   assert.equal(weekdayLabel('2027-01-06'), 'Çarşamba');
+});
+
+test('a moment is written with its day, today by name', () => {
+  assert.equal(timeLabel(T('2027-01-05', '09:07'), T('2027-01-05', '21:00')), 'bugün 09.07');
+  assert.equal(timeLabel(T('2027-01-04', '23:59'), T('2027-01-05', '00:01')), '4 Ocak 23.59');
 });

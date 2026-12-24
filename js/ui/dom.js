@@ -18,6 +18,9 @@ export function h(tag, props, ...children) {
   return el;
 }
 
+/** Başlığı ve içeriği olan bölüm; bilgisayarda başlık solda durur. @param {string|HTMLElement} title @param {...any} body */
+export const section = (title, ...body) => h('section', null, typeof title === 'string' ? h('h2', null, title) : title, h('div', { class: 'body' }, ...body));
+
 /** Kayıt sürerken ekran yeni dokunuş almaz; çift dokunuş iki cevap sayılmaz. @param {HTMLElement} el @param {() => Promise<void>} work */
 export async function whileBusy(el, work) {
   if (el.hasAttribute('aria-busy')) return;
@@ -27,6 +30,23 @@ export async function whileBusy(el, work) {
   } finally {
     el.removeAttribute('aria-busy');
   }
+}
+
+/** Metni panoya alan düğme. Pano kapalıysa metin elle kopyalansın diye seçili açılır. @param {string} label @param {string} text */
+export function copyButton(label, text) {
+  const button = h('button', { type: 'button', class: 'solid', onclick: async () => {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const box = h('textarea', { readonly: true, rows: 6, 'aria-label': 'Elle kopyalayın' }, text);
+      button.replaceWith(box);
+      box.select();
+      return;
+    }
+    button.textContent = 'Kopyalandı';
+    setTimeout(() => { button.textContent = label; }, 3000);
+  } }, label);
+  return button;
 }
 
 /** Klavye kısayolları. Yazı kutusunda ve açık pencerede devre dışıdır; düğmedeki boşluk tuşu tarayıcıya kalır. @param {AbortSignal} signal @param {(key: string) => (() => void)|undefined} find */
