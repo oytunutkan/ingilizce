@@ -2,7 +2,7 @@ import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { T, ev } from './_helpers.mjs';
-import { TASKS, logFrom, occurrences, occAt, todayView, pauseError, countSentences, mailPlan } from '../js/core/schedule.js';
+import { TASKS, logFrom, openApplications, occurrences, occAt, aimOf, shortOpen, todayView, pauseError, countSentences, mailPlan } from '../js/core/schedule.js';
 
 const exams = JSON.parse(await readFile(new URL('../content/exams.json', import.meta.url), 'utf8'));
 const OPEN = TASKS.map((t) => (t.weekly ? { ...t, first: '2027-01-01' } : t));
@@ -23,6 +23,50 @@ test('short versions appear at 20:00, for weekly tasks on Sunday', () => {
   assert.equal(row(V('2027-01-05', '20:00').today, 'cards').short, true);
   assert.equal(row(V('2027-01-09', '12:00').week, 'iys').short, false);
   assert.equal(row(V('2027-01-10', '00:01').week, 'iys').short, true);
+});
+
+test('an application is shown while it is open, then until its late date', () => {
+  const shown = (day) => openApplications(exams, log, day).map((x) => [x.id, x.until, x.late]);
+  assert.deepEqual(shown('2027-01-11'), []);
+  assert.deepEqual(shown('2027-01-12'), [['yokdil-2027-1', '2027-01-20', false]]);
+  assert.deepEqual(shown('2027-01-20'), [['yokdil-2027-1', '2027-01-20', false]]);
+  assert.deepEqual(shown('2027-01-21'), [['yokdil-2027-1', '2027-01-28', true]]);
+  assert.deepEqual(shown('2027-01-28'), [['yokdil-2027-1', '2027-01-28', true]]);
+  assert.deepEqual(shown('2027-01-29'), []);
+  assert.deepEqual(shown('2027-02-20'), [], 'geç başvurusu olmayan sınav kapanınca gider');
+  add('applied', { exam: 'yokdil-2027-1' }, '2027-01-12');
+  assert.deepEqual(shown('2027-01-13'), []);
+});
+
+test('a finished task remembers how it was done', () => {
+  add('task', { task: 'cards', occ: 'cards@2027-01-05', kind: 'full', minutes: 9.4, voice: 0 }, '2027-01-05');
+  add('task', { task: 'cards', occ: null, kind: 'extra', minutes: 5, voice: 0 }, '2027-01-05');
+  assert.equal(row(V('2027-01-05', '13:00').today, 'cards').minutes, 9.4);
+  assert.equal(row(V('2027-01-05', '13:00').today, 'say').minutes, 0);
+  add('task', { task: 'say', occ: 'say@2027-01-05', kind: 'short', minutes: 2, voice: 1 }, '2027-01-05');
+  add('task', { task: 'say', occ: 'say@2027-01-05', kind: 'full', minutes: 4, voice: 2 }, '2027-01-05');
+  assert.equal(row(V('2027-01-05', '13:00').today, 'say').minutes, 6, 'kısa sürümden sonra tamamlanınca süreler toplanır');
+});
+
+test('a session that began before 20:00 can still end as a short one', () => {
+  assert.equal(shortOpen('cards@2027-01-05', T('2027-01-05', '19:59')), false);
+  assert.equal(shortOpen('cards@2027-01-05', T('2027-01-06', '00:10')), true);
+  assert.equal(shortOpen('iys@2027-01-10', T('2027-01-09', '23:59')), false);
+  assert.equal(shortOpen('iys@2027-01-10', T('2027-01-12', '09:00')), true);
+});
+
+test('work chosen freely counts for the open task, otherwise it is extra', () => {
+  const aim = (task, day, time) => aimOf({ ts: T(day, time), log, task });
+  assert.equal(aim('cards', '2027-01-05'), 'cards@2027-01-05');
+  assert.equal(aim('yokdil', '2027-01-05'), 'yokdil@2027-01-10');
+  assert.equal(aim('say', '2027-01-10'), null, 'Pazar günü cümle görevi yok');
+  assert.equal(aim('iys', '2027-01-11'), 'iys@2027-01-10', 'önce kaçan');
+  assert.equal(aim('yokdil', '2027-01-11'), 'yokdil@2027-01-17', 'sırası gelmeyen kaçan ayrıca istenmez');
+  done('cards@2027-01-05', 'short', '2027-01-05', '20:10');
+  assert.equal(aim('cards', '2027-01-05', '21:00'), 'cards@2027-01-05', 'kısa sürüm tamamlanabilir');
+  done('cards@2027-01-05', 'full', '2027-01-05', '21:30');
+  assert.equal(aim('cards', '2027-01-05', '22:00'), null);
+  assert.equal(aimOf({ ts: T('2026-12-31'), log: logFrom([]), task: 'cards' }), null, 'plan başlamadan');
 });
 
 test('a missed weekly task comes first, only the computer is locked', () => {

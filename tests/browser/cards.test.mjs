@@ -1,0 +1,161 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { openApp, button, link, expectText, expectNoText, eventsOf, answerAll, settled, STARTED, DUE } from './_app.mjs';
+
+const phone = (more = {}) => openApp({ device: 'phone', at: '2027-01-05T10:00', events: STARTED, ...more });
+const tasks = async (p) => (await eventsOf(p, 'task')).map((e) => e.data);
+
+test('a new word is introduced, asked again, and Kartlar is marked done', async () => {
+  const p = await phone();
+  await button(p, 'Kartlar').click();
+  await expectText(p, 'terk etmek');
+  await button(p, 'Zaten biliyorum').waitFor();
+  await answerAll(p);
+  const [t] = await tasks(p);
+  assert.deepEqual([t.occ, t.kind], ['cards@2027-01-05', 'full']);
+  assert.equal((await eventsOf(p, 'card')).length, 10, 'ikinci sorular kaydedilmez');
+  await button(p, 'Bugün').click();
+  const done = p.locator('[data-task=cards][lang=en]');
+  await done.getByText('Done').waitFor();
+  assert.match(await done.getAttribute('class'), /turn/, 'yeni biten iş dönerek gelir');
+  await link(p, 'Çalış').click();
+  await link(p, 'Bugün').click();
+  await done.waitFor();
+  assert.doesNotMatch(await done.getAttribute('class'), /turn/, 'yalnızca bir kez');
+  assert.deepEqual(p.errors, []);
+});
+
+test('the answer stays hidden until it is asked for, then the word is read aloud', async () => {
+  const p = await phone({ events: [...STARTED, ...DUE('abandon')] });
+  await button(p, 'Kartlar').click();
+  await p.getByRole('heading', { name: 'abandon' }).waitFor();
+  assert.equal(await p.getByText('terk etmek').count(), 0);
+  await button(p, 'Göster').click();
+  await expectText(p, 'terk etmek');
+  await expectText(p, 'They had to abandon the plan.');
+  assert.deepEqual(await p.evaluate(() => window.spoken), ['abandon']);
+  await button(p, 'Bilemedim').click();
+  await settled(p);
+  assert.deepEqual((await eventsOf(p, 'card')).at(-1).data, { w: 'abandon', ok: false });
+});
+
+test('from Turkish to English the example keeps a gap for the word', async () => {
+  const known = ['2027-01-05', '2027-01-08'].map((day) => ({ ...DUE('abandon', '2027-01-06')[0], id: `x-${day}`, ts: Date.parse(`${day}T09:00Z`), data: { w: 'abandon', ok: true } }));
+  const p = await phone({ at: '2027-01-15T10:00', events: [...STARTED, ...DUE('abandon', '2027-01-05'), ...known] });
+  await button(p, 'Kartlar').click();
+  await p.getByRole('heading', { name: 'terk etmek' }).waitFor();
+  await expectText(p, /They had to a…+ the plan\./);
+  assert.equal(await p.getByText('abandon').count(), 0);
+  await button(p, 'Göster').click();
+  await p.getByRole('heading', { name: 'abandon' }).waitFor();
+});
+
+test('"Bu kart yanlış" saves a correction or hides the card', async () => {
+  const p = await phone({ events: [...STARTED, ...DUE('abandon')] });
+  await button(p, 'Kartlar').click();
+  await button(p, 'Göster').click();
+  await button(p, 'Bu kart yanlış').click();
+  await p.getByLabel('Türkçesi').fill('vazgeçmek');
+  await button(p, 'Düzelt').click();
+  await expectText(p, 'vazgeçmek');
+  assert.deepEqual((await eventsOf(p, 'card_fix'))[0].data, { w: 'abandon', tr: 'vazgeçmek' }, 'yalnızca değişen yazılır');
+  await button(p, 'Bu kart yanlış').click();
+  await button(p, 'Kartı gizle').click();
+  await p.getByRole('heading', { name: 'blame' }).waitFor();
+  assert.deepEqual((await eventsOf(p, 'card_fix')).at(-1).data, { w: 'abandon', hide: true });
+});
+
+test('a card whose word has left the lists does not stop the session', async () => {
+  const p = await phone({ events: [...STARTED, ...DUE('eskikelime'), ...DUE('abandon')] });
+  await expectText(p, '1 tekrar, 10 yeni kelime, 10 dakika');
+  await button(p, 'Kartlar').click();
+  await expectText(p, '11 kart kaldı');
+  await p.getByRole('heading', { name: 'abandon' }).waitFor();
+});
+
+test('a word that is already known is replaced by the next one', async () => {
+  const p = await phone();
+  await button(p, 'Kartlar').click();
+  await button(p, 'Zaten biliyorum').click();
+  await p.getByRole('heading', { name: 'blame' }).waitFor();
+  await answerAll(p);
+  assert.deepEqual((await eventsOf(p, 'card')).map((e) => e.data.w).slice(-1), ['keen']);
+  assert.equal((await eventsOf(p, 'card')).length, 10);
+});
+
+test('after 20:00 five cards are enough', async () => {
+  const p = await phone({ at: '2027-01-05T20:05' });
+  await expectText(p, 'Kısa sürüm yeter: 5 kart');
+  await button(p, 'Kartlar').click();
+  await answerAll(p, { most: 12 }); // dört yeni kelime ve onların soruları
+  await settled(p);
+  assert.equal(await button(p, 'Kısa sürümü bitir').count(), 0);
+  await answerAll(p, { most: 1 });
+  await button(p, 'Kısa sürümü bitir').click();
+  await p.locator('[data-task=cards][lang=en]').getByText('Done, short version.').waitFor();
+  const [t] = await tasks(p);
+  assert.deepEqual([t.occ, t.kind], ['cards@2027-01-05', 'short']);
+});
+
+test('ten active minutes complete the task, the rest is extra', async () => {
+  const p = await phone();
+  await button(p, 'Kartlar').click();
+  await answerAll(p, { most: 21, wait: 30_000 });
+  const [t] = await tasks(p);
+  assert.deepEqual([t.kind, Math.floor(t.minutes)], ['full', 10]);
+  await button(p, 'Kapat').click();
+  await p.locator('[data-task=cards][lang=en]').waitFor();
+  const extra = (await tasks(p))[1];
+  assert.deepEqual([extra.occ, extra.kind], [null, 'extra']);
+});
+
+test('minutes of an unfinished session are kept', async () => {
+  const p = await phone();
+  await button(p, 'Kartlar').click();
+  await answerAll(p, { most: 4, wait: 30_000 });
+  await button(p, 'Kapat').click();
+  await expectText(p, 'Kartlar');
+  assert.deepEqual(await tasks(p), []);
+  await p.reload();
+  await button(p, 'Kartlar').click();
+  await answerAll(p);
+  assert.equal(Math.floor((await tasks(p))[0].minutes), 2);
+});
+
+test('a session that passes midnight counts for the day it began', async () => {
+  const p = await phone({ at: '2027-01-05T23:55' });
+  await button(p, 'Kartlar').click();
+  await p.clock.fastForward('10:00');
+  await answerAll(p);
+  assert.equal((await tasks(p))[0].occ, 'cards@2027-01-05');
+});
+
+test('more words can be asked for once the day is done', async () => {
+  const p = await phone();
+  await button(p, 'Kartlar').click();
+  await answerAll(p);
+  await button(p, 'Biraz daha (10 kelime)').click();
+  await p.getByRole('heading', { name: 'keen' }).waitFor();
+  await answerAll(p);
+  assert.deepEqual((await tasks(p)).map((t) => t.kind), ['full', 'extra']);
+});
+
+test('the keyboard is enough on the computer', async () => {
+  const p = await openApp({ device: 'pc', at: '2027-01-05T10:00', events: [...STARTED, ...DUE('abandon'), ...DUE('blame')] });
+  await button(p, 'Kartlar').click();
+  await p.getByRole('heading', { name: 'abandon' }).waitFor();
+  await p.keyboard.press('Space');
+  await expectText(p, 'terk etmek');
+  await p.keyboard.press('2');
+  await p.getByRole('heading', { name: 'blame' }).waitFor();
+  assert.deepEqual((await eventsOf(p, 'card')).at(-1).data, { w: 'abandon', ok: true });
+});
+
+test('leaving goes back to where the session was opened', async () => {
+  const p = await phone();
+  await link(p, 'Çalış').click();
+  await button(p, 'Kartlar').click();
+  await button(p, 'Kapat').click();
+  await p.getByRole('heading', { name: 'Çalış', level: 1 }).waitFor();
+  await expectNoText(p, 'terk etmek');
+});

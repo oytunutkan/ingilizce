@@ -6,7 +6,7 @@ import { readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const PUBLISHED = ['index.html', 'manifest.webmanifest', 'css', 'icons', 'js', 'content', 'server/Code.gs'];
+const PUBLISHED = ['index.html', 'manifest.webmanifest', 'css', 'fonts', 'icons', 'js', 'content', 'server/Code.gs'];
 const AUDIO_DIR = 'content/audio/';
 const BINARIES = ['png', 'mp3', 'wav', 'woff2'];
 const BINARY = new RegExp(`\\.(${BINARIES.join('|')})$`);

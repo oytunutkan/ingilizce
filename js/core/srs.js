@@ -42,6 +42,9 @@ function answer(c, day, { intro, ok }) {
   c.due = addDays(day, intervalOf(c));
 }
 
+/** Kullanıcının eklediği kelimeler, kelime dosyasının biçiminde. @param {import('./events.js').Ev[]} events sıralı olaylar @returns {Map<string, import('../io/content.js').Word>} */
+export const userWordsFrom = (events) => new Map(events.filter((e) => e.type === 'word_add').map(({ data: { w, tr, ex } }) => [w, { w, pos: '', tr, ex, col: null }]));
+
 const intervalOf = (card) => INTERVALS[Math.min(card.hits, INTERVALS.length - 1)];
 
 /** Üç hafta ve daha uzun aralığa ulaşan kelime yerleşmiş sayılır. @param {Card} card */

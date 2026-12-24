@@ -1,19 +1,24 @@
 // Açılış, sekmeler ve bütün ekranların paylaştığı `ctx`.
+import { openContent } from './io/content.js';
+import { speak } from './io/speech.js';
 import { openStore } from './io/store.js';
-import { settingsFrom } from './core/events.js';
-import { logFrom, TASKS } from './core/schedule.js';
+import { mergeEvents, settingsFrom } from './core/events.js';
+import { logFrom, TASKS, todayView } from './core/schedule.js';
 import { h } from './ui/dom.js';
+import * as lock from './ui/lock.js';
+import * as study from './ui/study.js';
+import * as today from './ui/today.js';
 
 const local = location.hostname === 'localhost';
 const params = new URLSearchParams(location.search);
 const $ = (id) => document.getElementById(id);
 
-const empty = (title) => ({ title, render: (el) => { el.append(h('h1', null, title)); } });
+const empty = (title) => ({ title, render: (el) => { el.append(h('div', { class: 'page' }, h('h1', null, title))); } });
 
-/** Adresteki ad → ekran. `render(el, ctx, {arg, signal})`; ekrandan çıkılınca `signal` kapanır. */
+/** Adresteki ad → ekran. `render(el, ctx, {args, signal})`; ekrandan çıkılınca `signal` kapanır. */
 const SCREENS = {
-  bugun: empty('Bugün'),
-  calis: empty('Çalış'),
+  bugun: { title: 'Bugün', render: today.render },
+  calis: { title: 'Çalış', render: study.render },
   yakala: empty('Yakala'),
   gelisim: empty('Gelişim'),
   ayarlar: empty('Ayarlar'),
@@ -26,32 +31,47 @@ const tasks = first ? TASKS.map((t) => (t.weekly ? { ...t, first } : t)) : TASKS
 const store = await openStore();
 const ctx = {
   store,
+  content: openContent(),
   device: await store.meta('device'),
   events: [],
   log: null,
   settings: null,
   now: () => Date.now(),
+  speak: (text) => speak(text, ctx.settings),
+  /** Oturumdan çıkılınca geçmişte oturum kalmaz; geri hareketi bitmiş işi yeniden açmaz. */
   go(route) {
-    if (location.hash === `#/${route}`) show();
-    else location.hash = `#/${route}`;
+    const hash = `#/${route}`;
+    if (location.hash === hash) show();
+    else if (inSession) location.replace(hash);
+    else location.hash = hash;
   },
-  async done() { await reload(); },
+  /** Oturumu, açıldığı ekrana dönerek kapatır. */
+  leave: () => ctx.go(from),
+  async record(type, data) {
+    derive(mergeEvents(ctx.events, [await store.append(type, data, ctx.now())]));
+  },
+  async done() { derive(await store.all()); },
 };
 
-async function reload() {
-  ctx.events = await store.all();
-  ctx.log = logFrom(ctx.events, tasks);
-  ctx.settings = settingsFrom(ctx.events);
+function derive(events) {
+  ctx.events = events;
+  ctx.log = logFrom(events, tasks);
+  ctx.settings = settingsFrom(events);
 }
+
+let inSession = false;
+let from = 'bugun';
 
 let leaving = new AbortController();
 function show() {
   leaving.abort();
   leaving = new AbortController();
   if (!ctx.device) return askDevice();
-  const [name, arg] = location.hash.replace(/^#\/?/, '').split('/');
+  const [name, ...args] = location.hash.replace(/^#\/?/, '').split('/');
   const route = Object.hasOwn(SCREENS, name) ? name : 'bugun';
   const screen = SCREENS[route];
+  inSession = args.length > 0;
+  if (!inSession) from = route;
   for (const a of $('sekmeler').querySelectorAll('a')) {
     if (a.hash === `#/${route}`) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
@@ -62,7 +82,21 @@ function show() {
   const el = h('div');
   $('ekran').replaceChildren(el);
   scrollTo(0, 0);
-  screen.render(el, ctx, { arg, signal: leaving.signal });
+  const { locked, missed } = todayView({ ts: ctx.now(), device: ctx.device, log: ctx.log });
+  if (locked && route !== 'ayarlar' && args[0] !== missed.id) return lock.render(el, ctx, { missed });
+  open(screen, el, { args, signal: leaving.signal });
+}
+
+async function open(screen, el, options) {
+  try {
+    await screen.render(el, ctx, options);
+  } catch (error) {
+    if (options.signal.aborted) return;
+    console.error(error);
+    el.replaceChildren(h('div', { class: 'page' }, h('h1', null, 'Bu ekran açılamadı'),
+      h('p', null, 'İçerik okunamadı. İnternete bağlıyken yeniden deneyin.'),
+      h('button', { class: 'solid', onclick: show }, 'Yeniden dene')));
+  }
 }
 
 function askDevice() {
@@ -73,12 +107,13 @@ function askDevice() {
     show();
   };
   $('sekmeler').hidden = true;
-  $('ekran').replaceChildren(
-    h('h1', null, 'Bu cihaz hangisi?'),
-    h('p', null, 'Konuşma ve yazma bilgisayarda, kelime ve dinleme en çok telefonda çalışılır. Ayarlar\'dan değiştirebilirsiniz.'),
-    h('button', { onclick: choose('phone') }, 'Telefon'),
-    h('button', { onclick: choose('pc') }, 'Bilgisayar'),
-  );
+  $('ekran').replaceChildren(h('div', null, h('div', { class: 'lock' },
+    h('div', null,
+      h('h1', { class: 'huge' }, 'Bu cihaz hangisi?'),
+      h('p', { class: 'lead' }, 'Konuşma ve yazma bilgisayarda, kelime ve dinleme en çok telefonda çalışılır. Ayarlar\'dan değiştirebilirsiniz.')),
+    h('div', { class: 'choices' },
+      h('button', { class: 'solid', onclick: choose('phone') }, 'Telefon'),
+      h('button', { class: 'solid', onclick: choose('pc') }, 'Bilgisayar')))));
 }
 
 // --- İnternetsiz açılış ve yeni sürüm
@@ -108,7 +143,7 @@ async function startWorker() {
 }
 
 addEventListener('hashchange', show);
-await reload();
+await ctx.done();
 show();
 if (local) window.app = Object.assign(ctx, { ready: true });
 await startWorker();

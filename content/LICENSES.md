@@ -19,6 +19,11 @@ ya da onaylamadı.
 
 **`content/words/` klasörü aynı lisansla (CC BY-SA 4.0) paylaşılır.**
 
+## Yazı tipi
+
+Familjen Grotesk, © 2021 The Familjen Grotesk Project Authors. Lisans: SIL Open Font License 1.1
+(`fonts/OFL.txt`). Dosyalar Google Fonts'un değiştirilmemiş woff2 dosyalarıdır.
+
 ## Öbür içerik
 
 Çeviri cümleleri (`content/say.json`), seviye sınavı (`content/level/`) ve YÖKDİL biçimindeki sorular

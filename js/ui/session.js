@@ -1,0 +1,64 @@
+// Bir çalışma oturumunun ortak yanları: etkin süre, görevin bitmesi, yarım kalan dakikalar, başlık ve bitiş ekranı.
+import { startEffort, addEffort, minutesOf } from '../core/effort.js';
+import { shortOpen } from '../core/schedule.js';
+import { h } from './dom.js';
+
+const UNFINISHED = 'unfinished'; // cihazda duran {[görev]: {ms, voiceMs}}
+
+/**
+ * @typedef {Awaited<ReturnType<typeof openSession>>} Session
+ * @param {any} ctx @param {{task: string, occ: string|null, signal: AbortSignal}} options `occ` null ise fazladan çalışma
+ */
+export async function openSession(ctx, { task, occ, signal }) {
+  const waiting = (await ctx.store.meta(UNFINISHED)) ?? {};
+  let effort = startEffort(ctx.now(), waiting[task]);
+  let goal = occ;
+  let written = 0; // bu oturumda yazılmış süre
+  const keep = () => ctx.store.setMeta(UNFINISHED, { ...waiting, [task]: { ms: effort.ms, voiceMs: effort.voiceMs } });
+
+  const session = {
+    /** Oturumun sayılacağı görev; bittikten sonra ve fazladan çalışmada null. */
+    get goal() { return goal; },
+    get ms() { return effort.ms; },
+    /** Bu oturumun bütün süresi. */
+    get minutes() { return minutesOf(written + effort.ms); },
+    canEndShort: () => goal !== null && shortOpen(goal, ctx.now()),
+    /** @param {{spoken?: number, max?: number}} [options] */
+    tap(options) {
+      effort = addEffort(effort, ctx.now(), options);
+      keep();
+    },
+    /** Görevi yazar; oturum sürerse kalanı fazladan sayılır. @param {'full'|'short'} [kind] */
+    async finish(kind = 'full') {
+      if (goal === null && !effort.ms) return;
+      const data = { task, occ: goal, kind: goal ? kind : 'extra', minutes: Math.max(0.1, minutesOf(effort.ms)), voice: minutesOf(effort.voiceMs) };
+      ctx.finished = goal ?? ctx.finished;
+      goal = null;
+      written += effort.ms;
+      effort = startEffort(ctx.now());
+      keep();
+      await ctx.record('task', data);
+    },
+  };
+  signal.addEventListener('abort', () => { if (goal === null) session.finish(); });
+  return session;
+}
+
+/** @param {any} ctx @param {string} left kalan iş */
+export const sessionHead = (ctx, left) => h('header', { class: 'bar' },
+  h('button', { class: 'plain', onclick: ctx.leave }, 'Kapat'), h('p', { role: 'status' }, left));
+
+/** İngilizce ve Türkçe birimler. */
+export const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+export const minuteText = (minutes) => plural(Math.max(1, Math.round(minutes)), 'minute');
+
+/** Biten iş İngilizce söylenir. @param {any} ctx @param {{text: string, actions?: HTMLElement[]}} options */
+export const finishView = (ctx, { text, actions = [] }) => h('div', { class: 'study over' },
+  h('section', { class: 'half en', lang: 'en' }, h('h1', { class: 'huge' }, 'Done.'), h('p', { class: 'lead' }, text)),
+  h('section', { class: 'half tr' }, ...actions, h('button', { class: 'solid', onclick: () => ctx.go('bugun') }, 'Bugün')));
+
+/** Bir dilin alanı: Türkçe turkuaz, İngilizce lacivert. @param {'tr'|'en'} lang */
+export const half = (lang, ...children) => h('section', { class: `half ${lang}`, lang }, ...children);
+
+/** @param {any} ctx @param {string} text */
+export const listenButton = (ctx, text) => h('button', { class: 'sound', 'aria-label': 'Dinle', onclick: () => ctx.speak(text) });

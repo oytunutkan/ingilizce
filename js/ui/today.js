@@ -1,0 +1,101 @@
+// Bugün: kaçan görev, bugünün görevleri, bu hafta ve sınav başvuruları. Biten görev İngilizceye döner.
+import { addDays, at, dayLabel, dayOf, weekdayLabel } from '../core/dates.js';
+import { openApplications, todayView } from '../core/schedule.js';
+import { h } from './dom.js';
+import { cardQueue } from './queue.js';
+import { saidOn } from './say.js';
+import { minuteText } from './session.js';
+
+const TURNS = ['20:00', '21:00']; // kısa sürümün açıldığı ve son tarihin geçtiği saatler
+
+/** @param {HTMLElement} el @param {any} ctx @param {{signal: AbortSignal}} options */
+export async function render(el, ctx, { signal }) {
+  let timer;
+  signal.addEventListener('abort', () => clearTimeout(timer));
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') draw(); }, { signal });
+
+  async function draw() {
+    const now = ctx.now();
+    const day = dayOf(now);
+    clearTimeout(timer);
+    timer = setTimeout(draw, [...TURNS.map((t) => at(day, t)), at(addDays(day, 1), '00:00')].find((t) => t > now) - now);
+
+    const view = await (ctx.log.start ? started(ctx, now) : beforeStart(ctx, day));
+    if (!signal.aborted) el.replaceChildren(view);
+  }
+  await draw();
+}
+
+const screen = (head, ...blocks) => h('div', { class: 'today' }, head, h('div', { class: 'blocks' }, ...blocks));
+
+const beforeStart = (ctx, day) => screen(dayHead(day),
+  block({ kind: 'next', title: 'Önce kelime sınavı', text: 'Kartların nereden başlayacağını belirler. 48 soru, 8 dakika.', open: () => ctx.go('sinav/kelime') }));
+
+async function started(ctx, now) {
+  const day = dayOf(now);
+  const [queue, exams] = await Promise.all([cardQueue(ctx, { day }), ctx.content.loadJson('exams.json')]);
+  const view = () => todayView({ ts: now, device: ctx.device, log: ctx.log });
+
+  const cards = view().today.find((row) => row.occ.task === 'cards');
+  if (cards && !cards.done && !queue.due.length && !queue.fresh.length) {
+    await ctx.record('task', { task: 'cards', occ: cards.occ.id, kind: 'full', minutes: 0, voice: 0 });
+  }
+
+  const { finished } = ctx;
+  ctx.finished = null;
+  const { missed, today, week } = view();
+  const rows = [...today].sort((a, b) => Boolean(a.done) - Boolean(b.done)); // ilk sıradaki, yapılacak ilk iştir
+  const late = now >= at(day, '21:00');
+  const amount = {
+    cards: [queue.due.length && `${queue.due.length} tekrar`, queue.fresh.length && `${queue.fresh.length} yeni kelime`].filter(Boolean).join(', '),
+    say: `${Math.max(1, ctx.settings.sayPerDay - saidOn(ctx, day))} cümle`,
+  };
+  const waitingFor = (row) => [
+    row.nudge && `${row.nudge}.`,
+    row.occ.task === 'cards' && queue.paused && '40\'tan fazla tekrar bekliyor, bugün yeni kelime yok.',
+    late ? 'Gece yarısına kadar sayılır.' : null,
+    row.short && `Kısa sürüm yeter: ${taskOf(ctx, row.occ).short}`,
+  ].filter(Boolean).join(' ');
+
+  const doneBlock = ({ occ, done, minutes }) => h('section', { class: `block done${occ.id === finished ? ' turn' : ''}`, lang: 'en', 'data-task': occ.task },
+    h('h2', null, taskOf(ctx, occ).en),
+    h('p', null, minutes ? `${done === 'short' ? 'Done, short version.' : 'Done.'} ${minuteText(minutes)}.` : 'No cards today.'));
+
+  return screen(
+    dayHead(day, rows.every((r) => r.done) ? h('p', { lang: 'en' }, 'All done for today') : h('p', null, late ? 'Son tarih geçti' : '21.00\'e kadar')),
+    missed && taskBlock(ctx, missed, { kind: 'missed', text: 'Son tarihi geçti. Bitince kapanır, kısa sürüm de sayılır.' }),
+    rows.map((row, i) => (row.done ? doneBlock(row) : taskBlock(ctx, row.occ, {
+      kind: i ? 'then' : 'next', text: `${amount[row.occ.task]}, ${taskOf(ctx, row.occ).minutes} dakika`, hint: waitingFor(row),
+    }))),
+    week.map((row) => (row.done ? doneBlock(row) : taskBlock(ctx, row.occ, {
+      kind: 'week', text: `Pazar 21.00'e kadar, ${taskOf(ctx, row.occ).minutes} dakika`, hint: row.short && `Kısa sürüm yeter: ${taskOf(ctx, row.occ).short}`,
+    }))),
+    openApplications(exams, ctx.log, day).map((exam) => application(ctx, exam)),
+    h('a', { class: 'catch', href: '#/yakala' }, 'Bunu İngilizce nasıl derim?'));
+}
+
+const dayHead = (day, right) => h('header', { class: 'day' }, h('h1', null, `${dayLabel(day)} ${weekdayLabel(day)}`), right);
+
+const taskOf = (ctx, occ) => ctx.log.tasks.find((t) => t.id === occ.task);
+
+/** Bütün alan düğmedir; adı görevin adıdır. */
+const block = ({ kind, title, text, hint, open, task }) => h('section', { class: `block ${kind}`, 'data-task': task },
+  h('h2', null, open ? h('button', { onclick: open }, title) : title),
+  h('p', null, text), hint && h('p', { class: 'hint' }, hint),
+  open && h('span', { class: 'go', 'aria-hidden': 'true' }, 'Başla'));
+
+function taskBlock(ctx, occ, options) {
+  const { label, pcOnly } = taskOf(ctx, occ);
+  const elsewhere = pcOnly && ctx.device === 'phone';
+  return block({
+    ...options, title: label, task: occ.task,
+    text: elsewhere ? `${options.text} Bilgisayarda yapılır.`.replace(/(\d+ dakika) /, '$1. ') : options.text,
+    open: elsewhere ? null : () => ctx.go(`calis/${occ.id}`),
+  });
+}
+
+const application = (ctx, { id, label, until, late, url }) => h('section', { class: 'block notice' },
+  h('h2', null, label), h('p', null, `${late ? 'Geç başvuru, son' : 'Son'} gün ${dayLabel(until)}`),
+  h('div', { class: 'choices' },
+    h('a', { class: 'plain', href: url, target: '_blank', rel: 'noopener' }, 'Resmî sayfa'),
+    h('button', { class: 'outline', onclick: async () => { await ctx.record('applied', { exam: id }); ctx.go('bugun'); } }, 'Başvurdum')));

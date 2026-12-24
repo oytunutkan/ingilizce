@@ -42,6 +42,12 @@ export const cardStart = (bands) => ({
   mixNawl: (bands.N1 + bands.N2) / 2 >= READY_FOR_ACADEMIC - ROUNDING,
 });
 
+/** Son tam kelime sınavının belirlediği başlangıç; sınav yapılmadıysa null. @param {import('./events.js').Ev[]} events sıralı olaylar @returns {ReturnType<typeof cardStart>|null} */
+export function startFrom(events) {
+  const test = events.findLast((e) => e.type === 'level' && e.data.part === 'vocab' && e.data.set === SETS[0]);
+  return test ? { start: test.data.detail.start, mixNawl: test.data.detail.mixNawl } : null;
+}
+
 const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
 
 /** Beş soruluk bir metinden sonraki metnin düzeyi. @param {string} level @param {number} right @returns {string} */

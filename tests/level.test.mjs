@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ev } from './_helpers.mjs';
-import { PARTS, scoreVocab, cardStart, nextStep, placeTestlets, mergeLevels, levelsFrom, weakest, retestDue, openTest } from '../js/core/level.js';
+import { PARTS, scoreVocab, cardStart, nextStep, placeTestlets, mergeLevels, levelsFrom, weakest, retestDue, openTest, startFrom } from '../js/core/level.js';
 
 const BANDS = ['N1', 'N2', 'N3', 'A'];
 const answers = (band, counts) => Object.entries(counts).flatMap(([result, n]) => Array(n).fill({ band, result }));
@@ -98,4 +98,12 @@ test('the open test lists its unfinished parts', () => {
   const short = PARTS.map((part) => scored(part, 'B2', '2027-03-07', 'short1'));
   assert.deepEqual(openTest([...FULL, ...short.slice(0, 4)], '2027-03-07'), { set: 'short1', left: ['speaking'] });
   assert.equal(openTest([...FULL, ...short], '2027-12-01'), null, 'hazır takım kalmadı');
+});
+
+test('cards begin where the last full vocabulary test put them', () => {
+  const vocab = (set, start, mixNawl, day) => ev('level', { set, part: 'vocab', level: 'B1', detail: { bands: {}, estimate: 2400, start, mixNawl } }, day);
+  assert.deepEqual(startFrom([vocab('full', 'N3', true, '2027-01-01'), vocab('short1', 'N2', false, '2027-03-01')]), { start: 'N3', mixNawl: true });
+  const reading = ev('level', { set: 'full', part: 'reading', level: 'B1', detail: {} }, '2027-03-02');
+  assert.deepEqual(startFrom([vocab('full', 'N3', true, '2027-01-01'), vocab('full', 'N2', false, '2027-03-01'), reading]), { start: 'N2', mixNawl: false }, 'sonuncusu geçerlidir');
+  assert.equal(startFrom([]), null);
 });

@@ -1,0 +1,101 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { ev } from '../_helpers.mjs';
+import { openApp, button, link, expectText, expectNoText, eventsOf, STARTED, DUE } from './_app.mjs';
+
+const FOUR = 'I was tired last night. I did not open the app. Today I will finish it. My plan is simple now.';
+const FIVE = `${FOUR} I start with ten minutes.`;
+const LATE = { at: '2027-01-11T09:00', events: STARTED, first: '2027-01-01' };
+
+test('today lists what is due, how long it takes and what the week brings', async () => {
+  const p = await openApp({ device: 'phone', at: '2027-01-05T10:00', events: [...STARTED, ...DUE('abandon')], first: '2027-01-01' });
+  await p.getByRole('heading', { name: '5 Ocak Salı', level: 1 }).waitFor();
+  await expectText(p, '1 tekrar, 10 yeni kelime, 10 dakika');
+  await expectText(p, '5 cümle, 5 dakika');
+  await p.locator('[data-task=iys]').getByText('Bilgisayarda').waitFor();
+  assert.equal(await button(p, 'İYS denemesi').count(), 0);
+  await button(p, 'YÖKDİL denemesi').waitFor();
+});
+
+test('the computer shows only the missed task, the phone shows everything', async () => {
+  const [pc, tel] = await Promise.all([openApp({ device: 'pc', ...LATE }), openApp({ device: 'phone', ...LATE })]);
+  await expectText(pc, 'Önce bu: İYS denemesi');
+  await expectNoText(pc, 'Bunu İngilizce söyle');
+  await expectText(tel, 'İYS denemesi');
+  await button(tel, 'Kartlar').waitFor();
+  await button(tel, 'Bunu İngilizce söyle').waitFor();
+});
+
+test('the first unfinished task stands out, the others follow', async () => {
+  const p = await openApp({ device: 'phone', at: '2027-01-05T10:00', events: STARTED });
+  assert.match(await p.locator('[data-task=cards]').getAttribute('class'), /next/);
+  assert.doesNotMatch(await p.locator('[data-task=say]').getAttribute('class'), /next/);
+});
+
+test('while locked, only the settings can be opened', async () => {
+  const p = await openApp({ device: 'pc', ...LATE });
+  await link(p, 'Çalış').click();
+  await expectText(p, 'Önce bu: İYS denemesi');
+  await link(p, 'Ayarlar').click();
+  await p.getByRole('heading', { name: 'Ayarlar', level: 1 }).waitFor();
+});
+
+test('five English sentences open the lock for today', async () => {
+  const p = await openApp({ device: 'pc', ...LATE });
+  await button(p, 'Bugün yapamam').click();
+  await p.getByRole('textbox').fill(FOUR);
+  assert.ok(await button(p, 'Kilidi aç').isDisabled());
+  await p.getByRole('textbox').fill(FIVE);
+  await button(p, 'Kilidi aç').click();
+  await button(p, 'Kartlar').waitFor();
+  assert.deepEqual((await eventsOf(p, 'unlock'))[0].data, { occ: 'iys@2027-01-10', text: FIVE });
+});
+
+test('a day without cards closes itself, so no mail is sent', async () => {
+  const p = await openApp({ device: 'phone', at: '2027-01-09T10:00', events: [...STARTED, ...DUE('abandon', '2027-01-08'), ev('card', { w: 'abandon', ok: true }, '2027-01-08')] });
+  await expectText(p, 'No cards today');
+  const [t] = (await eventsOf(p, 'task')).map((e) => e.data);
+  assert.deepEqual([t.occ, t.kind, t.minutes], ['cards@2027-01-09', 'full', 0]);
+});
+
+test('an application can be ticked off', async () => {
+  const p = await openApp({ device: 'phone', at: '2027-01-13T10:00', events: STARTED });
+  await expectText(p, 'YÖKDİL başvurusu');
+  await expectText(p, 'Son gün 20 Ocak');
+  await button(p, 'Başvurdum').click();
+  await p.getByText('YÖKDİL başvurusu').waitFor({ state: 'detached' });
+  assert.equal((await eventsOf(p, 'applied'))[0].data.exam, 'yokdil-2027-1');
+});
+
+test('a late application says so', async () => {
+  const p = await openApp({ device: 'phone', at: '2027-01-22T10:00', events: STARTED });
+  await expectText(p, 'Geç başvuru, son gün 28 Ocak');
+});
+
+test('after nine the day still counts until midnight', async () => {
+  const p = await openApp({ device: 'phone', at: '2027-01-05T21:10', events: STARTED });
+  await expectText(p, 'Gece yarısına kadar sayılır');
+});
+
+test('the screen follows the clock without a reload', async () => {
+  const p = await openApp({ device: 'phone', at: '2027-01-05T19:58', events: STARTED });
+  await expectText(p, '21.00\'e kadar');
+  await expectNoText(p, 'Kısa sürüm yeter: 5 kart');
+  await p.clock.fastForward('03:00');
+  await expectText(p, 'Kısa sürüm yeter: 5 kart');
+  await p.clock.fastForward('04:00:00');
+  await p.getByRole('heading', { name: '6 Ocak Çarşamba', level: 1 }).waitFor();
+});
+
+test('when everything is finished the day speaks English', async () => {
+  const done = (task) => ev('task', { task, occ: `${task}@2027-01-05`, kind: 'full', minutes: 9.4, voice: 0 }, '2027-01-05', '09:00');
+  const p = await openApp({ device: 'phone', at: '2027-01-05T10:00', events: [...STARTED, done('cards'), done('say')] });
+  await expectText(p, 'All done for today');
+  await p.locator('[data-task=cards][lang=en]').getByText('Done. 9 minutes.').waitFor();
+});
+
+test('nothing is asked before the first test', async () => {
+  const p = await openApp({ device: 'phone', events: [] });
+  await expectText(p, 'Önce kelime sınavı');
+  assert.equal(await button(p, 'Kartlar').count(), 0);
+});

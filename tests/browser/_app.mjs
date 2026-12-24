@@ -7,6 +7,8 @@ import path from 'node:path';
 import { chromium } from 'playwright-core';
 import { startServer } from '../../tools/serve.mjs';
 import { buildPrecache, stampWorker } from '../../tools/release.mjs';
+import { ev } from '../_helpers.mjs';
+import { FIXTURES } from '../fixtures/content.mjs';
 
 const closers = [];
 after(async () => { for (const close of closers.reverse()) await close(); });
@@ -18,7 +20,7 @@ const browser = once(async () => {
   return b;
 });
 const appServer = once(async () => {
-  const s = await startServer({ root: '.', virtual: { 'bos.html': '<!doctype html><title>boş</title>' } });
+  const s = await startServer({ root: '.', virtual: { ...FIXTURES, 'bos.html': '<!doctype html><title>boş</title>' } });
   closers.push(() => s.close());
   return s;
 });
@@ -49,6 +51,10 @@ export async function openApp({ device = 'pc', at = '2027-01-04T10:00', events =
   watchErrors(page);
   page.setDefaultTimeout(5000);
   await page.clock.install({ time: new Date(`${at}:00+03:00`) });
+  await page.addInitScript(() => { // cihazın sesi yerine söylenenler listelenir
+    window.spoken = [];
+    speechSynthesis.speak = (u) => { if (u.text) window.spoken.push(u.text); };
+  });
   await page.goto(`${url}/bos.html`);
   await page.evaluate(async ({ device, events }) => {
     const { openStore } = await import('/js/io/store.js');
@@ -64,7 +70,7 @@ export async function openApp({ device = 'pc', at = '2027-01-04T10:00', events =
 /** Yayımlanmış hâli: kendi klasöründe, dosya listesi üretilmiş, service worker açık. */
 export async function openShell() {
   const dir = await mkdtemp(path.join(tmpdir(), 'kabuk-'));
-  for (const name of ['index.html', 'manifest.webmanifest', 'sw.js', 'css', 'js', 'icons']) {
+  for (const name of ['index.html', 'manifest.webmanifest', 'sw.js', 'css', 'fonts', 'js', 'icons']) {
     if (existsSync(name)) await cp(name, path.join(dir, name), { recursive: true });
   }
   await mkdir(path.join(dir, 'content', 'audio'), { recursive: true });
@@ -94,3 +100,31 @@ export async function expectNoText(page, text) {
   if (await page.getByText(text).first().isVisible()) throw new Error(`Görünmemesi gerekiyordu: ${text}`);
 }
 export const eventsOf = (page, type) => page.evaluate(async (type) => (await window.app.store.all()).filter((e) => e.type === type), type);
+
+/** 1 Ocak 2027'de başlamış, kartları N3'ten gelen kullanıcı. */
+export const STARTED = [
+  ev('level', { set: 'full', part: 'vocab', level: 'B1', detail: { bands: { N1: 1, N2: 0.9, N3: 0.4, A: 0 }, estimate: 2224, start: 'N3', mixNawl: false } }, '2027-01-01'),
+  ev('start', { day: '2027-01-01' }, '2027-01-01'),
+];
+/** Tekrarı o gün gelen kart. */
+export const DUE = (w, day = '2027-01-05') => {
+  const before = new Date(`${day}T12:00:00Z`);
+  before.setUTCDate(before.getUTCDate() - 1);
+  return [ev('card', { w, intro: true }, before.toISOString().slice(0, 10))];
+};
+
+/** Son dokunuşun kaydı bitti mi? */
+export const settled = (page) => page.locator('[aria-busy=true]').waitFor({ state: 'detached' });
+
+/** Oturum bitene kadar her karta "Öğreneceğim", "Göster" ya da "Bildim" der. */
+export async function answerAll(page, { most = Infinity, wait = 0 } = {}) {
+  const next = page.getByRole('button', { name: /^(Öğreneceğim|Göster|Bildim)$/ });
+  const over = page.getByRole('button', { name: /^Biraz daha/ });
+  for (let i = 0; i < most; i++) {
+    await settled(page);
+    await next.or(over).first().waitFor();
+    if (await over.isVisible()) return;
+    if (wait) await page.clock.fastForward(wait);
+    await next.click();
+  }
+}

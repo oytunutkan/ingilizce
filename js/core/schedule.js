@@ -4,20 +4,22 @@ import { addDays, at, dayLabel, dayOf, weekday } from './dates.js';
 /**
  * Haftalık görevde `first` ilk, `last` son son tarihtir; `first` null ise görev hiç oluşmaz.
  * `exam` gününden sonra kaçan deneme artık istenmez.
- * @typedef {{id: string, label: string, minutes: number, short: string, days?: number[], weekly?: boolean,
+ * `en` biten görevin ekrandaki İngilizce adıdır.
+ * @typedef {{id: string, label: string, en: string, minutes: number, short: string, days?: number[], weekly?: boolean,
  *   first?: string|null, last?: string, exam?: string, pcOnly?: boolean}} Task
  * @typedef {{id: string, task: string, day: string}} Occ
- * @typedef {{occ: Occ, done: false|'full'|'short', short: boolean, nudge: string|null}} Row
- * @typedef {{tasks: Task[], start: string|null, done: Map<string, {kind: 'full'|'short', ts: number}[]>,
+ * @typedef {{occ: Occ, done: false|'full'|'short', minutes: number, short: boolean, nudge: string|null}} Row `minutes` göreve harcanan
+ * @typedef {{id: string, label: string, open: string, close: string, late?: string, exam?: string, url: string}} Exam
+ * @typedef {{tasks: Task[], start: string|null, done: Map<string, {kind: 'full'|'short', ts: number, minutes: number}[]>,
  *   unlocks: Set<string>, pauses: {from: string, to: string}[], applied: Set<string>}} Log
  */
 
 /** @type {Task[]} */
 export const TASKS = [
-  { id: 'cards', label: 'Kartlar', days: [0, 1, 2, 3, 4, 5, 6], minutes: 10, short: '5 kart' },
-  { id: 'say', label: 'Bunu İngilizce söyle', days: [1, 2, 3, 4, 5, 6], minutes: 5, short: '2 cümle' },
-  { id: 'iys', label: 'İYS denemesi', weekly: true, first: null, last: '2027-02-21', exam: '2027-02-25', minutes: 30, short: '10 dakika', pcOnly: true },
-  { id: 'yokdil', label: 'YÖKDİL denemesi', weekly: true, first: null, last: '2027-02-21', exam: '2027-02-28', minutes: 30, short: '5 soru' },
+  { id: 'cards', label: 'Kartlar', en: 'Cards', days: [0, 1, 2, 3, 4, 5, 6], minutes: 10, short: '5 kart' },
+  { id: 'say', label: 'Bunu İngilizce söyle', en: 'Say it in English', days: [1, 2, 3, 4, 5, 6], minutes: 5, short: '2 cümle' },
+  { id: 'iys', label: 'İYS denemesi', en: 'İYS practice', weekly: true, first: null, last: '2027-02-21', exam: '2027-02-25', minutes: 30, short: '10 dakika', pcOnly: true },
+  { id: 'yokdil', label: 'YÖKDİL denemesi', en: 'YÖKDİL practice', weekly: true, first: null, last: '2027-02-21', exam: '2027-02-28', minutes: 30, short: '5 soru' },
 ];
 
 const DAILY_SHORT_FROM = '20:00';
@@ -30,7 +32,7 @@ export function logFrom(events, tasks = TASKS) {
   const log = { tasks, start: null, done: new Map(), unlocks: new Set(), pauses: [], applied: new Set() };
   for (const { type, ts, data } of events) {
     if (type === 'start') log.start ??= data.day;
-    else if (type === 'task' && data.kind !== 'extra') log.done.set(data.occ, [...(log.done.get(data.occ) ?? []), { kind: data.kind, ts }]);
+    else if (type === 'task' && data.kind !== 'extra') log.done.set(data.occ, [...(log.done.get(data.occ) ?? []), { kind: data.kind, ts, minutes: data.minutes }]);
     else if (type === 'unlock') log.unlocks.add(`${data.occ}|${dayOf(ts)}`);
     else if (type === 'pause') log.pauses.push(data);
     else if (type === 'applied') log.applied.add(data.exam);
@@ -65,28 +67,44 @@ export function occAt(ts, task) {
   return `${task}@${TASKS.find((t) => t.id === task).weekly ? sundayOf(day) : day}`;
 }
 
+/** Çalış'tan başlayan oturumun sayılacağı görev: önce kaçan, sonra açık olan. null ise fazladan çalışmadır. @param {{ts: number, log: Log, task: string}} options @returns {string|null} */
+export function aimOf({ ts, log, task }) {
+  const missed = missedWeekly(log, dayOf(ts));
+  if (missed?.task === task) return missed.id;
+  const id = occAt(ts, task);
+  const [, day] = id.split('@');
+  return doneAs(log, id) !== 'full' && occurrences(log, day, day).some((o) => o.id === id) ? id : null;
+}
+
+/** Kısa sürüm günlük görevde 20.00'den, haftalıkta son günün başından sonra yeter. @param {string} id görevin kimliği @param {number} ts */
+export function shortOpen(id, ts) {
+  const [task, day] = id.split('@');
+  return ts >= at(day, TASKS.find((t) => t.id === task).weekly ? '00:00' : DAILY_SHORT_FROM);
+}
+
 /** @param {{ts: number, device: 'pc'|'phone', log: Log}} options @returns {{missed: Occ|null, locked: boolean, today: Row[], week: Row[]}} */
 export function todayView({ ts, device, log }) {
   const today = dayOf(ts);
-  const weekly = (occ) => log.tasks.find((t) => t.id === occ.task).weekly;
-  const missed = missedWeekly(log, today, weekly);
-
-  const evening = ts >= at(today, DAILY_SHORT_FROM);
+  const missed = missedWeekly(log, today);
+  const weekly = weeklyIn(log);
   const yesterday = new Set(occurrences(log, addDays(today, -1), addDays(today, -1)).map((o) => o.id));
-  const row = (occ, short) => {
+  const row = (occ) => {
     const done = doneAs(log, occ.id);
     const before = `${occ.task}@${addDays(today, -1)}`;
     const skipped = occ.task === 'cards' && !done && yesterday.has(before) && !log.done.has(before);
-    return { occ, done, short: !done && short, nudge: skipped ? 'Dün kaçtı: önce 5 kart' : null };
+    const minutes = (log.done.get(occ.id) ?? []).reduce((sum, d) => sum + d.minutes, 0);
+    return { occ, done, minutes, short: !done && shortOpen(occ.id, ts), nudge: skipped ? 'Dün kaçtı: önce 5 kart' : null };
   };
 
   return {
     missed,
     locked: device === 'pc' && missed !== null && !log.unlocks.has(`${missed.id}|${today}`),
-    today: occurrences(log, today, today).filter((o) => !weekly(o)).map((o) => row(o, evening)),
-    week: occurrences(log, today, sundayOf(today)).filter(weekly).map((o) => row(o, o.day === today)),
+    today: occurrences(log, today, today).filter((o) => !weekly(o)).map(row),
+    week: occurrences(log, today, sundayOf(today)).filter(weekly).map(row),
   };
 }
+
+const weeklyIn = (log) => (occ) => log.tasks.find((t) => t.id === occ.task).weekly;
 
 function doneAs(log, id) {
   const kinds = (log.done.get(id) ?? []).map((d) => d.kind);
@@ -94,14 +112,19 @@ function doneAs(log, id) {
 }
 
 /** En eski kaçan haftalık görev. Geç bitirilen bir görev, son tarihi o günden önce olan bütün kaçanları kapatır. */
-function missedWeekly(log, today, weekly) {
+function missedWeekly(log, today) {
   if (!log.start || paused(log, today)) return null;
-  const past = occurrences(log, log.start, addDays(today, -1)).filter(weekly);
+  const past = occurrences(log, log.start, addDays(today, -1)).filter(weeklyIn(log));
   const lateDays = past.flatMap((o) => (log.done.get(o.id) ?? []).map((d) => dayOf(d.ts)).filter((d) => d > o.day));
   const closedBefore = lateDays.sort().at(-1) ?? '';
   const exam = (o) => log.tasks.find((t) => t.id === o.task).exam;
   return past.find((o) => !log.done.has(o.id) && o.day >= closedBefore && !(exam(o) && today >= exam(o))) ?? null;
 }
+
+/** Süresi açık sınav başvuruları. @param {Exam[]} exams @param {Log} log @param {string} day @returns {(Exam & {until: string, late: boolean})[]} */
+export const openApplications = (exams, log, day) => exams
+  .filter((x) => !log.applied.has(x.id) && x.open <= day && day <= (x.late ?? x.close))
+  .map((x) => ({ ...x, until: day <= x.close ? x.close : x.late, late: day > x.close }));
 
 /** Mola kuralı: art arda 56 günün en çok 14'ü. @param {Log} log @returns {string|null} hata metni */
 export function pauseError(log, from, to) {
@@ -119,7 +142,7 @@ export const countSentences = (text) =>
 
 /**
  * Sunucunun 20.00'de bakacağı liste: önümüzdeki 14 günün bitmemiş görevleri ve yapılmamış başvurular.
- * @param {{ts: number, log: Log, exams: {id: string, label: string, open: string, close: string}[]}} options
+ * @param {{ts: number, log: Log, exams: Exam[]}} options
  * @returns {{id: string, label: string, short: string|null, mail: string[]}[]}
  */
 export function mailPlan({ ts, log, exams }) {

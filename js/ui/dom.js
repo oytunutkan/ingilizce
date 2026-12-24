@@ -17,3 +17,26 @@ export function h(tag, props, ...children) {
   el.append(...children.flat(Infinity).filter((c) => c !== null && c !== undefined && c !== false));
   return el;
 }
+
+/** Kayıt sürerken ekran yeni dokunuş almaz; çift dokunuş iki cevap sayılmaz. @param {HTMLElement} el @param {() => Promise<void>} work */
+export async function whileBusy(el, work) {
+  if (el.hasAttribute('aria-busy')) return;
+  el.setAttribute('aria-busy', 'true');
+  try {
+    await work();
+  } finally {
+    el.removeAttribute('aria-busy');
+  }
+}
+
+/** Klavye kısayolları. Yazı kutusunda ve açık pencerede devre dışıdır; düğmedeki boşluk tuşu tarayıcıya kalır. @param {AbortSignal} signal @param {(key: string) => (() => void)|undefined} find */
+export function onKeys(signal, find) {
+  document.addEventListener('keydown', (e) => {
+    if (e.repeat || e.ctrlKey || e.altKey || e.metaKey || e.target.closest('input, textarea, select, dialog')) return;
+    if (e.key === ' ' && e.target.closest('button, a')) return;
+    const action = find(e.key);
+    if (!action) return;
+    e.preventDefault();
+    action();
+  }, { signal });
+}

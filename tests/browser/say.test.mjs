@@ -1,0 +1,83 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { openApp, button, expectText, eventsOf, settled, STARTED } from './_app.mjs';
+
+const open = async (more = {}) => {
+  const p = await openApp({ device: 'pc', at: '2027-01-05T10:00', events: STARTED, ...more });
+  await button(p, 'Bunu İngilizce söyle').click();
+  return p;
+};
+const says = async (p) => (await eventsOf(p, 'say')).map((e) => e.data);
+
+test('the sentence answer opens after 20 seconds', async () => {
+  const p = await open();
+  await expectText(p, 'Onu çocukluğumdan beri tanıyorum.');
+  await p.clock.fastForward(19_000);
+  assert.equal(await p.getByText('I have known him since childhood.').count(), 0);
+  await p.clock.fastForward(1_000);
+  await expectText(p, 'I have known him since childhood.');
+  await expectText(p, 'I have known him since I was a child.');
+  await expectText(p, 'Süren durum: have known + since.');
+  await button(p, 'Yanlış').click();
+  await settled(p);
+  const [first] = await says(p);
+  assert.deepEqual([first.s, first.mark, first.sec], ['s1', 'wrong', 20]);
+});
+
+test('five sentences said aloud finish the task and count as speaking', async () => {
+  const p = await open();
+  for (let i = 0; i < 5; i++) {
+    await button(p, 'Sesli söyledim').waitFor();
+    await settled(p); // saat ancak yeni cümle ekrandayken ilerler
+    await p.clock.fastForward(12_000);
+    await button(p, 'Sesli söyledim').click();
+    await button(p, i === 1 ? 'Anlam aynı' : 'Aynı').click();
+  }
+  await expectText(p, 'Done.');
+  const [t] = (await eventsOf(p, 'task')).map((e) => e.data);
+  assert.deepEqual([t.occ, t.kind, t.voice], ['say@2027-01-05', 'full', 0.8], 'Türkçeye çevrilen cümle İngilizce konuşma sayılmaz');
+  assert.deepEqual((await says(p)).map((x) => x.mark), ['same', 'meaning', 'same', 'same', 'same']);
+  assert.deepEqual(p.errors, []);
+});
+
+test('an answer can be typed, the clock then stops', async () => {
+  const p = await open();
+  await p.getByRole('textbox').fill('I know him since my childhood');
+  await p.clock.fastForward(60_000);
+  assert.equal(await p.getByText('I have known him since childhood.').count(), 0);
+  await p.getByRole('textbox').press('Enter');
+  await expectText(p, 'I know him since my childhood');
+  await expectText(p, 'I have known him since childhood.');
+  await button(p, 'Yanlış').click();
+  await settled(p);
+  assert.equal((await says(p))[0].mode, 'text');
+});
+
+test('after 20:00 two sentences are enough, the rest waits', async () => {
+  const p = await open({ at: '2027-01-05T20:30' });
+  for (let i = 0; i < 2; i++) {
+    assert.equal(await button(p, 'Kısa sürümü bitir').count(), 0);
+    await button(p, 'Sesli söyledim').click();
+    await button(p, 'Aynı').click();
+  }
+  await button(p, 'Kısa sürümü bitir').click();
+  await expectText(p, 'Done, short version.');
+  assert.equal((await eventsOf(p, 'task'))[0].data.kind, 'short');
+});
+
+test('an interrupted day continues with the remaining sentences', async () => {
+  const p = await open();
+  for (let i = 0; i < 3; i++) {
+    await button(p, 'Sesli söyledim').click();
+    await button(p, 'Aynı').click();
+  }
+  await settled(p);
+  await p.reload();
+  for (let i = 0; i < 2; i++) {
+    await button(p, 'Sesli söyledim').click();
+    await button(p, 'Aynı').click();
+  }
+  await expectText(p, 'Done.');
+  assert.equal((await eventsOf(p, 'task')).length, 1);
+  assert.equal((await says(p)).length, 5);
+});

@@ -1,7 +1,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
+import { mkdtemp, mkdir, readFile, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -70,6 +70,17 @@ test('the list holds what the app needs, sound apart, nothing else', async () =>
   const { FILES, AUDIO } = await read();
   assert.deepEqual(Object.keys(FILES).sort(), ['content/say.json', 'css/app.css', 'index.html', 'js/core/dates.js', 'js/main.js', 'manifest.webmanifest', 'server/Code.gs']);
   assert.deepEqual(Object.keys(AUDIO), ['content/audio/l1.mp3']);
+});
+
+test('everything the first screen asks for opens without internet', async () => {
+  const [page, style, manifest, list] = await Promise.all([...['index.html', 'css/app.css', 'manifest.webmanifest'].map((n) => readFile(n, 'utf8')), buildPrecache('.')]);
+  const asked = [
+    ...[...page.matchAll(/(?:href|src)="([^"#]+)"/g)].map((m) => m[1]),
+    ...[...style.matchAll(/url\("?\.\.\/([^")]+)/g)].map((m) => m[1]),
+    ...JSON.parse(manifest).icons.map((icon) => icon.src),
+  ];
+  for (const kind of ['.js', '.css', '.woff2', '.png']) assert.ok(asked.some((n) => n.endsWith(kind)), kind);
+  assert.deepEqual(asked.filter((n) => !list.includes(`"${n}":`)), []);
 });
 
 test('the version follows the contents, only changed files get a new mark', async () => {
