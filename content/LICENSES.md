@@ -1,0 +1,29 @@
+# Kaynaklar ve lisanslar
+
+## Kelime listeleri
+
+Kelimelerin seçimi ve sırası şu iki listeden gelir:
+
+- Browne, C., Culligan, B. ve Phillips, J. *New General Service List* 1.2 (NGSL)
+- Browne, C., Culligan, B. ve Phillips, J. *New Academic Word List* 1.2 (NAWL)
+
+Kaynak: <https://www.newgeneralservicelist.com>
+Lisans: [Creative Commons Attribution-ShareAlike 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.tr) (CC BY-SA 4.0)
+
+Listelerin değiştirilmemiş hâli `tools/lists/` klasöründedir.
+
+Yapılan değişiklikler: kelimeler dört gruba bölündü (NGSL'nin ilk bini, ikinci bini, kalanı ve NAWL) ve her
+kelimeye Türkçe karşılık, örnek cümle ve sık eş eklendi. Karşılıklar, örnekler ve sık eşler bu uygulama için
+yapay zekâyla (Claude) yazıldı ve ikinci bir geçişte denetlendi. Listelerin yazarları bu çalışmayı incelemedi
+ya da onaylamadı.
+
+**`content/words/` klasörü aynı lisansla (CC BY-SA 4.0) paylaşılır.**
+
+## Öbür içerik
+
+Çeviri cümleleri (`content/say.json`), seviye sınavı (`content/level/`) ve YÖKDİL biçimindeki sorular
+(`content/practice/yokdil-*.json`) bu uygulama için yazıldı. İçlerinde başka bir sınavdan ya da kitaptan alınmış
+soru yoktur. Kelime sınavındaki kelimeler yukarıdaki listelerden seçildi.
+
+ODTÜ oturumları (`content/practice/iys.json`) yalnızca ne yapılacağını anlatır ve ODTÜ'nün kendi sayfalarındaki
+resmî örneklere bağlantı verir; o örneklerin soruları burada yoktur.
