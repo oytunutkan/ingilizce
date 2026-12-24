@@ -163,10 +163,10 @@ test('the result can be read on the phone, with criteria, advice and texts', asy
   const result = done('writing', 'B1', detail);
   Object.assign(result.data, { model: 'Claude Opus 5.6', rubric: 'r1' });
   const p = await openApp({ device: 'phone', at: '2027-01-10T10:00', events: [...STARTED, result], route: 'sinav/yazma' });
+  await expectText(p, 'Paragraf açın.');
   const cells = await p.getByRole('row').filter({ hasText: 'Doğruluk' }).getByRole('cell').allTextContents();
   assert.deepEqual(cells, ['A2+', 'B1']);
   assert.equal(await p.getByText('Zamanlara dikkat edin.').count(), 1, 'aynı öneri bir kez yazılır');
-  await expectText(p, 'Paragraf açın.');
   await expectText(p, 'Puanlayan: Claude Opus 5.6');
   await p.getByText('Write an email to your friend Emma.').click();
   await p.getByText('Hi Emma.').waitFor();

@@ -154,8 +154,8 @@ test('new translations are shown with their other forms and notes', async () => 
 
 test('a waiting sentence can be translated by hand or removed', async () => {
   const p = await open({ route: 'yakala', events: [BUS, FORGET] });
-  const rows = () => p.locator('.lists li').allInnerTexts();
-  assert.deepEqual(await rows(), ['Boş ver.', 'Otobüsü kaçırdım.'], 'en yeni üstte');
+  await expectText(p, 'Otobüsü kaçırdım.');
+  assert.deepEqual(await p.locator('.lists li').allInnerTexts(), ['Boş ver.', 'Otobüsü kaçırdım.'], 'en yeni üstte');
   await button(p, 'Otobüsü kaçırdım.').click();
   await dialog(p).getByLabel('İngilizcesi').fill('  ');
   await p.keyboard.press('Enter');
@@ -176,7 +176,8 @@ test('a waiting sentence can be translated by hand or removed', async () => {
 test('a translation can be read, corrected and removed', async () => {
   const sooner = ev('captured', { code: null, items: [{ id: 'tel-1', tr: 'Eyvallah.', en: 'Thanks, man.', alts: [], note: '' }] }, '2027-01-03');
   const p = await open({ route: 'yakala', events: [BUS, sooner, DONE] });
-  assert.deepEqual((await p.locator('.lists b').allInnerTexts()), ['I missed the bus.', 'Thanks, man.'], 'en yeni üstte');
+  await expectText(p, 'Thanks, man.');
+  assert.deepEqual(await p.locator('.lists b').allInnerTexts(), ['I missed the bus.', 'Thanks, man.'], 'en yeni üstte');
   const row = (en) => p.getByRole('button', { name: `Otobüsü kaçırdım. ${en}` });
   await row('I missed the bus.').click();
   await dialog(p).getByText('I missed my bus.').waitFor();
