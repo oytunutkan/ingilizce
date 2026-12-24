@@ -29,14 +29,15 @@ export function wordForm(ctx, { w = '', ex = '', onSave, onCancel }) {
   return form;
 }
 
-/** "Karta ekle" düğmesi ve eklenenler. @param {any} ctx @param {{w?: string, ex?: string}} [word] formda hazır gelenler */
+/** Formu pencerede açar. @param {HTMLElement} el pencerenin yeri @param {any} ctx @param {HTMLElement} status sonucun yazılacağı satır @param {{w?: string, ex?: string}} [word] formda hazır gelenler */
+export const addWord = (el, ctx, status, word) => popup(el, 'Kelime ekle', (close) => wordForm(ctx, { ...word, onCancel: close, onSave(w) {
+  close();
+  status.replaceChildren(h('b', { lang: 'en' }, w), ' kartlara eklendi.');
+} }));
+
+/** "Kelime ekle" düğmesi ve yanında eklenen kelime. @param {any} ctx @param {{w?: string, ex?: string}} [word] formda hazır gelenler */
 export function addWordButton(ctx, word) {
   const added = h('p', { role: 'status' });
-  const box = h('div', { class: 'add' },
-    h('button', { type: 'button', class: 'outline', onclick: () => popup(box, 'Karta ekle', (close) => wordForm(ctx, { ...word, onCancel: close, onSave(w) {
-      close();
-      added.replaceChildren(h('b', { lang: 'en' }, w), ' kartlara eklendi.');
-    } })) }, 'Karta ekle'),
-    added);
+  const box = h('div', { class: 'add' }, h('button', { type: 'button', class: 'outline', onclick: () => addWord(box, ctx, added, word) }, 'Kelime ekle'), added);
   return box;
 }

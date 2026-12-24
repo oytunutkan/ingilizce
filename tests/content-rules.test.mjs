@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { orderFrom, formsFrom } from '../tools/import-lists.mjs';
 import { packsOf } from '../js/core/packs.js';
-import { checkWord, checkPack, checkSay, checkChoices, checkVocab, checkQuestion, checkSession } from '../tools/check-content.mjs';
+import { checkWord, checkPack, checkSay, checkChoices, checkVocab, checkQuestion, checkSession, checkTips } from '../tools/check-content.mjs';
 
 test('word order follows frequency and spreadsheet damage is repaired', () => {
   const general = 'Lemma,SFI Rank,SFI,Freq\r\nI,2,86,2\r\nthe,1,87,60910\r\nTRUE,3,50,1\r\nborrow,4,50,1\r\nlend,5,49,1\r\n';
@@ -168,4 +168,13 @@ test('the right meaning does not stand out by listing two meanings', () => {
   assert.deepEqual(found(item('leave', 2, ['yaşamak', 'inanmak', 'ayrılmak, bırakmak', 'sevmek']), item('earn', 3, ['öğrenmek', 'uyarmak', 'dönmek', '(para) kazanmak'])),
     ['leave: cevap biçimiyle belli', 'earn: cevap biçimiyle belli']);
   assert.deepEqual(found(item('leave', 2, ['yaşamak', 'inanmak, sanmak', 'ayrılmak, bırakmak', 'sevmek']), item('earn', 3, ['öğrenmek', 'uyarmak', '(geri) dönmek', 'kazanmak'])), []);
+});
+
+test('there are thirty different short tips, each with an English start', () => {
+  const tips = Array.from({ length: 30 }, (_, i) => ({ tr: `Deneyin ${i}`, en: `Try number ${i}.` }));
+  assert.deepEqual(checkTips(tips), []);
+  assert.deepEqual(checkTips(tips.slice(1)), ['29 ipucu']);
+  const broken = [{ tr: 'a'.repeat(111), en: 'Yes.' }, { tr: 'Deneyin  şunu', en: 'b'.repeat(91) }, { tr: 'Deneyin 2', en: '' }, { tr: 'Deneyin 4', en: 'Try number 4.' }];
+  assert.deepEqual(checkTips([...broken, ...tips.slice(4)]), [
+    'ipucu 1: Türkçesi 111 karakter', 'ipucu 2: İngilizcesi 91 karakter', 'ipucu 2: fazla boşluk', 'ipucu 3: İngilizcesi boş', 'iki kez: Deneyin 4']);
 });

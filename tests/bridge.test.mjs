@@ -79,6 +79,11 @@ test('translated captures join the sentence exercise, a correction wins', () => 
   assert.deepEqual(capturedItems(events), [{ id: 'tel-4', dir: 'tr-en', q: 'Otobüsü kaçırdım.', a: 'I missed my bus.', alts: [], note: '', level: null, topic: 'general' }]);
 });
 
+test('a removed translation leaves the exercise', () => {
+  const events = [...caught, done('K7P2', [IT, { ...IT, id: 'tel-6', tr: 'Sana kalmış.', en: 'It is up to you.' }], '2027-01-08'), ev('capture_drop', { id: 'tel-4' }, '2027-01-09')];
+  assert.deepEqual(capturedItems(events).map((x) => x.id), ['tel-6']);
+});
+
 test('translation is offered once a week while something waits', () => {
   assert.equal(translateDue([], '2027-01-20'), false);
   assert.equal(translateDue(caught, '2027-01-11'), false);

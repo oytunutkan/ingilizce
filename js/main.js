@@ -5,6 +5,7 @@ import { openStore } from './io/store.js';
 import { startSync } from './io/sync.js';
 import { mergeEvents, settingsFrom } from './core/events.js';
 import { logFrom, mailPlan, TASKS, todayView } from './core/schedule.js';
+import * as capture from './ui/capture.js';
 import { h } from './ui/dom.js';
 import * as lock from './ui/lock.js';
 import * as settings from './ui/settings.js';
@@ -23,7 +24,7 @@ const SCREENS = {
   bugun: { title: 'Bugün', render: today.render },
   calis: { title: 'Çalış', render: study.render },
   sinav: { title: 'Seviye sınavı', render: vocab.render },
-  yakala: empty('Yakala'),
+  yakala: { title: 'Yakala', render: capture.render },
   gelisim: empty('Gelişim'),
   ayarlar: { title: 'Ayarlar', render: settings.render },
 };
@@ -49,15 +50,16 @@ const ctx = {
   /** Oturumdan çıkılınca geçmişte oturum kalmaz; geri hareketi bitmiş işi yeniden açmaz. */
   go(route) {
     const hash = `#/${route}`;
-    if (location.hash === hash) show();
-    else if (inSession) location.replace(hash);
-    else location.hash = hash;
+    if (location.hash !== hash) history[inSession ? 'replaceState' : 'pushState'](null, '', hash);
+    show();
   },
   /** Oturumu, açıldığı ekrana dönerek kapatır. */
   leave: () => ctx.go(from),
   async record(type, data) {
-    derive(mergeEvents(ctx.events, [await store.append(type, data, ctx.now())]));
+    const event = await store.append(type, data, ctx.now());
+    derive(mergeEvents(ctx.events, [event]));
     ctx.sync.soon();
+    return event;
   },
   async done() { derive(mergeEvents(ctx.events, await store.all())); },
 };
@@ -170,6 +172,13 @@ async function startWorker() {
 }
 
 addEventListener('hashchange', show);
+// iPhone klavyeyi yalnızca dokunuş sürerken açar: bağlantının ekranı, adres olayı beklenmeden çizilir.
+addEventListener('click', (event) => {
+  const link = event.target.closest('a[href^="#/"]');
+  if (!link || link.hash === location.hash || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  event.preventDefault();
+  ctx.go(link.hash.slice(2));
+});
 addEventListener('click', wakeSpeech, { once: true, capture: true });
 await ctx.done();
 show();

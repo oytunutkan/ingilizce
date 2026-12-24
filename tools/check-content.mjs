@@ -13,6 +13,7 @@ const NOTE_MAX = 140;
 const PLACE_SHARE = [0.15, 0.35];
 const LENGTH_SLACK = 0.1; // doğru şık, rastgele beklenenden en çok bu kadar daha sık en uzun olabilir
 const WHY_MAX = 400;
+const TIP_COUNT = 30;
 const QUESTION_KINDS = ['kelime', 'dilbilgisi', 'cloze', 'tamamlama', 'ceviri', 'paragraf', 'butunluk', 'okuma'];
 const WITH_GAP = ['kelime', 'dilbilgisi', 'tamamlama', 'paragraf'];
 const WITH_TEXT = ['cloze', 'okuma'];
@@ -144,6 +145,17 @@ export function checkSession({ minutes, total, link, steps }) {
   return problems;
 }
 
+/** Bugün'deki günlük ipuçları. @param {{tr: string, en: string}[]} tips @returns {string[]} */
+export function checkTips(tips) {
+  const length = (name, text, max) => (!text.trim() ? `${name} boş` : text.length > max && `${name} ${text.length} karakter`);
+  return [
+    tips.length !== TIP_COUNT && `${tips.length} ipucu`,
+    ...tips.flatMap(({ tr, en }, i) => [length('Türkçesi', tr, 110), length('İngilizcesi', en, 90), [tr, en].some(untidy) && 'fazla boşluk']
+      .filter(Boolean).map((p) => `ipucu ${i + 1}: ${p}`)),
+    ...[...tally(tips.map((x) => x.tr))].filter(([, n]) => n > 1).map(([tr]) => `iki kez: ${tr}`),
+  ].filter(Boolean);
+}
+
 async function check() {
   const problems = [];
   const read = async (name) => JSON.parse(await readFile(new URL(name, CONTENT), 'utf8'));
@@ -185,8 +197,11 @@ async function check() {
   const { sessions } = await read('practice/iys.json');
   add('iys', sessions.flatMap((s) => checkSession(s).map((p) => `${s.title}: ${p}`)));
 
+  const tips = await read('tips.json');
+  add('tips', checkTips(tips));
+
   if (problems.length) console.error(problems.join('\n'));
-  console.log(`${words} kelime, ${say.length} cümle, ${asked.length} kelime sınavı sorusu, ${questions.length} YÖKDİL sorusu, ${sessions.length} İYS oturumu. ${problems.length} sorun`);
+  console.log(`${words} kelime, ${say.length} cümle, ${asked.length} kelime sınavı sorusu, ${questions.length} YÖKDİL sorusu, ${sessions.length} İYS oturumu, ${tips.length} ipucu. ${problems.length} sorun`);
   if (problems.length) process.exit(1);
 }
 

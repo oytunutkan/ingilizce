@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { openApp, openShell, button, link, expectText } from './_app.mjs';
+import { openApp, openShell, button, link, expectText, STARTED } from './_app.mjs';
 
 const TABS = ['Bugün', 'Çalış', 'Yakala', 'Gelişim', 'Ayarlar'];
 
@@ -71,6 +71,18 @@ test('tabs open their screens and an unknown address falls back to today', async
   assert.deepEqual(page.errors, []);
 });
 
+test('going back never opens a finished session again', async () => {
+  const page = await openApp({ events: STARTED });
+  await link(page, 'Çalış').click();
+  await button(page, 'Kartlar').click();
+  await button(page, 'Kapat').click();
+  await page.getByRole('heading', { name: 'Çalış', level: 1 }).waitFor();
+  await page.goBack();
+  await page.waitForTimeout(100);
+  assert.equal(await button(page, 'Kapat').count(), 0);
+  await page.getByRole('heading', { name: 'Çalış', level: 1 }).waitFor();
+});
+
 test('the settings show the installed version and how many sounds have arrived', async () => {
   const { page } = await openShell();
   await button(page, 'Telefon').click();
@@ -80,9 +92,13 @@ test('the settings show the installed version and how many sounds have arrived',
 });
 
 test('the kind of device can be changed later', async () => {
-  const page = await openApp({ device: 'pc', route: 'ayarlar' });
+  const page = await openApp({ device: 'pc' });
+  await link(page, 'Ayarlar').click();
   await button(page, 'Telefon').click();
   await page.getByRole('button', { name: 'Telefon', pressed: true }).waitFor();
+  await page.goBack();
+  await page.waitForFunction(() => document.body.dataset.screen === 'bugun');
+  await page.goForward();
   await page.reload();
   await page.getByRole('button', { name: 'Telefon', pressed: true }).waitFor();
   assert.equal(await page.getByRole('button', { name: 'Bilgisayar', pressed: true }).count(), 0);

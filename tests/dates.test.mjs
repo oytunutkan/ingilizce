@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { T } from './_helpers.mjs';
-import { dayOf, addDays, diffDays, weekday, at, dayLabel, weekdayLabel, timeLabel } from '../js/core/dates.js';
+import { dayOf, addDays, diffDays, weekday, at, dayLabel, weekdayLabel, timeLabel, ofDay } from '../js/core/dates.js';
 
 test('days are local', () => {
   assert.equal(dayOf(T('2027-01-05', '23:30')), '2027-01-05');
@@ -40,4 +40,12 @@ test('days and weekdays are written in Turkish', () => {
 test('a moment is written with its day, today by name', () => {
   assert.equal(timeLabel(T('2027-01-05', '09:07'), T('2027-01-05', '21:00')), 'bugün 09.07');
   assert.equal(timeLabel(T('2027-01-04', '23:59'), T('2027-01-05', '00:01')), '4 Ocak 23.59');
+});
+
+test('each day has its own item of a list, the list then starts over', () => {
+  const list = ['a', 'b', 'c'];
+  const days = ['2027-02-27', '2027-02-28', '2027-03-01', '2027-03-02'].map((day) => ofDay(list, day));
+  assert.equal(new Set(days.slice(0, 3)).size, 3);
+  assert.equal(days[3], days[0]);
+  assert.equal(ofDay(list, '2027-02-27'), days[0]);
 });

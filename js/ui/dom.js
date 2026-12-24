@@ -49,12 +49,19 @@ export function copyButton(label, text) {
   return button;
 }
 
-/** Formda yazılanlar, baştaki ve sondaki boşluklar atılmış. @param {HTMLFormElement} form @returns {Record<string, string>} */
-export const typedIn = (form) => Object.fromEntries([...new FormData(form)].map(([name, value]) => [name, value.trim()]));
+/** Formda yazılanlar; satır sonları ve fazla boşluklar atılmış. @param {HTMLFormElement} form @returns {Record<string, string>} */
+export const typedIn = (form) => Object.fromEntries([...new FormData(form)].map(([name, value]) => [name, value.replace(/\s+/g, ' ').trim()]));
 
-/** Adı ve yazı kutusu olan alan; uzun metin tamamı görünsün diye satırlara bölünür. @param {{name: string, label: string, value?: string, long?: boolean}} field @param {object} [more] kutunun öbür özellikleri */
+/** Tek cümle yazılan kutu; uzun cümle satırlara bölünür, Enter satır açmaz, formu gönderir. @param {object} props @param {string} [value] */
+export const sentenceBox = (props, value) => h('textarea', { autocomplete: 'off', enterkeyhint: 'done', ...props, onkeydown: (event) => {
+  if (event.key !== 'Enter') return;
+  event.preventDefault();
+  event.target.form.requestSubmit();
+} }, value);
+
+/** Adı ve yazı kutusu olan alan. @param {{name: string, label: string, value?: string, long?: boolean}} field @param {object} [more] kutunun öbür özellikleri */
 export const textField = ({ name, label, value = '', long = false }, more) => h('label', null, label,
-  long ? h('textarea', { name, rows: 3, autocomplete: 'off', ...more }, value) : h('input', { name, value, autocomplete: 'off', ...more }));
+  long ? sentenceBox({ name, rows: 3, ...more }, value) : h('input', { name, value, autocomplete: 'off', ...more }));
 
 /** Açılan pencere; kapanınca ekrandan kalkar. @param {HTMLElement} el içinde açılacağı ekran @param {string} title @param {(close: () => void) => any} body */
 export function popup(el, title, body) {

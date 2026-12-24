@@ -1,5 +1,6 @@
 // Bugün: kaçan görev, bugünün görevleri, bu hafta ve sınav başvuruları. Biten görev İngilizceye döner.
-import { addDays, at, dayLabel, dayOf, weekdayLabel } from '../core/dates.js';
+import { translateDue, waitingCaptures } from '../core/bridge.js';
+import { addDays, at, dayLabel, dayOf, ofDay, weekdayLabel } from '../core/dates.js';
 import { openApplications, todayView } from '../core/schedule.js';
 import { h } from './dom.js';
 import { cardQueue } from './queue.js';
@@ -44,7 +45,7 @@ async function beforeStart(ctx, day) {
 
 async function started(ctx, now) {
   const day = dayOf(now);
-  const [queue, exams] = await Promise.all([cardQueue(ctx, { day }), ctx.content.loadJson('exams.json')]);
+  const [queue, exams, tips] = await Promise.all([cardQueue(ctx, { day }), ctx.content.loadJson('exams.json'), ctx.content.loadJson('tips.json')]);
   const view = () => todayView({ ts: now, device: ctx.device, log: ctx.log });
 
   const cards = view().today.find((row) => row.occ.task === 'cards');
@@ -82,6 +83,10 @@ async function started(ctx, now) {
       kind: 'week', text: `Pazar 21.00'e kadar, ${taskOf(ctx, row.occ).minutes} dakika`, hint: row.short && `Kısa sürüm yeter: ${taskOf(ctx, row.occ).short}`,
     }))),
     openApplications(exams, ctx.log, day).map((exam) => application(ctx, exam)),
+    translateDue(ctx.events, day) && block({
+      kind: 'notice', title: 'Yakaladıklarınızı çevirtin', text: `${waitingCaptures(ctx.events).length} cümle bekliyor.`, open: () => ctx.go('yakala/cevir'), go: 'Çevirt',
+    }),
+    tipBlock(ofDay(tips, day)),
     h('a', { class: 'catch', href: '#/yakala' }, 'Bunu İngilizce nasıl derim?'));
 }
 
@@ -104,6 +109,9 @@ function taskBlock(ctx, occ, options) {
     open: elsewhere ? null : () => ctx.go(`calis/${occ.id}`),
   });
 }
+
+/** Günün ipucu; görev değildir, kaydı tutulmaz. */
+const tipBlock = ({ tr, en }) => h('section', { class: 'block notice tip' }, h('h2', null, 'Gün içinde deneyin'), h('p', null, tr), h('p', { lang: 'en' }, en));
 
 const application = (ctx, { id, label, until, late, url }) => h('section', { class: 'block notice' },
   h('h2', null, label), h('p', null, `${late ? 'Geç başvuru, son' : 'Son'} gün ${dayLabel(until)}`),

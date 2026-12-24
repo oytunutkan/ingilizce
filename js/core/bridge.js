@@ -88,9 +88,12 @@ export function parseReport(text, { task, code }) {
   return { ok: false, reason };
 }
 
+const droppedIn = (events) => events.filter((e) => e.type === 'capture_drop').map((e) => e.data.id);
+const translationsIn = (events) => events.filter((e) => e.type === 'captured').flatMap((e) => e.data.items);
+
 /** Henüz çevrilmemiş ve silinmemiş kayıtlar, eskiden yeniye. @param {import('./events.js').Ev[]} events @returns {Waiting[]} */
 export function waitingCaptures(events) {
-  const closed = new Set(events.flatMap(({ type, data }) => (type === 'captured' ? data.items.map((x) => x.id) : type === 'capture_drop' ? [data.id] : [])));
+  const closed = new Set([...droppedIn(events), ...translationsIn(events).map((x) => x.id)]);
   return events.filter((e) => e.type === 'capture' && !closed.has(e.id)).map((e) => ({ id: e.id, tr: e.data.tr }));
 }
 
@@ -100,9 +103,10 @@ export function translated(events, { items }) {
   return waitingCaptures(events).filter(({ id }) => byId.has(id)).map((x) => ({ ...x, ...byId.get(x.id) }));
 }
 
-/** Yakalanıp çevrilen kayıtlar, cümle alıştırmasının biçiminde. @param {import('./events.js').Ev[]} events @returns {import('./say.js').SayItem[]} */
+/** Çevrilen ve silinmeyen kayıtlar, cümle alıştırmasının biçiminde; düzeltilenin son hâli geçerlidir. @param {import('./events.js').Ev[]} events @returns {import('./say.js').SayItem[]} */
 export function capturedItems(events) {
-  const items = new Map(events.filter((e) => e.type === 'captured').flatMap((e) => e.data.items).map((x) => [x.id, x]));
+  const dropped = new Set(droppedIn(events));
+  const items = new Map(translationsIn(events).filter((x) => !dropped.has(x.id)).map((x) => [x.id, x]));
   return [...items.values()].map(({ id, tr, en, alts, note }) => ({ id, dir: 'tr-en', q: tr, a: en, alts, note, level: null, topic: 'general' }));
 }
 

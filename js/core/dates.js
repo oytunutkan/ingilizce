@@ -22,6 +22,9 @@ export const addDays = (day, n) => fromUtc(toUtc(day) + n * DAY_MS);
 /** b − a, gün olarak. @param {string} a @param {string} b @returns {number} */
 export const diffDays = (a, b) => Math.round((toUtc(b) - toUtc(a)) / DAY_MS);
 
+/** Listeden o güne düşen; liste bitince baştan başlar. @template T @param {T[]} list @param {string} day @returns {T} */
+export const ofDay = (list, day) => list[diffDays('2026-01-01', day) % list.length];
+
 /** 0 Pazar … 6 Cumartesi. @param {string} day @returns {number} */
 export const weekday = (day) => new Date(toUtc(day)).getUTCDay();
 

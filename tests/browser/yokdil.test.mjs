@@ -40,8 +40,8 @@ test('12 questions give a score, explanations and new cards', async () => {
   await wrong.getByText('is built', { exact: true }).waitFor();
   await wrong.getByText('Geçmişte ve edilgen').waitFor();
   assert.equal(await solution(p, 1).getAttribute('open'), null, 'doğru yapılan kapalı durur');
-  await wrong.getByRole('button', { name: 'Karta ekle' }).click();
-  await p.getByLabel('Kelime').fill('sustain');
+  await wrong.getByRole('button', { name: 'Kelime ekle' }).click();
+  await p.getByLabel('Kelime', { exact: true }).fill('sustain');
   await p.getByLabel('Türkçesi').fill('sürdürmek');
   await button(p, 'Kaydet').click();
   await expectText(p, 'sustain kartlara eklendi');
@@ -261,7 +261,7 @@ test('the explanations of a finished set can be read again', async () => {
   await solution(p, 2).getByText('Geçmişte ve edilgen').waitFor();
   await solution(p, 7).getByText('Parçanın konusu camdır.').waitFor();
   assert.equal(await solution(p, 1).getAttribute('open'), null);
-  await solution(p, 1).getByText('Kelime').click();
+  await solution(p, 1).getByText('Kelime', { exact: true }).click();
   await solution(p, 1).getByText('Çiftçiyi kaygılandıran azlıktır').waitFor();
   await button(p, 'Geri').click();
   await p.getByRole('heading', { name: 'Set 2.' }).waitFor();
@@ -270,16 +270,16 @@ test('the explanations of a finished set can be read again', async () => {
 test('a word is added from an explanation with its meaning and sentence ready', async () => {
   const p = await open('phone', FRIDAY, { route: 'calis/yokdil', events: [practiced({ right: 11, wrong: [0] }, '2027-01-05')] });
   await button(p, '1. takım').click();
-  const add = solution(p, 1).getByRole('button', { name: 'Karta ekle' });
+  const add = solution(p, 1).getByRole('button', { name: 'Kelime ekle' });
   await add.click();
-  assert.equal(await p.getByLabel('Kelime').inputValue(), 'scarcity');
+  assert.equal(await p.getByLabel('Kelime', { exact: true }).inputValue(), 'scarcity');
   assert.equal(await p.getByLabel('Örnek cümle').inputValue(), 'The scarcity of fresh water worries farmers.');
   assert.equal(await p.getByLabel('Türkçesi').inputValue(), '');
-  await p.getByLabel('Kelime').fill('Dense');
+  await p.getByLabel('Kelime', { exact: true }).fill('Dense');
   await p.getByLabel('Örnek cümle').click();
   await p.waitForFunction(() => document.querySelector('[name=tr]').value === 'yoğun, sık');
   await p.getByLabel('Türkçesi').fill('kalabalık');
-  await p.getByLabel('Kelime').fill('harsh');
+  await p.getByLabel('Kelime', { exact: true }).fill('harsh');
   await p.getByLabel('Örnek cümle').click();
   await p.evaluate(() => window.app.content.loadWord('harsh'));
   assert.equal(await p.getByLabel('Türkçesi').inputValue(), 'kalabalık', 'yazılanın üstüne yazılmaz');
