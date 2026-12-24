@@ -1,0 +1,68 @@
+// Geri sayan saat; kelime sınavı ve sınav denemeleri paylaşır.
+import { h } from './dom.js';
+
+/** "4:05"; süre aşıldıysa "+0:42". @param {number} ms kalan süre */
+export function clockText(ms) {
+  const left = Math.ceil(ms / 1000);
+  const seconds = Math.abs(left);
+  return `${left < 0 ? '+' : ''}${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+}
+
+/**
+ * @param {any} ctx
+ * @param {{left: number, since?: number|null, past?: boolean, signal: AbortSignal, onTick?: (left: number) => void}} options
+ *   `since` saatin işlemeye başladığı an, duruyorsa null; `past` süre dolunca aşılan süreyi gösterir
+ */
+export function countdown(ctx, { left, since = null, past = false, signal, onTick = () => {} }) {
+  const el = h('p', { role: 'timer' });
+  let ticking;
+  let ended = false;
+
+  const clock = {
+    el,
+    /** Kalan süre; süre aşıldıysa eksi. */
+    get left() { return since === null ? left : left - (ctx.now() - since); },
+    get since() { return since; },
+    get running() { return since !== null; },
+    start() {
+      if (ended || since !== null) return;
+      since = ctx.now();
+      ticking = setInterval(tick, 1000);
+      tick();
+    },
+    stop() {
+      left = clock.left;
+      since = null;
+      clearInterval(ticking);
+      paint();
+    },
+    /** Durur ve bir daha işlemez. */
+    end() {
+      clock.stop();
+      ended = true;
+    },
+  };
+
+  const paint = () => { el.textContent = clockText(past ? clock.left : Math.max(0, clock.left)); };
+  function tick() {
+    paint();
+    onTick(clock.left);
+  }
+
+  signal.addEventListener('abort', () => clearInterval(ticking));
+  if (since !== null) ticking = setInterval(tick, 1000);
+  paint();
+  return clock;
+}
+
+/** Saat yalnızca ekran açıkken işler; her duruşta `save` çağrılır. @param {ReturnType<typeof countdown>} clock @param {{signal: AbortSignal, save: () => void}} options */
+export function whileVisible(clock, { signal, save }) {
+  const stop = () => {
+    if (!clock.running) return;
+    clock.stop();
+    save();
+  };
+  document.addEventListener('visibilitychange', () => (document.visibilityState === 'visible' ? clock.start() : stop()), { signal });
+  signal.addEventListener('abort', stop);
+  clock.start();
+}

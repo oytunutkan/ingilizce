@@ -1,8 +1,9 @@
 // Kelime sınavı: bir kelime, dört Türkçe karşılık ve "Bilmiyorum". Kartların nereden başlayacağını belirler.
 import { dayOf } from '../core/dates.js';
 import { cardStart, openTest, scoreVocab } from '../core/level.js';
+import { countdown, whileVisible } from './clock.js';
 import { h, onKeys, whileBusy } from './dom.js';
-import { fit, half } from './session.js';
+import { fit, half, sessionHead } from './session.js';
 
 const MINUTES = { full: 8, short1: 5 };
 const SEEN_MS = 180; // seçilen şık bu kadar görünür; aceleyle yapılan ikinci dokunuş sonraki kelimeye gitmez
@@ -29,38 +30,11 @@ export async function render(el, ctx, { signal }) {
   const [items, kept] = await Promise.all([ctx.content.loadJson(`level/vocab-${set}.json`), ctx.store.meta(STATE)]);
   if (signal.aborted) return;
   const { answers, left } = kept?.set === set ? kept : { answers: [], left: MINUTES[set] * 60_000 };
-  const clock = h('p', { role: 'timer' });
-  let rest = left;
-  let since = null; // saat yalnızca ekran açıkken işler
-  let ticking, over;
+  const clock = countdown(ctx, { left, signal, onTick: (rest) => { if (rest <= 0) finish(); } });
+  const save = () => ctx.store.setMeta(STATE, { set, answers, left: Math.max(0, clock.left) });
+  let over;
   let keys = {};
   onKeys(signal, (key) => keys[key]);
-  document.addEventListener('visibilitychange', () => (document.visibilityState === 'visible' ? run() : stop()), { signal });
-  signal.addEventListener('abort', stop);
-
-  const remaining = () => Math.max(0, rest - (since === null ? 0 : ctx.now() - since));
-  const save = () => ctx.store.setMeta(STATE, { set, answers, left: remaining() });
-
-  function run() {
-    if (over || since !== null) return;
-    since = ctx.now();
-    ticking = setInterval(tick, 1000);
-    tick();
-  }
-
-  function stop() {
-    if (since === null) return;
-    rest = remaining();
-    since = null;
-    clearInterval(ticking);
-    save();
-  }
-
-  function tick() {
-    const seconds = Math.ceil(remaining() / 1000);
-    clock.textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
-    if (!seconds) finish();
-  }
 
   const answer = (result, pressed) => whileBusy(el, async () => {
     pressed.setAttribute('aria-pressed', 'true');
@@ -81,9 +55,7 @@ export async function render(el, ctx, { signal }) {
     const unknown = option('Bilmiyorum', 'unknown');
     keys = Object.fromEntries([...options, unknown].map((button, i) => [i + 1, () => button.click()]));
     el.replaceChildren(h('div', { class: 'study' },
-      h('header', { class: 'bar' },
-        h('button', { class: 'plain', onclick: ctx.leave }, 'Kapat'),
-        h('p', { role: 'status' }, `Soru ${answers.length + 1} / ${items.length}`), clock),
+      sessionHead(ctx, `Soru ${answers.length + 1} / ${items.length}`, clock.el),
       half('en', h('h1', { class: 'word', style: fit(item.w) }, item.w)),
       half('tr', h('div', { class: 'options' }, options)),
       h('footer', { class: 'acts' }, unknown)));
@@ -93,8 +65,7 @@ export async function render(el, ctx, { signal }) {
     if (over) return;
     over = true;
     keys = {};
-    since = null;
-    clearInterval(ticking);
+    clock.end();
     const skipped = items.slice(answers.length).map(({ band }) => ({ band, result: 'unknown' }));
     const { bands, estimate, level } = scoreVocab([...answers, ...skipped]);
     await ctx.record('level', { set, part: 'vocab', level, detail: { bands, estimate, ...cardStart(bands) } });
@@ -103,7 +74,7 @@ export async function render(el, ctx, { signal }) {
   }
 
   draw();
-  run();
+  whileVisible(clock, { signal, save });
 }
 
 /** Çalışma düzeni ilk sınavla başlar. */

@@ -1,7 +1,7 @@
 // Kartlar: önce tekrarlar, sonra yeni kelimeler.
 import { dayOf } from '../core/dates.js';
 import { answerDrill, dropFromDrill, refillDrill, startDrill, withGap } from '../core/drill.js';
-import { h, onKeys, whileBusy } from './dom.js';
+import { h, onKeys, popup, textField, typedIn, whileBusy } from './dom.js';
 import { cardQueue } from './queue.js';
 import { finishView, fit, half, listenButton, minuteText, openSession, plural, sessionHead } from './session.js';
 
@@ -98,30 +98,25 @@ export async function render(el, ctx, { occ, signal }) {
 
   function correct(word) {
     const w = drill.line[0].w;
-    const field = (name, label, required) => h('label', null, label, h('input', { name, value: word[name] ?? '', required, autocomplete: 'off' }));
-    const save = async (event) => {
-      event.preventDefault();
-      const typed = Object.fromEntries([...new FormData(event.target)].map(([k, v]) => [k, v.trim()]));
+    const save = async (typed) => {
       const changed = Object.fromEntries(Object.entries(typed).filter(([k, v]) => v !== (word[k] ?? '')));
-      dialog.close();
       if (!Object.keys(changed).length) return;
       words.set(w, { ...word, ...changed });
       await ctx.record('card_fix', { w, ...changed });
       draw();
     };
     const hide = async () => {
-      dialog.close();
       await ctx.record('card_fix', { w, hide: true });
       drill = dropFromDrill(drill, w);
       next();
     };
-    const dialog = h('dialog', { 'aria-label': 'Kartı düzelt', onclose: () => dialog.remove() }, h('form', { onsubmit: save },
-      field('tr', 'Türkçesi', true), field('ex', 'Örnek cümle'), field('col', 'Sık eş'),
+    popup(el, 'Kartı düzelt', (close) => h('form', { onsubmit: (event) => { event.preventDefault(); close(); save(typedIn(event.target)); } },
+      textField({ name: 'tr', label: 'Türkçesi', value: word.tr }, { required: true }),
+      textField({ name: 'ex', label: 'Örnek cümle', value: word.ex, long: true }, { lang: 'en' }),
+      textField({ name: 'col', label: 'Sık eş', value: word.col ?? '' }, { lang: 'en' }),
       h('button', { class: 'solid' }, 'Düzelt'),
-      h('button', { type: 'button', class: 'outline', onclick: hide }, 'Kartı gizle'),
-      h('button', { type: 'button', class: 'plain', onclick: () => dialog.close() }, 'Vazgeç')));
-    el.append(dialog);
-    dialog.showModal();
+      h('button', { type: 'button', class: 'outline', onclick: () => { close(); hide(); } }, 'Kartı gizle'),
+      h('button', { type: 'button', class: 'plain', onclick: close }, 'Vazgeç')));
   }
 
   async function endShort() {

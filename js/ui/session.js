@@ -28,10 +28,10 @@ export async function openSession(ctx, { task, occ, signal }) {
       effort = addEffort(effort, ctx.now(), options);
       keep();
     },
-    /** Görevi yazar; oturum sürerse kalanı fazladan sayılır. @param {'full'|'short'} [kind] */
-    async finish(kind = 'full') {
-      if (goal === null && !effort.ms) return;
-      const data = { task, occ: goal, kind: goal ? kind : 'extra', minutes: Math.max(0.1, minutesOf(effort.ms)), voice: minutesOf(effort.voiceMs) };
+    /** Görevi yazar; oturum sürerse kalanı fazladan sayılır. @param {'full'|'short'} [kind] @param {number} [minutes] süreyi kendi saatiyle tutan ekranlar verir */
+    async finish(kind = 'full', minutes) {
+      if (goal === null && !minutes && !effort.ms) return;
+      const data = { task, occ: goal, kind: goal ? kind : 'extra', minutes: Math.max(0.1, minutes ?? minutesOf(effort.ms)), voice: minutesOf(effort.voiceMs) };
       ctx.finished = goal ?? ctx.finished;
       goal = null;
       written += effort.ms;
@@ -44,9 +44,9 @@ export async function openSession(ctx, { task, occ, signal }) {
   return session;
 }
 
-/** @param {any} ctx @param {string} left kalan iş */
-export const sessionHead = (ctx, left) => h('header', { class: 'bar' },
-  h('button', { class: 'plain', onclick: ctx.leave }, 'Kapat'), h('p', { role: 'status' }, left));
+/** @param {any} ctx @param {string} left kalan iş @param {...HTMLElement} more */
+export const sessionHead = (ctx, left, ...more) => h('header', { class: 'bar' },
+  h('button', { class: 'plain', onclick: ctx.leave }, 'Kapat'), h('p', { role: 'status' }, left), ...more);
 
 /** İngilizce ve Türkçe birimler. */
 export const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;

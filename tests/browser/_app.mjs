@@ -37,10 +37,10 @@ function watchErrors(page) {
 }
 
 /**
- * Uygulamayı belirli bir anda, belirli olaylarla açar. `at` Türkiye saatidir.
+ * Uygulamayı belirli bir anda, belirli olaylarla açar. `at` Türkiye saatidir. `first` verilmezse haftalık görev yoktur.
  * @param {{device?: 'pc'|'phone'|null, at?: string, events?: any[], first?: string, viewport?: {width: number, height: number}, route?: string}} options
  */
-export async function openApp({ device = 'pc', at = '2027-01-04T10:00', events = [], first, viewport, route = '' } = {}) {
+export async function openApp({ device = 'pc', at = '2027-01-04T10:00', events = [], first = '9999-01-01', viewport, route = '' } = {}) {
   const { url } = await appServer();
   const context = await (await browser()).newContext({
     viewport: viewport ?? (device === 'phone' ? PHONE : PC),
@@ -71,7 +71,7 @@ export async function openApp({ device = 'pc', at = '2027-01-04T10:00', events =
     if (device) await store.setMeta('device', device);
     await store.addRemote(events);
   }, { device, events });
-  await page.goto(`${url}/index.html${first ? `?first=${first}` : ''}${route ? `#/${route}` : ''}`);
+  await page.goto(`${url}/index.html?first=${first}${route ? `#/${route}` : ''}`);
   await page.waitForFunction(() => window.app?.ready);
   return page;
 }
@@ -121,6 +121,12 @@ export const DUE = (w, day = '2027-01-05') => {
   before.setUTCDate(before.getUTCDate() - 1);
   return [ev('card', { w, intro: true }, before.toISOString().slice(0, 10))];
 };
+
+/** Uygulamayı arka plana alır ya da öne getirir. @param {import('playwright-core').Page} page @param {'hidden'|'visible'} state */
+export const turn = (page, state) => page.evaluate((s) => {
+  Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => s });
+  document.dispatchEvent(new Event('visibilitychange'));
+}, state);
 
 /** Son dokunuşun kaydı bitti mi? */
 export const settled = (page) => page.locator('[aria-busy=true]').waitFor({ state: 'detached' });

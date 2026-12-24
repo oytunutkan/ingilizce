@@ -49,11 +49,26 @@ export function copyButton(label, text) {
   return button;
 }
 
-/** Klavye kısayolları. Yazı kutusunda ve açık pencerede devre dışıdır; düğmedeki boşluk tuşu tarayıcıya kalır. @param {AbortSignal} signal @param {(key: string) => (() => void)|undefined} find */
+/** Formda yazılanlar, baştaki ve sondaki boşluklar atılmış. @param {HTMLFormElement} form @returns {Record<string, string>} */
+export const typedIn = (form) => Object.fromEntries([...new FormData(form)].map(([name, value]) => [name, value.trim()]));
+
+/** Adı ve yazı kutusu olan alan; uzun metin tamamı görünsün diye satırlara bölünür. @param {{name: string, label: string, value?: string, long?: boolean}} field @param {object} [more] kutunun öbür özellikleri */
+export const textField = ({ name, label, value = '', long = false }, more) => h('label', null, label,
+  long ? h('textarea', { name, rows: 3, autocomplete: 'off', ...more }, value) : h('input', { name, value, autocomplete: 'off', ...more }));
+
+/** Açılan pencere; kapanınca ekrandan kalkar. @param {HTMLElement} el içinde açılacağı ekran @param {string} title @param {(close: () => void) => any} body */
+export function popup(el, title, body) {
+  const dialog = h('dialog', { 'aria-label': title, onclose: () => dialog.remove() }, h('h2', null, title));
+  dialog.append(body(() => dialog.close()));
+  el.append(dialog);
+  dialog.showModal();
+}
+
+/** Klavye kısayolları. Yazı kutusunda ve açık pencerede devre dışıdır; düğmedeki boşluk ve Enter tarayıcıya kalır. @param {AbortSignal} signal @param {(key: string) => (() => void)|undefined} find */
 export function onKeys(signal, find) {
   document.addEventListener('keydown', (e) => {
-    if (e.repeat || e.ctrlKey || e.altKey || e.metaKey || e.target.closest('input, textarea, select, dialog')) return;
-    if (e.key === ' ' && e.target.closest('button, a')) return;
+    if (e.repeat || e.ctrlKey || e.altKey || e.metaKey || e.target.closest('input:not([type=radio]), textarea, select, dialog')) return;
+    if ([' ', 'Enter'].includes(e.key) && e.target.closest('button, a, summary')) return;
     const action = find(e.key);
     if (!action) return;
     e.preventDefault();

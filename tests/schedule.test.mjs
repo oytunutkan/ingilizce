@@ -18,6 +18,14 @@ const idsBetween = (l, a, b, ...tasks) => occurrences(l, a, b).filter((o) => tas
 
 beforeEach(() => { events = []; add('start', { day: '2027-01-01' }, '2027-01-01'); });
 
+test('the published calendar has a practice of each exam on eight Sundays, one for each set', () => {
+  const published = logFrom([ev('start', { day: '2026-12-27' }, '2026-12-27')]);
+  const days = (task) => occurrences(published, '2026-12-27', '2027-03-31').filter((o) => o.task === task).map((o) => o.day);
+  const sundays = ['2027-01-03', '2027-01-10', '2027-01-17', '2027-01-24', '2027-01-31', '2027-02-07', '2027-02-14', '2027-02-21'];
+  assert.deepEqual(days('yokdil'), sundays);
+  assert.deepEqual(days('iys'), sundays);
+});
+
 test('short versions appear at 20:00, for weekly tasks on Sunday', () => {
   assert.equal(row(V('2027-01-05', '19:59').today, 'cards').short, false);
   assert.equal(row(V('2027-01-05', '20:00').today, 'cards').short, true);

@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { ev } from '../_helpers.mjs';
 import { openApp, button, link, expectText, expectNoText, eventsOf, answerAll, settled, STARTED, DUE } from './_app.mjs';
 
 const phone = (more = {}) => openApp({ device: 'phone', at: '2027-01-05T10:00', events: STARTED, ...more });
@@ -71,6 +72,21 @@ test('a card whose word has left the lists does not stop the session', async () 
   await button(p, 'Kartlar').click();
   await expectText(p, '11 kart kaldı');
   await p.getByRole('heading', { name: 'abandon' }).waitFor();
+});
+
+test('an own word without an example can be learned in both directions', async () => {
+  const added = ev('word_add', { w: 'gist', tr: 'ana fikir', ex: '' }, '2027-01-04');
+  const known = ['2027-01-05', '2027-01-08'].map((day) => ev('card', { w: 'gist', ok: true }, day));
+  const fresh = await phone({ events: [...STARTED, added] });
+  await button(fresh, 'Kartlar').click();
+  await fresh.getByRole('heading', { name: 'gist' }).waitFor();
+  await expectText(fresh, 'ana fikir');
+  const later = await phone({ at: '2027-01-15T10:00', events: [...STARTED, added, ...DUE('gist', '2027-01-05'), ...known] });
+  await button(later, 'Kartlar').click();
+  await later.getByRole('heading', { name: 'ana fikir' }).waitFor();
+  await button(later, 'Göster').click();
+  await later.getByRole('heading', { name: 'gist' }).waitFor();
+  assert.deepEqual([...fresh.errors, ...later.errors], []);
 });
 
 test('a word that is already known is replaced by the next one', async () => {

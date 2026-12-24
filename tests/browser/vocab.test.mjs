@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { openApp, button, expectText, eventsOf, settled } from './_app.mjs';
+import { openApp, button, expectText, eventsOf, settled, turn } from './_app.mjs';
 
 const FULL = JSON.parse(await readFile('content/level/vocab-full.json', 'utf8'));
 const NEW = { device: 'pc', at: '2027-01-04T10:00', events: [] };
@@ -66,13 +66,9 @@ test('closing the test stops its clock and today offers to go on', async () => {
 test('the clock also stops while the app is in the background', async () => {
   const p = await openApp({ ...NEW, route: 'sinav/kelime' });
   await at(p, 1);
-  const turn = (state) => p.evaluate((s) => {
-    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => s });
-    document.dispatchEvent(new Event('visibilitychange'));
-  }, state);
-  await turn('hidden');
+  await turn(p, 'hidden');
   await p.clock.fastForward('20:00');
-  await turn('visible');
+  await turn(p, 'visible');
   await p.getByRole('timer').getByText(/^7:5\d$/).waitFor();
   await at(p, 1);
 });

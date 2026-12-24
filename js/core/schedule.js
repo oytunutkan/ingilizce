@@ -2,11 +2,11 @@
 import { addDays, at, dayLabel, dayOf, weekday } from './dates.js';
 
 /**
- * Haftalık görevde `first` ilk, `last` son son tarihtir; `first` null ise görev hiç oluşmaz.
+ * Haftalık görevde `first` ilk, `last` son son tarihtir.
  * `exam` gününden sonra kaçan deneme artık istenmez.
  * `en` biten görevin ekrandaki İngilizce adıdır.
  * @typedef {{id: string, label: string, en: string, minutes: number, short: string, days?: number[], weekly?: boolean,
- *   first?: string|null, last?: string, exam?: string, pcOnly?: boolean}} Task
+ *   first?: string, last?: string, exam?: string, pcOnly?: boolean}} Task
  * @typedef {{id: string, task: string, day: string}} Occ
  * @typedef {{occ: Occ, done: false|'full'|'short', minutes: number, short: boolean, nudge: string|null}} Row `minutes` göreve harcanan
  * @typedef {{id: string, label: string, open: string, close: string, late?: string, exam?: string, url: string}} Exam
@@ -18,8 +18,8 @@ import { addDays, at, dayLabel, dayOf, weekday } from './dates.js';
 export const TASKS = [
   { id: 'cards', label: 'Kartlar', en: 'Cards', days: [0, 1, 2, 3, 4, 5, 6], minutes: 10, short: '5 kart' },
   { id: 'say', label: 'Bunu İngilizce söyle', en: 'Say it in English', days: [1, 2, 3, 4, 5, 6], minutes: 5, short: '2 cümle' },
-  { id: 'iys', label: 'İYS denemesi', en: 'İYS practice', weekly: true, first: null, last: '2027-02-21', exam: '2027-02-25', minutes: 30, short: '10 dakika', pcOnly: true },
-  { id: 'yokdil', label: 'YÖKDİL denemesi', en: 'YÖKDİL practice', weekly: true, first: null, last: '2027-02-21', exam: '2027-02-28', minutes: 30, short: '5 soru' },
+  { id: 'iys', label: 'İYS denemesi', en: 'İYS practice', weekly: true, first: '2027-01-03', last: '2027-02-21', exam: '2027-02-25', minutes: 30, short: '10 dakika', pcOnly: true },
+  { id: 'yokdil', label: 'YÖKDİL denemesi', en: 'YÖKDİL practice', weekly: true, first: '2027-01-03', last: '2027-02-21', exam: '2027-02-28', minutes: 30, short: '5 soru' },
 ];
 
 const DAILY_SHORT_FROM = '20:00';
@@ -55,7 +55,7 @@ export function occurrences(log, from, to) {
 
 function isDue(log, task, day) {
   if (!task.weekly) return task.days.includes(weekday(day));
-  return weekday(day) === 0 && task.first !== null && day >= task.first && day <= task.last
+  return weekday(day) === 0 && day >= task.first && day <= task.last
     && day >= addDays(log.start, FIRST_WEEKLY_AFTER);
 }
 
