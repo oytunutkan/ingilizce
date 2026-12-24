@@ -10,6 +10,7 @@ import { addDays, dayOf, weekday } from './dates.js';
 // Art arda doğru sayısına göre bir sonraki tekrara kadar geçen gün.
 const INTERVALS = [1, 3, 7, 21, 60];
 const MAX_WAITING = 40;
+const SOLID_DAYS = 21;
 const GENERAL = ['N1', 'N2', 'N3'];
 
 /** @param {import('./events.js').Ev[]} events sıralı olaylar @returns {Map<string, Card>} */
@@ -38,8 +39,13 @@ function answer(c, day, { intro, ok }) {
   if (intro || !c.introduced) c.introduced ??= day;
   if (intro) c.hits = 0;
   else c.hits = ok ? c.hits + 1 : 0;
-  c.due = addDays(day, INTERVALS[Math.min(c.hits, INTERVALS.length - 1)]);
+  c.due = addDays(day, intervalOf(c));
 }
+
+const intervalOf = (card) => INTERVALS[Math.min(card.hits, INTERVALS.length - 1)];
+
+/** Üç hafta ve daha uzun aralığa ulaşan kelime yerleşmiş sayılır. @param {Card} card */
+export const isSolid = (card) => intervalOf(card) >= SOLID_DAYS;
 
 /** İki doğru cevaba kadar İngilizceden Türkçeye, sonra tersine. @param {Card} card */
 export const askDir = (card) => (card.hits < 2 ? 'en-tr' : 'tr-en');
