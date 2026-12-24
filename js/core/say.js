@@ -4,7 +4,7 @@ import { LEVELS } from './level.js';
 
 /**
  * @typedef {{id: string, dir: 'tr-en'|'en-tr', q: string, a: string, alts: string[], note: string,
- *   level: string, topic: 'cs'|'general'}} SayItem
+ *   level: string|null, topic: 'cs'|'general'}} SayItem
  * @typedef {{due: string|null, closed: boolean, lastDay: string}} SayState
  */
 
