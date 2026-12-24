@@ -63,7 +63,7 @@ test('the computer sets up Google with the code it copied, and the key survives 
     return p.evaluate(() => window.copied.at(-1));
   };
   const code = await copied();
-  assert.match(code, /^const KEY = '[0-9a-f]{32}';$/m);
+  assert.match(code, /^const KEY = "[0-9a-f]{32}";$/m);
   await p.reload();
   assert.equal(await copied(), code);
   const script = await setUp(t, await pcWith(STARTED));

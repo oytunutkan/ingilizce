@@ -102,7 +102,7 @@ export async function renderSetup(el, ctx) {
   const [template, link, waiting] = await Promise.all([response.text(), ctx.store.meta('link'), ctx.store.meta('key')]);
   const key = link?.key ?? waiting ?? newKey();
   if (!link) await ctx.store.setMeta('key', key); // sayfa kapanıp açılsa da kopyalanan kodla aynı kalır
-  const copy = () => copyButton('Kodu kopyala', template.replace('__KEY__', key));
+  const copy = () => copyButton('Kodu kopyala', template.replace("'__KEY__'", () => JSON.stringify(key)));
 
   const address = h('input', { inputmode: 'url', autocomplete: 'off', spellcheck: 'false', value: link?.url });
   const form = connectForm(ctx, {

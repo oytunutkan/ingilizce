@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import http from 'node:http';
 
-export const KEY = 'k'.repeat(32);
+export const KEY = '0123456789abcdef'.repeat(2);
 const source = readFileSync(new URL('../server/Code.gs', import.meta.url), 'utf8');
 
 function toCell(value) {

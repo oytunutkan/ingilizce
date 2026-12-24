@@ -221,3 +221,9 @@ test('a new key is 32 characters and never looks like the placeholder', () => {
   assert.ok(keys.every((k) => /^[0-9a-f]{32}$/.test(k)));
   assert.equal(new Set(keys).size, 200);
 });
+
+test('a code with a key the app never makes is refused, because the key is later written into the copied script', () => {
+  const code = (key) => makeCode({ url: LINK.url, key });
+  assert.deepEqual(readCode(code(KEY)), LINK);
+  for (const key of ["'; MailApp.sendEmail('x@y.test', 'a', 'b'); '", KEY.slice(1), `${KEY}0`, KEY.toUpperCase(), '$&'.repeat(16)]) assert.equal(readCode(code(key)), null, key);
+});

@@ -127,20 +127,22 @@ export function startSync({ store, app, plan, onResult, fetchFn, win = window })
   return { now, soon };
 }
 
-/** Google'daki kodun içine konan anahtar. */
+/** Google'daki kodun içine konan anahtar: 32 onaltılık karakter. */
 export const newKey = () => [...crypto.getRandomValues(new Uint8Array(16))].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+
+const isKey = (key) => typeof key === 'string' && /^[0-9a-f]{32}$/.test(key);
 
 /** Telefona taşınan kod. Sondaki nokta, mail programı satırı bölse de kodun bittiği yeri gösterir. @param {Link} link */
 export const makeCode = ({ url, key }) =>
   `ING1.${btoa(JSON.stringify([url, key])).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '')}.`;
 
-/** Yapıştırılan metnin içinden kodu bulur. @param {string} text @returns {Link|null} */
+/** Yapıştırılan metnin içinden kodu bulur. Anahtar sonradan betiğin içine yazıldığı için yalnızca bizim ürettiğimiz biçim kabul edilir. @param {string} text @returns {Link|null} */
 export function readCode(text) {
   const code = text.match(/ING1\.([\w\s-]+)\./)?.[1] ?? text.match(/ING1\.([\w-]+)/)?.[1];
   if (!code) return null;
   try {
     const [url, key] = JSON.parse(atob(code.replace(/\s/g, '').replaceAll('-', '+').replaceAll('_', '/')));
-    return isScriptUrl(url) && typeof key === 'string' ? { url, key } : null;
+    return isScriptUrl(url) && isKey(key) ? { url, key } : null;
   } catch {
     return null;
   }
