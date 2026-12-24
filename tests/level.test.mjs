@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { scoreVocab, cardStart } from '../js/core/level.js';
+import { ev } from './_helpers.mjs';
+import { PARTS, scoreVocab, cardStart, nextStep, placeTestlets, mergeLevels, levelsFrom, weakest, retestDue, openTest } from '../js/core/level.js';
 
 const BANDS = ['N1', 'N2', 'N3', 'A'];
 const answers = (band, counts) => Object.entries(counts).flatMap(([result, n]) => Array(n).fill({ band, result }));
@@ -43,4 +44,58 @@ test('cards begin in the first band below 85 percent, the academic list comes la
   assert.equal(cardStart({ N1: 1, N2: 1, N3: 1, A: 1 }).start, 'A');
   assert.equal(cardStart({ N1: 0.95, N2: 0.85, N3: 0.2, A: 0 }).mixNawl, true);
   assert.equal(cardStart({ N1: 0.94, N2: 0.85, N3: 0.2, A: 0 }).mixNawl, false);
+});
+
+test('five-question texts move up at 4, down at 2, and the last two decide', () => {
+  assert.deepEqual([nextStep('B1', 4), nextStep('B1', 3), nextStep('B1', 2), nextStep('A2', 0), nextStep('C1', 5)], ['B2', 'B1', 'A2', 'A2', 'C1']);
+  assert.equal(placeTestlets([{ level: 'B1', right: 4 }, { level: 'B2', right: 3 }, { level: 'B2', right: 2 }]), 'B1+');
+  assert.equal(placeTestlets([{ level: 'B1', right: 5 }, { level: 'B2', right: 5 }, { level: 'C1', right: 4 }]), 'C1');
+  assert.equal(placeTestlets([{ level: 'A2', right: 0 }, { level: 'A2', right: 1 }]), 'A2');
+  assert.equal(placeTestlets([{ level: 'B1', right: 4 }, { level: 'B2', right: 3 }]), 'B1+', 'kısa sınavda iki metin vardır');
+});
+
+test('two AI scores: the lower one, a third when they are more than one step apart', () => {
+  assert.deepEqual(mergeLevels(['B1+']), { level: null, needThird: false });
+  assert.deepEqual(mergeLevels(['B1+', 'B1']), { level: 'B1', needThird: false });
+  assert.deepEqual(mergeLevels(['B2', 'B2']), { level: 'B2', needThird: false });
+  assert.deepEqual(mergeLevels(['A2+', 'B1+']), { level: null, needThird: true });
+  assert.deepEqual(mergeLevels(['A2+', 'B1+', 'B1']), { level: 'B1', needThird: false });
+});
+
+const scored = (part, level, day, set = 'full') => ev('level', { set, part, level, detail: {} }, day);
+const FULL = [scored('vocab', 'B1+', '2027-01-05'), scored('reading', 'B2', '2027-01-06'), scored('listening', 'B1', '2027-01-06'), scored('writing', 'B1+', '2027-01-08'), scored('speaking', 'B1', '2027-01-09')];
+
+test('the newest result of each skill counts, by hand or by test', () => {
+  const levels = levelsFrom([...FULL, ev('level_manual', { part: 'reading', level: 'C1' }, '2027-01-20')]);
+  assert.deepEqual(levels.speaking, { level: 'B1', day: '2027-01-09', manual: false });
+  assert.deepEqual(levels.reading, { level: 'C1', day: '2027-01-20', manual: true });
+  assert.deepEqual(levelsFrom([]), {});
+});
+
+test('scoring old texts again changes the level, not the day of the test', () => {
+  const again = [...FULL, scored('writing', 'B2', '2027-03-01')];
+  assert.deepEqual(levelsFrom(again).writing, { level: 'B2', day: '2027-01-08', manual: false });
+  assert.equal(retestDue(again, '2027-03-06'), true);
+});
+
+test('the weakest skill is the lowest, speaking first when equal', () => {
+  assert.equal(weakest(levelsFrom(FULL)), 'speaking');
+  assert.equal(weakest(levelsFrom([...FULL, ev('level_manual', { part: 'speaking', level: 'B2' }, '2027-02-01')])), 'listening');
+  assert.equal(weakest({}), null);
+});
+
+test('a short test is due eight weeks after the last one', () => {
+  assert.equal(retestDue([], '2027-03-06'), false);
+  assert.equal(retestDue(FULL, '2027-03-05'), false);
+  assert.equal(retestDue(FULL, '2027-03-06'), true);
+});
+
+test('the open test lists its unfinished parts', () => {
+  assert.deepEqual(openTest([], '2027-01-04'), { set: 'full', left: PARTS });
+  assert.deepEqual(openTest(FULL.slice(0, 2), '2027-05-01'), { set: 'full', left: ['listening', 'writing', 'speaking'] }, 'yarım kalan sınav beklemez');
+  assert.equal(openTest(FULL, '2027-03-05'), null);
+  assert.deepEqual(openTest(FULL, '2027-03-06'), { set: 'short1', left: PARTS });
+  const short = PARTS.map((part) => scored(part, 'B2', '2027-03-07', 'short1'));
+  assert.deepEqual(openTest([...FULL, ...short.slice(0, 4)], '2027-03-07'), { set: 'short1', left: ['speaking'] });
+  assert.equal(openTest([...FULL, ...short], '2027-12-01'), null, 'hazır takım kalmadı');
 });
