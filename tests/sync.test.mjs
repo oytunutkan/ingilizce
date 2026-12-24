@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import './_helpers.mjs';
 import { KEY, loadScript, fetchTo } from './_gas.mjs';
 import { MemoryStore } from '../js/io/store.js';
-import { syncOnce, startSync, makeCode, readCode } from '../js/io/sync.js';
+import { syncOnce, startSync, makeCode, readCode, isScriptUrl, ping } from '../js/io/sync.js';
 
 const LINK = { url: 'https://script.google.com/macros/s/ORNEK/exec', key: KEY };
 const APP = 'https://ornek/';
@@ -128,6 +128,28 @@ test('the connection code is found inside the whole mail text', () => {
   assert.deepEqual(readCode(makeCode(LINK).replace(/(.{40})/g, '$1\n')), LINK); // mail programı satırı bölmüş
   assert.equal(readCode('abc'), null);
   assert.equal(readCode('ING1.bozuk'), null);
+});
+
+test('data goes only to a Google script address', async () => {
+  const ok = ['https://script.google.com/macros/s/AKfy-cb_1/exec', 'https://script.google.com/a/macros/okul.edu.tr/s/AKfy/exec'];
+  const bad = [
+    'https://kotu.example/macros/s/AKfy/exec', 'https://script.google.com.kotu.example/macros/s/AKfy/exec',
+    'https://script.google.com@kotu.example/macros/s/AKfy/exec', 'http://script.google.com/macros/s/AKfy/exec',
+    'https://script.google.com:8443/macros/s/AKfy/exec', 'https://script.google.com/macros/s/AKfy/dev',
+    'https://script.google.com/home/projects/1/edit', 'javascript:alert(1)', '', null, 5,
+  ];
+  assert.deepEqual([ok.map((u) => isScriptUrl(u)), bad.filter((u) => isScriptUrl(u))], [[true, true], []]);
+  assert.equal(readCode(makeCode({ url: bad[0], key: KEY })), null);
+  assert.equal(readCode(makeCode({ url: LINK.url, key: 7 })), null);
+  let called = false;
+  await assert.rejects(ping({ url: bad[0], key: KEY }, async () => { called = true; }), { code: 'address' });
+  assert.equal(called, false);
+});
+
+test('a local test address is accepted only while the app itself runs locally', () => {
+  assert.equal(isScriptUrl('http://localhost:5000/exec'), false);
+  assert.equal(isScriptUrl('http://localhost:5000/exec', 'localhost'), true);
+  assert.equal(isScriptUrl('http://kotu.example/exec', 'localhost'), false);
 });
 
 // --- Ne zaman eşitlenir

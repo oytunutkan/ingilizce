@@ -9,8 +9,20 @@ const TIMEOUT_MS = 60_000;
 /** `code`: 'offline', 'address' (cevap betikten gelmedi) ya da betiğin verdiği 'key' | 'busy' | 'setup' | 'bad'. */
 const failure = (code, cause) => Object.assign(new Error(`Eşitlenemedi: ${code}`, { cause }), { code });
 
+/**
+ * Veriler yalnızca bir Google betiğine gider; yapıştırılan kod ya da adres başka yeri gösteremez.
+ * @param {unknown} url @param {string} [host] uygulamanın kendi adresi; testlerde betik de yereldedir
+ */
+export function isScriptUrl(url, host = globalThis.location?.hostname) {
+  if (typeof url !== 'string' || !URL.canParse(url)) return false;
+  const { origin, pathname, username, hostname } = new URL(url);
+  if (host === 'localhost' && hostname === 'localhost') return true;
+  return origin === 'https://script.google.com' && !username && /^\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]+\/exec$/.test(pathname);
+}
+
 /** Gövde düz metindir ve başlık eklenmez; eklenirse tarayıcı önce izin ister, Apps Script o isteğe cevap vermez. */
 async function ask(fetchFn, url, body) {
+  if (!isScriptUrl(url)) throw failure('address');
   let response;
   try {
     response = await fetchFn(url, { method: 'POST', body: JSON.stringify(body), signal: AbortSignal.timeout(TIMEOUT_MS) });
@@ -125,7 +137,7 @@ export function readCode(text) {
   if (!code) return null;
   try {
     const [url, key] = JSON.parse(atob(code.replace(/\s/g, '').replaceAll('-', '+').replaceAll('_', '/')));
-    return { url, key };
+    return isScriptUrl(url) && typeof key === 'string' ? { url, key } : null;
   } catch {
     return null;
   }
