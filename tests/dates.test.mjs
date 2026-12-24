@@ -1,0 +1,30 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { T } from './_helpers.mjs';
+import { dayOf, addDays, diffDays, weekday, at } from '../js/core/dates.js';
+
+test('days are local', () => {
+  assert.equal(dayOf(T('2027-01-05', '23:30')), '2027-01-05');
+  assert.equal(dayOf(T('2027-01-05', '00:10')), '2027-01-05');
+  assert.equal(addDays('2027-02-28', 1), '2027-03-01');
+  assert.equal(addDays('2027-01-01', -1), '2026-12-31');
+  assert.equal(diffDays('2027-01-10', '2027-01-23'), 13);
+  assert.equal(weekday('2027-02-28'), 0);
+});
+
+test('a time on a day is the local clock time', () => {
+  assert.equal(at('2027-01-05', '21:00'), T('2027-01-05', '21:00'));
+});
+
+test('day arithmetic survives a clock change', async () => {
+  // Türkiye'de saat değişmiyor, ama kullanıcı yurt dışına çıkabilir: Berlin'de 28 Mart 2027 23 saat sürer.
+  const tz = process.env.TZ;
+  process.env.TZ = 'Europe/Berlin';
+  try {
+    assert.equal(addDays('2027-03-27', 1), '2027-03-28');
+    assert.equal(addDays('2027-03-28', 1), '2027-03-29');
+    assert.equal(diffDays('2027-03-27', '2027-03-29'), 2);
+  } finally {
+    process.env.TZ = tz;
+  }
+});
