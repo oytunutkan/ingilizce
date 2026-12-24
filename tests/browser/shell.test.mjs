@@ -1,0 +1,72 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { openApp, openShell, button, link, expectText } from './_app.mjs';
+
+const TABS = ['Bugün', 'Çalış', 'Yakala', 'Gelişim', 'Ayarlar'];
+
+test('opens without internet after the first visit', async () => {
+  const { page } = await openShell();
+  await page.context().setOffline(true);
+  await page.reload();
+  await button(page, 'Telefon').click();
+  for (const name of TABS) await link(page, name).waitFor({ timeout: 5000 });
+  assert.deepEqual(page.errors, []);
+});
+
+test('cached audio answers a Range request with 206', async () => { // iPhone sesi yalnızca böyle çalar
+  const { page } = await openShell();
+  await page.waitForFunction(async () => (await (await fetch('surum.json')).json()).audio.missing === 0);
+  await page.context().setOffline(true);
+  const answer = await page.evaluate(async () => {
+    const r = await fetch('content/audio/test.mp3', { headers: { Range: 'bytes=0-99' } });
+    return [r.status, r.headers.get('content-range'), (await r.arrayBuffer()).byteLength];
+  });
+  assert.deepEqual(answer, [206, 'bytes 0-99/5000', 100]);
+  assert.equal(await page.evaluate(async () => (await fetch('content/audio/test.mp3', { headers: { Range: 'bytes=9000-' } })).status), 416);
+  assert.equal(await page.evaluate(async () => (await (await fetch('content/audio/test.mp3')).arrayBuffer()).byteLength), 5000);
+});
+
+test('a new version waits for the person, then replaces the old one', async () => {
+  const { page, dir, release } = await openShell();
+  await button(page, 'Bilgisayar').click();
+  const file = path.join(dir, 'index.html');
+  await writeFile(file, (await readFile(file, 'utf8')).replace('<html', '<html data-deneme="yeni"'));
+  await release();
+  await page.evaluate(async () => (await navigator.serviceWorker.ready).update());
+  await expectText(page, 'Yeni sürüm hazır');
+  await page.reload();
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.deneme), undefined); // kendiliğinden geçmez
+  await expectText(page, 'Yeni sürüm hazır');
+  await button(page, 'Yenile').click();
+  await page.waitForFunction(() => document.documentElement.dataset.deneme === 'yeni');
+  await link(page, 'Bugün').waitFor();
+});
+
+test('the first launch asks which device this is, once', async () => {
+  const page = await openApp({ device: null });
+  await expectText(page, 'Bu cihaz hangisi?');
+  await button(page, 'Bilgisayar').click();
+  await link(page, 'Bugün').waitFor();
+  await page.reload();
+  await page.waitForFunction(() => window.app?.ready);
+  assert.equal(await page.evaluate(() => window.app.device), 'pc');
+  assert.equal(await page.getByText('Bu cihaz hangisi?').count(), 0);
+});
+
+test('tabs open their screens and an unknown address falls back to today', async () => {
+  const page = await openApp();
+  const current = () => page.locator('nav [aria-current=page]').textContent();
+  assert.equal(await current(), 'Bugün');
+  for (const name of TABS.slice(1)) {
+    await link(page, name).click();
+    await page.getByRole('heading', { name, level: 1 }).waitFor();
+    assert.equal(await current(), name);
+  }
+  await page.goBack();
+  assert.equal(await current(), 'Gelişim');
+  await page.evaluate(() => { location.hash = '#/yok'; });
+  await page.waitForFunction(() => document.querySelector('nav [aria-current=page]').textContent === 'Bugün');
+  assert.deepEqual(page.errors, []);
+});
