@@ -1,14 +1,124 @@
 // Ayarlar. Her bölüm kendi kutusunu çizer; biri değişince öbürlerinde yazılanlar kaybolmaz.
+import { dayLabel, dayOf, rangeLabel } from '../core/dates.js';
+import { LEVELS, levelsFrom, PARTS } from '../core/level.js';
+import { pauseError } from '../core/schedule.js';
+import { backupSection } from './backup.js';
 import { connectionSection, renderSetup } from './connect.js';
-import { h, section } from './dom.js';
+import { h, section, typedIn, whileBusy } from './dom.js';
+import { SECTIONS as SKILLS } from './parts.js';
 
-const SECTIONS = [connectionSection, deviceSection, versionSection];
+const SECTIONS = [connectionSection, amountSection, voiceSection, pauseSection, examSection, levelSection, backupSection, deviceSection, versionSection];
+
+const WORDS = [5, 10, 15, 20, 25, 30];
+const SENTENCES = [3, 5, 8, 10, 15, 20];
+const SPEEDS = [[0.8, 'Yavaş'], [0.95, 'Normal'], [1.1, 'Hızlı']];
+const SAMPLE = 'This is how your cards will sound.';
 
 /** @param {HTMLElement} el @param {any} ctx @param {{args: string[], signal: AbortSignal}} options */
 export async function render(el, ctx, { args: [page], signal }) {
   if (page === 'esitleme') return renderSetup(el, ctx);
   const sections = await Promise.all(SECTIONS.map((make) => make(ctx, signal)));
-  el.append(h('div', { class: 'settings' }, h('header', { class: 'day' }, h('h1', null, 'Ayarlar')), sections));
+  el.append(h('div', { class: 'sections' }, h('header', { class: 'day' }, h('h1', null, 'Ayarlar')), sections));
+}
+
+/** Kayıtlardan çizilen parça; öbür cihazdan kayıt gelince ya da yedek geri yüklenince yenilenir. @param {any} ctx @param {AbortSignal} signal @param {() => any[]} make */
+function live(ctx, signal, make) {
+  const box = h('div', { class: 'body' });
+  const controls = () => [...box.querySelectorAll('button, select')];
+  const draw = () => {
+    const focused = controls().indexOf(document.activeElement);
+    box.replaceChildren(h('div', { class: 'body' }, make()));
+    controls()[focused]?.focus(); // klavyeyle gezen, yerini kaybetmez
+  };
+  ctx.changes.addEventListener('arrived', draw, { signal });
+  draw();
+  return { box, draw };
+}
+
+/** @param {string} label @param {[any, any][]} options değer ve ad @param {any} chosen @param {(value: string) => void} onPick */
+const select = (label, options, chosen, onPick) => h('label', null, label, h('select', { onchange: (event) => onPick(event.target.value) },
+  options.map(([value, name]) => h('option', { value, selected: value === chosen }, name))));
+
+const setting = (ctx, key, value) => ctx.record('setting', { key, value });
+
+function amountSection(ctx, signal) {
+  const amount = (label, key, list) => select(label, list.map((n) => [n, n]), ctx.settings[key], (value) => setting(ctx, key, Number(value)));
+  const { box } = live(ctx, signal, () => [h('div', { class: 'choices' }, amount('Günde yeni kelime', 'newPerDay', WORDS), amount('Günde cümle', 'sayPerDay', SENTENCES))]);
+  return section('Günlük miktar', box,
+    h('p', null, 'Her yeni kelime, ilerideki tekrarlarıyla birlikte günde yaklaşık bir dakika ekler. Her cümle de bir dakika sürer.'));
+}
+
+function voiceSection(ctx, signal) {
+  const listen = () => ctx.speak(SAMPLE);
+  const change = async (key, value) => {
+    await setting(ctx, key, value);
+    draw();
+    listen();
+  };
+  const accent = (voice, name) => h('button', { class: 'outline', 'aria-pressed': String(ctx.settings.voice === voice), onclick: () => change('voice', voice) }, name);
+  const { box, draw } = live(ctx, signal, () => [h('div', { class: 'choices' },
+    accent('en-US', 'Amerikan'), accent('en-GB', 'İngiliz'),
+    select('Hız', SPEEDS, ctx.settings.rate, (value) => change('rate', Number(value))),
+    h('button', { class: 'outline low', onclick: listen }, 'Dinle'))]);
+  return section('İngilizce ses', box);
+}
+
+function pauseSection(ctx, signal) {
+  const today = () => dayOf(ctx.now());
+  const problem = h('p', { role: 'alert', class: 'problem' });
+  const end = async (data) => {
+    await ctx.record('unpause', data);
+    draw();
+  };
+  const { box, draw } = live(ctx, signal, () => ctx.log.pauses.filter((pause) => pause.to >= today()).map(({ from, to }) => h('div', { class: 'pair' },
+    h('p', { class: 'lead' }, rangeLabel(from, to)),
+    from <= today() ? h('button', { class: 'plain', onclick: () => end({ from: today(), to }) }, 'Molayı bitir')
+      : h('button', { class: 'plain', onclick: () => end({ from, to }) }, 'Molayı sil'))));
+
+  const save = async () => {
+    const { from, to } = typedIn(form);
+    const error = from < today() ? 'Mola bugünden önce başlayamaz.' : pauseError(ctx.log, from, to);
+    problem.textContent = error ?? '';
+    if (error) return;
+    await ctx.record('pause', { from, to });
+    form.reset();
+    draw();
+  };
+  const date = (name, label) => h('label', null, label, h('input', { type: 'date', name, required: true }));
+  const form = h('form', { onsubmit: (event) => { event.preventDefault(); whileBusy(form, save); } },
+    h('div', { class: 'choices' }, date('from', 'İlk gün'), date('to', 'Son gün')), problem,
+    h('button', { class: 'outline' }, 'Molayı kaydet'));
+  return section('Mola', h('p', null, 'O günlerde görev, kilit ve mail olmaz. Sekiz haftada en çok 14 gün mola verebilirsiniz.'), box, form);
+}
+
+/** Son günü geçmemiş başvurular; hiçbiri kalmadıysa bölüm yoktur. */
+async function examSection(ctx, signal) {
+  const exams = await ctx.content.loadJson('exams.json').catch(() => []);
+  const coming = exams.filter((exam) => dayOf(ctx.now()) <= (exam.late ?? exam.close));
+  if (!coming.length) return null;
+  const toggle = async (exam, applied) => {
+    await ctx.record('applied', applied ? { exam, undo: true } : { exam });
+    draw();
+  };
+  const { box, draw } = live(ctx, signal, () => [h('ul', { class: 'exams' }, coming.map(({ id, label, open, close, late, url }) => {
+    const applied = ctx.log.applied.has(id);
+    return h('li', null,
+      h('div', null, h('h3', null, label), h('p', null, `${rangeLabel(open, close)}${late ? `, geç başvuru ${dayLabel(late)}` : ''}`),
+        h('a', { class: 'plain', href: url, target: '_blank', rel: 'noopener' }, 'Resmî sayfa')),
+      h('button', { class: 'outline', 'aria-pressed': String(applied), onclick: () => toggle(id, applied) }, 'Başvurdum'));
+  }))]);
+  return section('Sınav başvuruları', box);
+}
+
+function levelSection(ctx, signal) {
+  const { box } = live(ctx, signal, () => {
+    const levels = levelsFrom(ctx.events);
+    return [h('div', { class: 'choices' }, PARTS.map((part) => select(SKILLS[part].name,
+      [...(levels[part] ? [] : [['', 'Ölçülmedi']]), ...LEVELS.map((level) => [level, level])], levels[part]?.level ?? '',
+      (level) => ctx.record('level_manual', { part, level }))))];
+  });
+  return section('Seviyeler',
+    h('p', null, 'Bir sonuç size uymuyorsa elle değiştirin. Kelime seviyesi, yeni kartların hangi listeden geleceğini de belirler. Sonraki sınavın sonucu buradaki seçimin yerine geçer.'), box);
 }
 
 function deviceSection(ctx) {
@@ -25,5 +135,11 @@ function deviceSection(ctx) {
 async function versionSection() {
   const state = await fetch('surum.json').then((r) => (r.ok ? r.json() : null), () => null);
   const sounds = state?.audio.total ? ` Sınav sesleri: ${state.audio.total - state.audio.missing} / ${state.audio.total} indi.` : '';
-  return section('Sürüm', h('p', null, state ? `${state.version}.${sounds}` : 'Henüz internetsiz açılmıyor. İnternete bağlıyken uygulamayı kapatıp yeniden açın.'));
+  const out = (href, text) => h('a', { href, target: '_blank', rel: 'noopener' }, text);
+  return section('Sürüm', h('p', null, state ? `${state.version}.${sounds}` : 'Henüz internetsiz açılmıyor. İnternete bağlıyken uygulamayı kapatıp yeniden açın.'),
+    h('details', null, h('summary', null, 'Kaynaklar ve lisanslar'),
+      h('p', null, 'Kelimelerin seçimi: ', out('https://www.newgeneralservicelist.com', 'New General Service List 1.2 ve New Academic Word List 1.2'),
+        ' (Browne, Culligan ve Phillips), ', out('https://creativecommons.org/licenses/by-sa/4.0/deed.tr', 'CC BY-SA 4.0'),
+        '. Kelimeler gruplara bölündü. Türkçe karşılıkları ve örnekleri bu uygulama için yapay zekâ yazdı, onlar da aynı lisansladır.'),
+      h('p', null, 'Yazı tipi: Familjen Grotesk, SIL Open Font License 1.1.')));
 }

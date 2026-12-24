@@ -10,7 +10,8 @@ const LATE = { at: '2027-01-11T09:00', events: STARTED, first: '2027-01-01' };
 test('today lists what is due, how long it takes and what the week brings', async () => {
   const p = await openApp({ device: 'phone', at: '2027-01-05T10:00', events: [...STARTED, ...DUE('abandon')], first: '2027-01-01' });
   await p.getByRole('heading', { name: '5 Ocak Salı', level: 1 }).waitFor();
-  await expectText(p, '1 tekrar, 10 yeni kelime, 10 dakika');
+  await expectText(p, '1 tekrar, 10 yeni kelime, 5 dakika');
+  await expectNoText(p, 'Çok tekrar birikti');
   await expectText(p, '5 cümle, 5 dakika');
   await p.locator('[data-task=iys]').getByText('Bilgisayarda').waitFor();
   assert.equal(await button(p, 'İYS denemesi').count(), 0);
@@ -56,6 +57,14 @@ test('a day without cards closes itself, so no mail is sent', async () => {
   await expectText(p, 'No cards today');
   const [t] = (await eventsOf(p, 'task')).map((e) => e.data);
   assert.deepEqual([t.occ, t.kind, t.minutes], ['cards@2027-01-09', 'full', 0]);
+});
+
+test('a big pile of reviews holds the new words back and says so', async () => {
+  const own = Array.from({ length: 41 }, (_, i) => `mine${i}`);
+  const added = own.map((w) => ev('word_add', { w, tr: 'benim', ex: '' }, '2027-01-03'));
+  const p = await openApp({ device: 'phone', at: '2027-01-05T10:00', events: [...STARTED, ...added, ...own.flatMap((w) => DUE(w))] });
+  await expectText(p, '41 tekrar, 7 dakika');
+  await expectText(p, 'Çok tekrar birikti, bugün yeni kelime yok.');
 });
 
 test('an application can be ticked off', async () => {

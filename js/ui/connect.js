@@ -112,7 +112,7 @@ export async function renderSetup(el, ctx) {
   });
   const steps = (...list) => h('ol', { class: 'steps' }, list.map(([title, ...rest]) => h('li', null, h('h3', null, title), rest)));
 
-  el.append(h('div', { class: 'settings' },
+  el.append(h('div', { class: 'sections' },
     h('header', { class: 'bar' }, h('button', { class: 'plain', onclick: ctx.leave }, 'Kapat')),
     section(h('h1', null, 'Eşitlemeyi kur'),
       h('p', { class: 'lead' }, 'Kişisel Google hesabınızı kullanın. Okul hesabı bu kurulumu kapatmış olabilir, mezun olunca da kapanabilir. Google\'ın ekranı İngilizceyse parantezdeki adlara bakın.')),

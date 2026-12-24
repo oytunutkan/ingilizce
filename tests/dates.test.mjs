@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { T } from './_helpers.mjs';
-import { dayOf, addDays, diffDays, weekday, at, dayLabel, weekdayLabel, timeLabel, ofDay } from '../js/core/dates.js';
+import { dayOf, addDays, diffDays, weekday, at, dayLabel, weekdayLabel, timeLabel, ofDay, rangeLabel, mondayOf } from '../js/core/dates.js';
 
 test('days are local', () => {
   assert.equal(dayOf(T('2027-01-05', '23:30')), '2027-01-05');
@@ -10,6 +10,10 @@ test('days are local', () => {
   assert.equal(addDays('2027-01-01', -1), '2026-12-31');
   assert.equal(diffDays('2027-01-10', '2027-01-23'), 13);
   assert.equal(weekday('2027-02-28'), 0);
+});
+
+test('a week begins on Monday', () => {
+  assert.deepEqual(['2027-01-04', '2027-01-06', '2027-01-10', '2027-01-11'].map(mondayOf), ['2027-01-04', '2027-01-04', '2027-01-04', '2027-01-11']);
 });
 
 test('a time on a day is the local clock time', () => {
@@ -35,6 +39,12 @@ test('days and weekdays are written in Turkish', () => {
   assert.equal(dayLabel('2026-12-31'), '31 Aralık');
   assert.equal(weekdayLabel('2027-01-10'), 'Pazar');
   assert.equal(weekdayLabel('2027-01-06'), 'Çarşamba');
+});
+
+test('a range of days names its month once when it can', () => {
+  assert.equal(rangeLabel('2027-01-04', '2027-01-10'), '4–10 Ocak');
+  assert.equal(rangeLabel('2026-12-28', '2027-01-03'), '28 Aralık – 3 Ocak');
+  assert.equal(rangeLabel('2027-01-05', '2027-01-05'), '5 Ocak');
 });
 
 test('a moment is written with its day, today by name', () => {

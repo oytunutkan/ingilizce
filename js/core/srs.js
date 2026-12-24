@@ -9,7 +9,8 @@ import { addDays, dayOf, weekday } from './dates.js';
 
 // Art arda doğru sayısına göre bir sonraki tekrara kadar geçen gün.
 const INTERVALS = [1, 3, 7, 21, 60];
-const MAX_WAITING = 40;
+const MAX_WAITING = 40; // günde ondan çok kelime seçilirse sınır da onunla büyür
+const WAITING_PER_NEW = 4;
 const SOLID_DAYS = 21;
 const GENERAL = ['N1', 'N2', 'N3'];
 
@@ -66,7 +67,7 @@ export function buildQueue({ cards, order, day, newPerDay, start, mixNawl, userW
 
   // Bugün cevaplananlar da sayılır; yoksa oturumun ortasında sınırın altına inilip yeni kelime açılırdı.
   const answeredToday = learning.filter((c) => c.lastDay === day && c.introduced < day).length;
-  const paused = due.length + answeredToday > MAX_WAITING;
+  const paused = due.length + answeredToday > Math.max(MAX_WAITING, WAITING_PER_NEW * newPerDay);
 
   const introduced = [...cards.values()].map((c) => c.introduced).filter(Boolean);
   const firstDay = introduced.every((d) => d >= day);

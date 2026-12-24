@@ -54,7 +54,10 @@ export const mailCode = (link, fetchFn = (...args) => fetch(...args)) =>
  * @returns {Promise<{sent: number, got: number}>}
  */
 export async function syncOnce({ store, url, key, app, plan, fetchFn = (...args) => fetch(...args) }) {
-  let state = (await store.meta('sync')) ?? { base: null, since: 0, have: 0, plan: null };
+  // Geri yüklenen yedekte başka cihazların tabloda olmayan olayları olabilir; o zaman her şey yeniden gönderilir.
+  const restored = (await store.meta('restored')) ?? null;
+  const kept = await store.meta('sync');
+  let state = kept?.restored === restored ? kept : { base: null, since: 0, have: 0, plan: null, restored };
   let queue = state.base ? await store.own(state.have) : [];
   let refilling = false;
   const result = { sent: 0, got: 0 };
@@ -64,7 +67,7 @@ export async function syncOnce({ store, url, key, app, plan, fetchFn = (...args)
     const r = await ask(fetchFn, url, { op: 'sync', key, dev: store.dev, since: state.since, events });
     if (r.base !== state.base) {
       // İlk bağlantı ya da yeniden kurulmuş tablo: bildiği her şeyi gönderir, baştan okur.
-      state = { base: r.base, since: 0, have: 0, plan: null };
+      state = { base: r.base, since: 0, have: 0, plan: null, restored };
       queue = await store.all();
       refilling = true;
       continue;

@@ -68,7 +68,7 @@ test('"Bu kart yanlış" saves a correction or hides the card', async () => {
 
 test('a card whose word has left the lists does not stop the session', async () => {
   const p = await phone({ events: [...STARTED, ...DUE('eskikelime'), ...DUE('abandon')] });
-  await expectText(p, '1 tekrar, 10 yeni kelime, 10 dakika');
+  await expectText(p, '1 tekrar, 10 yeni kelime, 5 dakika');
   await button(p, 'Kartlar').click();
   await expectText(p, '11 kart kaldı');
   await p.getByRole('heading', { name: 'abandon' }).waitFor();

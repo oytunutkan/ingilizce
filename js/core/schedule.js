@@ -1,11 +1,11 @@
 // Görev takvimi: hangi gün ne var, ne kaçtı, bilgisayar ne zaman kilitli.
-import { addDays, at, dayLabel, dayOf, weekday } from './dates.js';
+import { addDays, at, dayLabel, dayOf, mondayOf, weekday } from './dates.js';
 
 /**
- * Haftalık görevde `first` ilk, `last` son son tarihtir.
+ * Haftalık görevde `first` ilk, `last` son son tarihtir. Günlük görevin dakikası o günün kart ve cümle sayısından çıkar.
  * `exam` gününden sonra kaçan deneme artık istenmez.
  * `en` biten görevin ekrandaki İngilizce adıdır.
- * @typedef {{id: string, label: string, en: string, minutes: number, short: string, days?: number[], weekly?: boolean,
+ * @typedef {{id: string, label: string, en: string, minutes?: number, short: string, days?: number[], weekly?: boolean,
  *   first?: string, last?: string, exam?: string, pcOnly?: boolean}} Task
  * @typedef {{id: string, task: string, day: string}} Occ
  * @typedef {{occ: Occ, done: false|'full'|'short', minutes: number, short: boolean, nudge: string|null}} Row `minutes` göreve harcanan
@@ -16,8 +16,8 @@ import { addDays, at, dayLabel, dayOf, weekday } from './dates.js';
 
 /** @type {Task[]} */
 export const TASKS = [
-  { id: 'cards', label: 'Kartlar', en: 'Cards', days: [0, 1, 2, 3, 4, 5, 6], minutes: 10, short: '5 kart' },
-  { id: 'say', label: 'Bunu İngilizce söyle', en: 'Say it in English', days: [1, 2, 3, 4, 5, 6], minutes: 5, short: '2 cümle' },
+  { id: 'cards', label: 'Kartlar', en: 'Cards', days: [0, 1, 2, 3, 4, 5, 6], short: '5 kart' },
+  { id: 'say', label: 'Bunu İngilizce söyle', en: 'Say it in English', days: [1, 2, 3, 4, 5, 6], short: '2 cümle' },
   { id: 'iys', label: 'İYS denemesi', en: 'İYS practice', weekly: true, first: '2027-01-03', last: '2027-02-21', exam: '2027-02-25', minutes: 30, short: '10 dakika', pcOnly: true },
   { id: 'yokdil', label: 'YÖKDİL denemesi', en: 'YÖKDİL practice', weekly: true, first: '2027-01-03', last: '2027-02-21', exam: '2027-02-28', minutes: 30, short: '5 soru' },
 ];
@@ -35,12 +35,28 @@ export function logFrom(events, tasks = TASKS) {
     else if (type === 'task' && data.kind !== 'extra') log.done.set(data.occ, [...(log.done.get(data.occ) ?? []), { kind: data.kind, ts, minutes: data.minutes }]);
     else if (type === 'unlock') log.unlocks.add(`${data.occ}|${dayOf(ts)}`);
     else if (type === 'pause') log.pauses.push(data);
+    else if (type === 'unpause') log.pauses = log.pauses.flatMap((p) => without(p, data));
+    else if (type === 'applied' && data.undo) log.applied.delete(data.exam);
     else if (type === 'applied') log.applied.add(data.exam);
   }
   return log;
 }
 
+/** Günlerin `cut` dışında kalanı; bir, iki ya da sıfır parça. */
+const without = ({ from, to }, cut) => [
+  { from, to: to < cut.from ? to : addDays(cut.from, -1) },
+  { from: from > cut.to ? from : addDays(cut.to, 1), to },
+].filter((p) => p.from <= p.to);
+
 const paused = (log, day) => log.pauses.some((p) => p.from <= day && day <= p.to);
+
+/** O gün süren molanın son günü; mola yoksa null. @param {Log} log @param {string} day @returns {string|null} */
+export function pauseEnd(log, day) {
+  if (!paused(log, day)) return null;
+  let last = day;
+  while (paused(log, addDays(last, 1))) last = addDays(last, 1);
+  return last;
+}
 
 /** İki gün arasında (ikisi de içinde) son tarihi gelen görevler. @param {Log} log @returns {Occ[]} */
 export function occurrences(log, from, to) {
@@ -59,7 +75,7 @@ function isDue(log, task, day) {
     && day >= addDays(log.start, FIRST_WEEKLY_AFTER);
 }
 
-const sundayOf = (day) => addDays(day, (7 - weekday(day)) % 7);
+const sundayOf = (day) => addDays(mondayOf(day), 6);
 
 /** Şimdi başlayan bir oturumun hangi son tarihe sayılacağı. @param {number} ts @param {string} task @returns {string} */
 export function occAt(ts, task) {

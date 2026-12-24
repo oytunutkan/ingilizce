@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ev } from './_helpers.mjs';
-import { PARTS, scoreVocab, cardStart, nextStep, placeTestlets, mergeLevels, levelsFrom, weakest, retestDue, openTest, nextTestDay, startFrom, pickText, firstLevel, seenTexts, resultsFor } from '../js/core/level.js';
+import { LEVELS, PARTS, scoreVocab, cardStart, nextStep, placeTestlets, mergeLevels, levelsFrom, weakest, retestDue, openTest, nextTestDay, startFrom, pickText, firstLevel, seenTexts, resultsFor } from '../js/core/level.js';
 
 const BANDS = ['N1', 'N2', 'N3', 'A'];
 const answers = (band, counts) => Object.entries(counts).flatMap(([result, n]) => Array(n).fill({ band, result }));
@@ -156,4 +156,13 @@ test('cards begin where the last full vocabulary test put them', () => {
   const reading = ev('level', { set: 'full', part: 'reading', level: 'B1', detail: {} }, '2027-03-02');
   assert.deepEqual(startFrom([vocab('full', 'N3', true, '2027-01-01'), vocab('full', 'N2', false, '2027-03-01'), reading]), { start: 'N2', mixNawl: false }, 'sonuncusu geçerlidir');
   assert.equal(startFrom([]), null);
+});
+
+test('a vocabulary level set by hand moves the cards too, until the next full test', () => {
+  const tested = (day) => ev('level', { set: 'full', part: 'vocab', level: 'B1', detail: { bands: {}, estimate: 2000, start: 'N2', mixNawl: false } }, day);
+  const manual = (part, level) => ev('level_manual', { part, level }, '2027-01-05');
+  assert.deepEqual(LEVELS.map((level) => Object.values(startFrom([tested('2027-01-01'), manual('vocab', level)]))),
+    [['N1', false], ['N2', false], ['N2', false], ['N3', true], ['N3', true], ['A', true], ['A', true]]);
+  assert.equal(startFrom([tested('2027-01-01'), manual('reading', 'C1')]).start, 'N2');
+  assert.equal(startFrom([manual('vocab', 'C1'), tested('2027-01-06')]).start, 'N2');
 });

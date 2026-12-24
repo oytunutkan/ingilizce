@@ -72,6 +72,20 @@ test('a break while filling a new sheet starts over instead of skipping', async 
   assert.equal(stored().length, 1203);
 });
 
+test('work restored from a backup reaches the other device too', async () => {
+  await sync(tel); await sync(pc);
+  // Bağlı telefona, hiç bağlanmamış bir cihazın yedeği yüklenir.
+  await tel.addRemote([{ id: 'eski-1', dev: 'eski', n: 1, ts: 5, type: 'card', data: { w: 'b', ok: true } }]);
+  await sync(tel); await sync(pc);
+  assert.equal((await pc.all()).length, 3);
+  await tel.setMeta('restored', 100);
+  assert.deepEqual(await sync(tel), { sent: 4, got: 0 });
+  assert.deepEqual(await sync(tel), { sent: 0, got: 0 }, 'yalnızca bir kez');
+  await sync(pc);
+  assert.deepEqual(await pc.all(), await tel.all());
+  assert.equal(stored().length, 4);
+});
+
 test('a failed request loses nothing', async () => {
   await assert.rejects(sync(pc, failing(1)));
   assert.equal((await sync(pc)).sent, 1);

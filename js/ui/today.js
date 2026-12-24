@@ -1,7 +1,8 @@
 // Bugün: kaçan görev, bugünün görevleri, bu hafta ve sınav başvuruları. Biten görev İngilizceye döner.
 import { translateDue, waitingCaptures } from '../core/bridge.js';
 import { addDays, at, dayLabel, dayOf, ofDay, weekdayLabel } from '../core/dates.js';
-import { openApplications, todayView } from '../core/schedule.js';
+import { cardMinutes } from '../core/effort.js';
+import { openApplications, pauseEnd, todayView } from '../core/schedule.js';
 import { block, h } from './dom.js';
 import { testBlock } from './level.js';
 import { cardQueue } from './queue.js';
@@ -59,13 +60,16 @@ async function started(ctx, now) {
   const { missed, today, week } = view();
   const rows = [...today].sort((a, b) => Boolean(a.done) - Boolean(b.done)); // ilk sıradaki, yapılacak ilk iştir
   const late = now >= at(day, '21:00');
+  const pause = pauseEnd(ctx.log, day);
+  const [due, fresh] = [queue.due.length, queue.fresh.length];
+  const sentences = Math.max(1, ctx.settings.sayPerDay - saidOn(ctx, day));
   const amount = {
-    cards: [queue.due.length && `${queue.due.length} tekrar`, queue.fresh.length && `${queue.fresh.length} yeni kelime`].filter(Boolean).join(', '),
-    say: `${Math.max(1, ctx.settings.sayPerDay - saidOn(ctx, day))} cümle`,
+    cards: [due && `${due} tekrar`, fresh && `${fresh} yeni kelime`, `${cardMinutes({ due, fresh })} dakika`].filter(Boolean).join(', '),
+    say: `${sentences} cümle, ${sentences} dakika`,
   };
   const waitingFor = (row) => [
     row.nudge && `${row.nudge}.`,
-    row.occ.task === 'cards' && queue.paused && '40\'tan fazla tekrar bekliyor, bugün yeni kelime yok.',
+    row.occ.task === 'cards' && queue.paused && 'Çok tekrar birikti, bugün yeni kelime yok.',
     late ? 'Gece yarısına kadar sayılır.' : null,
     row.short && `Kısa sürüm yeter: ${taskOf(ctx, row.occ).short}`,
   ].filter(Boolean).join(' ');
@@ -75,10 +79,12 @@ async function started(ctx, now) {
     h('p', null, minutes ? `${done === 'short' ? 'Done, short version.' : 'Done.'} ${minuteText(minutes)}.` : 'No cards today.'));
 
   return screen(
-    dayHead(day, rows.every((r) => r.done) ? h('p', { lang: 'en' }, 'All done for today') : h('p', null, late ? 'Son tarih geçti' : '21.00\'e kadar')),
+    dayHead(day, pause ? h('p', null, `Mola: son gün ${dayLabel(pause)}`)
+      : rows.every((r) => r.done) ? h('p', { lang: 'en' }, 'All done for today') : h('p', null, late ? 'Son tarih geçti' : '21.00\'e kadar')),
+    pause && block({ kind: 'next', title: 'Bugün görev yok', text: 'Çalışırsanız fazladan sayılır.', open: () => ctx.go('calis'), go: 'Çalış' }),
     missed && taskBlock(ctx, missed, { kind: 'missed', text: 'Son tarihi geçti. Bitince kapanır, kısa sürüm de sayılır.' }),
     rows.map((row, i) => (row.done ? doneBlock(row) : taskBlock(ctx, row.occ, {
-      kind: i ? 'then' : 'next', text: `${amount[row.occ.task]}, ${taskOf(ctx, row.occ).minutes} dakika`, hint: waitingFor(row),
+      kind: i ? 'then' : 'next', text: amount[row.occ.task], hint: waitingFor(row),
     }))),
     testBlock(ctx, day),
     week.map((row) => (row.done ? doneBlock(row) : taskBlock(ctx, row.occ, {

@@ -2,6 +2,7 @@
 // İki cihazın cevaplarını Drive'ınızdaki bir tabloda saklar, 20.00'de yapılmamış görev varsa size mail atar.
 const KEY = '__KEY__';
 const ZONE = 'Europe/Istanbul';
+const UNDO = ' geri alındı';
 
 /** Kurarken bir kez elle çalıştırın: tabloyu ve akşam hatırlatmasını kurar. Yeniden çalıştırmak zarar vermez. */
 function kur() {
@@ -118,8 +119,18 @@ function sync(req, db) {
 /** Bir olayın mail planında kapattığı satır. */
 function closes(e) {
   if (e.type === 'task' && e.data.kind !== 'extra') return e.data.occ;
-  if (e.type === 'applied') return 'basvuru:' + e.data.exam;
+  if (e.type === 'applied') return 'basvuru:' + e.data.exam + (e.data.undo ? UNDO : '');
   return null;
+}
+
+/** `biten` satırlarında adı geçenler; sonu UNDO olan satır, öncekini geri alır. */
+function doneIds(lines) {
+  const done = new Set();
+  lines.forEach((line) => {
+    if (line.endsWith(UNDO)) done.delete(line.slice(0, -UNDO.length));
+    else done.add(line);
+  });
+  return done;
 }
 
 /** Tablo: `olaylar` (satır başına bir olay, JSON), `biten` (satır başına bir görev), `plan` (tek hücre). */
@@ -149,7 +160,7 @@ function openDb() {
     base: id,
     rows: () => read('olaylar').map((text) => JSON.parse(text)),
     append: (events) => append('olaylar', events.map((e) => JSON.stringify(e))),
-    done: () => new Set(read('biten')),
+    done: () => doneIds(read('biten')),
     addDone: (ids) => append('biten', ids),
     plan: () => {
       const text = read('plan')[0];

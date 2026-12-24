@@ -52,6 +52,11 @@ test('new words: 10 on weekdays, none above 40 waiting, half from NAWL', () => {
   assert.deepEqual([over.fresh.length, over.paused, over.due.length], [0, true, 41]);
 });
 
+test('whoever learns more words a day may have more reviews waiting', () => {
+  const paused = (count, newPerDay) => queue('2027-01-04', waiting(count), { newPerDay }).paused;
+  assert.deepEqual([paused(80, 20), paused(81, 20), paused(40, 5), paused(41, 5)], [false, true, false, true]);
+});
+
 test('finishing part of a long queue does not unlock new words the same day', () => {
   const events = names('w', 41).flatMap((w) => [ev('card', { w, intro: true }, '2026-12-31'), ev('card', { w, ok: true }, '2027-01-01')]);
   const answered = names('w', 5).map((w) => ev('card', { w, ok: true }, '2027-01-04'));

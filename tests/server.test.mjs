@@ -95,6 +95,19 @@ test('sendReminders follows the plan and what either device finished', () => {
   }]);
 });
 
+test('an application taken back is reminded again', () => {
+  gas.post({ op: 'plan', key: KEY, items: ITEMS.slice(3), app: 'https://ornek/' });
+  sync('pc1', 0, [E('pc1', 1, 'applied', { exam: 'yokdil-2027-1' })]);
+  gas.sendReminders();
+  assert.equal(gas.state.mails.length, 0);
+  sync('pc1', 0, [E('pc1', 2, 'applied', { exam: 'yokdil-2027-1', undo: true })]);
+  gas.sendReminders();
+  assert.deepEqual(gas.state.mails.map((m) => m.subject), ['YÖKDİL başvurusu (son gün 20 Ocak)']);
+  sync('pc1', 0, [E('pc1', 3, 'applied', { exam: 'yokdil-2027-1' })]);
+  gas.sendReminders();
+  assert.equal(gas.state.mails.length, 1);
+});
+
 test('no mail when everything is done or no plan came yet', () => {
   gas.sendReminders();
   gas.post({ op: 'plan', key: KEY, items: ITEMS.slice(0, 1), app: 'https://ornek/' });

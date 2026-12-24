@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { startEffort, addEffort, minutesOf } from '../js/core/effort.js';
+import { startEffort, addEffort, cardMinutes, lengthText, minutesOf } from '../js/core/effort.js';
 
 const SEC = 1000;
 
@@ -30,6 +30,16 @@ test('an unfinished session is carried into the next one', () => {
 
 test('a clock that is set back does not take time away', () => {
   assert.equal(addEffort(startEffort(50 * SEC), 10 * SEC).ms, 0);
+});
+
+test('a length is written in hours and minutes', () => {
+  assert.deepEqual([0, 0.2, 59.4, 59.6, 61, 200].map((m) => lengthText(m)), ['0 dk', '1 dk', '59 dk', '1 sa', '1 sa 1 dk', '3 sa 20 dk']);
+  assert.equal(lengthText(200, ['h', 'min']), '3 h 20 min');
+});
+
+test('the time a stack of cards takes follows from what is in it', () => {
+  const stacks = [{ due: 30, fresh: 10 }, { due: 1, fresh: 10 }, { due: 12, fresh: 0 }, { due: 2, fresh: 0 }];
+  assert.deepEqual(stacks.map(cardMinutes), [10, 5, 2, 1]);
 });
 
 test('minutes keep one decimal', () => {

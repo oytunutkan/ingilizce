@@ -2,7 +2,7 @@ import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { T, ev } from './_helpers.mjs';
-import { TASKS, logFrom, openApplications, occurrences, occAt, aimOf, shortOpen, todayView, pauseError, countSentences, mailPlan } from '../js/core/schedule.js';
+import { TASKS, logFrom, openApplications, occurrences, occAt, aimOf, shortOpen, todayView, pauseEnd, pauseError, countSentences, mailPlan } from '../js/core/schedule.js';
 
 const exams = JSON.parse(await readFile(new URL('../content/exams.json', import.meta.url), 'utf8'));
 const OPEN = TASKS.map((t) => (t.weekly ? { ...t, first: '2027-01-01' } : t));
@@ -44,6 +44,9 @@ test('an application is shown while it is open, then until its late date', () =>
   assert.deepEqual(shown('2027-02-20'), [], 'geç başvurusu olmayan sınav kapanınca gider');
   add('applied', { exam: 'yokdil-2027-1' }, '2027-01-12');
   assert.deepEqual(shown('2027-01-13'), []);
+  add('applied', { exam: 'yokdil-2027-1', undo: true }, '2027-01-13');
+  assert.deepEqual(shown('2027-01-13').length, 1, 'yanlışlıkla işaretlenen başvuru geri gelir');
+  assert.ok(mailPlan({ ts: T('2027-01-13'), log, exams }).some((x) => x.id === 'basvuru:yokdil-2027-1'));
 });
 
 test('a finished task remembers how it was done', () => {
@@ -179,6 +182,31 @@ test('pause is at most 14 days in eight weeks and removes tasks', () => {
   assert.equal(pauseError(log, '2027-03-06', '2027-03-06'), 'Mola sekiz haftada en çok 14 gün olabilir.'); // 10 Ocak'la aynı sekiz hafta
   assert.equal(pauseError(log, '2027-03-07', '2027-03-07'), null);
   assert.equal(pauseError(log, '2027-01-12', '2027-01-15'), null); // zaten moladaki günler ikinci kez sayılmaz
+});
+
+test('a pause can be ended early or taken back, the days are free again', () => {
+  add('pause', { from: '2027-01-12', to: '2027-01-25' }, '2027-01-10');
+  assert.deepEqual([pauseEnd(log, '2027-01-11'), pauseEnd(log, '2027-01-12'), pauseEnd(log, '2027-01-25')], [null, '2027-01-25', '2027-01-25']);
+  add('unpause', { from: '2027-01-15', to: '2027-01-25' }, '2027-01-15');
+  assert.deepEqual(log.pauses, [{ from: '2027-01-12', to: '2027-01-14' }]);
+  assert.deepEqual(idsBetween(log, '2027-01-14', '2027-01-15', 'cards'), ['cards@2027-01-15']);
+  assert.equal(pauseError(log, '2027-02-01', '2027-02-11'), null, 'kullanılmayan günler hakka geri döner');
+  add('pause', { from: '2027-01-20', to: '2027-01-21' }, '2027-01-15');
+  add('unpause', { from: '2027-01-20', to: '2027-01-21' }, '2027-01-16');
+  assert.deepEqual(log.pauses, [{ from: '2027-01-12', to: '2027-01-14' }]);
+});
+
+test('ending a pause early leaves a later one as it is', () => {
+  add('pause', { from: '2027-01-05', to: '2027-01-07' }, '2027-01-05');
+  add('pause', { from: '2027-01-12', to: '2027-01-13' }, '2027-01-05');
+  add('unpause', { from: '2027-01-06', to: '2027-01-07' }, '2027-01-06');
+  assert.deepEqual(log.pauses, [{ from: '2027-01-05', to: '2027-01-05' }, { from: '2027-01-12', to: '2027-01-13' }]);
+});
+
+test('pauses that touch each other end together', () => {
+  add('pause', { from: '2027-01-05', to: '2027-01-07' }, '2027-01-05');
+  add('pause', { from: '2027-01-08', to: '2027-01-09' }, '2027-01-07');
+  assert.equal(pauseEnd(log, '2027-01-06'), '2027-01-09');
 });
 
 test('the lock waits while a pause lasts', () => {

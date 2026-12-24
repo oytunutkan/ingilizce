@@ -46,10 +46,10 @@ export const levelHead = (ctx, { part, level }, ...more) => [
     h('button', { class: 'solid', onclick: () => ctx.go('sinav') }, 'Bölümlere dön')),
 ];
 
-/** Becerilerin seviyesi alt alta; çubuklar A2'den C1'e uzanır, çizgi B2'dedir. @param {{part: string, level: string, route?: string}[]} rows `route` varsa satır oraya gider */
+/** Becerilerin seviyesi alt alta; çubuklar A2'den C1'e uzanır, çizgi B2'dedir. @param {{part: string, level: string, route?: string, note?: string}[]} rows `route` varsa satır oraya gider */
 export const meters = (rows) => h('div', { class: 'meters' },
   h('p', { class: 'goal' }, h('span', null, 'B2, İYS 65\'in yaklaşık karşılığı')),
-  h('ul', null, rows.map(({ part, level, route }) => h('li', null, h(route ? 'a' : 'div', { href: route && `#/${route}` },
-    h('span', null, SECTIONS[part].name),
+  h('ul', null, rows.map(({ part, level, route, note }) => h('li', null, h(route ? 'a' : 'div', { href: route && `#/${route}` },
+    h('span', null, SECTIONS[part].name, note && h('small', null, note)),
     h('span', { class: 'meter', style: `--at:${(LEVELS.indexOf(level) + 1) / LEVELS.length}` }),
     h('b', null, level))))));

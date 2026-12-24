@@ -9,6 +9,7 @@ import * as capture from './ui/capture.js';
 import { h } from './ui/dom.js';
 import * as level from './ui/level.js';
 import * as lock from './ui/lock.js';
+import * as progress from './ui/progress.js';
 import * as settings from './ui/settings.js';
 import * as study from './ui/study.js';
 import * as today from './ui/today.js';
@@ -17,15 +18,13 @@ const local = location.hostname === 'localhost';
 const params = new URLSearchParams(location.search);
 const $ = (id) => document.getElementById(id);
 
-const empty = (title) => ({ title, render: (el) => { el.append(h('div', { class: 'page' }, h('h1', null, title))); } });
-
 /** Adresteki ad → ekran. `render(el, ctx, {args, signal})`; ekrandan çıkılınca `signal` kapanır. */
 const SCREENS = {
   bugun: { title: 'Bugün', render: today.render },
   calis: { title: 'Çalış', render: study.render },
   sinav: { title: 'Seviye sınavı', render: level.render },
   yakala: { title: 'Yakala', render: capture.render },
-  gelisim: empty('Gelişim'),
+  gelisim: { title: 'Gelişim', render: progress.render },
   ayarlar: { title: 'Ayarlar', render: settings.render },
 };
 

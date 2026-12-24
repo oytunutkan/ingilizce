@@ -51,10 +51,15 @@ export const cardStart = (bands) => ({
   mixNawl: (bands.N1 + bands.N2) / 2 >= READY_FOR_ACADEMIC - ROUNDING,
 });
 
-/** Son tam kelime sınavının belirlediği başlangıç; sınav yapılmadıysa null. @param {import('./events.js').Ev[]} events sıralı olaylar @returns {ReturnType<typeof cardStart>|null} */
+/** Sınavda o seviyeyi alanların yaklaşık başlangıcı. */
+const MANUAL_START = { A2: 'N1', 'A2+': 'N2', B1: 'N2', 'B1+': 'N3', B2: 'N3', 'B2+': 'A', C1: 'A' };
+
+/** Kartların başladığı yer: son tam kelime sınavından ya da sonradan elle seçilen seviyeden; ikisi de yoksa null. @param {import('./events.js').Ev[]} events sıralı olaylar @returns {ReturnType<typeof cardStart>|null} */
 export function startFrom(events) {
-  const test = events.findLast((e) => e.type === 'level' && e.data.part === 'vocab' && e.data.set === SETS[0]);
-  return test ? { start: test.data.detail.start, mixNawl: test.data.detail.mixNawl } : null;
+  const last = events.findLast(({ type, data }) => data.part === 'vocab' && (type === 'level_manual' || (type === 'level' && data.set === SETS[0])));
+  if (!last) return null;
+  if (last.type === 'level') return { start: last.data.detail.start, mixNawl: last.data.detail.mixNawl };
+  return { start: MANUAL_START[last.data.level], mixNawl: LEVELS.indexOf(last.data.level) >= LEVELS.indexOf('B1+') };
 }
 
 const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
