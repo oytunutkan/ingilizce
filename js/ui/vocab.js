@@ -1,11 +1,10 @@
 // Kelime sınavı: bir kelime, dört Türkçe karşılık ve "Bilmiyorum". Kartların nereden başlayacağını belirler.
 import { dayOf } from '../core/dates.js';
-import { cardStart, openTest, scoreVocab } from '../core/level.js';
+import { cardStart, MINUTES, openTest, scoreVocab } from '../core/level.js';
 import { countdown, whileVisible } from './clock.js';
 import { h, onKeys, whileBusy } from './dom.js';
 import { fit, half, sessionHead } from './session.js';
 
-const MINUTES = { full: 8, short1: 5 };
 const SEEN_MS = 180; // seçilen şık bu kadar görünür; aceleyle yapılan ikinci dokunuş sonraki kelimeye gitmez
 const STATE = 'vocab-test'; // cihazda duran {set, answers, left}
 const BEGIN = {
@@ -21,15 +20,15 @@ export async function unfinishedVocab(ctx) {
   return kept ? { answered: kept.answers.length, left: kept.left } : null;
 }
 
-/** @param {HTMLElement} el @param {any} ctx @param {{signal: AbortSignal}} options */
-export async function render(el, ctx, { signal }) {
+/** @param {HTMLElement} el @param {any} ctx @param {{result?: boolean, signal: AbortSignal}} options `result` sırada sınav olsa da son sonucu açar */
+export async function render(el, ctx, { result, signal }) {
   const test = openTest(ctx.events, dayOf(ctx.now()));
-  if (!test?.left.includes('vocab')) return showResult(el, ctx);
+  if (result || !test?.left.includes('vocab')) return showResult(el, ctx);
 
   const { set } = test;
   const [items, kept] = await Promise.all([ctx.content.loadJson(`level/vocab-${set}.json`), ctx.store.meta(STATE)]);
   if (signal.aborted) return;
-  const { answers, left } = kept?.set === set ? kept : { answers: [], left: MINUTES[set] * 60_000 };
+  const { answers, left } = kept?.set === set ? kept : { answers: [], left: MINUTES.vocab[set] * 60_000 };
   const clock = countdown(ctx, { left, signal, onTick: (rest) => { if (rest <= 0) finish(); } });
   const save = () => ctx.store.setMeta(STATE, { set, answers, left: Math.max(0, clock.left) });
   let over;

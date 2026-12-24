@@ -22,3 +22,50 @@ export function speak(text, { voice: accent, rate }) {
 export const wakeSpeech = () => synth?.speak(new SpeechSynthesisUtterance(''));
 
 export const hush = () => synth?.cancel();
+
+const FATAL = ['not-allowed', 'service-not-allowed', 'network', 'audio-capture', 'language-not-supported'];
+const RESTARTS_MAX = 30;
+const LAST_WORDS_MS = 3000;
+
+/**
+ * İngilizce konuşmayı yazıya döker. Servis uzun bir susmada kapanır; konuşma sürdükçe yeniden açılır.
+ * Yazıya dökülemeyen konuşmada metin boş kalır, hata verilmez.
+ * @param {MediaStreamTrack} track @param {any} [Recognition] @returns {{stop(): Promise<string>}}
+ */
+export function transcribe(track, Recognition = globalThis.SpeechRecognition ?? globalThis.webkitSpeechRecognition) {
+  if (!Recognition) return { stop: async () => '' };
+  const recognition = Object.assign(new Recognition(), { lang: 'en-US', continuous: true, interimResults: true });
+  const heard = [];
+  let current = ''; // servis kapanana kadar duyulan her şey, bitmemiş son sözler de içinde
+  let restarts = 0;
+  let over = false;
+  let ended;
+  const end = new Promise((resolve) => { ended = resolve; });
+
+  const start = () => {
+    try {
+      recognition.start(track);
+    } catch {
+      recognition.start(); // ses izini kabul etmeyen sürüm mikrofonu kendisi dinler
+    }
+  };
+  recognition.onresult = ({ results }) => { current = Array.from(results, ([best]) => best.transcript.trim()).join(' '); };
+  recognition.onerror = ({ error }) => { over ||= FATAL.includes(error); };
+  recognition.onend = () => {
+    heard.push(current);
+    current = '';
+    if (over || restarts === RESTARTS_MAX) return ended();
+    restarts += 1;
+    start();
+  };
+  start();
+
+  return {
+    async stop() {
+      over = true;
+      recognition.stop();
+      await Promise.race([end, new Promise((resolve) => { setTimeout(resolve, LAST_WORDS_MS); })]);
+      return [...heard, current].filter(Boolean).join(' ');
+    },
+  };
+}

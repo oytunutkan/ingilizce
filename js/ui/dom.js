@@ -21,6 +21,15 @@ export function h(tag, props, ...children) {
 /** Başlığı ve içeriği olan bölüm; bilgisayarda başlık solda durur. @param {string|HTMLElement} title @param {...any} body */
 export const section = (title, ...body) => h('section', null, typeof title === 'string' ? h('h2', null, title) : title, h('div', { class: 'body' }, ...body));
 
+/**
+ * Renkli alan. Bütün alan düğmedir; adı başlığıdır.
+ * @param {{kind: string, title: string, text: string, hint?: string|false|null, open?: (() => void)|null, go?: string, task?: string}} options `open` yoksa yalnızca okunur
+ */
+export const block = ({ kind, title, text, hint, open, go = 'Başla', task }) => h('section', { class: `block ${kind}`, 'data-task': task },
+  h('h2', null, open ? h('button', { onclick: open }, title) : title),
+  h('p', null, text), hint && h('p', { class: 'hint' }, hint),
+  open && h('span', { class: 'go', 'aria-hidden': 'true' }, go));
+
 /** Kayıt sürerken ekran yeni dokunuş almaz; çift dokunuş iki cevap sayılmaz. @param {HTMLElement} el @param {() => Promise<void>} work */
 export async function whileBusy(el, work) {
   if (el.hasAttribute('aria-busy')) return;

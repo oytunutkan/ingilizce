@@ -1,11 +1,20 @@
 // Seviye ölçeği ve seviye sınavının hesapları.
-import { dayOf, diffDays } from './dates.js';
+import { addDays, dayOf, diffDays } from './dates.js';
 
 export const LEVELS = ['A2', 'A2+', 'B1', 'B1+', 'B2', 'B2+', 'C1'];
 
 /** @typedef {'vocab'|'reading'|'listening'|'writing'|'speaking'} Part */
 /** @type {Part[]} */
 export const PARTS = ['vocab', 'reading', 'listening', 'writing', 'speaking'];
+
+/** Bölümlerin dakikası; yönergeler içinde. */
+export const MINUTES = {
+  vocab: { full: 8, short1: 5 },
+  reading: { full: 15, short1: 10 },
+  listening: { full: 15, short1: 10 },
+  writing: { full: 27, short1: 10 },
+  speaking: { full: 20, short1: 15 },
+};
 
 const SETS = ['full', 'short1']; // kısa sınavlar bu sırayla kullanılır
 const TEXT_LEVELS = ['A2', 'B1', 'B2', 'C1']; // okuma ve dinleme metinlerinin düzeyleri
@@ -59,6 +68,22 @@ export function placeTestlets(results) {
   return LEVELS[Math.floor(scores.reduce((sum, s) => sum + s, 0) / scores.length)];
 }
 
+/** Sıradaki metin: önce istenen düzeyde okunmamış olan, yoksa bir üstü, sonra bir altı. Hepsi okunduysa yeniden sorulur. @template {{id: string, level: string}} T @param {T[]} texts @param {string} level @param {string[]} used okunanların id'leri @returns {T} */
+export function pickText(texts, level, used) {
+  const far = (text) => {
+    const steps = TEXT_LEVELS.indexOf(text.level) - TEXT_LEVELS.indexOf(level);
+    return steps > 0 ? 2 * steps - 1 : -2 * steps;
+  };
+  const unread = texts.filter((x) => !used.includes(x.id));
+  return [...(unread.length ? unread : texts)].sort((a, b) => far(a) - far(b))[0];
+}
+
+/** Bir bölümün ilk metninin düzeyi: tam sınavda B1, kısa sınavda son seviye. @param {import('./events.js').Ev[]} events @param {string} set @param {Part} part @returns {string} */
+export const firstLevel = (events, set, part) => (set !== SETS[0] && levelsFrom(events)[part]?.level.slice(0, 2)) || 'B1';
+
+/** Önceki sınavlarda çıkan metinler. @param {import('./events.js').Ev[]} events @param {'reading'|'listening'} part @returns {string[]} */
+export const seenTexts = (events, part) => events.filter((e) => e.type === 'level' && e.data.part === part).flatMap((e) => e.data.detail.texts.map((x) => x.id));
+
 /** Yapay zekânın ayrı ayrı verdiği puanlar: ikisi yakınsa düşüğü, değilse üçüncüyle birlikte ortadaki. @param {string[]} list @returns {{level: string|null, needThird: boolean}} */
 export function mergeLevels(list) {
   const places = list.map((l) => LEVELS.indexOf(l)).sort((a, b) => a - b);
@@ -77,15 +102,23 @@ function testDays(events) {
   return days;
 }
 
-/** Her becerinin en yeni seviyesi. @param {import('./events.js').Ev[]} events sıralı olaylar @returns {{[part in Part]?: {level: string, day: string, manual: boolean}}} */
+/** Her becerinin en yeni seviyesi. Eski bir sınavın yeniden puanlanması bugünkü seviyeyi değiştirmez. @param {import('./events.js').Ev[]} events sıralı olaylar @returns {{[part in Part]?: {level: string, day: string, manual: boolean}}} */
 export function levelsFrom(events) {
   const days = testDays(events);
+  const newest = new Map([...days.keys()].map((key) => [key.split('/')[1], key])); // beceri → son sınavı
   const levels = {};
   for (const { type, ts, data } of events) {
-    if (type === 'level') levels[data.part] = { level: data.level, day: days.get(keyOf(data)), manual: false };
     if (type === 'level_manual') levels[data.part] = { level: data.level, day: dayOf(ts), manual: true };
+    else if (type === 'level' && newest.get(data.part) === keyOf(data)) levels[data.part] = { level: data.level, day: days.get(keyOf(data)), manual: false };
   }
   return levels;
+}
+
+/** Bir bölümün yapılmış sınavları, yeniden eskiye; her biri son puanıyla. @param {import('./events.js').Ev[]} events @param {Part} part @returns {{set: string, part: Part, level: string, detail: any, day: string}[]} */
+export function resultsFor(events, part) {
+  const days = testDays(events);
+  const last = new Map(events.filter((e) => e.type === 'level' && e.data.part === part).map(({ data }) => [data.set, data]));
+  return [...last.values()].map((data) => ({ ...data, day: days.get(keyOf(data)) })).reverse();
 }
 
 /** Eşitlikte konuşma öne geçer. @param {ReturnType<typeof levelsFrom>} levels @returns {Part|null} */
@@ -98,12 +131,23 @@ export function retestDue(events, day) {
   return last !== undefined && diffDays(last, day) >= RETEST_DAYS;
 }
 
-/** Yapılacak sınav ve kalan bölümleri; sırada sınav yoksa null. @param {import('./events.js').Ev[]} events @param {string} day @returns {{set: string, left: Part[]}|null} */
-export function openTest(events, day) {
+/** Başlamış son sınav, kalan bölümleri ve ondan sonraki takım. */
+function currentTest(events) {
   const days = testDays(events);
   const leftIn = (set) => PARTS.filter((part) => !days.has(keyOf({ set, part })));
-  const current = SETS.findLast((set) => leftIn(set).length < PARTS.length) ?? SETS[0];
-  if (leftIn(current).length) return { set: current, left: leftIn(current) };
-  const next = SETS[SETS.indexOf(current) + 1];
+  const set = SETS.findLast((s) => leftIn(s).length < PARTS.length) ?? SETS[0];
+  return { set, left: leftIn(set), last: [...days.values()].sort().at(-1), next: SETS[SETS.indexOf(set) + 1] };
+}
+
+/** Yapılacak sınav ve kalan bölümleri; sırada sınav yoksa null. @param {import('./events.js').Ev[]} events @param {string} day @returns {{set: string, left: Part[]}|null} */
+export function openTest(events, day) {
+  const { set, left, next } = currentTest(events);
+  if (left.length) return { set, left };
   return next && retestDue(events, day) ? { set: next, left: PARTS } : null;
+}
+
+/** Sıradaki kısa sınavın günü; eldeki sınav bitmediyse ya da takım kalmadıysa null. @param {import('./events.js').Ev[]} events @returns {string|null} */
+export function nextTestDay(events) {
+  const { left, last, next } = currentTest(events);
+  return !left.length && next ? addDays(last, RETEST_DAYS) : null;
 }

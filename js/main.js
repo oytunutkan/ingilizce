@@ -7,11 +7,11 @@ import { mergeEvents, settingsFrom } from './core/events.js';
 import { logFrom, mailPlan, TASKS, todayView } from './core/schedule.js';
 import * as capture from './ui/capture.js';
 import { h } from './ui/dom.js';
+import * as level from './ui/level.js';
 import * as lock from './ui/lock.js';
 import * as settings from './ui/settings.js';
 import * as study from './ui/study.js';
 import * as today from './ui/today.js';
-import * as vocab from './ui/vocab.js';
 
 const local = location.hostname === 'localhost';
 const params = new URLSearchParams(location.search);
@@ -23,7 +23,7 @@ const empty = (title) => ({ title, render: (el) => { el.append(h('div', { class:
 const SCREENS = {
   bugun: { title: 'Bugün', render: today.render },
   calis: { title: 'Çalış', render: study.render },
-  sinav: { title: 'Seviye sınavı', render: vocab.render },
+  sinav: { title: 'Seviye sınavı', render: level.render },
   yakala: { title: 'Yakala', render: capture.render },
   gelisim: empty('Gelişim'),
   ayarlar: { title: 'Ayarlar', render: settings.render },

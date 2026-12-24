@@ -63,6 +63,7 @@ export function whileVisible(clock, { signal, save }) {
     save();
   };
   document.addEventListener('visibilitychange', () => (document.visibilityState === 'visible' ? clock.start() : stop()), { signal });
+  addEventListener('pagehide', stop, { signal }); // sayfa kapanırken kayıt ancak burada yetişir
   signal.addEventListener('abort', stop);
   clock.start();
 }

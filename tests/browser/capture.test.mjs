@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ev } from '../_helpers.mjs';
-import { openApp, button, link, expectText, expectNoText, eventsOf, STARTED } from './_app.mjs';
+import { arrive, openApp, button, link, expectText, expectNoText, eventsOf, STARTED } from './_app.mjs';
 
 const catching = (id, tr, day = '2027-01-03') => ({ ...ev('capture', { tr }, day), id });
 const BUS = catching('tel-4', 'Otobüsü kaçırdım.');
@@ -115,6 +115,8 @@ test('the request keeps its code until the right report is added', async () => {
   await addReport(p, right.replace('tel-4', 'tel-9'));
   await expectText(p, 'Bu raporda bekleyen cümleleriniz yok. İstemi yeniden kopyalayın.');
   assert.equal((await eventsOf(p, 'captured')).length, 0);
+  await p.reload();
+  assert.equal(await copyPrompt(p), prompt, 'yanlış raporlardan sonra da aynı istem geçerli');
 
   await addReport(p, `Buyurun:\n${right}\nBaşka?`);
   await expectText(p, '1 cümle çevrildi');
@@ -221,11 +223,7 @@ test('a word can be added while the day goes on', async () => {
 test('what is being typed stays when the other device sends a sentence', async () => {
   const p = await open({ route: 'yakala' });
   await turkish(p).fill('Yarım kalan cüm');
-  await p.evaluate(async (e) => {
-    await window.app.store.addRemote([e]);
-    await window.app.done();
-    window.app.changes.dispatchEvent(new Event('arrived'));
-  }, BUS);
+  await arrive(p, BUS);
   await button(p, 'Otobüsü kaçırdım.').waitFor();
   await link(p, 'Yakala').click();
   assert.equal(await turkish(p).inputValue(), 'Yarım kalan cüm', 'açık sekmeye dokunmak da silmez');

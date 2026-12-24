@@ -30,7 +30,7 @@ export const solutions = (ctx, { items, from = 0, results, given = [] }) => h('s
     const i = from + k;
     const { type, options, passage, why } = items[i];
     return h('details', { 'data-question': i + 1, open: result === 'wrong' },
-      h('summary', { class: result }, h('b', null, i + 1), TYPES[type].name, h('span', null, result === 'right' ? 'Doğru' : 'Yanlış')),
+      h('summary', { class: result }, h('b', null, i + 1), TYPES[type].name, h('span', { class: 'mark' }, result === 'right' ? 'Doğru' : 'Yanlış')),
       h('div', { class: 'body' },
         h('p', { class: 'solved', lang: 'en' }, solvedText(items, i).map((part) => part.fill ? h('mark', null, part.fill) : part.out ? h('del', null, part.out) : part)),
         result === 'wrong' && given.length > 0 && h('p', null, given[k] === null ? 'Boş bıraktınız.' : ['Sizin cevabınız: ', h('span', { lang: langOf(options.join(' ')) }, options[given[k]])]),

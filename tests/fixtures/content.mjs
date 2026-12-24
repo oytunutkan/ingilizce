@@ -46,9 +46,53 @@ const yokdil = { id: 1, items: [
   question('okuma', 'What is the text about?', ['A town and its river', 'A bridge', 'A farm', 'A long road', 'A cold winter'], 0, 'Kasaba ve ırmak.', TOWN),
 ] };
 
+/** Beş soruluk metin. Doğru şıkların yeri: 0 1 2 3 0; şıklar "Gym 1 first", "Gym 1 second" gibidir. */
+const testlet = (id, level, title) => ({
+  id, level, title,
+  text: `This is the text about ${title}.\n\nIt ends here, after ${title}.`,
+  questions: [0, 1, 2, 3, 0].map((answer, i) => ({
+    q: `${title}, question ${i + 1}?`, options: ['first', 'second', 'third', 'fourth'].map((place) => `${title} ${i + 1} ${place}`), answer, why: `${title} için ${i + 1}. açıklama.`,
+  })),
+});
+const reading = [testlet('r1', 'A2', 'Bakery'), testlet('r2', 'B1', 'Trains'), testlet('r3', 'B1', 'Gardens'), testlet('r4', 'B2', 'Maps'), testlet('r5', 'B2', 'Water'), testlet('r6', 'C1', 'Memory')];
+const listening = [testlet('k1', 'A2', 'Bus'), testlet('k2', 'B1', 'Gym'), testlet('k3', 'B1', 'Library'), testlet('k4', 'B2', 'Museum'), testlet('k5', 'B2', 'Podcast'), testlet('k6', 'C1', 'Lecture')];
+
+const writing = {
+  full: [{ id: 'w1', seconds: 540, text: 'Write an email to your friend Emma.\n\nSay why you cannot come.' }, { id: 'w2', seconds: 1080, text: 'Should exams be shorter?' }],
+  short1: [{ id: 'w3', seconds: 600, text: 'Is a small town better than a city?' }],
+};
+const spoken = (id, seconds, text, prepare) => ({ id, seconds, text, ...(prepare && { prepare }) });
+const speaking = {
+  full: [spoken('s1', 60, 'Where do you study?'), spoken('s2', 60, 'What did you do last weekend?'), spoken('s3', 90, 'Compare cities and villages.'), spoken('s4', 90, 'Should phones be banned in class?'), spoken('s5', 120, 'Talk about a person who helped you.', 60)],
+  short1: [spoken('s6', 60, 'What do you eat in the morning?')],
+};
+const scale = (name) => ({
+  criteria: { task: `${name} task`, range: `${name} range`, accuracy: `${name} accuracy`, coherence: `${name} coherence` },
+  levels: { A2: 'simple', B1: 'clear', B2: 'detailed', C1: 'precise' },
+  samples: ['A2', 'B1', 'B2', 'C1'].map((level) => ({ level, question: `${name} question`, text: `${name} at ${level}` })),
+});
+const rubric = { version: 'r1', writing: scale('Writing'), speaking: scale('Speaking') };
+
+/** Düz bir ses. @param {number} ms */
+export function tone(ms) {
+  const RATE = 8000;
+  const samples = Math.round((RATE * ms) / 1000);
+  const file = Buffer.alloc(44 + samples * 2);
+  file.write('RIFF', 0); file.writeUInt32LE(36 + samples * 2, 4); file.write('WAVEfmt ', 8);
+  file.writeUInt32LE(16, 16); file.writeUInt16LE(1, 20); file.writeUInt16LE(1, 22); file.writeUInt32LE(RATE, 24); file.writeUInt32LE(RATE * 2, 28); file.writeUInt16LE(2, 32); file.writeUInt16LE(16, 34);
+  file.write('data', 36); file.writeUInt32LE(samples * 2, 40);
+  for (let i = 0; i < samples; i += 1) file.writeInt16LE(Math.round(Math.sin(i / 3) * 8000), 44 + i * 2);
+  return file;
+}
+
 export const FIXTURES = Object.fromEntries(Object.entries({
   'content/words/index.json': { N1: [], N2: [], N3: words.map(([w]) => w), A: [], packs: ['n3-1'] },
   'content/words/n3-1.json': words,
   'content/say.json': say,
   'content/practice/yokdil-1.json': yokdil,
-}).map(([path, data]) => [path, JSON.stringify(data)]));
+  'content/level/reading.json': reading,
+  'content/level/listening.json': listening,
+  'content/level/writing.json': writing,
+  'content/level/speaking.json': speaking,
+  'content/level/rubric-r1.json': rubric,
+}).map(([path, data]) => [path, JSON.stringify(data)]).concat(listening.map(({ id }) => [`content/audio/level/${id}.mp3`, tone(600)])));

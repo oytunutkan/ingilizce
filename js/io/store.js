@@ -121,7 +121,8 @@ export async function openStore(name = 'ingilizce') {
       return added;
     }),
     meta: (key) => transact(db, ['meta'], 'readonly', (meta) => wait(meta.get(key))),
-    setMeta: (key, value) => transact(db, ['meta'], 'readwrite', async (meta) => { meta.put(value, key); }),
+    // Uygulama kapanırken yazılan da kalsın diye işlem, sonucunu beklemeden kapatılır.
+    setMeta: (key, value) => transact(db, ['meta'], 'readwrite', async (meta) => { meta.put(value, key); meta.transaction.commit(); }),
     putBlob: (id, blob) => transact(db, ['blobs'], 'readwrite', async (blobs) => { blobs.put(blob, id); }),
     getBlob: (id) => transact(db, ['blobs'], 'readonly', (blobs) => wait(blobs.get(id))),
   };

@@ -2,7 +2,8 @@
 import { translateDue, waitingCaptures } from '../core/bridge.js';
 import { addDays, at, dayLabel, dayOf, ofDay, weekdayLabel } from '../core/dates.js';
 import { openApplications, todayView } from '../core/schedule.js';
-import { h } from './dom.js';
+import { block, h } from './dom.js';
+import { testBlock } from './level.js';
 import { cardQueue } from './queue.js';
 import { saidOn } from './say.js';
 import { minuteText } from './session.js';
@@ -79,6 +80,7 @@ async function started(ctx, now) {
     rows.map((row, i) => (row.done ? doneBlock(row) : taskBlock(ctx, row.occ, {
       kind: i ? 'then' : 'next', text: `${amount[row.occ.task]}, ${taskOf(ctx, row.occ).minutes} dakika`, hint: waitingFor(row),
     }))),
+    testBlock(ctx, day),
     week.map((row) => (row.done ? doneBlock(row) : taskBlock(ctx, row.occ, {
       kind: 'week', text: `Pazar 21.00'e kadar, ${taskOf(ctx, row.occ).minutes} dakika`, hint: row.short && `Kısa sürüm yeter: ${taskOf(ctx, row.occ).short}`,
     }))),
@@ -93,12 +95,6 @@ async function started(ctx, now) {
 const dayHead = (day, right) => h('header', { class: 'day' }, h('h1', null, `${dayLabel(day)} ${weekdayLabel(day)}`), right);
 
 const taskOf = (ctx, occ) => ctx.log.tasks.find((t) => t.id === occ.task);
-
-/** Bütün alan düğmedir; adı görevin adıdır. */
-const block = ({ kind, title, text, hint, open, go = 'Başla', task }) => h('section', { class: `block ${kind}`, 'data-task': task },
-  h('h2', null, open ? h('button', { onclick: open }, title) : title),
-  h('p', null, text), hint && h('p', { class: 'hint' }, hint),
-  open && h('span', { class: 'go', 'aria-hidden': 'true' }, go));
 
 function taskBlock(ctx, occ, options) {
   const { label, pcOnly } = taskOf(ctx, occ);

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ev } from './_helpers.mjs';
-import { newCode, capturePrompt, parseReport, waitingCaptures, translated, capturedItems, translateDue } from '../js/core/bridge.js';
+import { newCode, capturePrompt, levelPrompt, parseReport, waitingCaptures, translated, capturedItems, translateDue } from '../js/core/bridge.js';
 
 const YAKALA = { task: 'yakala', code: 'K7P2' };
 const report = (more = {}) => JSON.stringify({ v: 1, ...YAKALA, items: [{ id: 'tel-4', en: 'I missed the bus.', alts: ['I missed my bus.'], note: 'kaçırmak = miss' }], ...more });
@@ -56,6 +56,73 @@ test('refuses a report without usable content', () => {
 test('small slips of the tool are repaired', () => {
   const r = parseReport(report({ code: ' k7p2', items: [{ id: 'tel-4', en: ' I missed the bus. ', alts: ['bir', '', 'iki', 'üç'] }] }), YAKALA);
   assert.deepEqual(r, { ok: true, data: { task: 'yakala', code: 'K7P2', items: [{ id: 'tel-4', en: 'I missed the bus.', alts: ['bir', 'iki'], note: '' }] } });
+});
+
+const WRITING = { task: 'level-writing', code: 'K7P2' };
+const CRITERIA = { task: 'B1', range: 'B1+', accuracy: 'B1', coherence: 'B2' };
+const rating = (more = {}) => JSON.stringify({ v: 1, ...WRITING, level: 'B1+', criteria: CRITERIA, focus_tr: ['"I am agree" yerine "I agree" deyin.'], ...more });
+const read = (text) => parseReport(text, WRITING);
+
+test('a rating brings the level, the four criteria and what to work on', () => {
+  assert.deepEqual(read(rating()), { ok: true, data: { ...WRITING, level: 'B1+', criteria: CRITERIA, focus: ['"I am agree" yerine "I agree" deyin.'] } });
+  assert.equal(parseReport(rating({ task: 'level-speaking' }), { ...WRITING, task: 'level-speaking' }).data.level, 'B1+');
+});
+
+test('levels written a little differently are still understood', () => {
+  const levels = ['b1 +', ' B2', 'A1', 'C1+', 'C2'].map((level) => read(rating({ level })).data.level);
+  assert.deepEqual(levels, ['B1+', 'B2', 'A2', 'C1', 'C1']);
+  assert.equal(read(rating({ criteria: { ...CRITERIA, range: 'a2+' } })).data.criteria.range, 'A2+');
+});
+
+test('a rating without a clear level or with a missing criterion is refused', () => {
+  for (const more of [{ level: '...' }, { level: 'B1/B2' }, { level: undefined }, { level: 4 }, { criteria: undefined }, { criteria: { ...CRITERIA, coherence: undefined } }, { criteria: { ...CRITERIA, task: 'iyi' } }]) {
+    assert.equal(read(rating(more)).reason, 'shape', JSON.stringify(more));
+  }
+});
+
+test('at most three pieces of advice are kept, none is needed', () => {
+  assert.deepEqual(read(rating({ focus_tr: [' bir ', '', 'iki', 'üç', 'dört'] })).data.focus, ['bir', 'iki', 'üç']);
+  assert.deepEqual(read(rating({ focus_tr: undefined })).data.focus, []);
+});
+
+const skill = (name) => ({
+  criteria: { task: `${name} task text`, range: `${name} range text`, accuracy: `${name} accuracy text`, coherence: `${name} coherence text` },
+  levels: { A2: `${name} at A2`, B1: `${name} at B1`, B2: `${name} at B2`, C1: `${name} at C1` },
+  samples: [{ level: 'A2', question: `${name} sample question`, text: `${name} sample answer` }, { level: 'C1', question: 'Another question', text: 'A fine answer' }],
+});
+const RUBRIC = { version: 'r1', writing: skill('Writing'), speaking: skill('Speaking') };
+
+test('the writing request holds the rubric, the samples and the texts', () => {
+  const prompt = levelPrompt({ part: 'writing', code: 'K7P2', rubric: RUBRIC, answers: [{ question: 'Write to Emma.\n- say why', text: 'Hi Emma, I can not come.\nSee you.' }, { question: 'Are exams fair?', text: 'I think so.' }] });
+  for (const part of ['English writing', 'A2, A2+, B1, B1+, B2, B2+, C1', 'task: Writing task text', 'coherence: Writing coherence text', 'B2: Writing at B2',
+    '<sample level="A2">', 'Writing sample question', 'Writing sample answer', 'A fine answer', 'Write to Emma.\n- say why', 'Hi Emma, I can not come.\nSee you.', 'Length: 8 words', 'Are exams fair?', 'Length: 3 words',
+    '"task":"level-writing","code":"K7P2"', 'focus_tr']) assert.ok(prompt.includes(part), part);
+  for (const other of ['transcript', 'pronunciation', 'Speaking', 'undefined']) assert.ok(!prompt.includes(other), other);
+  assert.equal(read(prompt).ok, false, 'istemin kendisi rapor sayılmaz');
+});
+
+test('the speaking request explains transcripts and gives the measured pauses', () => {
+  const answers = [
+    { question: 'Where do you study?', text: 'i study at home', metrics: { speechMs: 41200, longPauses: 3, longestMs: 2350 } },
+    { question: 'Tell me about a trip.', text: 'we went to izmir', metrics: { speechMs: 9600, longPauses: 0, longestMs: 400 } },
+    { question: 'Who came?', text: 'my sister', metrics: { speechMs: 5000, longPauses: 1, longestMs: 1249 } },
+    { question: 'Why?', text: 'because it is quiet', metrics: null },
+    { question: 'And your friends?', text: 'They prefer the library.', metrics: null, typed: true },
+  ];
+  const prompt = levelPrompt({ part: 'speaking', code: 'K7P2', rubric: RUBRIC, answers });
+  for (const part of ['English speaking', 'Speaking at B1', 'automatic transcripts', 'do not mention pronunciation',
+    'Measured: 41 seconds of speech, 4 words, 3 pauses of a second or longer, the longest 2.4 seconds',
+    'Measured: 10 seconds of speech, 4 words, no pause of a second or longer',
+    'Measured: 5 seconds of speech, 2 words, 1 pause of a second or longer, the longest 1.2 seconds',
+    'Measured: 4 words, time not known',
+    'Typed by the learner, nothing was measured', '"task":"level-speaking"']) assert.ok(prompt.includes(part), part);
+  assert.ok(!prompt.includes('Length:'));
+});
+
+test('a question left without an answer is named as such', () => {
+  const prompt = levelPrompt({ part: 'speaking', code: 'K7P2', rubric: RUBRIC, answers: [{ question: 'Why?', text: '', metrics: { speechMs: 0, longPauses: 0, longestMs: 0 } }] });
+  assert.ok(prompt.includes('<answer>\n(no answer)\n</answer>\nNothing was said'));
+  assert.ok(!prompt.includes('Measured: 0'));
 });
 
 const catching = (id, tr, day) => ({ ...ev('capture', { tr }, day), id });

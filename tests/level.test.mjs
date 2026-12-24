@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ev } from './_helpers.mjs';
-import { PARTS, scoreVocab, cardStart, nextStep, placeTestlets, mergeLevels, levelsFrom, weakest, retestDue, openTest, startFrom } from '../js/core/level.js';
+import { PARTS, scoreVocab, cardStart, nextStep, placeTestlets, mergeLevels, levelsFrom, weakest, retestDue, openTest, nextTestDay, startFrom, pickText, firstLevel, seenTexts, resultsFor } from '../js/core/level.js';
 
 const BANDS = ['N1', 'N2', 'N3', 'A'];
 const answers = (band, counts) => Object.entries(counts).flatMap(([result, n]) => Array(n).fill({ band, result }));
@@ -78,6 +78,23 @@ test('scoring old texts again changes the level, not the day of the test', () =>
   assert.equal(retestDue(again, '2027-03-06'), true);
 });
 
+test('scoring the texts of an older test again leaves the present level alone', () => {
+  const short = scored('writing', 'B2', '2027-03-08', 'short1');
+  assert.deepEqual(levelsFrom([...FULL, short, scored('writing', 'B2+', '2027-03-09')]).writing, { level: 'B2', day: '2027-03-08', manual: false });
+  assert.deepEqual(levelsFrom([...FULL, short, scored('writing', 'B1+', '2027-03-09', 'short1')]).writing, { level: 'B1+', day: '2027-03-08', manual: false });
+  const byHand = ev('level_manual', { part: 'writing', level: 'C1' }, '2027-03-10');
+  assert.equal(levelsFrom([...FULL, short, byHand, scored('writing', 'B2+', '2027-03-11')]).writing.level, 'C1');
+});
+
+test('the results of a section stand newest first, each with its last score', () => {
+  const events = [...FULL, scored('writing', 'B2', '2027-03-08', 'short1'), scored('writing', 'A2+', '2027-03-09')];
+  assert.deepEqual(resultsFor(events, 'writing'), [
+    { set: 'short1', part: 'writing', level: 'B2', detail: {}, day: '2027-03-08' },
+    { set: 'full', part: 'writing', level: 'A2+', detail: {}, day: '2027-01-08' },
+  ]);
+  assert.deepEqual(resultsFor([], 'writing'), []);
+});
+
 test('the weakest skill is the lowest, speaking first when equal', () => {
   assert.equal(weakest(levelsFrom(FULL)), 'speaking');
   assert.equal(weakest(levelsFrom([...FULL, ev('level_manual', { part: 'speaking', level: 'B2' }, '2027-02-01')])), 'listening');
@@ -98,6 +115,39 @@ test('the open test lists its unfinished parts', () => {
   const short = PARTS.map((part) => scored(part, 'B2', '2027-03-07', 'short1'));
   assert.deepEqual(openTest([...FULL, ...short.slice(0, 4)], '2027-03-07'), { set: 'short1', left: ['speaking'] });
   assert.equal(openTest([...FULL, ...short], '2027-12-01'), null, 'hazır takım kalmadı');
+});
+
+test('the day of the next short test is known once the last one is complete', () => {
+  assert.equal(nextTestDay([]), null);
+  assert.equal(nextTestDay(FULL.slice(0, 4)), null, 'yarım sınav bitmeden sıradaki belli olmaz');
+  assert.equal(nextTestDay([...FULL, scored('writing', 'B2', '2027-02-01')]), '2027-03-06', 'yeniden puanlama günü değiştirmez');
+  assert.equal(nextTestDay([...FULL, ...PARTS.map((part) => scored(part, 'B2', '2027-03-07', 'short1'))]), null, 'hazır takım kalmadı');
+});
+
+const TEXTS = [['a1', 'A2'], ['a2', 'A2'], ['b1', 'B1'], ['b2', 'B1'], ['c1', 'B2'], ['d1', 'C1']].map(([id, level]) => ({ id, level }));
+
+test('the next text is an unread one, as close as possible to the wanted level', () => {
+  const pick = (level, ...used) => pickText(TEXTS, level, used).id;
+  assert.deepEqual([pick('B1'), pick('B1', 'b1')], ['b1', 'b2']);
+  assert.equal(pick('B1', 'b1', 'b2'), 'c1', 'önce bir üst düzey');
+  assert.equal(pick('B1', 'b1', 'b2', 'c1'), 'a1', 'sonra bir alt düzey');
+  assert.equal(pick('A2', 'a1', 'a2', 'b1', 'b2'), 'c1');
+  assert.equal(pick('C1', 'd1'), 'c1');
+  assert.equal(pick('B1', ...TEXTS.map((x) => x.id)), 'b1', 'hepsi okunduysa o düzeyin ilki yeniden sorulur');
+});
+
+test('the full test begins at B1, a short one at the last result', () => {
+  const later = [...FULL, scored('listening', 'A2+', '2027-02-01', 'short1')];
+  assert.equal(firstLevel(FULL, 'full', 'reading'), 'B1');
+  assert.deepEqual(['reading', 'writing', 'listening'].map((part) => firstLevel(later, 'short1', part)), ['B2', 'B1', 'A2']);
+  assert.equal(firstLevel([], 'short1', 'reading'), 'B1');
+});
+
+test('texts of every earlier test count as read, each skill for itself', () => {
+  const read = (set, part, ...ids) => ev('level', { set, part, level: 'B1', detail: { texts: ids.map((id) => ({ id })) } }, '2027-01-05');
+  const events = [...FULL.filter((e) => e.data.part === 'vocab'), read('full', 'reading', 'b1', 'c1'), read('full', 'listening', 'k1'), read('short1', 'reading', 'b2')];
+  assert.deepEqual(seenTexts(events, 'reading'), ['b1', 'c1', 'b2']);
+  assert.deepEqual(seenTexts([], 'reading'), []);
 });
 
 test('cards begin where the last full vocabulary test put them', () => {

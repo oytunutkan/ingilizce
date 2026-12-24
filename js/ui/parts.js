@@ -1,0 +1,55 @@
+// Seviye sınavı bölümlerinin ortak yanları: adlar, ilk ekran, sonuç başlığı ve seviye çubukları.
+import { LEVELS } from '../core/level.js';
+import { h } from './dom.js';
+import { fit, half, sessionHead } from './session.js';
+
+/** @typedef {{id: string, text: string, metrics?: any, typed?: boolean}} Answer yazılan metin ya da yazıya dökülen söz */
+
+export const SECTIONS = {
+  vocab: { route: 'kelime', name: 'Kelime', en: 'vocabulary' },
+  reading: { route: 'okuma', name: 'Okuma', en: 'reading' },
+  listening: { route: 'dinleme', name: 'Dinleme', en: 'listening' },
+  writing: { route: 'yazma', name: 'Yazma', en: 'writing', pcOnly: true },
+  speaking: { route: 'konusma', name: 'Konuşma', en: 'speaking', pcOnly: true },
+};
+export const APPROXIMATE = 'Bu bir tahmindir, resmî belge yerine geçmez.';
+
+/** Yarım kalan bölümün cihazda durduğu yer. */
+export const stateKey = (part) => `level-${part}`;
+
+/** Boş satırla ayrılmış paragraflar. @param {string} text */
+export const paragraphs = (text) => text.split('\n\n').map((part) => h('p', null, part));
+
+/** Başlamadan önceki ekranın İngilizce yarısı. @param {string} title @param {string} text */
+export const opening = (title, text) => half('en', h('h1', { class: 'huge', style: fit(title) }, title), h('p', { class: 'lead' }, text));
+
+/** Bölümün ilk ekranı; süre "Başla" denince işler. @param {any} ctx @param {{part: string, en: string, tr: string[], onStart: () => void}} options */
+export const startView = (ctx, { part, en, tr, onStart }) => {
+  const { name, en: word } = SECTIONS[part];
+  return h('div', { class: 'study start' },
+    sessionHead(ctx, `${name} sınavı`),
+    opening(`${word[0].toUpperCase()}${word.slice(1)}.`, en),
+    half('tr', tr.map((text) => h('p', { class: 'lead' }, text)), h('button', { class: 'solid', onclick: onStart }, 'Başla')));
+};
+
+/** Yazma ya da konuşma sorusu solda, cevabın yazıldığı kâğıt sağda. @param {any} ctx @param {{head: any[], question: string, body: any[], action: string, onNext: () => void}} options */
+export const paperView = (ctx, { head: [place, ...more], question, body, action, onNext }) => h('div', { class: 'study paper' },
+  sessionHead(ctx, place, ...more),
+  half('en', paragraphs(question)),
+  h('div', { class: 'sheet' }, body),
+  h('footer', { class: 'acts' }, h('button', { class: 'main', onclick: onNext }, action)));
+
+/** Biten bölümün iki dilli başlığı. @param {any} ctx @param {{part: string, level: string}} result @param {...any} more */
+export const levelHead = (ctx, { part, level }, ...more) => [
+  half('en', h('h1', { class: 'huge' }, level), h('p', { class: 'lead' }, `Your ${SECTIONS[part].en} is around ${level}.`)),
+  half('tr', h('p', { class: 'lead' }, `${SECTIONS[part].name} seviyeniz yaklaşık ${level}. ${APPROXIMATE}`), ...more,
+    h('button', { class: 'solid', onclick: () => ctx.go('sinav') }, 'Bölümlere dön')),
+];
+
+/** Becerilerin seviyesi alt alta; çubuklar A2'den C1'e uzanır, çizgi B2'dedir. @param {{part: string, level: string, route?: string}[]} rows `route` varsa satır oraya gider */
+export const meters = (rows) => h('div', { class: 'meters' },
+  h('p', { class: 'goal' }, h('span', null, 'B2, İYS 65\'in yaklaşık karşılığı')),
+  h('ul', null, rows.map(({ part, level, route }) => h('li', null, h(route ? 'a' : 'div', { href: route && `#/${route}` },
+    h('span', null, SECTIONS[part].name),
+    h('span', { class: 'meter', style: `--at:${(LEVELS.indexOf(level) + 1) / LEVELS.length}` }),
+    h('b', null, level))))));

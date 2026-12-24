@@ -15,7 +15,7 @@ after(async () => { for (const close of closers.reverse()) await close(); });
 const once = (make) => { let made; return () => (made ??= make()); };
 
 const browser = once(async () => {
-  const b = await chromium.launch({ channel: 'msedge' });
+  const b = await chromium.launch({ channel: 'msedge', args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
   closers.push(() => b.close());
   return b;
 });
@@ -38,9 +38,10 @@ function watchErrors(page) {
 
 /**
  * Uygulamayı belirli bir anda, belirli olaylarla açar. `at` Türkiye saatidir. `first` verilmezse haftalık görev yoktur.
- * @param {{device?: 'pc'|'phone'|null, at?: string, events?: any[], first?: string, viewport?: {width: number, height: number}, route?: string}} options
+ * @param {{device?: 'pc'|'phone'|null, at?: string, events?: any[], first?: string, viewport?: {width: number, height: number}, route?: string, meta?: Record<string, any>, mic?: 'works'|'denied'|'missing', heard?: string}} options
+ *   `meta` cihazda duran yarım işler; `heard` ses tanımanın duyduğu söz (`window.heard` ile sonradan değişir)
  */
-export async function openApp({ device = 'pc', at = '2027-01-04T10:00', events = [], first = '9999-01-01', viewport, route = '' } = {}) {
+export async function openApp({ device = 'pc', at = '2027-01-04T10:00', events = [], first = '9999-01-01', viewport, route = '', meta = {}, mic = 'works', heard = '' } = {}) {
   const { url } = await appServer();
   const context = await (await browser()).newContext({
     viewport: viewport ?? (device === 'phone' ? PHONE : PC),
@@ -53,7 +54,25 @@ export async function openApp({ device = 'pc', at = '2027-01-04T10:00', events =
   watchErrors(page);
   page.setDefaultTimeout(WAIT);
   await page.clock.install({ time: new Date(`${at}:00+03:00`) });
-  await page.addInitScript(() => {
+  await page.addInitScript(({ mic, heard }) => {
+    window.mic = mic;
+    window.heard = heard;
+    const open = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+    navigator.mediaDevices.getUserMedia = async (wanted) => {
+      if (window.mic === 'works') return open(wanted);
+      throw new DOMException('mikrofon yok', window.mic === 'denied' ? 'NotAllowedError' : 'NotFoundError');
+    };
+    window.listening = 0; // açık ses tanıma sayısı
+    window.SpeechRecognition = class {
+      start() { window.listening += 1; }
+      stop() {
+        setTimeout(() => {
+          window.listening -= 1;
+          if (window.heard) this.onresult({ results: [[{ transcript: window.heard }]] });
+          this.onend();
+        });
+      }
+    };
     // cihazın sesi yerine söylenenler listelenir
     window.spoken = [];
     window.woken = 0; // dokunuşun içinde söylenen boş söz
@@ -63,14 +82,15 @@ export async function openApp({ device = 'pc', at = '2027-01-04T10:00', events =
     };
     window.copied = []; // gerçek panoya dokunulmaz
     navigator.clipboard.writeText = async (text) => { window.copied.push(text); };
-  });
+  }, { mic, heard });
   await page.goto(`${url}/bos.html`);
-  await page.evaluate(async ({ device, events }) => {
+  await page.evaluate(async ({ device, events, meta }) => {
     const { openStore } = await import('/js/io/store.js');
     const store = await openStore();
     if (device) await store.setMeta('device', device);
     await store.addRemote(events);
-  }, { device, events });
+    for (const [key, value] of Object.entries(meta)) await store.setMeta(key, value);
+  }, { device, events, meta });
   await page.goto(`${url}/index.html?first=${first}${route ? `#/${route}` : ''}`);
   await page.waitForFunction(() => window.app?.ready);
   return page;
@@ -127,6 +147,13 @@ export const turn = (page, state) => page.evaluate((s) => {
   Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => s });
   document.dispatchEvent(new Event('visibilitychange'));
 }, state);
+
+/** Öbür cihazdan olay gelir. */
+export const arrive = (page, ...events) => page.evaluate(async (list) => {
+  await window.app.store.addRemote(list);
+  await window.app.done();
+  window.app.changes.dispatchEvent(new Event('arrived'));
+}, events);
 
 /** Son dokunuşun kaydı bitti mi? */
 export const settled = (page) => page.locator('[aria-busy=true]').waitFor({ state: 'detached' });
