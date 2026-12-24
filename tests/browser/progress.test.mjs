@@ -134,6 +134,13 @@ test('before any word has settled only the ones being learned are counted', asyn
   await expectNoText(p, 'oturdu');
 });
 
+test('an entry of a kind this version does not know is still counted', async () => {
+  const p = await open([ev('outside', { kind: 'oyun', minutes: 20 }, '2027-01-05')]);
+  await total(p, '20 min');
+  await p.getByText('Bu hafta eklediğiniz 1 kayıt').click();
+  await expectText(p, '5 Ocak, diğer, 20 dakika');
+});
+
 test('work from the other device appears without disturbing the form', async () => {
   const p = await open();
   await p.getByLabel('Kaç dakika?').fill('25');

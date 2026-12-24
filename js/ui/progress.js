@@ -13,7 +13,7 @@ const MINUTES_MAX = 600;
 const KINDS = { dizi: 'Dizi ya da film', podcast: 'Podcast ya da video', okuma: 'Okuma', konusma: 'Konuşma', diger: 'Diğer' };
 
 const small = (text) => text.toLocaleLowerCase('tr');
-const entryText = ({ kind, minutes }) => `${small(KINDS[kind])}, ${minutes} dakika`;
+const entryText = ({ kind, minutes }) => `${small(KINDS[kind] ?? KINDS.diger)}, ${minutes} dakika`; // öbür cihazda daha yeni bir sürüm olabilir
 
 /** @param {HTMLElement} el @param {any} ctx @param {{signal: AbortSignal}} options */
 export async function render(el, ctx, { signal }) {

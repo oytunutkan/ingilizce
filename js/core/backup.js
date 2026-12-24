@@ -1,4 +1,6 @@
 // Yedek dosyası: bütün olaylar tek bir JSON metninde.
+import { DEFAULTS } from './events.js';
+import { LEVELS, PARTS } from './level.js';
 
 const APP = 'ingilizce';
 const VERSION = 1;
@@ -6,8 +8,47 @@ const VERSION = 1;
 /** @param {import('./events.js').Ev[]} events @returns {string} */
 export const exportAll = (events) => JSON.stringify({ app: APP, v: VERSION, events });
 
-const isEvent = (e) => typeof e?.id === 'string' && typeof e.dev === 'string' && Number.isInteger(e.n)
-  && Number.isFinite(e.ts) && typeof e.type === 'string' && typeof e.data === 'object';
+const text = (x) => typeof x === 'string';
+const number = (x) => Number.isFinite(x);
+const day = (x) => text(x) && /^\d{4}-\d\d-\d\d$/.test(x) && !Number.isNaN(Date.parse(x));
+const oneOf = (list) => (x) => list.includes(x);
+const listOf = (check) => (x) => Array.isArray(x) && x.every(check);
+const orNull = (check) => (x) => x === null || check(x);
+const optional = (check) => (x) => x === undefined || check(x);
+const object = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
+const has = (fields) => (x) => object(x) && Object.entries(fields).every(([name, check]) => check(x[name]));
+
+const TEXTS = has({ texts: listOf(has({ id: text })) });
+const RATED = has({ answers: Array.isArray, reports: Array.isArray });
+const DETAILS = { vocab: has({ bands: object, start: text }), reading: TEXTS, listening: TEXTS, writing: RATED, speaking: RATED };
+const LEVEL = has({ part: oneOf(PARTS), level: oneOf(LEVELS) });
+
+/** Her kayıt türünde ekranların güvendiği alanlar. Bozuk bir kayıt içeri girseydi uygulama her açılışta takılırdı. */
+const RECORDS = {
+  start: has({ day }),
+  task: has({ task: text, occ: orNull(text), kind: text, minutes: number, voice: number }),
+  unlock: has({ occ: text }),
+  pause: has({ from: day, to: day }),
+  unpause: has({ from: day, to: day }),
+  applied: has({ exam: text }),
+  card: has({ w: text }),
+  card_known: has({ w: text }),
+  card_fix: has({ w: text, tr: optional(text), ex: optional(text), col: optional(text) }),
+  word_add: has({ w: text, tr: text, ex: text }),
+  say: has({ s: text, mark: text }),
+  capture: has({ tr: text }),
+  capture_drop: has({ id: text }),
+  captured: has({ items: listOf(has({ id: text, tr: text, en: text, alts: listOf(text), note: text })) }),
+  outside: has({ kind: text, minutes: number }),
+  outside_drop: has({ id: text }),
+  practice: has({ exam: text, set: orNull(number), from: number, right: orNull(number), total: orNull(number), minutes: number, wrong: listOf(number) }),
+  level: (x) => LEVEL(x) && text(x.set) && DETAILS[x.part](x.detail),
+  level_manual: LEVEL,
+  setting: (x) => has({ key: oneOf(Object.keys(DEFAULTS)) })(x) && typeof x.value === typeof DEFAULTS[x.key],
+};
+
+const isEvent = (e) => object(e) && text(e.id) && text(e.dev) && Number.isInteger(e.n) && number(e.ts) && text(e.type)
+  && (Object.hasOwn(RECORDS, e.type) ? RECORDS[e.type] : object)(e.data);
 
 /** Dosyanın bir yeri bozuksa hiçbir şey alınmaz. @param {string} text @returns {{events: import('./events.js').Ev[]}|{error: string}} */
 export function importAll(text) {

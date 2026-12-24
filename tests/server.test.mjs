@@ -44,6 +44,13 @@ test('more events than the new sheet has rows', () => {
   assert.equal(rows().length, 1500);
 });
 
+test('text from a record never becomes a formula in the sheet', () => {
+  const task = (n, occ) => E('pc1', n, 'task', { task: 'cards', occ, kind: 'full' });
+  sync('pc1', 0, [task(1, '=IMPORTXML("https://ornek.com")'), task(2, '+1'), task(3, 'cards@2027-01-12')]);
+  assert.equal(rows().length, 3);
+  assert.deepEqual([...gas.openDb().done()], ['cards@2027-01-12']);
+});
+
 test('a wrong key gets nothing and stores nothing', () => {
   assert.deepEqual(gas.post({ op: 'sync', key: 'x', dev: 'pc1', since: 0, events: [E('pc1', 1)] }), { ok: false, error: 'key' });
   assert.deepEqual(gas.post({ op: 'ping' }), { ok: false, error: 'key' });

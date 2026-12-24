@@ -1,5 +1,5 @@
 // Tarayıcı testlerinin ortak kapısı: Edge'i ve sunucuyu bir kez açar, dosyanın testleri bitince kapatır.
-import { after } from 'node:test';
+import { after, afterEach } from 'node:test';
 import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -7,11 +7,14 @@ import path from 'node:path';
 import { chromium } from 'playwright-core';
 import { startServer } from '../../tools/serve.mjs';
 import { buildPrecache, stampWorker } from '../../tools/release.mjs';
+import { exportAll, importAll } from '../../js/core/backup.js';
 import { ev } from '../_helpers.mjs';
 import { FIXTURES } from '../fixtures/content.mjs';
 
 const closers = [];
 after(async () => { for (const close of closers.reverse()) await close(); });
+const pages = [];
+afterEach(async () => { for (const page of pages.splice(0)) await checkBackup(page); });
 const once = (make) => { let made; return () => (made ??= make()); };
 
 const browser = once(async () => {
@@ -29,6 +32,12 @@ const WAIT = Number(process.env.WAIT ?? 5000); // düşmesi beklenen testler kı
 
 export const PHONE = { width: 414, height: 896 };
 export const PC = { width: 1280, height: 800 };
+
+/** Uygulamanın bu testte yazdığı her kayıt yedekten geri yüklenebilmelidir; yoksa kullanıcının gerçek yedeği reddedilirdi. */
+async function checkBackup(page) {
+  const own = page.isClosed() ? [] : await page.evaluate(() => window.app?.store.own(0));
+  for (const e of own ?? []) if (importAll(exportAll([e])).error) throw new Error(`Yedek bu kaydı reddediyor: ${JSON.stringify(e)}`);
+}
 
 /** Sayfada yakalanmamış hata olursa testi düşürür. */
 function watchErrors(page) {
@@ -51,6 +60,7 @@ export async function openApp({ device = 'pc', at = '2027-01-04T10:00', events =
     hasTouch: device === 'phone',
   });
   const page = await context.newPage();
+  pages.push(page);
   watchErrors(page);
   page.setDefaultTimeout(WAIT);
   await page.clock.install({ time: new Date(`${at}:00+03:00`) });

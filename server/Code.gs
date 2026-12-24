@@ -116,9 +116,9 @@ function sync(req, db) {
   };
 }
 
-/** Bir olayın mail planında kapattığı satır. */
+/** Bir olayın mail planında kapattığı satır. Görev adı biçimine uymayan metin yazılmaz; "=" ile başlasaydı tablo onu formül diye çalıştırırdı. */
 function closes(e) {
-  if (e.type === 'task' && e.data.kind !== 'extra') return e.data.occ;
+  if (e.type === 'task' && e.data.kind !== 'extra') return /^[a-z]+@\d{4}-\d\d-\d\d$/.test(e.data.occ) ? e.data.occ : null;
   if (e.type === 'applied') return 'basvuru:' + e.data.exam + (e.data.undo ? UNDO : '');
   return null;
 }

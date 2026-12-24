@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readdir, readFile } from 'node:fs/promises';
 import { ev } from './_helpers.mjs';
 import { exportAll, importAll } from '../js/core/backup.js';
 
@@ -20,6 +21,52 @@ test('a cut, empty or altered file is refused as a whole', () => {
   assert.deepEqual(importAll(text.replace('"type":"capture"', '"tip":"capture"')), NOT_A_BACKUP);
   assert.deepEqual(importAll(text.replace(/"n":\d+/, '"n":null')), NOT_A_BACKUP);
   assert.deepEqual(importAll(text.replace(/"ts":\d+/, '"ts":"dün"')), NOT_A_BACKUP);
+});
+
+// Her tür için: uygulamanın yazdığı biçim, sonra bir ekranı düşürecek bozuk biçimler.
+const RECORDS = {
+  start: [{ day: '2027-01-01' }, null, [], {}, { day: 'dün' }, { day: '2027-13-01' }, { day: 20270101 }],
+  task: [{ task: 'cards', occ: null, kind: 'extra', minutes: 4.2, voice: 0 }, { task: 'cards', occ: 7, kind: 'full', minutes: 1, voice: 0 }, { task: 'cards', occ: 'cards@2027-01-05', kind: 'full', minutes: '1', voice: 0 }, { task: 'cards', occ: 'cards@2027-01-05', kind: 'full', minutes: 1 }],
+  unlock: [{ occ: 'iys@2027-01-10', text: 'I was tired.' }, { text: 'I was tired.' }],
+  pause: [{ from: '2027-01-05', to: '2027-01-07' }, { from: '2027-01-05' }, { from: '2027-01-05', to: '7 Ocak' }],
+  unpause: [{ from: '2027-01-05', to: '2027-01-07' }, { to: '2027-01-07' }],
+  applied: [{ exam: 'iys-2027-02', undo: true }, { undo: true }],
+  card: [{ w: 'abandon', ok: false }, { ok: true }, { w: null, ok: true }],
+  card_known: [{ w: 'abandon' }, {}],
+  card_fix: [{ w: 'abandon', tr: 'bırakmak' }, { tr: 'bırakmak' }, { w: 'abandon', tr: 5 }, { w: 'abandon', ex: null }, { w: 'abandon', col: [] }],
+  word_add: [{ w: 'nudge', tr: 'dürtmek', ex: '' }, { w: 'nudge', ex: '' }, { w: 'nudge', tr: 'dürtmek' }],
+  say: [{ s: 's1', mark: 'right', mode: 'voice', sec: 9 }, { mark: 'right' }, { s: 's1' }],
+  capture: [{ tr: 'Otobüsü kaçırdım.' }, { tr: 3 }],
+  capture_drop: [{ id: 'pc1-3' }, {}],
+  captured: [{ code: null, items: [{ id: 'pc1-3', tr: 'Kaçırdım.', en: 'I missed it.', alts: ['I did miss it.'], note: '' }] }, { code: 'ABCD' }, { code: 'ABCD', items: [null] },
+    { code: 'ABCD', items: [{ id: 'pc1-3', tr: 'Kaçırdım.', en: 'I missed it.', note: '' }] }],
+  outside: [{ kind: 'dizi', minutes: 45 }, { kind: 'dizi', minutes: '45' }, { minutes: 45 }],
+  outside_drop: [{ id: 'pc1-3' }, { id: 3 }],
+  practice: [{ exam: 'iys', set: null, from: 0, right: null, total: null, minutes: 24.6, wrong: [] }, { exam: 'iys', set: 1, from: 0, right: 3, total: 5, minutes: 20 }, { exam: 'iys', set: 1, from: 0, right: '3', total: 5, minutes: 20, wrong: [] },
+    { exam: 'iys', set: 'bir', from: 0, right: 3, total: 5, minutes: 20, wrong: [] }],
+  level: [{ set: 'full', part: 'reading', level: 'B1+', detail: { texts: [{ id: 'r-b1-1', level: 'B1', right: 4 }] } }, { set: 'full', part: 'reading', level: 'B9', detail: { texts: [] } }, { set: 'full', part: 'okuma', level: 'B1', detail: { texts: [] } },
+    { set: 'full', part: 'reading', level: 'B1', detail: {} }, { set: 'full', part: 'listening', level: 'B1' }, { set: 'full', part: 'vocab', level: 'B1', detail: { bands: {}, mixNawl: false } }, { set: 'full', part: 'writing', level: 'B1', detail: { answers: [] } }],
+  level_manual: [{ part: 'vocab', level: 'B2' }, { part: 'vocab', level: '' }, { level: 'B2' }],
+  setting: [{ key: 'newPerDay', value: 15 }, { key: 'newPerDay', value: 'çok' }, { key: 'voice', value: 3 }, { key: 'constructor', value: 1 }],
+};
+
+test('a backup with a damaged record is refused, so the app always opens again', () => {
+  const read = (type, data) => importAll(exportAll([...E, { ...ev(type, {}, '2027-01-05'), data }]));
+  for (const [type, [good, ...bad]] of Object.entries(RECORDS)) {
+    assert.equal(read(type, good).events?.length, 4, `${type} ${JSON.stringify(good)}`);
+    for (const data of bad) assert.deepEqual(read(type, data), NOT_A_BACKUP, `${type} ${JSON.stringify(data)}`);
+  }
+  assert.equal(read('gelecekteki', { x: 1 }).events.length, 4, 'tanınmayan tür zarar vermez');
+  assert.deepEqual(read('gelecekteki', null), NOT_A_BACKUP);
+  assert.equal(read('__proto__', { x: 1 }).events.length, 4);
+});
+
+test('every record the app writes is known to the backup', async () => {
+  const find = async (file, pattern) => [...(await readFile(file, 'utf8')).matchAll(pattern)].map((m) => m[1]);
+  const screens = (await readdir('js/ui')).map((name) => find(`js/ui/${name}`, /record\('(\w+)'/g));
+  const written = (await Promise.all([...screens, find('js/ui/capture.js', /change\('(\w+)'/g), find('js/core/drill.js', /type: '(\w+)'/g)])).flat();
+  assert.ok(['card', 'card_known', 'capture_drop', 'level'].every((type) => written.includes(type)), 'arama bozulmuş');
+  assert.deepEqual([...new Set(written)].filter((type) => !Object.hasOwn(RECORDS, type)), []);
 });
 
 test('a backup of a newer app version says so', () => {
