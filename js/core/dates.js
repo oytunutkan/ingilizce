@@ -31,3 +31,15 @@ export function at(day, time) {
   const [hh, mm] = time.split(':').map(Number);
   return new Date(y, m - 1, d, hh, mm).getTime();
 }
+
+const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+const WEEKDAYS = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+
+/** '20 Ocak'. @param {string} day @returns {string} */
+export function dayLabel(day) {
+  const [, m, d] = day.split('-').map(Number);
+  return `${d} ${MONTHS[m - 1]}`;
+}
+
+/** 'Çarşamba'. @param {string} day @returns {string} */
+export const weekdayLabel = (day) => WEEKDAYS[weekday(day)];

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { T } from './_helpers.mjs';
-import { dayOf, addDays, diffDays, weekday, at } from '../js/core/dates.js';
+import { dayOf, addDays, diffDays, weekday, at, dayLabel, weekdayLabel } from '../js/core/dates.js';
 
 test('days are local', () => {
   assert.equal(dayOf(T('2027-01-05', '23:30')), '2027-01-05');
@@ -27,4 +27,12 @@ test('day arithmetic survives a clock change', async () => {
   } finally {
     process.env.TZ = tz;
   }
+});
+
+test('days and weekdays are written in Turkish', () => {
+  assert.equal(dayLabel('2027-01-20'), '20 Ocak');
+  assert.equal(dayLabel('2027-08-05'), '5 Ağustos');
+  assert.equal(dayLabel('2026-12-31'), '31 Aralık');
+  assert.equal(weekdayLabel('2027-01-10'), 'Pazar');
+  assert.equal(weekdayLabel('2027-01-06'), 'Çarşamba');
 });

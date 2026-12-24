@@ -1,0 +1,26 @@
+[
+  {
+    "id": "yokdil-2027-1",
+    "label": "YÖKDİL başvurusu",
+    "open": "2027-01-12",
+    "close": "2027-01-20",
+    "late": "2027-01-28",
+    "exam": "2027-02-28",
+    "url": "https://www.osym.gov.tr/Sayfa/SinavTakvimi"
+  },
+  {
+    "id": "iys-2027-02",
+    "label": "ODTÜ İngilizce sınavı (İYS) başvurusu",
+    "open": "2027-02-08",
+    "close": "2027-02-19",
+    "exam": "2027-02-25",
+    "url": "https://oidb.metu.edu.tr/en/metu-ankara-and-erdemli-campuses-2026-2027-academic-year-calendar"
+  },
+  {
+    "id": "odtu-yl-2027",
+    "label": "ODTÜ yüksek lisans başvurusu",
+    "open": "2027-03-01",
+    "close": "2027-03-26",
+    "url": "https://oidb.metu.edu.tr/en/metu-ankara-and-erdemli-campuses-2026-2027-academic-year-calendar"
+  }
+]

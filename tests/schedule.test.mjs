@@ -1,0 +1,168 @@
+import { test, beforeEach } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { T, ev } from './_helpers.mjs';
+import { TASKS, logFrom, occurrences, occAt, todayView, pauseError, countSentences, mailPlan } from '../js/core/schedule.js';
+
+const exams = JSON.parse(await readFile(new URL('../content/exams.json', import.meta.url), 'utf8'));
+const OPEN = TASKS.map((t) => (t.weekly ? { ...t, first: '2027-01-01' } : t));
+const FIVE = 'I was tired last night. I did not open the app. Today I will finish it. My plan is simple now. I start with ten minutes.';
+
+let events, log;
+const add = (type, data, day, time) => { events.push(ev(type, data, day, time)); log = logFrom(events, OPEN); };
+const V = (day, time, device = 'pc') => todayView({ ts: T(day, time), device, log });
+const see = (...args) => { const v = V(...args); return [v.missed?.id ?? null, v.locked]; };
+const row = (rows, task) => rows.find((r) => r.occ.task === task);
+const done = (occ, kind, day, time) => add('task', { task: occ.split('@')[0], occ, kind, minutes: 10, voice: 0 }, day, time);
+const idsBetween = (l, a, b, ...tasks) => occurrences(l, a, b).filter((o) => tasks.includes(o.task)).map((o) => o.id);
+
+beforeEach(() => { events = []; add('start', { day: '2027-01-01' }, '2027-01-01'); });
+
+test('short versions appear at 20:00, for weekly tasks on Sunday', () => {
+  assert.equal(row(V('2027-01-05', '19:59').today, 'cards').short, false);
+  assert.equal(row(V('2027-01-05', '20:00').today, 'cards').short, true);
+  assert.equal(row(V('2027-01-09', '12:00').week, 'iys').short, false);
+  assert.equal(row(V('2027-01-10', '00:01').week, 'iys').short, true);
+});
+
+test('a missed weekly task comes first, only the computer is locked', () => {
+  assert.deepEqual(see('2027-01-11', '09:00'), ['iys@2027-01-10', true]);
+  assert.deepEqual(see('2027-01-11', '09:00', 'phone'), ['iys@2027-01-10', false]);
+  add('unlock', { occ: 'iys@2027-01-10', text: FIVE }, '2027-01-11', '09:05');
+  assert.deepEqual(see('2027-01-11', '10:00'), ['iys@2027-01-10', false]);
+  assert.deepEqual(see('2027-01-12', '10:00'), ['iys@2027-01-10', true]); // kilit yalnızca o gün için açıldı
+  done('iys@2027-01-10', 'short', '2027-01-12', '10:30');
+  assert.deepEqual(see('2027-01-12', '11:00'), [null, false]); // yokdil@2027-01-10 da kapandı
+});
+
+test('nothing is missed before the deadline day ends', () => {
+  assert.deepEqual(see('2027-01-10', '23:59'), [null, false]);
+});
+
+test('only full sentences open the lock', () => {
+  assert.equal(countSentences('Yes. I was late today. The bus did not come.'), 2);
+  assert.equal(countSentences('It took 3.5 hours today'), 1);
+  assert.equal(countSentences('I woke up early\nI made some coffee'), 2);
+  assert.equal(countSentences('I was late. I agree.'), 1);
+  assert.equal(countSentences('  '), 0);
+  assert.equal(countSentences(FIVE), 5);
+});
+
+test('three weeks away leaves one task, not a pile', () => {
+  const v = V('2027-01-27', '09:00');
+  assert.equal(v.missed.id, 'iys@2027-01-10');
+  assert.deepEqual(v.today.map((r) => r.occ.task), ['cards', 'say']);
+  assert.equal(v.today[0].nudge, 'Dün kaçtı: önce 5 kart');
+  assert.equal(v.today[1].nudge, null); // çeviri devretmez
+});
+
+test('finishing a task on time does not close an older missed one', () => {
+  done('yokdil@2027-01-17', 'full', '2027-01-13');
+  assert.equal(V('2027-01-13', '18:00').missed.id, 'iys@2027-01-10');
+  assert.equal(V('2027-01-18', '09:00').missed.id, 'iys@2027-01-10');
+});
+
+test('exam practice is not demanded after the exam', () => {
+  done('iys@2027-01-10', 'full', '2027-02-20'); // geç bitti, ondan öncekiler kapandı
+  assert.deepEqual(see('2027-02-22', '09:00'), ['iys@2027-02-21', true]);
+  assert.deepEqual(see('2027-02-25', '07:00'), ['yokdil@2027-02-21', true]); // İYS sabahı
+  assert.deepEqual(see('2027-03-01', '09:00'), [null, false]);
+});
+
+test('the nudge follows yesterday and leaves once the cards are done', () => {
+  assert.equal(row(V('2027-01-01', '12:00').today, 'cards').nudge, null); // ilk gün: dün yoktu
+  done('cards@2027-01-04', 'short', '2027-01-04', '23:58');
+  assert.equal(row(V('2027-01-05', '09:00').today, 'cards').nudge, null);
+  assert.equal(row(V('2027-01-06', '09:00').today, 'cards').nudge, 'Dün kaçtı: önce 5 kart');
+  done('cards@2027-01-06', 'full', '2027-01-06', '10:00');
+  assert.equal(row(V('2027-01-06', '20:30').today, 'cards').nudge, null);
+});
+
+test('a row shows how the task was done, more practice does not count as done', () => {
+  const cards = (day) => { const { done: d, short } = row(V(day, '20:30').today, 'cards'); return [d, short]; };
+  done('cards@2027-01-05', 'extra', '2027-01-05');
+  assert.deepEqual(cards('2027-01-05'), [false, true]);
+  done('cards@2027-01-05', 'short', '2027-01-05');
+  assert.deepEqual(cards('2027-01-05'), ['short', false]);
+  done('cards@2027-01-05', 'full', '2027-01-05');
+  done('cards@2027-01-05', 'short', '2027-01-05');
+  assert.deepEqual(cards('2027-01-05'), ['full', false]);
+});
+
+test('weekly tasks run from their first day to the last Sunday before the exams', () => {
+  assert.deepEqual(idsBetween(log, '2027-02-15', '2027-03-07', 'iys', 'yokdil'), ['iys@2027-02-21', 'yokdil@2027-02-21']);
+  const from = (first) => logFrom(events, TASKS.map((t) => (t.weekly ? { ...t, first } : t)));
+  assert.deepEqual(idsBetween(from(null), '2027-01-04', '2027-02-28', 'iys', 'yokdil'), []);
+  assert.deepEqual(idsBetween(from('2027-02-14'), '2027-01-04', '2027-02-28', 'iys'), ['iys@2027-02-14', 'iys@2027-02-21']);
+});
+
+test('the first weekly deadline leaves at least three days', () => {
+  const start = (day) => logFrom([ev('start', { day }, day)], OPEN);
+  assert.deepEqual(idsBetween(start('2027-01-01'), '2027-01-01', '2027-01-10', 'iys'), ['iys@2027-01-10']); // Cuma
+  assert.deepEqual(idsBetween(start('2026-12-31'), '2026-12-31', '2027-01-10', 'iys'), ['iys@2027-01-03', 'iys@2027-01-10']); // Perşembe
+});
+
+test('days before the start hold no tasks', () => {
+  assert.deepEqual(occurrences(log, '2026-12-28', '2027-01-02').map((o) => o.id),
+    ['cards@2027-01-01', 'say@2027-01-01', 'cards@2027-01-02', 'say@2027-01-02']);
+  log = logFrom([], OPEN);
+  assert.deepEqual(V('2027-01-11', '09:00'), { missed: null, locked: false, today: [], week: [] });
+});
+
+test('the earliest start counts when both devices sent one', () => {
+  log = logFrom([ev('start', { day: '2027-01-02' }, '2027-01-02'), ev('start', { day: '2027-01-05' }, '2027-01-05', '12:00', 'tel1')], OPEN);
+  assert.equal(log.start, '2027-01-02');
+});
+
+test('Sunday has cards but no sentences', () => {
+  assert.deepEqual(V('2027-01-10', '12:00').today.map((r) => r.occ.task), ['cards']);
+});
+
+test('pause is at most 14 days in eight weeks and removes tasks', () => {
+  assert.equal(pauseError(log, '2027-01-10', '2027-01-23'), null);
+  assert.equal(pauseError(log, '2027-01-10', '2027-01-24'), 'Mola sekiz haftada en çok 14 gün olabilir.');
+  assert.equal(pauseError(log, '2027-01-10', '2027-01-09'), 'Molanın bitişi başlangıcından önce olamaz.');
+  add('pause', { from: '2027-01-10', to: '2027-01-23' }, '2027-01-08');
+  assert.deepEqual(occurrences(log, '2027-01-10', '2027-01-23'), []);
+  assert.equal(pauseError(log, '2027-03-06', '2027-03-06'), 'Mola sekiz haftada en çok 14 gün olabilir.'); // 10 Ocak'la aynı sekiz hafta
+  assert.equal(pauseError(log, '2027-03-07', '2027-03-07'), null);
+  assert.equal(pauseError(log, '2027-01-12', '2027-01-15'), null); // zaten moladaki günler ikinci kez sayılmaz
+});
+
+test('the lock waits while a pause lasts', () => {
+  add('pause', { from: '2027-01-12', to: '2027-01-13' }, '2027-01-12');
+  assert.deepEqual(see('2027-01-13', '09:00'), [null, false]);
+  assert.deepEqual(see('2027-01-14', '09:00'), ['iys@2027-01-10', true]);
+});
+
+test('a session belongs to the day it began', () => {
+  assert.equal(occAt(T('2027-01-05', '23:55'), 'cards'), 'cards@2027-01-05');
+  assert.equal(occAt(T('2027-01-05', '23:55'), 'iys'), 'iys@2027-01-10');
+  assert.equal(occAt(T('2027-01-10', '22:00'), 'iys'), 'iys@2027-01-10');
+});
+
+test('mail plan: 14 days of tasks, every exam application', () => {
+  const m = mailPlan({ ts: T('2027-01-10', '09:00'), log, exams });
+  const exam = (id) => m.find((x) => x.id === 'basvuru:' + id);
+  assert.deepEqual([exam('yokdil-2027-1').label, exam('yokdil-2027-1').mail], ['YÖKDİL başvurusu (son gün 20 Ocak)', ['2027-01-12', '2027-01-18']]);
+  assert.deepEqual(exam('iys-2027-02').mail, ['2027-02-08', '2027-02-17']);
+  assert.deepEqual(exam('odtu-yl-2027').mail, ['2027-03-01', '2027-03-24']);
+  const days = m.filter((x) => !x.id.startsWith('basvuru:')).flatMap((x) => x.mail);
+  assert.deepEqual([days[0], days.at(-1)], ['2027-01-10', '2027-01-23']);
+  assert.ok(days.every((d) => d >= '2027-01-10' && d <= '2027-01-23'));
+  assert.deepEqual(m.find((x) => x.id === 'iys@2027-01-17'), { id: 'iys@2027-01-17', label: 'İYS denemesi', short: '10 dakika', mail: ['2027-01-17'] });
+});
+
+test('finished tasks and sent applications leave the mail plan', () => {
+  done('cards@2027-01-10', 'short', '2027-01-10', '08:00');
+  done('yokdil@2027-01-10', 'extra', '2027-01-10', '08:30');
+  add('applied', { exam: 'yokdil-2027-1' }, '2027-01-10', '08:45');
+  const ids = mailPlan({ ts: T('2027-01-10', '09:00'), log, exams }).map((x) => x.id);
+  assert.deepEqual(ids.filter((id) => id.endsWith('2027-01-10')), ['iys@2027-01-10', 'yokdil@2027-01-10']);
+  assert.deepEqual(ids.filter((id) => id.startsWith('basvuru:')), ['basvuru:iys-2027-02', 'basvuru:odtu-yl-2027']);
+});
+
+test('applications are in the plan even before the first task', () => {
+  const m = mailPlan({ ts: T('2026-12-28'), log: logFrom([], OPEN), exams });
+  assert.equal(m.length, 3);
+});
