@@ -8,16 +8,18 @@ import { fileURLToPath } from 'node:url';
 
 const PUBLISHED = ['index.html', 'manifest.webmanifest', 'css', 'icons', 'js', 'content', 'server/Code.gs'];
 const AUDIO_DIR = 'content/audio/';
-const BINARY = /\.(png|mp3|wav|woff2)$/;
+const BINARIES = ['png', 'mp3', 'wav', 'woff2'];
+const BINARY = new RegExp(`\\.(${BINARIES.join('|')})$`);
 const COMMITTER = 'ingilizce@localhost';
 
-/** Herkese açık depoya girmemesi gereken parçalar. @param {string} text @returns {string[]} */
-export function scanPrivate(text) {
+/** Herkese açık depoya girmemesi gereken parçalar. @param {string} source @returns {string[]} */
+export function scanPrivate(source) {
+  const text = source.replaceAll('\0', ''); // UTF-16 yazılmış dosya da okunur
   const mails = (text.match(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g) ?? [])
     .filter((m) => !/\.(test|example)$/.test(m) && !m.endsWith('@anthropic.com'));
   const scripts = text.match(/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]{20,}/g) ?? [];
   const codes = text.match(/ING1\.[\w-]{20,}/g) ?? [];
-  const keys = text.match(/key['"]?\s*[:=]\s*['"][\w-]{20,}['"]|\bAIza[\w-]{30,}/gi) ?? [];
+  const keys = text.match(/key\\*['"`]?\s*[:=]\s*\\*['"`]?[\w-]{20,}|\bAIza[\w-]{30,}/gi) ?? [];
   const folders = text.match(/[A-Z]:[\\/]+Users[\\/]+[^\\/\s'"]+/g) ?? [];
   return [...mails, ...scripts, ...codes, ...keys, ...folders];
 }
@@ -32,7 +34,8 @@ export function publishedTexts(root) {
 }
 
 /** Depoyla birlikte yayımlanan geçmiş: bütün commit iletileri ve değişen satırlar. @param {string} root @returns {string} */
-export const history = (root) => git(root, 'log', '-p', '--format=%B');
+export const history = (root) =>
+  git(root, 'log', '--branches', '-p', '-m', '--text', '--no-ext-diff', '--no-textconv', '--format=%B', '--', '.', ...BINARIES.map((type) => `:!*.${type}`));
 
 async function walk(root, name) {
   const full = path.join(root, name);

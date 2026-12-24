@@ -24,11 +24,17 @@ test('release refuses connection codes and keys in every form they take', () => 
   assert.equal(scanPrivate(`{"key":"${key}"}`).length, 1);
   assert.equal(scanPrivate(`{ apiKey: "${key}" }`).length, 1);
   assert.equal(scanPrivate(`fetch(url + '?x=${'AIza' + 'b'.repeat(35)}')`).length, 1);
+  assert.equal(scanPrivate(`KEY=${key}`).length, 1);
+  assert.equal(scanPrivate(`https://ornek.test/x?a=1&key=${key}`).length, 1);
+  assert.equal(scanPrivate(`const key = \`${key}\`;`).length, 1);
+  assert.equal(scanPrivate(JSON.stringify({ body: JSON.stringify({ key }) })).length, 1);
+  assert.equal(scanPrivate(Buffer.from(`KEY=${key}`, 'utf16le').toString('utf8')).length, 1, 'PowerShell çıktısı UTF-16 olabilir');
 });
 
 test('placeholders and reserved example addresses pass', () => {
   assert.deepEqual(scanPrivate("const KEY = '__KEY__';"), []);
   assert.deepEqual(scanPrivate('https://script.google.com/macros/s/…/exec ben@ornek.test x@kotu.example'), []);
+  assert.deepEqual(scanPrivate('ask(link.url, { key: link.key }); const key = makeKey(); key={props.item.id}'), []);
   assert.deepEqual(scanPrivate(['ingilizce', 'localhost'].join('@') + ' ' + ['noreply', 'anthropic.com'].join('@')), []);
 });
 
@@ -106,6 +112,17 @@ test('every text that git would publish is checked, whatever its name or age', a
     git('add', '-A');
     git('commit', '-m', 'silindi');
     assert.equal(scanPrivate(history(repo)).length, 2, 'eklenen ve silinen satır geçmişte durur');
+
+    git('switch', '-c', 'yan');
+    await write('yan.txt', 'yan iş');
+    git('add', '-A');
+    git('commit', '-m', 'yan');
+    git('switch', '-');
+    git('merge', '--no-ff', '--no-commit', 'yan');
+    await write('düz.txt', `key: '${'m'.repeat(32)}'`); // yalnızca birleştirme commit'inde eklenen satır
+    git('add', '-A');
+    git('commit', '-m', 'birleştirme');
+    assert.ok(history(repo).includes('m'.repeat(32)));
   } finally {
     await rm(repo, { recursive: true, force: true });
   }
