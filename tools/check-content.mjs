@@ -3,6 +3,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { countWords, CRITERIA } from '../js/core/bridge.js';
+import { withGap } from '../js/core/drill.js';
 import { LEVELS, MINUTES } from '../js/core/level.js';
 import { packsOf } from '../js/core/packs.js';
 import { readLists } from './import-lists.mjs';
@@ -35,6 +36,10 @@ const tokens = (text) => text.toLowerCase().match(/\p{L}+/gu) ?? [];
 const uses = (text, forms) => tokens(text).some((t) => forms.has(t));
 const outside = (n, [min, max]) => !(n >= min && n <= max);
 
+/** Türkçeden sorulurken karşılık ekrandadır: ayraç içindeki ya da çekimli İngilizcesi cevabı gösterir. Türkçeye geçmiş kelime (blog, metre) aynı yazılabilir. */
+const tells = (tr, w, forms) => uses((tr.match(/\([^)]*\)/g) ?? []).join(' '), forms)
+  || tokens(tr).some((t) => forms.has(t) && t !== w && t.startsWith(w));
+
 /** @param {[w: string, pos: string, tr: string, ex: string, col: string|null]} row @param {Map<string, Set<string>>} forms @returns {string[]} */
 export function checkWord(row, forms) {
   const [w, pos, tr, ex, col] = row;
@@ -45,7 +50,9 @@ export function checkWord(row, forms) {
   if (!pos.split(', ').every((kind) => KINDS.includes(kind))) problems.push(`tür "${pos}"`);
   if (!tr) problems.push('karşılık boş');
   if (tr.length > TR_MAX) problems.push(`karşılık ${tr.length} karakter`);
+  if (tells(tr, w.toLowerCase(), mine)) problems.push('karşılık cevabı gösteriyor');
   if (!uses(ex, mine)) problems.push('örnekte kelime yok');
+  else if (!withGap(ex, w)) problems.push('örnek boşlukla gösterilemiyor');
   if (length < 4 || length > 14) problems.push(`örnek ${length} kelime`);
   if (!/[.?!]["”]?$/.test(ex.trim())) problems.push('örnek noktasız');
   if (col !== null && !uses(col, mine)) problems.push('sık eşte kelime yok');

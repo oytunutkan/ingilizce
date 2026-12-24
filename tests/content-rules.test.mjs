@@ -35,7 +35,7 @@ test('a word row is complete, short enough and shows the word in use', () => {
   assert.deepEqual(checkWord(['abandon', 'v', 'terk etmek, vazgeçmek', 'They had to abandon the plan.', 'abandon a plan'], forms), []);
   assert.deepEqual(checkWord(['abandon', 'v', '', 'They left very early.', null], forms),
     ['abandon: karşılık boş', 'abandon: örnekte kelime yok']);
-  assert.deepEqual(checkWord(['stick', 'n, v', 'sopa; yapışmak', 'The label stuck to my hand.', 'stick to a plan'], forms), []);
+  assert.deepEqual(checkWord(['stick', 'n, v', 'sopa; yapışmak', 'The dog ran after the stick.', 'be stuck in traffic'], forms), []);
   assert.deepEqual(checkWord(['stick', 'fiil', 's'.repeat(41), 'Stick', 'keep to a plan'], forms),
     ['stick: tür "fiil"', 'stick: karşılık 41 karakter', 'stick: örnek 1 kelime', 'stick: örnek noktasız', 'stick: sık eşte kelime yok']);
 });
@@ -48,6 +48,21 @@ test('an example has four to fourteen words, every part of speech is known', () 
   assert.deepEqual(row(`${'very '.repeat(13)}sticky stick.`), ['stick: örnek 15 kelime']);
   assert.deepEqual(row('The label won’t stick.', 'v, fiil'), ['stick: tür "v, fiil"']);
   assert.deepEqual(checkWord(['I', 'pron', 'ben', 'Can I come with you?', null], formsFrom('i,me,my\n', '')), []);
+});
+
+test('the example can be shown with a gap when the word is asked from Turkish', () => {
+  const row = (ex) => checkWord(['stick', 'v', 'yapışmak', ex, null], forms);
+  assert.deepEqual(row('The label sticks to my hand.'), []);
+  assert.deepEqual(row('The label stuck to my hand.'), ['stick: örnek boşlukla gösterilemiyor']);
+});
+
+test('the Turkish side does not give the English word away, a loanword may look the same', () => {
+  const row = (tr) => checkWord(['abandon', 'v', tr, 'They had to abandon it.', null], forms);
+  assert.deepEqual(row('terk etmek (abandon ship)'), ['abandon: karşılık cevabı gösteriyor']);
+  assert.deepEqual(row('Abandoned: terk edilmiş'), ['abandon: karşılık cevabı gösteriyor']);
+  const loans = formsFrom('blog,blogs,blogging\nmeter,meters,metre,metres\n', '');
+  assert.deepEqual(checkWord(['blog', 'n, v', 'blog; blog yazmak', 'She writes a blog about food.', null], loans), []);
+  assert.deepEqual(checkWord(['meter', 'n', 'metre; sayaç', 'The pool is ten meters long.', null], loans), []);
 });
 
 test('a row keeps its five cells and carries no stray spaces', () => {
