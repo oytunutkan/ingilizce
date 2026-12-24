@@ -1,10 +1,12 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { scanPrivate, buildPrecache, stampWorker } from '../tools/release.mjs';
+import { scanPrivate, publishedTexts, history, buildPrecache, stampWorker } from '../tools/release.mjs';
+import { makeCode } from '../js/io/sync.js';
 
 test('release refuses private data', () => {
   assert.equal(scanPrivate(['ad.soyad', 'ornek.com'].join('@')).length, 1);
@@ -12,6 +14,16 @@ test('release refuses private data', () => {
   assert.equal(scanPrivate(`const KEY = '${'k'.repeat(32)}';`).length, 1);
   assert.equal(scanPrivate(['C:', 'Users', 'ad', 'proje'].join('\\')).length, 1);
   assert.equal(scanPrivate(['C:', 'Users', 'ad', 'proje'].join('/')).length, 1);
+});
+
+test('release refuses connection codes and keys in every form they take', () => {
+  const key = 'k-_1'.repeat(8);
+  const code = makeCode({ url: 'https://script.google.com/macros/s/' + 'A'.repeat(30) + '/exec', key });
+  assert.equal(scanPrivate(`Bağlantı kodu: ${code}`).length, 1);
+  assert.equal(scanPrivate(`const link = { url, key: '${key}' };`).length, 1);
+  assert.equal(scanPrivate(`{"key":"${key}"}`).length, 1);
+  assert.equal(scanPrivate(`{ apiKey: "${key}" }`).length, 1);
+  assert.equal(scanPrivate(`fetch(url + '?x=${'AIza' + 'b'.repeat(35)}')`).length, 1);
 });
 
 test('placeholders and reserved example addresses pass', () => {
@@ -72,4 +84,29 @@ test('the worker file changes with each version, so every browser notices it', (
   assert.equal(one, '// sürüm: abc\nkod();\n');
   assert.equal(stampWorker(one, "export const VERSION = 'def';"), '// sürüm: def\nkod();\n');
   assert.throws(() => stampWorker('kod();', "export const VERSION = 'abc';"), /sürüm/);
+});
+
+test('every text that git would publish is checked, whatever its name or age', async () => {
+  const repo = await mkdtemp(path.join(tmpdir(), 'depo-'));
+  const git = (...args) => execFileSync('git', ['-c', 'user.name=x', '-c', 'user.email=x@localhost', ...args], { cwd: repo, stdio: 'ignore' });
+  const write = (name, text) => writeFile(path.join(repo, name), text);
+  try {
+    git('init');
+    await write('.gitignore', '*.log\n');
+    await write('düz.txt', 'metin');
+    await write('çalışma notu.txt', 'metin');
+    await write('resim.png', 'resim');
+    await write('gizli.log', 'günlük');
+    await write('silinen.txt', `key: '${'k'.repeat(32)}'`);
+    git('add', '-A');
+    git('commit', '-m', 'ilk');
+    await rm(path.join(repo, 'silinen.txt'));
+    await write('yeni dosya.txt', 'metin');
+    assert.deepEqual(publishedTexts(repo).sort(), ['.gitignore', 'düz.txt', 'yeni dosya.txt', 'çalışma notu.txt'].sort());
+    git('add', '-A');
+    git('commit', '-m', 'silindi');
+    assert.equal(scanPrivate(history(repo)).length, 2, 'eklenen ve silinen satır geçmişte durur');
+  } finally {
+    await rm(repo, { recursive: true, force: true });
+  }
 });

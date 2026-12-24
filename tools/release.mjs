@@ -16,10 +16,23 @@ export function scanPrivate(text) {
   const mails = (text.match(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g) ?? [])
     .filter((m) => !/\.(test|example)$/.test(m) && !m.endsWith('@anthropic.com'));
   const scripts = text.match(/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]{20,}/g) ?? [];
-  const keys = text.match(/KEY\s*=\s*['"][A-Za-z0-9]{20,}['"]/g) ?? [];
+  const codes = text.match(/ING1\.[\w-]{20,}/g) ?? [];
+  const keys = text.match(/key['"]?\s*[:=]\s*['"][\w-]{20,}['"]|\bAIza[\w-]{30,}/gi) ?? [];
   const folders = text.match(/[A-Z]:[\\/]+Users[\\/]+[^\\/\s'"]+/g) ?? [];
-  return [...mails, ...scripts, ...keys, ...folders];
+  return [...mails, ...scripts, ...codes, ...keys, ...folders];
 }
+
+const git = (root, ...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 2 ** 30 });
+
+/** Yayımlanacak metin dosyaları. Okunamayan bir ad burada atlanmaz, okunurken hata verir. @param {string} root @returns {string[]} */
+export function publishedTexts(root) {
+  const list = (...args) => git(root, 'ls-files', '-z', ...args).split('\0').filter(Boolean);
+  const deleted = new Set(list('-d'));
+  return list('-co', '--exclude-standard').filter((n) => !deleted.has(n) && !BINARY.test(n));
+}
+
+/** Depoyla birlikte yayımlanan geçmiş: bütün commit iletileri ve değişen satırlar. @param {string} root @returns {string} */
+export const history = (root) => git(root, 'log', '-p', '--format=%B');
 
 async function walk(root, name) {
   const full = path.join(root, name);
@@ -54,7 +67,6 @@ export function stampWorker(source, precache) {
 }
 
 async function release() {
-  const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).split('\n').filter(Boolean);
   const node = (...args) => execFileSync(process.execPath, args, { stdio: ['ignore', 'ignore', 'inherit'] });
   const problems = [];
   const step = async (label, work) => {
@@ -70,11 +82,11 @@ async function release() {
   const tests = (await readdir('tests')).filter((n) => n.endsWith('.test.mjs')).map((n) => `tests/${n}`);
   await step('testler', () => { node('--test', ...tests); });
   if (existsSync('tools/check-content.mjs')) await step('içerik', () => { node('tools/check-content.mjs'); });
-  await step('kişisel veri', async () => {
-    const files = git('ls-files', '-co', '--exclude-standard').filter((n) => !BINARY.test(n) && existsSync(n));
-    return (await Promise.all(files.map(async (n) => scanPrivate(await readFile(n, 'utf8')).map((hit) => `${n}: ${hit}`)))).flat();
-  });
-  await step('commit adresleri', () => [...new Set(git('log', '--format=%ae%n%ce'))].filter((a) => a !== COMMITTER));
+  await step('kişisel veri', async () =>
+    (await Promise.all(publishedTexts('.').map(async (n) => scanPrivate(await readFile(n, 'utf8')).map((hit) => `${n}: ${hit}`)))).flat());
+  await step('geçmişteki kişisel veri', () => [...new Set(scanPrivate(history('.')))]);
+  await step('commit adresleri', () =>
+    [...new Set(git('.', 'log', '--format=%ae%n%ce').split('\n').filter(Boolean))].filter((a) => a !== COMMITTER));
 
   if (problems.length) {
     console.error(`\nYayın hazır değil.\n${problems.join('\n')}`);
