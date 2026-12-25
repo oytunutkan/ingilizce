@@ -1,11 +1,11 @@
 // Tarayıcı testlerinin ortak kapısı: tarayıcıyı ve sunucuyu bir kez açar, dosyanın testleri bitince kapatır.
-// Testler Edge'de çalışır; `CHANNEL=chrome` ile Chrome'da.
+// Testler Edge'de çalışır; `CHANNEL=chrome` ile Chrome'da, `CHANNEL=webkit` ile iPhone'un motorunda (mikrofon isteyenler dışında).
 import { after, afterEach } from 'node:test';
 import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { chromium } from 'playwright-core';
+import { chromium, webkit } from 'playwright-core';
 import { startServer } from '../../tools/serve.mjs';
 import { buildPrecache, stampWorker } from '../../tools/release.mjs';
 import { exportAll, importAll } from '../../js/core/backup.js';
@@ -18,8 +18,19 @@ const pages = [];
 afterEach(async () => { for (const page of pages.splice(0)) await checkBackup(page); });
 const once = (make) => { let made; return () => (made ??= make()); };
 
+const CHANNEL = process.env.CHANNEL ?? 'msedge';
+export const WEBKIT = CHANNEL === 'webkit';
+const [engine, how] = WEBKIT ? [webkit, {}] : [chromium, { channel: CHANNEL, args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] }];
+
+/** Verisi gerçek cihazdaki gibi diskte duran oturum; öbürleri gizli oturumdur, orada WebKit ses kaydı saklamaz. */
+export async function openOnDisk() {
+  const dir = await mkdtemp(path.join(tmpdir(), 'oturum-'));
+  const context = await engine.launchPersistentContext(dir, how);
+  closers.push(async () => { await context.close(); await rm(dir, { recursive: true, force: true }); });
+  return context;
+}
 const browser = once(async () => {
-  const b = await chromium.launch({ channel: process.env.CHANNEL ?? 'msedge', args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
+  const b = await engine.launch(how);
   closers.push(() => b.close());
   return b;
 });
@@ -68,6 +79,11 @@ export async function openApp({ device = 'pc', at = '2027-01-04T10:00', events =
   await page.addInitScript(({ mic, heard }) => {
     window.mic = mic;
     window.heard = heard;
+    // iPhone'da vardır, motorun Windows yapımında yoktur
+    const missing = (where, name, value) => { if (!where[name]) Object.defineProperty(where, name, { configurable: true, value }); };
+    missing(navigator, 'mediaDevices', { getUserMedia: async () => { throw new DOMException('mikrofon yok', 'NotFoundError'); } });
+    missing(window, 'speechSynthesis', { getVoices: () => [], cancel: () => {} });
+    missing(window, 'SpeechSynthesisUtterance', class { constructor(text) { this.text = text; } });
     const open = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
     navigator.mediaDevices.getUserMedia = async (wanted) => {
       if (window.mic === 'works') return open(wanted);

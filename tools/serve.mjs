@@ -18,9 +18,11 @@ const TYPES = {
   '.woff2': 'font/woff2',
 };
 
+const isWave = (body) => Buffer.isBuffer(body) && body.subarray(0, 4).toString() === 'RIFF';
+
 /**
  * @param {{root: string, port?: number, virtual?: Record<string, string|Buffer>}} options
- *   `virtual`: yol → içerik; diskteki dosyalardan önce bakılır.
+ *   `virtual`: yol → içerik; diskteki dosyalardan önce bakılır. Testlerin mp3 adlı wav sesleri kendi türüyle verilir, WebKit yoksa çalmaz.
  * @returns {Promise<{url: string, close(): Promise<void>}>}
  */
 export async function startServer({ root, port = 0, virtual = {} }) {
@@ -35,7 +37,7 @@ export async function startServer({ root, port = 0, virtual = {} }) {
       let name = decodeURIComponent(new URL(req.url, 'http://localhost').pathname).slice(1);
       if (name === '' || name.endsWith('/')) name += 'index.html';
       const type = TYPES[path.extname(name)] ?? 'application/octet-stream';
-      if (Object.hasOwn(virtual, name)) return send(200, type, virtual[name]);
+      if (Object.hasOwn(virtual, name)) return send(200, isWave(virtual[name]) ? TYPES['.wav'] : type, virtual[name]);
       const file = path.resolve(base, name);
       if (!file.startsWith(base + path.sep)) return send(404, TYPES['.html'], 'Bulunamadı');
       send(200, type, await readFile(file));

@@ -70,6 +70,7 @@ test('the daily amount decides how many new words and sentences come', async () 
   const p = await open();
   await p.getByLabel('Günde yeni kelime').selectOption('15');
   await p.getByLabel('Günde cümle').selectOption('8');
+  await p.waitForFunction(() => window.app.settings.sayPerDay === 8);
   await toToday(p);
   await expectText(p, '12 yeni kelime, 6 dakika');
   await expectText(p, '8 cümle, 8 dakika');
@@ -93,8 +94,8 @@ test('the voice can be tried as it is chosen', async () => {
   await button(p, 'İngiliz').click();
   await p.locator('[aria-pressed=true]').getByText('İngiliz').waitFor();
   await p.getByLabel('Hız').selectOption({ label: 'Yavaş' });
-  await settled(p);
-  assert.deepEqual(await p.evaluate(() => [window.app.settings.voice, window.app.settings.rate, window.spoken.length]), ['en-GB', 0.8, 2]);
+  await p.waitForFunction(() => window.spoken.length === 2);
+  assert.deepEqual(await p.evaluate(() => [window.app.settings.voice, window.app.settings.rate]), ['en-GB', 0.8]);
   await button(p, 'Dinle').click();
   assert.equal(await p.evaluate(() => window.spoken.length), 3);
 });

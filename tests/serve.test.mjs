@@ -4,10 +4,12 @@ import { stat } from 'node:fs/promises';
 import { startServer } from '../tools/serve.mjs';
 
 test('serves files with the right type, nothing outside root', async () => {
-  const s = await startServer({ root: 'css', virtual: { 'x.json': '{}' } });
+  const s = await startServer({ root: 'css', virtual: { 'x.json': '{}', 'x.mp3': Buffer.from('RIFF....WAVE'), 'y.mp3': Buffer.from('ID3') } });
   try {
     assert.match((await fetch(s.url + '/app.css')).headers.get('content-type'), /text\/css/);
     assert.deepEqual(await (await fetch(s.url + '/x.json')).json(), {});
+    const typeOf = async (name) => (await fetch(`${s.url}/${name}`)).headers.get('content-type');
+    assert.deepEqual([await typeOf('x.mp3'), await typeOf('y.mp3')], ['audio/wav', 'audio/mpeg']);
     assert.equal((await fetch(s.url + '/..%2Fpackage.json')).status, 404);
   } finally {
     await s.close();

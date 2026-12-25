@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { openApp, button, expectText, expectNoText, settled, turn, STARTED } from './_app.mjs';
+import { openApp, button, expectText, expectNoText, settled, turn, STARTED, WEBKIT } from './_app.mjs';
 import { tone } from '../fixtures/content.mjs';
 import { done, FULL, levels, metaOf } from './_level.mjs';
 
@@ -221,7 +221,7 @@ test('without its recordings the listening test neither begins nor goes on', asy
   }
 });
 
-test('a sound that does not open costs no turn', async () => {
+test('a sound that does not open costs no turn', { skip: WEBKIT && 'bu motorda ses isteği testten kesilemiyor' }, async () => {
   const p = await open('sinav/dinleme');
   await button(p, 'Başla').waitFor();
   await p.route('**/content/audio/**', (route) => route.abort());

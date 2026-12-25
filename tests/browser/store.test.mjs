@@ -1,15 +1,14 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { chromium } from 'playwright-core';
 import { startServer } from '../../tools/serve.mjs';
+import { openOnDisk } from './_app.mjs';
 
-let server, browser, context;
+let server, context;
 before(async () => {
   server = await startServer({ root: '.', virtual: { 'bos.html': '<!doctype html><title>boş</title>' } });
-  browser = await chromium.launch({ channel: process.env.CHANNEL ?? 'msedge' });
-  context = await browser.newContext();
+  context = await openOnDisk();
 });
-after(async () => { await browser?.close(); await server?.close(); });
+after(() => server?.close());
 
 async function open() {
   const p = await context.newPage();

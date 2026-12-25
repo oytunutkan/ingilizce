@@ -65,6 +65,7 @@ test('a day without cards closes itself, so no mail is sent', async () => {
 test('a session closed while a missed card was coming back still counts, with its minutes', async () => {
   const p = await openApp({ device: 'phone', at: `${SATURDAY}T10:00`, events: [...STARTED, ...DUE('abandon', SATURDAY)] });
   await button(p, 'Kartlar').click();
+  await button(p, 'Göster').waitFor();
   await p.clock.fastForward('00:30');
   await button(p, 'Göster').click();
   await p.clock.fastForward('00:30');

@@ -28,6 +28,7 @@ test('a finished task is written on the second try, with its minutes', async () 
   const p = await openApp({ device: 'phone', at: `${DAY}T20:05`, events: STARTED });
   await button(p, 'Bunu İngilizce söyle').click();
   for (let i = 0; i < 2; i++) {
+    await button(p, 'Sesli söyledim').waitFor();
     await p.clock.fastForward('00:15');
     await button(p, 'Sesli söyledim').click();
     await button(p, 'Aynı').click();
