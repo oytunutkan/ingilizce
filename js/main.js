@@ -42,7 +42,7 @@ const ctx = {
   settings: null,
   /** Son eşitleme: {at, error}. */
   synced,
-  /** 'synced': bir eşitleme bitti; 'arrived': öbür cihazdan yeni olay geldi. */
+  /** 'synced': bir eşitleme bitti; 'arrived': öbür cihazdan ya da pencereden yeni olay geldi. */
   changes: new EventTarget(),
   now: () => Date.now(),
   speak: (text) => speak(text, ctx.settings),
@@ -84,6 +84,13 @@ ctx.sync = startSync({
     ctx.changes.dispatchEvent(new Event('synced'));
   },
 });
+
+/** Aynı bilgisayardaki ikinci pencerenin yazdıkları; yoksa orada biten görev burada kaçmış görünürdü. */
+async function refresh() {
+  const before = ctx.events.length;
+  await ctx.done();
+  if (ctx.events.length > before) ctx.changes.dispatchEvent(new Event('arrived'));
+}
 
 /** Cihazda duran her şey. Okunamazsa uygulama başlamaz, boş sayfa yerine nedeni görünür. */
 async function readDevice() {
@@ -214,6 +221,7 @@ async function startWorker() {
 addEventListener('unhandledrejection', ({ reason }) => warn(reason));
 addEventListener('error', ({ error }) => warn(error));
 addEventListener('hashchange', show);
+addEventListener('focus', refresh);
 // iPhone klavyeyi yalnızca dokunuş sürerken açar: bağlantının ekranı, adres olayı beklenmeden çizilir.
 addEventListener('click', (event) => {
   const link = event.target.closest('a[href^="#/"]');

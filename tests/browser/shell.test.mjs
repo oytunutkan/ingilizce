@@ -97,6 +97,18 @@ test('going back never opens a finished session again', async () => {
   await page.getByRole('heading', { name: 'Çalış', level: 1 }).waitFor();
 });
 
+test('work done in a second window opens the lock in the first', async () => { // maildeki bağlantı, kurulu uygulamanın yanında ikinci pencere açar
+  const page = await openApp({ at: '2027-01-11T10:00', events: STARTED, first: '2027-01-10' });
+  const today = page.getByRole('heading', { name: '11 Ocak Pazartesi' });
+  await page.getByRole('heading', { name: 'Önce bu: İYS denemesi' }).waitFor();
+  const second = await page.context().newPage();
+  await second.goto(page.url());
+  await second.waitForFunction(() => window.app?.ready);
+  await second.evaluate(() => window.app.record('task', { task: 'iys', occ: 'iys@2027-01-10', kind: 'full', minutes: 30, voice: 0 }));
+  await page.evaluate(() => { dispatchEvent(new Event('focus')); });
+  await today.waitFor();
+});
+
 test('the settings show the installed version and how many sounds have arrived', async () => {
   const { page } = await openShell();
   await button(page, 'Telefon').click();
