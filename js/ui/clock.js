@@ -1,6 +1,8 @@
 // Geri sayan saat; kelime sınavı ve sınav denemeleri paylaşır.
 import { h } from './dom.js';
 
+const SAVE_MS = 15_000;
+
 /** "4:05"; süre aşıldıysa "+0:42". @param {number} ms kalan süre */
 export function clockText(ms) {
   const left = Math.ceil(ms / 1000);
@@ -55,7 +57,7 @@ export function countdown(ctx, { left, since = null, past = false, signal, onTic
   return clock;
 }
 
-/** Saat yalnızca ekran açıkken işler; her duruşta `save` çağrılır. @param {ReturnType<typeof countdown>} clock @param {{signal: AbortSignal, save: () => void}} options */
+/** Saat yalnızca ekran açıkken işler. Her duruşta ve arada bir `save` çağrılır: iPhone, kapanan sayfanın başlattığı kaydı beklemez. @param {ReturnType<typeof countdown>} clock @param {{signal: AbortSignal, save: () => void}} options */
 export function whileVisible(clock, { signal, save }) {
   const stop = () => {
     if (!clock.running) return;
@@ -64,6 +66,10 @@ export function whileVisible(clock, { signal, save }) {
   };
   document.addEventListener('visibilitychange', () => (document.visibilityState === 'visible' ? clock.start() : stop()), { signal });
   addEventListener('pagehide', stop, { signal }); // sayfa kapanırken kayıt ancak burada yetişir
-  signal.addEventListener('abort', stop);
+  const saving = setInterval(() => { if (clock.running) save(); }, SAVE_MS);
+  signal.addEventListener('abort', () => {
+    clearInterval(saving);
+    stop();
+  });
   clock.start();
 }

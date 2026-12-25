@@ -18,6 +18,8 @@ test('the texts are written one after the other, each with its own time', async 
   await expectText(p, '6 kelime');
   assert.equal((await metaOf(p, 'level-writing')).text, 'Hi Emma, I can not come.', 'her harfte saklanır');
   await p.clock.fastForward('02:00');
+  const { left } = await metaOf(p, 'level-writing');
+  assert.ok(left <= 420_000 && left > 410_000, `süre çalışırken de saklanır, iPhone kapanan sayfanın kaydını beklemez: ${left}`);
   await p.reload();
   await expectText(p, 'Yazı 1 / 2');
   assert.equal(await page(p).inputValue(), 'Hi Emma, I can not come.');
