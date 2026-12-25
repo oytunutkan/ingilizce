@@ -301,6 +301,14 @@ a { color: inherit; }
 ul.tools { display: grid; margin: 0; padding: 0; list-style: none; }
 .tools li { display: grid; grid-template-columns: 124px 1fr; align-items: center; gap: 16px; min-height: 58px; }
 .tools b { text-align: center; }
+.direct { display: grid; gap: 14px; width: 100%; justify-items: start; }
+.direct .pair { gap: 8px 20px; }
+.direct .solid { min-width: 0; }
+.direct > .problem:empty, .direct > [role=status]:empty { display: none; }
+.direct > details { width: 100%; margin-top: 8px; border-top: var(--line); }
+.direct > details > summary { min-height: 56px; align-content: center; cursor: pointer; font-weight: 600; }
+.direct > [inert] { opacity: .45; }
+.direct[aria-busy=true] .solid { opacity: .45; }
 .paste form, .page form { display: grid; gap: 14px; width: 100%; max-width: 620px; }
 .paste .problem:empty, .page .problem:empty { display: none; }
 

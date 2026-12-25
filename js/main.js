@@ -41,8 +41,9 @@ const ctx = {
   events: [],
   log: null,
   settings: null,
-  /** Son eşitleme: {at, error}. */
+  /** Son eşitleme: {at, error, ai}. `ai`: Google tarafında Gemini anahtarı var mı; betik eskiyse null. */
   synced,
+  get ai() { return ctx.synced?.ai === true; },
   /** 'synced': bir eşitleme bitti; 'arrived': öbür cihazdan ya da pencereden yeni olay geldi. */
   changes: new EventTarget(),
   now: () => Date.now(),
@@ -75,8 +76,8 @@ ctx.sync = startSync({
     const exams = await ctx.content.loadJson('exams.json').catch(() => []);
     return mailPlan({ ts: ctx.now(), log: logFrom(events, tasks), exams });
   },
-  async onResult({ error, got }) {
-    ctx.synced = { at: error ? ctx.synced?.at : ctx.now(), error };
+  async onResult({ error, got, ai = null }) {
+    ctx.synced = error ? { ...ctx.synced, error } : { at: ctx.now(), error, ai };
     await ctx.keep('synced', ctx.synced);
     if (got) {
       await ctx.done();

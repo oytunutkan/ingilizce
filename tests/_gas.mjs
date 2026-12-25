@@ -1,5 +1,5 @@
 // server/Code.gs dosyasını sahte Google nesneleriyle yükler. Sahteler, gerçeğin takıldığı yerlerde takılır:
-// tablo dışına yazmak, boş aralık okumak, 50.000 karakterden uzun hücre, tarihe benzeyen metnin tarihe dönmesi.
+// tablo dışına yazmak, boş aralık okumak, 50.000 karakterden uzun hücre, tarihe benzeyen metnin tarihe dönmesi, dışarı giden istekte nesne gövde.
 import { readFileSync } from 'node:fs';
 import http from 'node:http';
 
@@ -47,7 +47,7 @@ function fakeSheet(name) {
 
 /** Yeni bir Google hesabı ve içinde henüz `kur()` çalışmamış betik. `code` verilirse dosyadaki kod yerine o çalışır. */
 export function loadScript({ key = KEY, code = source.replace("'__KEY__'", JSON.stringify(key)), now = Date.parse('2027-01-12T17:00:00Z') } = {}) {
-  const state = { now, mails: [], triggers: [], errors: [], files: new Map(), created: 0, lockFree: true, flushed: 0, released: 0 };
+  const state = { now, mails: [], triggers: [], errors: [], files: new Map(), created: 0, lockFree: true, flushed: 0, released: 0, fetched: [], reply: () => ({ status: 500, body: '' }) };
   const props = new Map();
 
   const SpreadsheetApp = {
@@ -98,9 +98,18 @@ export function loadScript({ key = KEY, code = source.replace("'__KEY__'", JSON.
     ScriptApp,
     Date: ScriptDate,
     console: { error: (e) => { state.errors.push(e); } },
-    PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => props.get(k) ?? null, setProperty: (k, v) => { props.set(k, v); } }) },
+    PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => props.get(k) ?? null, setProperty: (k, v) => { props.set(k, String(v)); }, deleteProperty: (k) => { props.delete(k); } }) },
     MailApp: { sendEmail: (to, subject, body) => { state.mails.push({ to, subject, body }); } },
     Session: { getEffectiveUser: () => ({ getEmail: () => 'ben@ornek.test' }) },
+    UrlFetchApp: {
+      fetch(url, options) {
+        if (typeof options.payload !== 'string') throw new Error('Nesne gövde JSON değil, form olarak giderdi');
+        state.fetched.push({ url, options });
+        const { status, body } = state.reply({ url, options });
+        if (status >= 400 && !options.muteHttpExceptions) throw new Error(`Request failed for ${url} returned code ${status}`);
+        return { getResponseCode: () => status, getContentText: () => (typeof body === 'string' ? body : JSON.stringify(body)) };
+      },
+    },
     LockService: { getScriptLock: () => ({ tryLock: () => state.lockFree, releaseLock() { state.released += 1; } }) },
     ContentService: {
       MimeType: { JSON: 'application/json' },
@@ -122,6 +131,8 @@ export function loadScript({ key = KEY, code = source.replace("'__KEY__'", JSON.
     state,
     /** Bir isteği gerçek kapıdan (doPost) geçirir. */
     post: (request) => JSON.parse(script.doPost({ postData: { contents: JSON.stringify(request) } }).text),
+    /** Gemini'nin vereceği cevap: `reply(200, gövde)` ya da isteğe bakan `reply(({url, options}) => ({status, body}))`. */
+    reply(status, body) { state.reply = typeof status === 'function' ? status : () => ({ status, body }); },
     /** Kullanıcı tabloyu sildi. */
     loseTable() { state.files.clear(); },
   };

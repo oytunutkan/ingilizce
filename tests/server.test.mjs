@@ -80,6 +80,8 @@ test('text from a record never becomes a formula in the sheet', () => {
 test('a wrong key gets nothing and stores nothing', () => {
   assert.deepEqual(gas.post({ op: 'sync', key: 'x', dev: 'pc1', since: 0, events: [E('pc1', 1)] }), { ok: false, error: 'key' });
   assert.deepEqual(gas.post({ op: 'ping' }), { ok: false, error: 'key' });
+  gas.state.lockFree = false;
+  assert.deepEqual(gas.post({ op: 'plan', key: 'x' }), { ok: false, error: 'key' }, 'sıraya da girmez');
   assert.equal(rows().length, 0);
 });
 
@@ -202,4 +204,47 @@ test('opening the address in a browser confirms the setup without data', () => {
 test('the script keeps to syntax that the Google editor accepts', async () => {
   const code = await readFile(new URL('../server/Code.gs', import.meta.url), 'utf8');
   assert.deepEqual(code.match(/\?\.|\?\?|\.at\(|\bimport\b|\bexport\b|\bawait\b/g), null);
+});
+
+const ask = (more) => gas.post({ op: 'ai', key: KEY, model: 'gemini-x', body: { contents: [] }, ...more });
+const giveKey = (value) => gas.post({ op: 'aikey', key: KEY, value });
+
+test('the Gemini key stays in the script and travels in a header, never in the address', () => {
+  assert.deepEqual([ask(), sync('pc1', 0, []).ai], [{ ok: false, error: 'ai-none' }, false]);
+  assert.deepEqual(giveKey('gizli-anahtar'), { ok: true });
+  gas.reply(200, { candidates: [] });
+  assert.deepEqual(ask(), { ok: true, status: 200, body: '{"candidates":[]}' });
+  const [{ url, options }] = gas.state.fetched;
+  assert.equal(url, 'https://generativelanguage.googleapis.com/v1beta/models/gemini-x:generateContent');
+  assert.deepEqual([options.method, options.contentType, options.headers, options.payload], ['post', 'application/json', { 'x-goog-api-key': 'gizli-anahtar' }, '{"contents":[]}']);
+  const synced = sync('pc1', 0, []);
+  assert.equal(synced.ai, true);
+  assert.ok(!JSON.stringify(synced).includes('gizli'));
+});
+
+test('a refusal of Google reaches the app as it is', () => {
+  giveKey('k');
+  gas.reply(429, { error: { status: 'RESOURCE_EXHAUSTED' } });
+  assert.deepEqual(ask(), { ok: true, status: 429, body: '{"error":{"status":"RESOURCE_EXHAUSTED"}}' });
+});
+
+test('a removed Gemini key is forgotten', () => {
+  giveKey('k');
+  assert.deepEqual(giveKey(null), { ok: true });
+  assert.deepEqual([ask().error, sync('pc1', 0, []).ai], ['ai-none', false]);
+});
+
+test('the Gemini key goes to no other address', () => {
+  giveKey('k');
+  for (const model of ['../../other', 'x?key=', 'https://kotu.example/x', '']) assert.deepEqual(ask({ model }), { ok: false, error: 'bad' }, model);
+  assert.deepEqual(ask({ key: 'x' }), { ok: false, error: 'key' });
+  assert.deepEqual(gas.state.fetched, []);
+});
+
+test('Gemini is asked without waiting for the sheet', () => {
+  giveKey('k');
+  gas.reply(200, {});
+  gas.state.lockFree = false;
+  assert.equal(ask().ok, true);
+  assert.equal(giveKey(null).ok, true);
 });

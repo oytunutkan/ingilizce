@@ -19,7 +19,7 @@ export function scanPrivate(source) {
     .filter((m) => !/\.(test|example)$/.test(m) && !m.endsWith('@anthropic.com'));
   const scripts = text.match(/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]{20,}/g) ?? [];
   const codes = text.match(/ING1\.[\w-]{20,}/g) ?? [];
-  const keys = text.match(/key\\*['"`]?\s*[:=]\s*\\*['"`]?[\w-]{20,}|\bAIza[\w-]{30,}/gi) ?? [];
+  const keys = text.match(/key\\*['"`]?\s*[:=]\s*\\*['"`]?[\w-]{20,}|\b(?:AIza|AQ\.)[\w-]{30,}/gi) ?? [];
   const folders = text.match(/[A-Z]:[\\/]+Users[\\/]+[^\\/\s'"]+/g) ?? [];
   return [...mails, ...scripts, ...codes, ...keys, ...folders];
 }

@@ -4,7 +4,7 @@ import { isScriptUrl, mailCode, newKey, ping, readCode } from '../io/sync.js';
 import { copyButton, h, section, UNREACHABLE, whileBusy } from './dom.js';
 
 /** Hata kodu → ne oldu, ne yapılmalı. */
-const PROBLEMS = {
+export const PROBLEMS = {
   offline: 'İnternet yok ya da Google cevap vermiyor. Bağlanınca kendiliğinden eşitlenir.',
   address: 'Bu adresten beklenen cevap gelmedi. Birkaç dakika sonra yeniden deneyin. Sürerse dağıtımda "Erişimi olanlar" (Who has access) için "Herkes" (Anyone) seçili olmalı.',
   key: 'Google\'daki kodun anahtarı farklı. Kodu yeniden kopyalayıp betikteki kodun yerine yapıştırın, sonra yeni sürüm dağıtın.',
@@ -122,6 +122,7 @@ export async function renderSetup(el, ctx) {
       h('p', { class: 'lead' }, 'Kişisel Google hesabınızı kullanın. Okul hesabı bu kurulumu kapatmış olabilir, mezun olunca da kapanabilir. Google\'ın ekranı İngilizceyse parantezdeki adlara bakın.')),
     link && section('Kod değiştiyse', steps(
       ['Kodu yenileyin', h('p', null, 'Yeniden kopyalayıp betikteki bütün kodun yerine yapıştırın, Ctrl+S ile kaydedin. Anahtar aynı kalır.'), copy()],
+      ['Kurulumu yeniden çalıştırın', h('p', null, 'Üstteki listeden ', b('kur'), ' işlevini seçip ', b('Çalıştır'), ' (Run) düğmesine basın, Google yeni bir izin isterse verin. Kayıtlarınız durur.')],
       ['Yeni sürüm dağıtın', h('p', null, b('Dağıt > Dağıtımları yönet'), ' (Deploy > Manage deployments) sayfasında kaleme basın. ', b('Sürüm'), ' (Version) için ', b('Yeni sürüm'), ' (New version) seçin ve ', b('Dağıt'), ' (Deploy) düğmesine basın. Adres değişmez.')])),
     section(link ? 'Baştan kurmak için' : 'Altı adım', steps(
       ['Kodu kopyalayın', h('p', null, 'Kodun içinde yalnızca sizin bildiğiniz bir anahtar var, kimseyle paylaşmayın.'), copy()],

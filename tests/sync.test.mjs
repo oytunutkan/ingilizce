@@ -31,10 +31,20 @@ test('two devices offline on the same day end up identical', async () => {
 });
 
 test('a sync reports what it sent and got, and does not repeat itself', async () => {
-  assert.deepEqual(await sync(tel), { sent: 2, got: 0 });
-  assert.deepEqual(await sync(pc), { sent: 1, got: 2 });
-  assert.deepEqual(await sync(pc), { sent: 0, got: 0 });
+  assert.deepEqual(await sync(tel), { sent: 2, got: 0, ai: false });
+  assert.deepEqual(await sync(pc), { sent: 1, got: 2, ai: false });
+  assert.deepEqual(await sync(pc), { sent: 0, got: 0, ai: false });
   assert.equal(stored().length, 3);
+});
+
+test('a sync says whether Google has a Gemini key, an old script says nothing', async () => {
+  gas.post({ op: 'aikey', key: KEY, value: 'k' });
+  assert.equal((await sync(pc)).ai, true);
+  const old = async (...args) => {
+    const { ai, ...rest } = await (await fetchTo(gas)(...args)).json();
+    return { json: async () => rest };
+  };
+  assert.equal((await sync(pc, old)).ai, undefined);
 });
 
 test('events already received are not downloaded again', async () => {
@@ -79,8 +89,8 @@ test('work restored from a backup reaches the other device too', async () => {
   await sync(tel); await sync(pc);
   assert.equal((await pc.all()).length, 3);
   await tel.setMeta('restored', 100);
-  assert.deepEqual(await sync(tel), { sent: 4, got: 0 });
-  assert.deepEqual(await sync(tel), { sent: 0, got: 0 }, 'yalnızca bir kez');
+  assert.deepEqual(await sync(tel), { sent: 4, got: 0, ai: false });
+  assert.deepEqual(await sync(tel), { sent: 0, got: 0, ai: false }, 'yalnızca bir kez');
   await sync(pc);
   assert.deepEqual(await pc.all(), await tel.all());
   assert.equal(stored().length, 4);

@@ -5,10 +5,11 @@ import { pauseError } from '../core/schedule.js';
 import { backupSection } from './backup.js';
 import { connectionSection, renderSetup } from './connect.js';
 import { h, section, typedIn, whileBusy } from './dom.js';
+import { geminiSection } from './gemini.js';
 import { SECTIONS as SKILLS } from './parts.js';
 import { interestPicks } from './topic.js';
 
-const SECTIONS = [connectionSection, amountSection, topicSection, voiceSection, pauseSection, examSection, levelSection, backupSection, deviceSection, versionSection];
+const SECTIONS = [connectionSection, geminiSection, amountSection, topicSection, voiceSection, pauseSection, examSection, levelSection, backupSection, deviceSection, versionSection];
 
 const WORDS = [5, 10, 15, 20, 25, 30];
 const SENTENCES = [3, 5, 8, 10, 15, 20];

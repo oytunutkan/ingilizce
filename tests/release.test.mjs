@@ -24,6 +24,7 @@ test('release refuses connection codes and keys in every form they take', () => 
   assert.equal(scanPrivate(`{"key":"${key}"}`).length, 1);
   assert.equal(scanPrivate(`{ apiKey: "${key}" }`).length, 1);
   assert.equal(scanPrivate(`fetch(url + '?x=${'AIza' + 'b'.repeat(35)}')`).length, 1);
+  assert.equal(scanPrivate(`Anahtar: ${'AQ.' + 'c'.repeat(40)}`).length, 1, 'Google\'ın 2026\'dan beri verdiği biçim');
   assert.equal(scanPrivate(`KEY=${key}`).length, 1);
   assert.equal(scanPrivate(`https://ornek.test/x?a=1&key=${key}`).length, 1);
   assert.equal(scanPrivate(`const key = \`${key}\`;`).length, 1);

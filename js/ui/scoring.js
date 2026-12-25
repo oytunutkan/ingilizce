@@ -56,7 +56,7 @@ export async function score(el, ctx, { part, set, answers, signal, onDone, onCan
   async function draw() {
     const turn = reports.length + 1;
     const box = await pasteBox(ctx, {
-      task: `level-${part}`, onReport,
+      task: `level-${part}`, direct: false, onReport,
       prompt: (code) => levelPrompt({ part, code, rubric, answers: asked }),
       hint: 'Her puan için yeni bir sohbet açın. Claude yoksa öbürleri de olur.',
     });

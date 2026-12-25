@@ -1,9 +1,12 @@
 // İngilizce uygulamasının Google tarafı. Kendi Google hesabınızda, sizin adınıza çalışır.
 // İki cihazın cevaplarını Drive'ınızdaki bir tabloda saklar, 20.00'de yapılmamış görev varsa size mail atar.
+// Gemini anahtarı verirseniz onu da saklar ve uygulamanın sorularını Gemini'ye iletir.
 const KEY = '__KEY__';
 const ZONE = 'Europe/Istanbul';
 const UNDO = ' geri alındı';
 const CELL_MAX = 50000; // tablonun bir hücresine sığan karakter
+const GEMINI = 'https://generativelanguage.googleapis.com/v1beta/models/';
+const WITHOUT_TABLE = ['ping', 'aikey', 'ai']; // sıra beklemezler
 
 /** Kurarken bir kez elle çalıştırın: tabloyu ve akşam hatırlatmasını kurar. Yeniden çalıştırmak zarar vermez. */
 function kur() {
@@ -74,7 +77,7 @@ const fail = (error) => ({ ok: false, error: error });
 
 /** Tabloya dokunan istekler sıraya girer, yoksa iki cihaz aynı satıra yazabilirdi. */
 function answer(req) {
-  if (req.key !== KEY || req.op === 'ping') return handle(req, null);
+  if (req.key !== KEY || WITHOUT_TABLE.indexOf(req.op) >= 0) return handle(req, null);
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(10000)) return fail('busy');
   try {
@@ -91,6 +94,12 @@ function handle(req, db) {
   if (req.key !== KEY) return fail('key');
   if (req.op === 'ping') return { ok: true, at: Date.now() };
   if (req.op === 'sync') return sync(req, db);
+  if (req.op === 'ai') return askGemini(req);
+  if (req.op === 'aikey') {
+    if (req.value) PropertiesService.getScriptProperties().setProperty('gemini', req.value);
+    else PropertiesService.getScriptProperties().deleteProperty('gemini');
+    return { ok: true };
+  }
   if (req.op === 'plan') {
     db.setPlan({ items: req.items, app: req.app });
     return { ok: true };
@@ -108,6 +117,25 @@ function handle(req, db) {
   return fail('bad');
 }
 
+const geminiKey = () => PropertiesService.getScriptProperties().getProperty('gemini');
+
+/**
+ * Soruyu Gemini'ye, cevabını uygulamaya olduğu gibi iletir. Bu dosya elle yenilendiği için Google'ın değiştirebileceği şeyler
+ * (modelin adı, isteğin ve cevabın biçimi) uygulamada durur: js/io/gemini.js
+ */
+function askGemini(req) {
+  if (!geminiKey()) return fail('ai-none');
+  if (!/^[a-z0-9.-]+$/.test(req.model)) return fail('bad'); // anahtar başka adrese gitmesin
+  const response = UrlFetchApp.fetch(GEMINI + req.model + ':generateContent', {
+    method: 'post',
+    contentType: 'application/json',
+    headers: { 'x-goog-api-key': geminiKey() },
+    payload: JSON.stringify(req.body),
+    muteHttpExceptions: true,
+  });
+  return { ok: true, status: response.getResponseCode(), body: response.getContentText() };
+}
+
 /** Yeni olayları yazar, cihazın görmediği olayları döner. `next`: bir sonraki soruşta gönderilecek `since`. Hücreye sığmayan olay kendi cihazında kalır. */
 function sync(req, db) {
   const rows = db.rows();
@@ -119,6 +147,7 @@ function sync(req, db) {
   const since = req.since > rows.length ? 0 : req.since; // elle satır silinmişse sıra kaymıştır, baştan okunur
   return {
     ok: true,
+    ai: !!geminiKey(),
     base: db.base,
     have: all.reduce((n, e) => (e && e.dev === req.dev ? Math.max(n, e.n) : n), 0),
     next: all.length,

@@ -1,12 +1,15 @@
-// Yapay zekâ köprüsünün kutusu: istem kopyalanır, istenen araçta çalıştırılır, gelen rapor yapıştırılır.
+// Yapay zekâ köprüsünün kutusu: istem kopyalanır, istenen araçta çalıştırılır, gelen rapor yapıştırılır. Gemini anahtarı varsa bunu tek düğme yapar.
 import { newCode, parseReport } from '../core/bridge.js';
+import { askAi } from '../io/gemini.js';
 import { copyButton, h, whileBusy } from './dom.js';
+import { troubleOf } from './gemini.js';
 
 /** @typedef {{name: string, href: string|null, note?: string}} Tool `href` yoksa araç yalnızca anılır */
 /** @type {Tool[]} */
 export const TOOLS = [{ name: 'Claude', href: 'https://claude.ai/new' }, { name: 'ChatGPT', href: 'https://chatgpt.com' }, { name: 'Gemini', href: 'https://gemini.google.com/app' }];
 const OTHER = 'Bu rapor başka bir göreve ait. İstemi yeniden kopyalayın.';
 const UNREADABLE = 'Rapor okunamadı. Araçtan yalnızca JSON bloğunu yeniden isteyin.';
+const UNREADABLE_AI = 'Gemini\'nin cevabı okunamadı. Yeniden deneyin ya da istemi başka bir araçta kullanın.';
 const ANY_TOOL = 'Hangisini kullandığınız fark etmez, uygulaması da olur.';
 const WHOLE = 'Cevabın tamamını kopyalayabilirsiniz, içindeki rapor bulunur.';
 
@@ -27,13 +30,13 @@ const toolList = (tools) => {
 /**
  * İstemin kodu, doğru rapor gelene kadar cihazda durur; arada uygulama kapansa da kopyalanmış istem geçerli kalır.
  * @param {any} ctx
- * @param {{task: import('../core/bridge.js').ReportTask, prompt: (code: string) => string, hint?: string, tools?: Tool[], askHint?: string,
+ * @param {{task: import('../core/bridge.js').ReportTask, prompt: (code: string) => string, direct?: boolean, hint?: string, tools?: Tool[], askHint?: string,
  *   giveUp?: {label: string, run: () => void}, onCopy?: () => void, onReport: (data: any, partial: boolean) => Promise<string|void>}} options
- *   `hint` aracın seçimi, `askHint` cevabın yapıştırılması için söylenen; `giveUp` rapor gelmezse izlenen yol;
+ *   `direct`: istem tek başına yeter, Gemini'ye uygulama da sorabilir; `hint` aracın seçimi, `askHint` cevabın yapıştırılması için söylenen; `giveUp` rapor gelmezse izlenen yol;
  *   `onReport` raporu kaydeder, kullanamıyorsa nedenini söyleyen metni verir, `partial`: raporun yalnızca bir kısmı okunabildi
  * @returns {Promise<HTMLElement>}
  */
-export async function pasteBox(ctx, { task, prompt, hint = ANY_TOOL, tools = TOOLS, askHint = WHOLE, giveUp, onCopy, onReport }) {
+export async function pasteBox(ctx, { task, prompt, direct = true, hint = ANY_TOOL, tools = TOOLS, askHint = WHOLE, giveUp, onCopy, onReport }) {
   const key = keyOf(task);
   let code = await ctx.store.meta(key);
   if (!code) {
@@ -41,22 +44,52 @@ export async function pasteBox(ctx, { task, prompt, hint = ANY_TOOL, tools = TOO
     await ctx.keep(key, code);
   }
 
+  const alert = () => h('p', { role: 'alert', class: 'problem' });
+  const byGemini = direct && ctx.ai;
+
+  /** Raporu kullanır; kullanamazsa nedenini söyler. @param {string} text @param {(reason: string) => string} unread */
+  async function take(text, unread) {
+    const { ok, data, reason, partial = false } = parseReport(text, { task, code });
+    if (!ok) return unread(reason);
+    await ctx.keep(key, null); // önce kod biter: aynı rapor ikinci kez sayılmaz
+    const trouble = await onReport(data, partial);
+    if (trouble) await ctx.keep(key, code);
+    return trouble ?? '';
+  }
+
   const report = h('textarea', { rows: 4, autocomplete: 'off', spellcheck: 'false', required: true });
-  const problem = h('p', { role: 'alert', class: 'problem' });
+  const problem = alert();
   const submit = async () => {
-    const { ok, data, reason, partial = false } = parseReport(report.value, { task, code });
-    if (ok) await ctx.keep(key, null); // önce kod biter: aynı rapor ikinci kez sayılmaz
-    const trouble = ok ? await onReport(data, partial) : ['task', 'code'].includes(reason) ? OTHER : UNREADABLE;
-    problem.textContent = trouble ?? '';
-    if (ok && trouble) await ctx.keep(key, code);
+    problem.textContent = await take(report.value, (reason) => (['task', 'code'].includes(reason) ? OTHER : UNREADABLE));
   };
+  const leave = giveUp && h('button', { type: 'button', class: 'plain', onclick: giveUp.run }, giveUp.label);
   const form = h('form', { onsubmit: (event) => { event.preventDefault(); whileBusy(form, submit); } },
     h('label', null, 'Rapor', report), problem,
-    h('div', { class: 'pair' }, h('button', { class: 'solid' }, 'Raporu ekle'), giveUp && h('button', { type: 'button', class: 'plain', onclick: giveUp.run }, giveUp.label)));
+    h('div', { class: 'pair' }, h('button', { class: 'solid' }, 'Raporu ekle'), !byGemini && leave));
 
   const step = (title, ...body) => h('li', null, h('h2', null, title), body);
-  return h('ol', { class: 'steps paste' },
+  const steps = h('ol', { class: 'steps paste' },
     step('İstemi kopyalayın', copyButton('İstemi kopyala', prompt(code), onCopy)),
     step('Bir araca yapıştırıp gönderin', h('p', null, hint), toolList(tools)),
     step('Cevabı buraya yapıştırın', h('p', null, askHint), form));
+  if (!byGemini) return steps;
+
+  const trouble = alert();
+  const waiting = h('p', { role: 'status' });
+  const byHand = h('details', null, h('summary', null, 'Başka bir araçla yapacağım'), steps);
+  const box = h('div', { class: 'direct' },
+    h('div', { class: 'pair' }, h('button', { class: 'solid', onclick: () => whileBusy(box, ask) }, 'Gemini\'ye yaptır'), leave), waiting, trouble, byHand);
+
+  async function ask() {
+    trouble.textContent = '';
+    waiting.textContent = 'Gemini çalışıyor, bir dakikayı bulabilir.';
+    byHand.inert = true;
+    const answer = await ctx.store.meta('link').then((link) => askAi(link, prompt(code))).catch((error) => ({ error }));
+    byHand.inert = false;
+    waiting.textContent = '';
+    if (!box.isConnected) return; // bu arada sayfadan çıkıldı
+    trouble.textContent = answer.error ? troubleOf(answer.error.code) : await take(answer, () => UNREADABLE_AI);
+    byHand.open ||= trouble.textContent !== '';
+  }
+  return box;
 }

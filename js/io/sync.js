@@ -6,8 +6,8 @@ const BATCH = 500;
 const AFTER_WORK_MS = 5000;
 const TIMEOUT_MS = 60_000;
 
-/** `code`: 'offline', 'address' (cevap betikten gelmedi) ya da betiğin verdiği 'key' | 'busy' | 'setup' | 'bad'. Depodan gelen hatanınki 'store'dur. */
-const failure = (code, cause) => Object.assign(new Error(`Eşitlenemedi: ${code}`, { cause }), { code });
+/** `code`: 'offline', 'address' (cevap betikten gelmedi) ya da betiğin verdiği 'key' | 'busy' | 'setup' | 'bad' | 'ai-none'. Depodan gelen hatanınki 'store'dur. */
+export const failure = (code, cause) => Object.assign(new Error(`Eşitlenemedi: ${code}`, { cause }), { code });
 
 /**
  * Veriler yalnızca bir Google betiğine gider; yapıştırılan kod ya da adres başka yeri gösteremez.
@@ -21,11 +21,11 @@ export function isScriptUrl(url, host = globalThis.location?.hostname) {
 }
 
 /** Gövde düz metindir ve başlık eklenmez; eklenirse tarayıcı önce izin ister, Apps Script o isteğe cevap vermez. */
-async function ask(fetchFn, url, body) {
+export async function ask(fetchFn, url, body, timeout = TIMEOUT_MS) {
   if (!isScriptUrl(url)) throw failure('address');
   let response;
   try {
-    response = await fetchFn(url, { method: 'POST', body: JSON.stringify(body), signal: AbortSignal.timeout(TIMEOUT_MS) });
+    response = await fetchFn(url, { method: 'POST', body: JSON.stringify(body), signal: AbortSignal.timeout(timeout) });
   } catch (error) {
     throw failure('offline', error);
   }
@@ -51,7 +51,7 @@ export const mailCode = (link, fetchFn = (...args) => fetch(...args)) =>
  * @param {{store: import('./store.js').Store, url: string, key: string, app: string,
  *   plan: (events: import('../core/events.js').Ev[]) => any[]|Promise<any[]>, fetchFn?: typeof fetch}} options
  *   `app`: maildeki uygulama adresi; `plan`: birleşen olaylardan mail planı
- * @returns {Promise<{sent: number, got: number}>}
+ * @returns {Promise<{sent: number, got: number, ai?: boolean}>} `ai`: Google tarafında Gemini anahtarı var; eski betik söylemez
  */
 export async function syncOnce({ store, url, key, app, plan, fetchFn = (...args) => fetch(...args) }) {
   // Geri yüklenen yedekte başka cihazların tabloda olmayan olayları olabilir; o zaman her şey yeniden gönderilir.
@@ -60,7 +60,7 @@ export async function syncOnce({ store, url, key, app, plan, fetchFn = (...args)
   let state = kept?.restored === restored ? kept : { base: null, since: 0, have: 0, plan: null, restored };
   let queue = state.base ? await store.own(state.have) : [];
   let refilling = false;
-  const result = { sent: 0, got: 0 };
+  const result = { sent: 0, got: 0, ai: undefined };
 
   for (;;) {
     const events = queue.splice(0, BATCH);
@@ -74,6 +74,7 @@ export async function syncOnce({ store, url, key, app, plan, fetchFn = (...args)
     }
     result.sent += events.length;
     result.got += await store.addRemote(r.events);
+    result.ai = r.ai;
     state = { ...state, since: r.next, have: r.have };
     // Yeni tabloyu doldurma yarıda kalırsa baştan başlanmalı; bu yüzden durum ancak bitince yazılır.
     if (!refilling || !queue.length) await store.setMeta('sync', state);
@@ -92,7 +93,7 @@ export async function syncOnce({ store, url, key, app, plan, fetchFn = (...args)
 /**
  * Eşitlemeyi doğru zamanlarda çalıştırır: açılışta, işten 5 saniye sonra, internet gelince, uygulamadan çıkınca ve dönünce.
  * @param {{store: import('./store.js').Store, app: string, plan: (events: any[]) => any[]|Promise<any[]>,
- *   onResult: (result: {error: string|null, sent: number, got: number}) => void, fetchFn?: typeof fetch, win?: Window}} options
+ *   onResult: (result: {error: string|null, sent: number, got: number, ai?: boolean}) => void, fetchFn?: typeof fetch, win?: Window}} options
  */
 export function startSync({ store, app, plan, onResult, fetchFn, win = window }) {
   let running = null;
