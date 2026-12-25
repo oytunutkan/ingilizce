@@ -52,7 +52,7 @@ test('from Turkish to English the example keeps a gap for the word', async () =>
 });
 
 test('the answer buttons are on the screen as soon as a card opens, whatever its length', async () => {
-  const long = 'My grandmother had to abandon the old house by the river after the second flood, and nobody in the village was surprised by her decision.';
+  const long = 'My grandmother had to abandon the old house by the river after the second flood, and nobody in the village was surprised by her decision, because the water had already reached the kitchen twice that winter and the garden, where she grew tomatoes, beans and roses for almost forty years, had completely disappeared under the mud.';
   for (const viewport of [{ width: 375, height: 667 }, { width: 414, height: 814 }]) {
     const p = await phone({ viewport, events: [...STARTED, ...DUE('abandon'), ev('card_fix', { w: 'abandon', ex: long }, '2027-01-04')] });
     await button(p, 'Kartlar').click();

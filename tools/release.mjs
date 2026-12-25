@@ -15,7 +15,7 @@ const COMMITTER = 'ingilizce@localhost';
 /** Herkese açık depoya girmemesi gereken parçalar. @param {string} source @returns {string[]} */
 export function scanPrivate(source) {
   const text = source.replaceAll('\0', ''); // UTF-16 yazılmış dosya da okunur
-  const mails = (text.match(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g) ?? [])
+  const mails = (text.match(/[\w.+-]+@([\w-]+\.)+[a-z][\w-]*/gi) ?? [])
     .filter((m) => !/\.(test|example)$/.test(m) && !m.endsWith('@anthropic.com'));
   const scripts = text.match(/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]{20,}/g) ?? [];
   const codes = text.match(/ING1\.[\w-]{20,}/g) ?? [];

@@ -36,6 +36,13 @@ test('placeholders and reserved example addresses pass', () => {
   assert.deepEqual(scanPrivate('https://script.google.com/macros/s/…/exec ben@ornek.test x@kotu.example'), []);
   assert.deepEqual(scanPrivate('ask(link.url, { key: link.key }); const key = makeKey(); key={props.item.id}'), []);
   assert.deepEqual(scanPrivate(['ingilizce', 'localhost'].join('@') + ' ' + ['noreply', 'anthropic.com'].join('@')), []);
+  assert.deepEqual(scanPrivate('npm install kokoro-js@1.2.1 @breezystack/lamejs@1.2.7 x@2.0.0-beta.3'), [], 'sürümlü paket adı mail adresi değildir');
+});
+
+test('this repository, its history included, may be published', async () => {
+  const files = await Promise.all(publishedTexts('.').map(async (n) => scanPrivate(await readFile(n, 'utf8')).map((hit) => `${n}: ${hit}`)));
+  assert.deepEqual(files.flat(), []);
+  assert.deepEqual([...new Set(scanPrivate(history('.')))], []);
 });
 
 let root;
