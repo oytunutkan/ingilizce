@@ -51,6 +51,20 @@ test('from Turkish to English the example keeps a gap for the word', async () =>
   await p.getByRole('heading', { name: 'abandon' }).waitFor();
 });
 
+test('the answer buttons are on the screen as soon as a card opens, whatever its length', async () => {
+  const long = 'My grandmother had to abandon the old house by the river after the second flood, and nobody in the village was surprised by her decision.';
+  for (const viewport of [{ width: 375, height: 667 }, { width: 414, height: 814 }]) {
+    const p = await phone({ viewport, events: [...STARTED, ...DUE('abandon'), ev('card_fix', { w: 'abandon', ex: long }, '2027-01-04')] });
+    await button(p, 'Kartlar').click();
+    await button(p, 'Göster').click();
+    await expectText(p, long);
+    for (const name of ['Bilemedim', 'Bildim']) {
+      const bottom = await button(p, name).evaluate((el) => el.getBoundingClientRect().bottom);
+      assert.ok(bottom <= viewport.height, `${viewport.width}: ${name} ${Math.round(bottom - viewport.height)} piksel aşağıda`);
+    }
+  }
+});
+
 test('"Bu kart yanlış" saves a correction or hides the card', async () => {
   const p = await phone({ events: [...STARTED, ...DUE('abandon')] });
   await button(p, 'Kartlar').click();

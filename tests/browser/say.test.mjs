@@ -53,6 +53,19 @@ test('an answer can be typed, the clock then stops', async () => {
   assert.equal((await says(p))[0].mode, 'text');
 });
 
+test('on the phone the question gives way, so the whole answer is above the buttons', async () => {
+  const p = await open({ device: 'phone', viewport: { width: 414, height: 814 } }); // iPhone 11, çentik ile alttaki çizgi çıkınca
+  const height = (lang) => p.locator(`.half.${lang}`).evaluate((el) => Math.round(el.getBoundingClientRect().height));
+  await expectText(p, 'Onu çocukluğumdan beri tanıyorum.');
+  assert.equal(await height('tr'), await height('en'), 'yer varken iki yarı eşit');
+  await p.getByRole('textbox').fill('I know him very well because we went to the same school in Ankara when we were children, and after that we worked together in the same office for almost ten years before he moved to Izmir.');
+  await p.getByRole('textbox').press('Enter');
+  const last = p.getByText('I have known him since I was a child.');
+  await last.waitFor();
+  const [end, buttons] = [await last.evaluate((el) => el.getBoundingClientRect().bottom), await button(p, 'Aynı').evaluate((el) => el.getBoundingClientRect().top)];
+  assert.ok(end <= buttons, `cevabın ${Math.round(end - buttons)} pikseli düğmelerin altında`);
+});
+
 test('after 20:00 two sentences are enough, the rest waits', async () => {
   const p = await open({ at: '2027-01-05T20:30' });
   for (let i = 0; i < 2; i++) {

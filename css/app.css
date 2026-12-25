@@ -155,7 +155,7 @@ a { color: inherit; }
 .acts button + button:not(.main) { border-left: var(--line); }
 .acts .main { background: var(--ink); color: #fff; }
 .acts :focus-visible { outline-offset: -6px; }
-.study:not(.over) .acts { padding-bottom: env(safe-area-inset-bottom); }
+.study:not(.over) .acts { position: sticky; bottom: 0; background: var(--paper); padding-bottom: env(safe-area-inset-bottom); } /* içerik uzun olsa da düğmeler görünür */
 [aria-busy=true] :is(.acts, .options) { pointer-events: none; }
 
 .study.over { grid-template-rows: 1fr 1fr; }
@@ -180,7 +180,6 @@ a { color: inherit; }
 .answers input { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; opacity: 0; cursor: pointer; }
 .answers label:has(:checked) { background: var(--en); color: #fff; }
 .answers label:has(:focus-visible) { outline: 4px solid var(--coral); outline-offset: -4px; }
-.exam .acts { position: sticky; bottom: 0; background: var(--paper); }
 .exam .acts :disabled { opacity: .35; }
 .ask { display: grid; gap: 14px; }
 
@@ -224,7 +223,6 @@ a { color: inherit; }
 .texts .stem b { justify-self: center; font-size: 30px; color: var(--en); }
 .texts .answers { border-bottom: var(--line); }
 .texts .answers label::before { font-size: 20px; }
-.texts .acts { position: sticky; bottom: 0; background: var(--paper); }
 .listening > .half { gap: 14px; }
 .listening .solid:enabled { background: #fff; color: var(--en); }
 .heard { width: 100%; height: 8px; background: rgb(255 255 255 / .28); }
@@ -400,6 +398,8 @@ input, select, :is(.sections, .steps, dialog) textarea { width: 100%; min-height
   dialog { margin-top: calc(16px + env(safe-area-inset-top)); } /* klavye açılınca da görünsün */
   body:has(.study) #sekmeler { display: none; }
   body:has(.study) #ekran, body:has(#sekmeler[hidden]) #ekran { padding-bottom: 0; }
+  /* Yarılar eşittir; biri uzarsa öteki yer açar. Izgara bunu yalnızca boyu belliyken yapar. */
+  .study:not(.exam, .texts, .paper, .official, .result) { flex: none; height: calc(100dvh - env(safe-area-inset-top)); }
 }
 
 /* --- Bilgisayar */
