@@ -90,11 +90,16 @@ function measuredText({ metrics, typed }) {
 export async function ratings(ctx, { part, set, detail: { answers, reports }, model }, { el, signal, again, recordingOf = async () => undefined }) {
   const questionOf = await questionsOf(ctx, part);
   const recordings = await Promise.all(answers.map(({ id }) => recordingOf(id)));
-  const focus = [...new Set(reports.flatMap((r) => r.focus))];
+  // Aynı cevapları puanlayan sohbetler çoğunlukla aynı şeyi başka sözlerle söyler: ilkinin önerileri açık durur.
+  const [first = [], ...others] = reports.map((r) => r.focus).filter((focus) => focus.length);
+  const rest = others.flat().filter((text) => !first.includes(text));
+  const list = (texts) => h('ul', null, texts.map((text) => h('li', null, text)));
   const row = (name, levels) => h('tr', null, h('th', { scope: 'row' }, name), levels.map((level) => h('td', null, level)));
 
   return [
-    focus.length > 0 && h('section', { class: 'solutions advice' }, h('h2', null, 'Önce bunlara çalışın'), h('ul', null, focus.map((text) => h('li', null, text)))),
+    first.length > 0 && h('section', { class: 'solutions advice' },
+      h('h2', null, 'Önce bunlara çalışın'), list(first),
+      rest.length > 0 && h('details', null, h('summary', null, 'Diğer öneriler'), list(rest))),
     h('section', { class: 'solutions scores' },
       h('h2', null, 'Puanlar'),
       h('table', null,

@@ -244,6 +244,9 @@ a { color: inherit; }
 .scoring label { width: 100%; max-width: 620px; }
 
 .advice ul { display: grid; gap: 18px; max-width: 76ch; margin: 0; padding: 0 var(--edge) 12px; list-style: none; font-size: 19px; }
+.advice details { margin-top: 14px; }
+.advice > details > summary { display: list-item; align-content: center; }
+.advice details ul { max-width: calc(76ch - 2 * var(--edge)); padding: 4px 0 26px; }
 .advice li { padding-left: 14px; border-left: 6px solid var(--tr); }
 .scores table { margin: 0 var(--edge) 18px; border-collapse: collapse; }
 .scores :is(th, td) { padding: 11px 0; border-top: 2px solid var(--ink); text-align: left; font-weight: 600; }

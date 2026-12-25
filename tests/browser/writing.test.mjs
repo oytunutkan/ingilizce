@@ -159,18 +159,30 @@ test('scoring again can be left, the old level stays', async () => {
 test('the result can be read on the phone, with criteria, advice and texts', async () => {
   const detail = { answers: [{ id: 'w1', text: 'Hi Emma.' }], reports: [
     { level: 'B1', criteria: { task: 'B2', range: 'B1', accuracy: 'A2+', coherence: 'B1' }, focus: ['Zamanlara dikkat edin.'] },
-    { level: 'B1', criteria: criteria('B1'), focus: ['Zamanlara dikkat edin.', 'Paragraf açın.'] }] };
+    { level: 'B1', criteria: criteria('B1'), focus: ['Zamanlara dikkat edin.'] }] };
   const result = done('writing', 'B1', detail);
   Object.assign(result.data, { model: 'Claude Opus 5.6', rubric: 'r1' });
   const p = await openApp({ device: 'phone', at: '2027-01-10T10:00', events: [...STARTED, result], route: 'sinav/yazma' });
-  await expectText(p, 'Paragraf açın.');
+  await expectText(p, 'Zamanlara dikkat edin.');
   const cells = await p.getByRole('row').filter({ hasText: 'Doğruluk' }).getByRole('cell').allTextContents();
   assert.deepEqual(cells, ['A2+', 'B1']);
-  assert.equal(await p.getByText('Zamanlara dikkat edin.').count(), 1, 'aynı öneri bir kez yazılır');
+  await expectNoText(p, 'Diğer öneriler');
   await expectText(p, 'Puanlayan: Claude Opus 5.6');
   await p.getByText('Write an email to your friend Emma.').click();
   await p.getByText('Hi Emma.').waitFor();
   await p.getByText('Say why you cannot come.').waitFor();
+});
+
+test('the advice of one rating stands open, what the others add is folded', async () => {
+  const report = (...focus) => ({ level: 'B1', criteria: criteria('B1'), focus });
+  const reports = [report(), report('Zamanlara dikkat edin.', 'Paragraf açın.'), report('Paragraf açın.', 'Geçmiş zamanı çalışın.')];
+  const p = await openApp({ at: '2027-01-10T10:00', events: [...STARTED, done('writing', 'B1', { ...rated('B1'), reports })], route: 'sinav/yazma' });
+  await expectText(p, 'Zamanlara dikkat edin.');
+  await expectText(p, 'Paragraf açın.');
+  await expectNoText(p, 'Geçmiş zamanı çalışın.');
+  await p.getByText('Diğer öneriler').click();
+  await expectText(p, 'Geçmiş zamanı çalışın.');
+  assert.equal(await p.getByText('Paragraf açın.').count(), 1, 'aynı cümle iki kez yazılmaz');
 });
 
 test('results of two tests lead to each other', async () => {
