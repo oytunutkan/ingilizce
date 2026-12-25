@@ -26,7 +26,7 @@ export async function render(el, ctx, { set, signal, onDone }) {
 
   function rate(answers) {
     return score(el, ctx, { part: 'writing', set, answers, signal, onDone: async () => {
-      await ctx.store.setMeta(KEY, null);
+      await ctx.keep(KEY, null);
       onDone();
     } });
   }
@@ -46,7 +46,7 @@ export async function render(el, ctx, { set, signal, onDone }) {
     const problem = h('p', { role: 'alert', class: 'problem' });
     const over = h('div', { class: 'pair' });
     const clock = countdown(ctx, { left: state.left, signal, onTick: (left) => { if (left <= 0) timeUp(); } });
-    const save = () => ctx.store.setMeta(KEY, { ...state, text: page.value, left: Math.max(0, clock.left) });
+    const save = () => ctx.keep(KEY, { ...state, text: page.value, left: Math.max(0, clock.left) });
 
     function timeUp() {
       clock.end();
@@ -67,7 +67,7 @@ export async function render(el, ctx, { set, signal, onDone }) {
         clock.end();
         const answers = [...state.answers, { id, text }];
         const next = last ? { set, answers, ready: true } : blankPage(answers);
-        await ctx.store.setMeta(KEY, next);
+        await ctx.keep(KEY, next);
         await (last ? rate(answers) : write(next));
       });
     }

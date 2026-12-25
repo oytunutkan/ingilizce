@@ -6,7 +6,7 @@ import { startSync } from './io/sync.js';
 import { mergeEvents, settingsFrom } from './core/events.js';
 import { logFrom, mailPlan, TASKS, todayView } from './core/schedule.js';
 import * as capture from './ui/capture.js';
-import { h } from './ui/dom.js';
+import { h, UNREACHABLE } from './ui/dom.js';
 import * as level from './ui/level.js';
 import * as lock from './ui/lock.js';
 import * as progress from './ui/progress.js';
@@ -32,16 +32,16 @@ const SCREENS = {
 const first = local ? params.get('first') : null;
 const tasks = first ? TASKS.map((t) => (t.weekly ? { ...t, first } : t)) : TASKS;
 
-const store = await openStore();
+const { store, device, synced, events } = await readDevice();
 const ctx = {
   store,
   content: openContent(),
-  device: await store.meta('device'),
+  device,
   events: [],
   log: null,
   settings: null,
   /** Son eşitleme: {at, error}. */
-  synced: await store.meta('synced'),
+  synced,
   /** 'synced': bir eşitleme bitti; 'arrived': öbür cihazdan yeni olay geldi. */
   changes: new EventTarget(),
   now: () => Date.now(),
@@ -54,12 +54,16 @@ const ctx = {
   },
   /** Oturumu, açıldığı ekrana dönerek kapatır. */
   leave: () => ctx.go(from),
+  /** Yazılamazsa hata atar: verilmiş sayılmayan cevap ekranda kalmalıdır. */
   async record(type, data) {
     const event = await store.append(type, data, ctx.now());
+    calm();
     derive(mergeEvents(ctx.events, [event]));
     ctx.sync.soon();
     return event;
   },
+  /** Yarım işi cihazda saklar. Saklanamazsa iş yine sürer, ekrandaki hâli doğrudur. */
+  keep: (key, value) => store.setMeta(key, value).then(calm, warn),
   async done() { derive(mergeEvents(ctx.events, await store.all())); },
 };
 
@@ -72,7 +76,7 @@ ctx.sync = startSync({
   },
   async onResult({ error, got }) {
     ctx.synced = { at: error ? ctx.synced?.at : ctx.now(), error };
-    await store.setMeta('synced', ctx.synced);
+    await ctx.keep('synced', ctx.synced);
     if (got) {
       await ctx.done();
       ctx.changes.dispatchEvent(new Event('arrived'));
@@ -80,6 +84,35 @@ ctx.sync = startSync({
     ctx.changes.dispatchEvent(new Event('synced'));
   },
 });
+
+/** Cihazda duran her şey. Okunamazsa uygulama başlamaz, boş sayfa yerine nedeni görünür. */
+async function readDevice() {
+  try {
+    const store = await openStore();
+    const [device, synced, events] = await Promise.all([store.meta('device'), store.meta('synced'), store.all()]);
+    return { store, device, synced, events };
+  } catch (error) {
+    $('sekmeler').hidden = true;
+    $('ekran').replaceChildren(h('div', null, failure('Uygulama açılamadı', error, () => location.reload())));
+    throw error;
+  }
+}
+
+function failure(title, { code }, again) {
+  return h('div', { class: 'page' }, h('h1', null, title),
+    h('p', null, code === 'store' ? UNREACHABLE : 'İçerik okunamadı. İnternete bağlıyken yeniden deneyin.'),
+    h('button', { class: 'solid', onclick: again }, 'Yeniden dene'));
+}
+
+/** Beklenmeyen hata sessiz kalmaz; yoksa cevap verilmiş gibi görünürdü. */
+function warn(error) {
+  console.error(error);
+  $('sorun').textContent = error?.code === 'store'
+    ? 'Kaydedilemedi. Yeniden deneyin. Olmazsa uygulamayı kapatıp açın, cihazda boş yer olduğuna bakın.'
+    : 'Son işlem yarıda kaldı. İnternete bağlıyken yeniden deneyin. Olmazsa uygulamayı kapatıp açın.';
+  $('sorun').hidden = false;
+}
+function calm() { $('sorun').hidden = true; }
 
 function derive(events) {
   ctx.events = events;
@@ -110,6 +143,7 @@ function show() {
   const el = h('div');
   $('ekran').replaceChildren(el);
   scrollTo(0, 0);
+  calm();
   const { locked, missed } = todayView({ ts: ctx.now(), device: ctx.device, log: ctx.log });
   if (locked && route !== 'ayarlar' && args[0] !== missed.id) return lock.render(el, ctx, { missed, signal: leaving.signal });
   open(screen, el, { args, signal: leaving.signal });
@@ -121,9 +155,7 @@ async function open(screen, el, options) {
   } catch (error) {
     if (options.signal.aborted) return;
     console.error(error);
-    el.replaceChildren(h('div', { class: 'page' }, h('h1', null, 'Bu ekran açılamadı'),
-      h('p', null, 'İçerik okunamadı. İnternete bağlıyken yeniden deneyin.'),
-      h('button', { class: 'solid', onclick: show }, 'Yeniden dene')));
+    el.replaceChildren(failure('Bu ekran açılamadı', error, show));
   }
 }
 
@@ -170,6 +202,8 @@ async function startWorker() {
   (await navigator.serviceWorker.ready).active.postMessage('sesler');
 }
 
+addEventListener('unhandledrejection', ({ reason }) => warn(reason));
+addEventListener('error', ({ error }) => warn(error));
 addEventListener('hashchange', show);
 // iPhone klavyeyi yalnızca dokunuş sürerken açar: bağlantının ekranı, adres olayı beklenmeden çizilir.
 addEventListener('click', (event) => {
@@ -179,7 +213,7 @@ addEventListener('click', (event) => {
   ctx.go(link.hash.slice(2));
 });
 addEventListener('click', wakeSpeech, { once: true, capture: true });
-await ctx.done();
+derive(events);
 show();
 if (local) window.app = Object.assign(ctx, { ready: true });
-await startWorker();
+startWorker().catch(console.error); // kurulamadığını Ayarlar > Sürüm söyler

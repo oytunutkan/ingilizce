@@ -59,7 +59,7 @@ export async function render(el, ctx, { occ, size, signal }) {
     let seenEnd = false;
     let shownText;
     const clock = countdown(ctx, { left: state.left, past: true, signal });
-    const save = () => ctx.store.setMeta(STATE, { ...state, at, left: clock.left });
+    const save = () => ctx.keep(STATE, { ...state, at, left: clock.left });
     const blanks = () => answers.flatMap((given, k) => (given === null ? [k] : []));
     const aside = h('div', { class: 'aside' });
 
@@ -132,7 +132,7 @@ export async function render(el, ctx, { occ, size, signal }) {
       const score = scoreSet({ items }, given, from);
       const whole = from + count === items.length;
       await recordPractice(ctx, session, whole ? 'full' : 'short', { exam: 'yokdil', set, from, minutes, ...score });
-      await ctx.store.setMeta(STATE, null);
+      await ctx.keep(STATE, null);
 
       const { right, total } = score;
       const pace = minutesAtPace(count);

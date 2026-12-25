@@ -158,6 +158,14 @@ export const turn = (page, state) => page.evaluate((s) => {
   document.dispatchEvent(new Event('visibilitychange'));
 }, state);
 
+/** Cihazın deposu okunmaz ve yazılmaz olur; `false` ile düzelir. */
+export const breakStore = (page, broken = true) => page.evaluate((broken) => {
+  window.realTransaction ??= IDBDatabase.prototype.transaction;
+  IDBDatabase.prototype.transaction = broken
+    ? () => { throw new DOMException('Connection to Indexed Database server lost', 'UnknownError'); }
+    : window.realTransaction;
+}, broken);
+
 /** Öbür cihazdan olay gelir. */
 export const arrive = (page, ...events) => page.evaluate(async (list) => {
   await window.app.store.addRemote(list);

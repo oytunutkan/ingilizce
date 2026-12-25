@@ -34,22 +34,22 @@ export async function score(el, ctx, { part, set, answers, signal, onDone, onCan
   const [rubric, questionOf, kept, model] = await Promise.all([ctx.content.loadJson(RUBRIC), questionsOf(ctx, part), ctx.store.meta(key), ctx.store.meta('model')]);
   const asked = answers.map((answer) => ({ ...answer, question: questionOf(answer.id) }));
   const reports = kept?.set === set ? kept.reports : [];
-  const tool = h('input', { value: model ?? MODEL, maxlength: 60, autocomplete: 'off', oninput: () => ctx.store.setMeta('model', tool.value) });
+  const tool = h('input', { value: model ?? MODEL, maxlength: 60, autocomplete: 'off', oninput: () => ctx.keep('model', tool.value) });
 
   async function onReport({ level, criteria, focus }) {
     reports.push({ level, criteria, focus });
     const { level: agreed } = mergeLevels(reports.map((r) => r.level));
     if (!agreed) {
-      await ctx.store.setMeta(key, { set, reports });
+      await ctx.keep(key, { set, reports });
       return draw();
     }
     await ctx.record('level', { set, part, level: agreed, detail: { answers, reports }, model: tool.value.trim(), rubric: rubric.version });
-    await ctx.store.setMeta(key, null);
+    await ctx.keep(key, null);
     await onDone();
   }
 
   async function cancel() {
-    await ctx.store.setMeta(key, null);
+    await ctx.keep(key, null);
     onCancel();
   }
 

@@ -30,7 +30,7 @@ export async function render(el, ctx, { result, signal }) {
   if (signal.aborted) return;
   const { answers, left } = kept?.set === set ? kept : { answers: [], left: MINUTES.vocab[set] * 60_000 };
   const clock = countdown(ctx, { left, signal, onTick: (rest) => { if (rest <= 0) finish(); } });
-  const save = () => ctx.store.setMeta(STATE, { set, answers, left: Math.max(0, clock.left) });
+  const save = () => ctx.keep(STATE, { set, answers, left: Math.max(0, clock.left) });
   let over;
   let keys = {};
   onKeys(signal, (key) => keys[key]);
@@ -68,7 +68,7 @@ export async function render(el, ctx, { result, signal }) {
     const skipped = items.slice(answers.length).map(({ band }) => ({ band, result: 'unknown' }));
     const { bands, estimate, level } = scoreVocab([...answers, ...skipped]);
     await ctx.record('level', { set, part: 'vocab', level, detail: { bands, estimate, ...cardStart(bands) } });
-    await ctx.store.setMeta(STATE, null);
+    await ctx.keep(STATE, null);
     await showResult(el, ctx);
   }
 

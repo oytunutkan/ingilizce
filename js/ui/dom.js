@@ -30,6 +30,9 @@ export const block = ({ kind, title, text, hint, open, go = 'Başla', task }) =>
   h('p', null, text), hint && h('p', { class: 'hint' }, hint),
   open && h('span', { class: 'go', 'aria-hidden': 'true' }, go));
 
+/** Cihazın deposu cevap vermeyince söylenen. */
+export const UNREACHABLE = 'Bu cihazdaki kayıtlara ulaşılamadı. Uygulamayı kapatıp yeniden açın, cihazda boş yer olduğuna bakın.';
+
 /** Kayıt sürerken ekran yeni dokunuş almaz; çift dokunuş iki cevap sayılmaz. @param {HTMLElement} el @param {() => Promise<void>} work */
 export async function whileBusy(el, work) {
   if (el.hasAttribute('aria-busy')) return;

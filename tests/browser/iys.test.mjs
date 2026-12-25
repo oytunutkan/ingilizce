@@ -100,6 +100,7 @@ test('a writing session has no score', async () => {
   const p = await open('pc', FRIDAY, { route: 'calis/iys', events: [1, 2].map((set) => practiced(set, '2027-01-05')) });
   await p.getByRole('heading', { name: 'Yazma 1' }).waitFor();
   await button(p, 'Süreyi başlat').click();
+  await button(p, 'Bitti').waitFor();
   assert.equal(await p.getByLabel('Doğru sayısı').count(), 0);
   await p.clock.fastForward('35:00');
   await button(p, 'Bitti').click();

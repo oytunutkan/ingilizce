@@ -19,17 +19,17 @@ export async function pasteBox(ctx, { task, prompt, hint = ANY_TOOL, onReport })
   let code = await ctx.store.meta(key);
   if (!code) {
     code = newCode(Math.random);
-    await ctx.store.setMeta(key, code);
+    await ctx.keep(key, code);
   }
 
   const report = h('textarea', { rows: 4, autocomplete: 'off', spellcheck: 'false', required: true });
   const problem = h('p', { role: 'alert', class: 'problem' });
   const submit = async () => {
     const { ok, data, reason } = parseReport(report.value, { task, code });
-    if (ok) await ctx.store.setMeta(key, null); // önce kod biter: aynı rapor ikinci kez sayılmaz
+    if (ok) await ctx.keep(key, null); // önce kod biter: aynı rapor ikinci kez sayılmaz
     const trouble = ok ? await onReport(data) : ['task', 'code'].includes(reason) ? OTHER : UNREADABLE;
     problem.textContent = trouble ?? '';
-    if (ok && trouble) await ctx.store.setMeta(key, code);
+    if (ok && trouble) await ctx.keep(key, code);
   };
   const form = h('form', { onsubmit: (event) => { event.preventDefault(); whileBusy(form, submit); } },
     h('label', null, 'Rapor', report), problem, h('button', { class: 'solid' }, 'Raporu ekle'));

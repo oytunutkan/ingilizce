@@ -47,14 +47,14 @@ export async function render(el, ctx, { set, signal, onDone }) {
 
   /** Durumu saklar ve sıradaki ekranı açar. @param {State} state */
   async function next(state) {
-    await ctx.store.setMeta(KEY, state);
+    await ctx.keep(KEY, state);
     if (!signal.aborted) await show(state);
   }
 
   function show(state) {
     if (state.ready) {
       return score(el, ctx, { part: 'speaking', set, answers: state.answers, signal, onDone: async () => {
-        await ctx.store.setMeta(KEY, null);
+        await ctx.keep(KEY, null);
         onDone();
       } });
     }
@@ -145,7 +145,7 @@ export async function render(el, ctx, { set, signal, onDone }) {
 
     const words = h('textarea', { lang: 'en', spellcheck: 'false', autocomplete: 'off', maxlength: TEXT_MAX, oninput: () => {
       draft.text = words.value;
-      ctx.store.setMeta(KEY, state);
+      ctx.keep(KEY, state);
     } }, draft.text);
 
     const accept = () => whileBusy(el, () => {
@@ -160,7 +160,7 @@ export async function render(el, ctx, { set, signal, onDone }) {
       popup(el, 'Cevap boş', (close) => h('div', { class: 'ask' },
         h('p', null, nothing ? 'Öbür cevaplar da boş, puanlanacak bir şey yok.' : 'Boş bırakılan soru seviyenizi olduğundan düşük gösterebilir.'),
         h('button', { class: 'solid', onclick: () => { close(); words.focus(); } }, 'Geri dön'),
-        nothing ? h('button', { class: 'outline', onclick: async () => { await ctx.store.setMeta(KEY, null); begin(); } }, 'Baştan başla')
+        nothing ? h('button', { class: 'outline', onclick: async () => { await ctx.keep(KEY, null); begin(); } }, 'Baştan başla')
           : h('button', { class: 'outline', onclick: () => { close(); accept(); } }, 'Boş bırak')));
     }
 

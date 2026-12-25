@@ -52,8 +52,8 @@ export async function render(el, ctx, { occ, signal }) {
   const answer = (given) => whileBusy(el, async () => {
     session.tap();
     const { drill: after, event } = answerDrill(drill, given);
-    drill = after;
     if (event) await ctx.record(event.type, event.data);
+    drill = after;
     if (given === 'known') {
       const queue = await cardQueue(ctx, { day, extra });
       drill = refillDrill(drill, queue.fresh);
@@ -101,8 +101,8 @@ export async function render(el, ctx, { occ, signal }) {
     const save = async (typed) => {
       const changed = Object.fromEntries(Object.entries(typed).filter(([k, v]) => v !== (word[k] ?? '')));
       if (!Object.keys(changed).length) return;
-      words.set(w, { ...word, ...changed });
       await ctx.record('card_fix', { w, ...changed });
+      words.set(w, { ...word, ...changed });
       draw();
     };
     const hide = async () => {

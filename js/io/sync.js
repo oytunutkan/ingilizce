@@ -6,7 +6,7 @@ const BATCH = 500;
 const AFTER_WORK_MS = 5000;
 const TIMEOUT_MS = 60_000;
 
-/** `code`: 'offline', 'address' (cevap betikten gelmedi) ya da betiğin verdiği 'key' | 'busy' | 'setup' | 'bad'. */
+/** `code`: 'offline', 'address' (cevap betikten gelmedi) ya da betiğin verdiği 'key' | 'busy' | 'setup' | 'bad'. Depodan gelen hatanınki 'store'dur. */
 const failure = (code, cause) => Object.assign(new Error(`Eşitlenemedi: ${code}`, { cause }), { code });
 
 /**
@@ -100,9 +100,9 @@ export function startSync({ store, app, plan, onResult, fetchFn, win = window })
   let timer = 0;
 
   async function run() {
-    const link = await store.meta('link');
-    if (!link) return;
     try {
+      const link = await store.meta('link');
+      if (!link) return;
       onResult({ error: null, ...(await syncOnce({ store, ...link, app, plan, fetchFn })) });
     } catch (error) {
       if (!error.code) console.error(error);

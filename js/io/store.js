@@ -81,16 +81,36 @@ function openDatabase(name) {
   });
 }
 
+const unreachable = (cause) => { throw Object.assign(new Error('Kayıtlara ulaşılamadı', { cause }), { code: 'store' }); };
+
 function newDeviceName() {
   const letters = 'abcdefghijklmnopqrstuvwxyz0123456789';
   return [...crypto.getRandomValues(new Uint8Array(6))].map((b) => letters[b % letters.length]).join('');
 }
 
-/** Tarayıcıdaki kalıcı depo. @param {string} [name] @returns {Promise<Store>} */
+/** Tarayıcıdaki kalıcı depo. Ulaşılamazsa `code`u 'store' olan hata atılır. @param {string} [name] @returns {Promise<Store>} */
 export async function openStore(name = 'ingilizce') {
-  const db = await openDatabase(name);
+  let db = await openDatabase(name).catch(unreachable);
+  let reopening = null; // aynı anda takılan işler tek bağlantı açar
 
-  const dev = await transact(db, ['meta'], 'readwrite', async (meta) => {
+  /** iPhone arka plandaki uygulamanın bağlantısını koparabilir. O zaman yeniden açılır ve iş bir kez daha denenir. */
+  async function run(names, mode, work) {
+    const used = db;
+    try {
+      return await transact(used, names, mode, work); // önce hiçbir şey beklenmez, sayfa kapanırken yazılan da yetişir
+    } catch { /* aşağıda yeniden denenir */ }
+    try {
+      if (db === used) {
+        reopening ??= openDatabase(name).then((fresh) => { db = fresh; used.close(); }).finally(() => { reopening = null; });
+        await reopening;
+      }
+      return await transact(db, names, mode, work);
+    } catch (cause) {
+      return unreachable(cause);
+    }
+  }
+
+  const dev = await run(['meta'], 'readwrite', async (meta) => {
     const known = await wait(meta.get('dev'));
     if (known) return known;
     const fresh = newDeviceName();
@@ -101,17 +121,17 @@ export async function openStore(name = 'ingilizce') {
   return {
     dev,
     // Numara okuma ve yazma aynı işlemdedir; iki sekme aynı anda yazsa da id'ler çakışmaz.
-    append: (type, data, ts = Date.now()) => transact(db, ['events', 'meta'], 'readwrite', async (events, meta) => {
+    append: (type, data, ts = Date.now()) => run(['events', 'meta'], 'readwrite', async (events, meta) => {
       const n = ((await wait(meta.get('n'))) ?? 0) + 1;
       const e = { id: `${dev}-${n}`, dev, n, ts, type, data };
       meta.put(n, 'n');
       events.add(e);
       return e;
     }),
-    all: async () => mergeEvents([], await transact(db, ['events'], 'readonly', (events) => wait(events.getAll()))),
-    own: (afterN) => transact(db, ['events'], 'readonly', (events) =>
+    all: async () => mergeEvents([], await run(['events'], 'readonly', (events) => wait(events.getAll()))),
+    own: (afterN) => run(['events'], 'readonly', (events) =>
       wait(events.index('own').getAll(IDBKeyRange.bound([dev, afterN + 1], [dev, Infinity])))),
-    addRemote: (evs) => transact(db, ['events'], 'readwrite', async (events) => {
+    addRemote: (evs) => run(['events'], 'readwrite', async (events) => {
       let added = 0;
       for (const e of evs) {
         if ((await wait(events.getKey(e.id))) !== undefined) continue;
@@ -120,10 +140,10 @@ export async function openStore(name = 'ingilizce') {
       }
       return added;
     }),
-    meta: (key) => transact(db, ['meta'], 'readonly', (meta) => wait(meta.get(key))),
+    meta: (key) => run(['meta'], 'readonly', (meta) => wait(meta.get(key))),
     // Uygulama kapanırken yazılan da kalsın diye işlem, sonucunu beklemeden kapatılır.
-    setMeta: (key, value) => transact(db, ['meta'], 'readwrite', async (meta) => { meta.put(value, key); meta.transaction.commit(); }),
-    putBlob: (id, blob) => transact(db, ['blobs'], 'readwrite', async (blobs) => { blobs.put(blob, id); }),
-    getBlob: (id) => transact(db, ['blobs'], 'readonly', (blobs) => wait(blobs.get(id))),
+    setMeta: (key, value) => run(['meta'], 'readwrite', async (meta) => { meta.put(value, key); meta.transaction.commit(); }),
+    putBlob: (id, blob) => run(['blobs'], 'readwrite', async (blobs) => { blobs.put(blob, id); }),
+    getBlob: (id) => run(['blobs'], 'readonly', (blobs) => wait(blobs.get(id))),
   };
 }

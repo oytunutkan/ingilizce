@@ -14,7 +14,7 @@ export async function openSession(ctx, { task, occ, signal }) {
   let effort = startEffort(ctx.now(), waiting[task]);
   let goal = occ;
   let written = 0; // bu oturumda yazılmış süre
-  const keep = () => ctx.store.setMeta(UNFINISHED, { ...waiting, [task]: { ms: effort.ms, voiceMs: effort.voiceMs } });
+  const keep = () => ctx.keep(UNFINISHED, { ...waiting, [task]: { ms: effort.ms, voiceMs: effort.voiceMs } });
 
   const session = {
     /** Oturumun sayılacağı görev; bittikten sonra ve fazladan çalışmada null. */
@@ -31,13 +31,21 @@ export async function openSession(ctx, { task, occ, signal }) {
     /** Görevi yazar; oturum sürerse kalanı fazladan sayılır. @param {'full'|'short'} [kind] @param {number} [minutes] süreyi kendi saatiyle tutan ekranlar verir */
     async finish(kind = 'full', minutes) {
       if (goal === null && !minutes && !effort.ms) return;
+      const before = { goal, written, effort };
       const data = { task, occ: goal, kind: goal ? kind : 'extra', minutes: Math.max(0.1, minutes ?? minutesOf(effort.ms)), voice: minutesOf(effort.voiceMs) };
-      ctx.finished = goal ?? ctx.finished;
       goal = null;
       written += effort.ms;
       effort = startEffort(ctx.now());
-      keep();
-      await ctx.record('task', data);
+      try {
+        const writing = ctx.record('task', data);
+        keep();
+        await writing;
+      } catch (error) {
+        ({ goal, written, effort } = before); // yazılamayan iş bitmiş sayılmaz
+        keep();
+        throw error;
+      }
+      ctx.finished = before.goal ?? ctx.finished;
     },
   };
   signal.addEventListener('abort', () => { if (goal === null) session.finish(); });

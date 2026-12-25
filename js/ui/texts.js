@@ -38,7 +38,7 @@ export async function render(el, ctx, { part, set, signal, onDone }) {
   /** @param {{set: string, done: any[], id: string, answers: (number|null)[], plays: number, left: number}} state */
   function ask(state) {
     const clock = countdown(ctx, { left: state.left, signal, onTick: (left) => { if (left <= 0) timeUp(); } });
-    const save = () => ctx.store.setMeta(stateKey(part), { ...state, left: Math.max(0, clock.left) });
+    const save = () => ctx.keep(stateKey(part), { ...state, left: Math.max(0, clock.left) });
     const current = () => texts.find((x) => x.id === state.id);
     let sound = null;
 
@@ -68,7 +68,7 @@ export async function render(el, ctx, { part, set, signal, onDone }) {
       clock.end();
       sound?.stop();
       await ctx.record('level', { set, part, level: placeTestlets(state.done), detail: { texts: state.done } });
-      await ctx.store.setMeta(stateKey(part), null);
+      await ctx.keep(stateKey(part), null);
       onDone();
     }
 

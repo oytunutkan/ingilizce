@@ -30,7 +30,7 @@ export async function render(el, ctx, { occ, signal }) {
     let timeUp = clock.left <= 0; // uygulama kapalıyken dolduysa duyurulmaz
     let shown;
 
-    const keep = (state) => ctx.store.setMeta(STATE, { set: id, ...state });
+    const keep = (state) => ctx.keep(STATE, { set: id, ...state });
     const spent = () => Math.max(0.1, Math.min(minutes, minutesOf(full - clock.left)));
 
     async function turn(action) {
@@ -67,7 +67,7 @@ export async function render(el, ctx, { occ, signal }) {
     const endShort = () => whileBusy(el, async () => {
       clock.end();
       await session.finish('short', spent());
-      await ctx.store.setMeta(STATE, null);
+      await ctx.keep(STATE, null);
       ctx.go('bugun');
     });
 
@@ -75,7 +75,7 @@ export async function render(el, ctx, { occ, signal }) {
       clock.end();
       const result = { exam: 'iys', set: id, right, total, minutes: spent() };
       await recordPractice(ctx, session, 'full', result);
-      await ctx.store.setMeta(STATE, null);
+      await ctx.keep(STATE, null);
       el.replaceChildren(finishView(ctx, {
         text: scoreText(result),
         actions: [addWordButton(ctx), h('button', { class: 'outline', onclick: () => open(null) }, 'Bir oturum daha')],

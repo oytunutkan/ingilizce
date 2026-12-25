@@ -1,7 +1,7 @@
 // Bağlantı: son eşitlemenin durumu, öbür cihazın bağlanması ve Google tarafının kurulum adımları.
 import { timeLabel } from '../core/dates.js';
 import { isScriptUrl, mailCode, newKey, ping, readCode } from '../io/sync.js';
-import { copyButton, h, section, whileBusy } from './dom.js';
+import { copyButton, h, section, UNREACHABLE, whileBusy } from './dom.js';
 
 /** Hata kodu → ne oldu, ne yapılmalı. */
 const PROBLEMS = {
@@ -11,6 +11,7 @@ const PROBLEMS = {
   busy: 'Google tarafı şu anda meşgul. Bir dakika sonra yeniden deneyin.',
   setup: 'Google\'daki tablo bulunamadı. Betik sayfasında kur işlevini yeniden çalıştırın.',
   bad: 'Google tarafı bu isteği tanımadı. Google tarafını yenileyin: Kurulum adımları, "Kod değiştiyse".',
+  store: UNREACHABLE,
 };
 const NOT_A_SCRIPT = 'Bu bir web uygulaması adresi değil. https://script.google.com/macros/s/ ile başlayan ve /exec ile biten adresi yapıştırın.';
 const NO_CODE = 'Bu metinde bağlantı kodu yok. ING1. ile başlayan kodu sonundaki noktayla birlikte yapıştırın.';

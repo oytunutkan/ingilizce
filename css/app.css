@@ -59,7 +59,9 @@ a { color: inherit; }
 #sekmeler a[aria-current] { background: var(--ink); color: var(--paper); }
 #sekmeler a:focus-visible { outline-offset: -5px; }
 
-#yeni-surum { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 4px var(--edge); background: var(--ink); color: var(--paper); }
+#haber { position: sticky; top: 0; z-index: 2; }
+#sorun { padding: 14px var(--edge); background: var(--coral); font-weight: 600; }
+#yeni-surum { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 4px var(--edge); background: var(--ink); color: var(--paper); }
 #yeni-surum button { font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
 
 /* --- Düğmeler */
@@ -407,7 +409,7 @@ input, select, :is(.sections, .steps, dialog) textarea { width: 100%; min-height
 @media (min-width: 900px) {
   :root { --edge: 32px; }
   body { display: grid; grid-template: auto 1fr / 190px 1fr; font-size: 18px; }
-  #yeni-surum { grid-column: 1 / -1; }
+  #haber { grid-column: 1 / -1; }
   #ekran { grid-area: 2 / 2; padding: 0; }
   #sekmeler { grid-area: 2 / 1; position: sticky; top: 0; height: 100vh; flex-direction: column; border: 0; border-right: var(--line); padding: 74px 0 0; }
   #sekmeler a { flex: none; place-items: center start; padding: 0 24px; font-size: 19px; }

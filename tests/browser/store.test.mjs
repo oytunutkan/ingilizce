@@ -57,3 +57,22 @@ test('two tabs writing at once never share an id', async () => {
   assert.equal(new Set(ids).size, 40);
   assert.equal(new Set(ids.map((id) => id.split('-')[0])).size, 1);
 });
+
+test('a connection that was lost is opened again and no work is lost', async () => { // iPhone arka plandaki uygulamanın bağlantısını koparabilir
+  const p = await open();
+  const result = await p.evaluate(async () => {
+    const connections = [];
+    const { open } = IDBFactory.prototype;
+    IDBFactory.prototype.open = function (...args) {
+      const request = open.apply(this, args);
+      request.addEventListener('success', () => connections.push(request.result));
+      return request;
+    };
+    const s = await (await import('/js/io/store.js')).openStore('kopan');
+    await s.append('card', { w: 'a', ok: true }, 1);
+    connections[0].close();
+    await Promise.all([s.append('card', { w: 'b', ok: true }, 2), s.setMeta('yarım', 5)]);
+    return { words: (await s.all()).map((e) => [e.n, e.data.w]), meta: await s.meta('yarım'), connections: connections.length };
+  });
+  assert.deepEqual(result, { words: [[1, 'a'], [2, 'b']], meta: 5, connections: 2 });
+});
