@@ -180,6 +180,18 @@ export const arrive = (page, ...events) => page.evaluate(async (list) => {
 /** Son dokunuşun kaydı bitti mi? */
 export const settled = (page) => page.locator('[aria-busy=true]').waitFor({ state: 'detached' });
 
+/** Düğmeye aceleyle iki kez dokunur; ikinci dokunuş, yerine gelen düğmenin üstüne düşer. */
+export async function tapTwice(page, name) {
+  await button(page, name).waitFor();
+  await settled(page);
+  const { x, y, width, height } = await button(page, name).boundingBox();
+  for (const pause of [0, 120]) {
+    await page.waitForTimeout(pause);
+    await page.touchscreen.tap(x + width * 0.9, y + height / 2);
+  }
+  await settled(page);
+}
+
 /** Oturum bitene kadar her karta "Öğreneceğim", "Göster" ya da "Bildim" der. */
 export async function answerAll(page, { most = Infinity, wait = 0 } = {}) { // görev bitip kart kalınca da durur
   const next = page.getByRole('button', { name: /^(Öğreneceğim|Göster|Bildim)$/ });

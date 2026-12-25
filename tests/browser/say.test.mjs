@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { openApp, button, expectText, eventsOf, settled, STARTED } from './_app.mjs';
+import { openApp, button, expectText, eventsOf, settled, tapTwice, STARTED } from './_app.mjs';
 
 const open = async (more = {}) => {
   const p = await openApp({ device: 'pc', at: '2027-01-05T10:00', events: STARTED, ...more });
@@ -38,6 +38,15 @@ test('five sentences said aloud finish the task and count as speaking', async ()
   assert.deepEqual([t.occ, t.kind, t.voice], ['say@2027-01-05', 'full', 0.8], 'Türkçeye çevrilen cümle İngilizce konuşma sayılmaz');
   assert.deepEqual((await says(p)).map((x) => x.mark), ['same', 'meaning', 'same', 'same', 'same']);
   assert.deepEqual(p.errors, []);
+});
+
+test('a hurried second tap neither marks an unseen answer nor opens the next one', async () => {
+  const p = await open({ device: 'phone' });
+  await tapTwice(p, 'Sesli söyledim');
+  assert.deepEqual(await says(p), []);
+  await tapTwice(p, 'Aynı');
+  assert.equal((await says(p)).length, 1);
+  assert.equal(await button(p, 'Sesli söyledim').isVisible(), true);
 });
 
 test('an answer can be typed, the clock then stops', async () => {

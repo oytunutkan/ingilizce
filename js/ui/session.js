@@ -4,6 +4,7 @@ import { shortOpen } from '../core/schedule.js';
 import { h } from './dom.js';
 
 const UNFINISHED = 'unfinished'; // cihazda duran {[görev]: {ms, voiceMs}}
+const SEEN_MS = 300;
 
 /**
  * @typedef {Awaited<ReturnType<typeof openSession>>} Session
@@ -62,6 +63,9 @@ export async function closeWaiting(ctx, { task, occ }) {
 /** @param {any} ctx @param {string} left kalan iş @param {...HTMLElement} more */
 export const sessionHead = (ctx, left, ...more) => h('header', { class: 'bar' },
   h('button', { class: 'plain', onclick: ctx.leave }, 'Kapat'), h('p', { role: 'status' }, left), ...more);
+
+/** Yeni gelen soru ya da cevap görünene kadar dokunuş sayılmaz; aceleyle yapılan ikinci dokunuş görülmemiş cevabı puanlardı. */
+export const seen = () => new Promise((resolve) => { setTimeout(resolve, SEEN_MS); });
 
 /** İngilizce ve Türkçe birimler. */
 export const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;

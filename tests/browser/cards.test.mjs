@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ev } from '../_helpers.mjs';
-import { openApp, button, link, expectText, expectNoText, eventsOf, answerAll, settled, STARTED, DUE, PILE } from './_app.mjs';
+import { openApp, button, link, expectText, expectNoText, eventsOf, answerAll, settled, tapTwice, STARTED, DUE, PILE } from './_app.mjs';
 
 const phone = (more = {}) => openApp({ device: 'phone', at: '2027-01-05T10:00', events: STARTED, ...more });
 const tasks = async (p) => (await eventsOf(p, 'task')).map((e) => e.data);
@@ -38,6 +38,24 @@ test('the answer stays hidden until it is asked for, then the word is read aloud
   await button(p, 'Bilemedim').click();
   await settled(p);
   assert.deepEqual((await eventsOf(p, 'card')).at(-1).data, { w: 'abandon', ok: false });
+});
+
+test('a hurried second tap neither grades an unseen answer nor opens the next card', async () => {
+  const p = await phone({ events: [...STARTED, ...DUE('abandon'), ...DUE('blame')] });
+  await button(p, 'Kartlar').click();
+  await tapTwice(p, 'Göster');
+  assert.equal((await eventsOf(p, 'card')).length, 2, 'yalnızca kartların kendi geçmişi');
+  await tapTwice(p, 'Bildim');
+  assert.equal((await eventsOf(p, 'card')).length, 3);
+  assert.equal(await button(p, 'Göster').isVisible(), true, 'sıradaki kart kapalı');
+
+  const pc = await openApp({ at: '2027-01-05T10:00', events: [...STARTED, ...DUE('abandon')] });
+  await button(pc, 'Kartlar').click();
+  await button(pc, 'Göster').waitFor();
+  await settled(pc);
+  for (let i = 0; i < 2; i++) await pc.keyboard.press(' '); // ikinci basış odaktaki "Bildim"e düşer
+  await settled(pc);
+  assert.equal((await eventsOf(pc, 'card')).length, 1);
 });
 
 test('from Turkish to English the example keeps a gap for the word', async () => {
@@ -200,6 +218,7 @@ test('the keyboard is enough on the computer', async () => {
   await p.getByRole('heading', { name: 'abandon' }).waitFor();
   await p.keyboard.press('Space');
   await expectText(p, 'terk etmek');
+  await settled(p);
   await p.keyboard.press('2');
   await p.getByRole('heading', { name: 'blame' }).waitFor();
   assert.deepEqual((await eventsOf(p, 'card')).at(-1).data, { w: 'abandon', ok: true });

@@ -4,7 +4,7 @@ import { CARD_LIMIT, cardMinutes } from '../core/effort.js';
 import { answerDrill, dropFromDrill, refillDrill, startDrill, withGap } from '../core/drill.js';
 import { h, onKeys, popup, textField, typedIn, whileBusy } from './dom.js';
 import { cardQueue } from './queue.js';
-import { finishView, fit, half, listenButton, minuteText, openSession, plural, sessionHead } from './session.js';
+import { finishView, fit, half, listenButton, minuteText, openSession, plural, seen, sessionHead } from './session.js';
 
 const FULL_MS = CARD_LIMIT * 60_000;
 const SHORT_CARDS = 5;
@@ -43,12 +43,13 @@ export async function render(el, ctx, { occ, signal }) {
     if (drill.line[0].kind === 'intro') ctx.speak(drill.line[0].w);
   }
 
-  function show() {
+  const show = () => whileBusy(el, async () => {
     open = true;
     session.tap();
     draw();
     ctx.speak(drill.line[0].w);
-  }
+    await seen();
+  });
 
   const answer = (given) => whileBusy(el, async () => {
     session.tap();
@@ -65,6 +66,7 @@ export async function render(el, ctx, { occ, signal }) {
       if (drill.line.length) return enough();
     }
     await next();
+    await seen();
   });
 
   /** Uzun yığında kart sayısı değil, göreve kalan süre yazar. */

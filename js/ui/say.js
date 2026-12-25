@@ -4,7 +4,7 @@ import { dayOf } from '../core/dates.js';
 import { levelsFrom } from '../core/level.js';
 import { pickSay, sayFrom } from '../core/say.js';
 import { h, onKeys, whileBusy } from './dom.js';
-import { finishView, half, listenButton, minuteText, openSession, plural, sessionHead } from './session.js';
+import { finishView, half, listenButton, minuteText, openSession, plural, seen, sessionHead } from './session.js';
 
 const ANSWER_MS = 20_000;
 const SHORT_COUNT = 2;
@@ -44,14 +44,15 @@ export async function render(el, ctx, { occ, signal }) {
   }
 
   /** @param {boolean} pressed "Sesli söyledim" denmesi; süre kendiliğinden dolduysa false */
-  function show(pressed) {
+  const show = (pressed) => whileBusy(el, async () => {
     clearTimeout(timer);
     const typed = el.querySelector('textarea').value.trim();
     const ms = Math.min(ctx.now() - shownAt, ANSWER_MS);
     session.tap();
     draw({ typed, ms, pressed });
     if (items[at].dir === 'tr-en') ctx.speak(items[at].a);
-  }
+    await seen();
+  });
 
   const mark = (value, { typed, ms, pressed }) => whileBusy(el, async () => {
     const { id, dir } = items[at];
@@ -61,6 +62,7 @@ export async function render(el, ctx, { occ, signal }) {
     await ctx.record('say', { s: id, mark: value, mode: typed ? 'text' : 'voice', sec: Math.round(ms / 1000) });
     at += 1;
     await next();
+    await seen();
   });
 
   /** @param {{typed: string, ms: number, pressed: boolean}|null} answer null iken cevap beklenir */
