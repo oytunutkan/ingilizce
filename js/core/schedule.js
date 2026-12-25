@@ -167,8 +167,12 @@ export function mailPlan({ ts, log, exams }) {
     const { label, short } = log.tasks.find((t) => t.id === o.task);
     return { id: o.id, label, short, mail: [o.day] };
   });
-  const applications = exams.filter((x) => !log.applied.has(x.id)).map((x) => ({
-    id: `basvuru:${x.id}`, label: `${x.label} (son gün ${dayLabel(x.close)})`, short: null, mail: [x.open, addDays(x.close, -2)],
-  }));
+  const applications = exams.filter((x) => !log.applied.has(x.id)).flatMap((x) => {
+    const row = (note, mail) => ({ id: `basvuru:${x.id}`, label: `${x.label} (${note})`, short: null, mail });
+    return [
+      row(`son gün ${dayLabel(x.close)}`, [x.open, addDays(x.close, -2)]),
+      ...(x.late ? [row(`geç başvuru, son gün ${dayLabel(x.late)}`, [addDays(x.late, -2)])] : []),
+    ];
+  });
   return [...tasks, ...applications];
 }

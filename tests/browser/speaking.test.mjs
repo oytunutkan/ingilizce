@@ -53,6 +53,18 @@ test('an answer is recorded, written down, corrected and measured', async () => 
   assert.deepEqual(p.errors, []);
 });
 
+test('a microphone unplugged while preparing is named, then the answer can still be recorded', async () => {
+  const p = await openLevel('speaking', { answered: 4 });
+  await watchMicrophone(p);
+  await button(p, 'Hazırım').click();
+  await expectText(p, 'Hazırlanın');
+  await p.evaluate(() => window.streams[0].getTracks().forEach((track) => track.stop()));
+  await p.clock.fastForward('01:00');
+  await expectText(p, 'Mikrofon açılamadı');
+  await button(p, 'Yeniden dene').click();
+  await expectText(p, 'Kayıt sürüyor');
+});
+
 test('a refused microphone never loses the section', async () => {
   const p = await openLevel('speaking', { mic: 'denied', answered: 2 });
   await expectText(p, '90 seconds to talk.');

@@ -8,7 +8,7 @@ import { fit, half, sessionHead } from './session.js';
 const SEEN_MS = 180; // seçilen şık bu kadar görünür; aceleyle yapılan ikinci dokunuş sonraki kelimeye gitmez
 const STATE = 'vocab-test'; // cihazda duran {set, answers, left}
 const BEGIN = {
-  N1: 'en sık kullanılan ilk 1.000 kelimeyle',
+  N1: 'en sık kullanılan ikinci 1.000 kelimeyle', // ilk 1.000'in kartları yazılmadı
   N2: 'en sık kullanılan ikinci 1.000 kelimeyle',
   N3: 'ilk 2.000 kelimeden sonra gelenlerle',
   A: 'akademik kelimelerle',

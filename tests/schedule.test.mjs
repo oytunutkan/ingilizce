@@ -233,6 +233,13 @@ test('mail plan: 14 days of tasks, every exam application', () => {
   assert.deepEqual(m.find((x) => x.id === 'iys@2027-01-17'), { id: 'iys@2027-01-17', label: 'İYS denemesi', short: '10 dakika', mail: ['2027-01-17'] });
 });
 
+test('an application nobody made gets a last mail before its late date', () => {
+  const late = () => mailPlan({ ts: T('2027-01-21'), log, exams }).filter((x) => x.id.startsWith('basvuru:') && x.mail.includes('2027-01-26'));
+  assert.deepEqual(late(), [{ id: 'basvuru:yokdil-2027-1', label: 'YÖKDİL başvurusu (geç başvuru, son gün 28 Ocak)', short: null, mail: ['2027-01-26'] }]);
+  add('applied', { exam: 'yokdil-2027-1' }, '2027-01-19');
+  assert.deepEqual(late(), []);
+});
+
 test('finished tasks and sent applications leave the mail plan', () => {
   done('cards@2027-01-10', 'short', '2027-01-10', '08:00');
   done('yokdil@2027-01-10', 'extra', '2027-01-10', '08:30');
@@ -244,5 +251,5 @@ test('finished tasks and sent applications leave the mail plan', () => {
 
 test('applications are in the plan even before the first task', () => {
   const m = mailPlan({ ts: T('2026-12-28'), log: logFrom([], OPEN), exams });
-  assert.equal(m.length, 3);
+  assert.equal(m.length, 4, 'üç başvuru ve YÖKDİL\'in geç başvurusu');
 });

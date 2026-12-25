@@ -118,7 +118,14 @@ export async function render(el, ctx, { set, signal, onDone }) {
 
   const prepare = (state, stream) => timed(state, {
     seconds: questionOf(state).prepare, status: 'Hazırlanın', action: 'Konuşmaya başla',
-    onEnd: () => record(state, stream),
+    onEnd: () => {
+      try {
+        record(state, stream);
+      } catch (error) { // mikrofon hazırlanırken çekilmiş
+        release();
+        refuse(state, error, true);
+      }
+    },
   });
 
   function record(state, stream) {

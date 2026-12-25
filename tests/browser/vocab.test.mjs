@@ -29,6 +29,7 @@ test('the vocabulary test survives a reload, ends on time and starts the plan', 
   await at(p, 21);
   await p.clock.fastForward('08:00');
   await expectText(p, 'Bu bir tahmindir, resmî belge yerine geçmez.');
+  await expectText(p, 'Kartlar en sık kullanılan ikinci 1.000 kelimeyle başlar.'); // ilk 1.000'in kartı yok
   const [level] = await eventsOf(p, 'level');
   assert.deepEqual([level.data.set, level.data.part, level.data.level, level.data.detail.estimate], ['full', 'vocab', 'A2', 0]);
   assert.deepEqual((await eventsOf(p, 'start')).map((e) => e.data), [{ day: '2027-01-04' }]);
