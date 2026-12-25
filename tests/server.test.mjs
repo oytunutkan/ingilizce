@@ -17,6 +17,8 @@ const ITEMS = [
   { id: 'basvuru:yokdil-2027-1', label: 'YÖKDİL başvurusu (son gün 20 Ocak)', short: null, mail: ['2027-01-12', '2027-01-18'] },
 ];
 
+const OPEN = '\n\nBilgisayarda: https://ornek/\nTelefonda: ana ekrandaki İngilizce simgesinden açın.';
+
 test('each event is stored once, devices receive only what others wrote', () => {
   const r = sync('pc1', 0, [E('pc1', 1), E('pc1', 2)]);
   assert.deepEqual([r.ok, r.have, r.next, r.events.length], [true, 2, 2, 0]);
@@ -32,6 +34,29 @@ test('a device asks only for what came after its last visit', () => {
   sync('pc1', 0, [E('pc1', 2)]);
   const r = sync('tel', next, []);
   assert.deepEqual([r.events.map((e) => e.id), r.next, r.have], [['pc1-2'], 3, 1]);
+});
+
+const sheet = () => gas.state.files.values().next().value.getSheetByName('olaylar');
+
+test('a row emptied by hand in the sheet is passed over', () => {
+  sync('pc1', 0, [E('pc1', 1), E('pc1', 2), E('pc1', 3)]);
+  sheet().getRange(2, 1).setValue('');
+  const r = sync('tel', 0, [E('tel', 1)]);
+  assert.deepEqual([r.events.map((e) => e.id), r.next, r.have], [['pc1-1', 'pc1-3'], 4, 1]);
+  assert.deepEqual(sync('pc1', 3, []).events.map((e) => e.id), ['tel-1'], 'sıra kaymaz');
+});
+
+test('after rows were deleted a device reads the whole sheet again', () => {
+  const { next } = sync('pc1', 0, [E('pc1', 1), E('pc1', 2), E('pc1', 3)]);
+  sheet().getRange(3, 1).setValue('');
+  const r = sync('tel', next, []);
+  assert.deepEqual([r.events.map((e) => e.id), r.next], [['pc1-1', 'pc1-2'], 2]);
+});
+
+test('a record too long for a cell stays on its device and stops nothing', () => {
+  const long = E('pc1', 1, 'unlock', { occ: 'iys@2027-01-10', text: 'x'.repeat(50_000) });
+  const r = sync('pc1', 0, [long, E('pc1', 2)]);
+  assert.deepEqual([r.ok, r.have, rows().map((e) => e.id)], [true, 2, ['pc1-2']]);
 });
 
 test('the same event twice in one request is stored once', () => {
@@ -77,16 +102,22 @@ test('ping works before kur(), everything else says what is missing', () => {
   assert.deepEqual(sync('pc1', 0, []), { ok: false, error: 'setup' });
 });
 
-test("the 20:00 mail lists only open tasks and today's application notes", () => {
+test("the 20:00 mail lists only open tasks, an application comes first", () => {
   const m = gas.pendingMail(ITEMS, new Set(['say@2027-01-12']), '2027-01-12', 'https://ornek/');
-  assert.equal(m.subject, "İngilizce: 21.00'e kadar 1 görev");
-  assert.equal(m.body, 'Kartlar (kısa sürüm: 5 kart)\nYÖKDİL başvurusu (son gün 20 Ocak)\n\nBaşla: https://ornek/');
+  assert.equal(m.subject, "YÖKDİL başvurusu (son gün 20 Ocak), 21.00'e kadar 1 görev");
+  assert.equal(m.body, 'YÖKDİL başvurusu (son gün 20 Ocak)\nKartlar (kısa sürüm: 5 kart)' + OPEN);
   assert.equal(gas.pendingMail(ITEMS, new Set(['cards@2027-01-13']), '2027-01-13', 'https://ornek/'), null);
 });
 
 test('a mail with only an application note says so in its subject', () => {
   const m = gas.pendingMail(ITEMS, new Set(), '2027-01-18', 'https://ornek/');
-  assert.deepEqual(m, { subject: 'YÖKDİL başvurusu (son gün 20 Ocak)', body: 'YÖKDİL başvurusu (son gün 20 Ocak)\n\nUygulama: https://ornek/' });
+  assert.deepEqual(m, { subject: 'YÖKDİL başvurusu (son gün 20 Ocak)', body: 'YÖKDİL başvurusu (son gün 20 Ocak)' + OPEN });
+});
+
+test('the last planned mail says that no other will come', () => {
+  const m = gas.pendingMail(ITEMS, new Set(), '2027-01-13', 'https://ornek/');
+  assert.equal(m.subject, "İngilizce: 21.00'e kadar 1 görev");
+  assert.equal(m.body, 'Kartlar (kısa sürüm: 5 kart)\n\nBu son görev hatırlatması. Uygulamayı açınca yenileri gelir.' + OPEN);
 });
 
 test('sendReminders follows the plan and what either device finished', () => {
@@ -98,7 +129,7 @@ test('sendReminders follows the plan and what either device finished', () => {
   ]);
   gas.sendReminders();
   assert.deepEqual(gas.state.mails, [{
-    to: 'ben@ornek.test', subject: "İngilizce: 21.00'e kadar 1 görev", body: 'Bunu İngilizce söyle (kısa sürüm: 2 cümle)\n\nBaşla: https://ornek/',
+    to: 'ben@ornek.test', subject: "İngilizce: 21.00'e kadar 1 görev", body: 'Bunu İngilizce söyle (kısa sürüm: 2 cümle)' + OPEN,
   }]);
 });
 
@@ -129,7 +160,7 @@ test('the mail day is the day in Turkey', () => {
   gas.state.mails.length = 0;
   gas.post({ op: 'plan', key: KEY, items: ITEMS, app: 'https://ornek/' });
   gas.sendReminders();
-  assert.equal(gas.state.mails[0].body, 'Kartlar (kısa sürüm: 5 kart)\n\nBaşla: https://ornek/');
+  assert.match(gas.state.mails[0].body, /^Kartlar \(kısa sürüm: 5 kart\)\n\nBu son/);
 });
 
 test('the connection code goes to the owner by mail', () => {

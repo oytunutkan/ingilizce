@@ -127,7 +127,7 @@ let leaving = new AbortController();
 function show() {
   leaving.abort();
   leaving = new AbortController();
-  if (!ctx.device) return askDevice();
+  if (!ctx.device) return welcome();
   const [name, ...args] = location.hash.replace(/^#\/?/, '').split('/');
   const route = Object.hasOwn(SCREENS, name) ? name : 'bugun';
   const screen = SCREENS[route];
@@ -159,6 +159,13 @@ async function open(screen, el, options) {
   }
 }
 
+/** Boş kopyanın ilk ekranı. iPhone'da Safari sekmesinin deposu ana ekrandaki uygulamanınkinden ayrıdır; maildeki bağlantı da buraya düşer. */
+function welcome() {
+  if (navigator.standalone !== false) return askDevice(); // yalnızca iPhone ve iPad'de tanımlıdır
+  firstScreen('Ana ekrandan açın', 'Cevaplarınız ana ekrandaki uygulamada durur, Safari sekmesi ayrı ve boş bir kopyadır. İngilizce simgesi ana ekranda yoksa Safari\'de Paylaş > Ana Ekrana Ekle deyin, sonra o simgeden açın.',
+    h('button', { class: 'plain', onclick: askDevice }, 'Safari\'de devam et'));
+}
+
 function askDevice() {
   const choose = (device) => async () => {
     ctx.device = device;
@@ -166,14 +173,16 @@ function askDevice() {
     navigator.storage?.persist?.();
     show();
   };
+  firstScreen('Bu cihaz hangisi?', 'Konuşma ve yazma bilgisayarda, kelime ve dinleme en çok telefonda çalışılır. Ayarlar\'dan değiştirebilirsiniz.',
+    h('button', { class: 'solid', onclick: choose('phone') }, 'Telefon'),
+    h('button', { class: 'solid', onclick: choose('pc') }, 'Bilgisayar'));
+}
+
+function firstScreen(title, text, ...choices) {
   $('sekmeler').hidden = true;
   $('ekran').replaceChildren(h('div', null, h('div', { class: 'lock' },
-    h('div', null,
-      h('h1', { class: 'huge' }, 'Bu cihaz hangisi?'),
-      h('p', { class: 'lead' }, 'Konuşma ve yazma bilgisayarda, kelime ve dinleme en çok telefonda çalışılır. Ayarlar\'dan değiştirebilirsiniz.')),
-    h('div', { class: 'choices' },
-      h('button', { class: 'solid', onclick: choose('phone') }, 'Telefon'),
-      h('button', { class: 'solid', onclick: choose('pc') }, 'Bilgisayar')))));
+    h('div', null, h('h1', { class: 'huge' }, title), h('p', { class: 'lead' }, text)),
+    h('div', { class: 'choices' }, ...choices))));
 }
 
 // --- İnternetsiz açılış ve yeni sürüm

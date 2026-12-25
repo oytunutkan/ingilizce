@@ -55,6 +55,20 @@ test('the first launch asks which device this is, once', async () => {
   assert.equal(await page.getByText('Bu cihaz hangisi?').count(), 0);
 });
 
+test('a Safari tab on the iPhone sends to the home screen, where the answers are', async () => { // maildeki bağlantı da buraya düşer
+  const page = await openApp({ device: null });
+  const standalone = (value) => page.addInitScript((v) => { Object.defineProperty(navigator, 'standalone', { value: v, configurable: true }); }, value);
+  await standalone(false);
+  await page.reload();
+  await page.getByRole('heading', { name: 'Ana ekrandan açın' }).waitFor();
+  assert.equal(await page.getByText('Bu cihaz hangisi?').count(), 0);
+  await button(page, "Safari'de devam et").click();
+  await expectText(page, 'Bu cihaz hangisi?');
+  await standalone(true);
+  await page.reload();
+  await expectText(page, 'Bu cihaz hangisi?');
+});
+
 test('tabs open their screens and an unknown address falls back to today', async () => {
   const page = await openApp();
   const current = () => page.locator('nav [aria-current=page]').textContent();

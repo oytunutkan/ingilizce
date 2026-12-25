@@ -3,6 +3,7 @@
 const KEY = '__KEY__';
 const ZONE = 'Europe/Istanbul';
 const UNDO = ' geri alındı';
+const CELL_MAX = 50000; // tablonun bir hücresine sığan karakter
 
 /** Kurarken bir kez elle çalıştırın: tabloyu ve akşam hatırlatmasını kurar. Yeniden çalıştırmak zarar vermez. */
 function kur() {
@@ -34,11 +35,19 @@ function sendReminders() {
 function pendingMail(items, done, today, app) {
   const open = items.filter((x) => x.mail.indexOf(today) >= 0 && !done.has(x.id));
   if (!open.length) return null;
-  const tasks = open.filter((x) => x.id.indexOf('basvuru:') !== 0);
-  const lines = open.map((x) => (x.short ? x.label + ' (kısa sürüm: ' + x.short + ')' : x.label));
+  const isTask = (x) => x.id.indexOf('basvuru:') !== 0;
+  const tasks = open.filter(isTask);
+  const notes = open.filter((x) => !isTask(x)).map((x) => x.label);
+  const count = tasks.length ? ["21.00'e kadar " + tasks.length + ' görev'] : [];
+  // Uygulama iki haftadır açılmadıysa plan biter. Sessizce kesilseydi görev kalmamış sanılırdı.
+  const more = items.some((x) => isTask(x) && x.mail.some((day) => day > today));
   return {
-    subject: tasks.length ? "İngilizce: 21.00'e kadar " + tasks.length + ' görev' : open[0].label,
-    body: lines.join('\n') + '\n\n' + (tasks.length ? 'Başla: ' : 'Uygulama: ') + app,
+    subject: (notes.length ? '' : 'İngilizce: ') + notes.concat(count).join(', '),
+    body: notes.concat(
+      tasks.map((x) => x.label + ' (kısa sürüm: ' + x.short + ')'),
+      tasks.length && !more ? ['', 'Bu son görev hatırlatması. Uygulamayı açınca yenileri gelir.'] : [],
+      ['', 'Bilgisayarda: ' + app, 'Telefonda: ana ekrandaki İngilizce simgesinden açın.'],
+    ).join('\n'),
   };
 }
 
@@ -99,21 +108,32 @@ function handle(req, db) {
   return fail('bad');
 }
 
-/** Yeni olayları yazar, cihazın görmediği olayları döner. `next`: bir sonraki soruşta gönderilecek `since`. */
+/** Yeni olayları yazar, cihazın görmediği olayları döner. `next`: bir sonraki soruşta gönderilecek `since`. Hücreye sığmayan olay kendi cihazında kalır. */
 function sync(req, db) {
   const rows = db.rows();
-  const known = new Set(rows.map((e) => e.id));
-  const fresh = req.events.filter((e) => !known.has(e.id) && known.add(e.id));
+  const known = new Set(rows.filter(Boolean).map((e) => e.id));
+  const fresh = req.events.filter((e) => !known.has(e.id) && JSON.stringify(e).length <= CELL_MAX && known.add(e.id));
   db.append(fresh);
   db.addDone(fresh.map(closes).filter(Boolean));
   const all = rows.concat(fresh);
+  const since = req.since > rows.length ? 0 : req.since; // elle satır silinmişse sıra kaymıştır, baştan okunur
   return {
     ok: true,
     base: db.base,
-    have: all.reduce((n, e) => (e.dev === req.dev ? Math.max(n, e.n) : n), 0),
+    have: all.reduce((n, e) => (e && e.dev === req.dev ? Math.max(n, e.n) : n), 0),
     next: all.length,
-    events: all.slice(req.since).filter((e) => e.dev !== req.dev),
+    events: all.slice(since).filter((e) => e && e.dev !== req.dev),
   };
+}
+
+/** Elle bozulmuş satır null olur ama yerini korur, çünkü cihazlar nerede kaldıklarını satır numarasıyla bilir. */
+function eventIn(text) {
+  try {
+    const e = JSON.parse(text);
+    return e && e.id ? e : null;
+  } catch (err) {
+    return null;
+  }
 }
 
 /** Bir olayın mail planında kapattığı satır. Görev adı biçimine uymayan metin yazılmaz; "=" ile başlasaydı tablo onu formül diye çalıştırırdı. */
@@ -158,7 +178,7 @@ function openDb() {
   };
   return {
     base: id,
-    rows: () => read('olaylar').map((text) => JSON.parse(text)),
+    rows: () => read('olaylar').map(eventIn),
     append: (events) => append('olaylar', events.map((e) => JSON.stringify(e))),
     done: () => doneIds(read('biten')),
     addDone: (ids) => append('biten', ids),

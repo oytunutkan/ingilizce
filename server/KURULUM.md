@@ -9,6 +9,7 @@
 - Cevaplar ve biten görevler, hesabın Drive'ındaki "İngilizce uygulaması verisi" tablosunda durur.
 - Betik "Herkes" erişimiyle dağıtılır, çünkü uygulama ona Google oturumu olmadan istek gönderir. Anahtarı bilmeyen isteğe veri vermez. Adres ve anahtar kimseyle paylaşılmamalıdır.
 - Mailler yalnızca hesabın kendi adresine gider.
+- Tabloyu elle değiştirmeyin. Boşaltılan ya da silinen satırdaki cevap, onu henüz almamış cihaza ulaşmaz.
 
 ## Kaldırmak
 

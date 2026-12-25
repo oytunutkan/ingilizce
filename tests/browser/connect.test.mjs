@@ -151,10 +151,10 @@ test('the evening mail lists what is left and links to the app', async (t) => {
   await p.waitForFunction(() => window.app.synced);
   script.sendReminders();
   const { subject, body } = script.state.mails.at(-1);
-  assert.equal(subject, "İngilizce: 21.00'e kadar 2 görev");
+  assert.equal(subject, "YÖKDİL başvurusu (son gün 20 Ocak), 21.00'e kadar 2 görev");
   assert.match(body, /^Kartlar \(kısa sürüm: 5 kart\)$/m);
-  assert.match(body, /^YÖKDİL başvurusu \(son gün 20 Ocak\)$/m);
-  assert.equal(body.split('\n').at(-1), `Başla: ${new URL('./', p.url()).href}`);
+  assert.ok(body.split('\n').includes(`Bilgisayarda: ${new URL('./', p.url()).href}`));
+  assert.doesNotMatch(body, /son görev hatırlatması/);
 });
 
 test('a wrong address, a closed deployment and a foreign key each say what to do', async (t) => {
