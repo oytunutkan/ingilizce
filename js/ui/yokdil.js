@@ -9,6 +9,7 @@ import { langOf, solutions, TYPES } from './solutions.js';
 
 const SETS = [1, 2, 3, 4, 5, 6, 7, 8];
 const PACE_MS = 135_000; // sınavda 80 soru için 180 dakika var
+const LONGEST = 2; // sınav süresinin en çok iki katı çalışma sayılır, ekran açık unutulmuş olabilir
 const SHORT = 5;
 const STATE = 'yokdil-test'; // cihazda duran {set, from, to, answers, at, left, began}
 
@@ -128,7 +129,8 @@ export async function render(el, ctx, { occ, size, signal }) {
       clock.end();
       keys = {};
       const given = answers.slice(0, count);
-      const minutes = Math.max(0.1, minutesOf(answers.length * PACE_MS - clock.left));
+      const planned = answers.length * PACE_MS;
+      const minutes = Math.max(0.1, minutesOf(Math.min(planned - clock.left, LONGEST * planned)));
       const score = scoreSet({ items }, given, from);
       const whole = from + count === items.length;
       await recordPractice(ctx, session, whole ? 'full' : 'short', { exam: 'yokdil', set, from, minutes, ...score });

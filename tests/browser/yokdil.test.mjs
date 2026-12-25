@@ -98,6 +98,17 @@ test('the short version of a missed practice has only five questions', async () 
   assert.deepEqual((await dataOf(p, 'task')).at(-1), { ...(await dataOf(p, 'task')).at(-1), occ: 'yokdil@2027-01-10', kind: 'short' });
 });
 
+test('a practice forgotten on the screen does not fill the week with minutes', async () => {
+  const p = await open('phone', SUNDAY);
+  await button(p, 'YÖKDİL denemesi').click();
+  await button(p, 'Başla').click();
+  await answer(p, 1, 5);
+  await p.clock.fastForward('05:00:00');
+  await button(p, 'Kısa sürümü bitir').click();
+  await expectText(p, '5 sorudan 3 doğru');
+  assert.equal((await dataOf(p, 'task'))[0].minutes, 54, 'on iki sorunun sınav süresi 27 dakika, en çok iki katı sayılır');
+});
+
 test('an unfinished practice goes on where it was left', async () => {
   const p = await open('pc', FRIDAY);
   await button(p, 'YÖKDİL denemesi').click();

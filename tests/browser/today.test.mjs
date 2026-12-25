@@ -129,6 +129,34 @@ test('after nine the day still counts until midnight', async () => {
   await expectText(p, 'Gece yarısına kadar sayılır');
 });
 
+test('after nine on Sunday the week still counts until midnight', async () => {
+  const p = await openApp({ device: 'pc', at: '2027-01-10T20:58', events: STARTED, first: '2027-01-01' });
+  const week = p.locator('[data-task=iys]');
+  await week.getByText('Pazar 21.00\'e kadar, 30 dakika').waitFor();
+  await p.clock.fastForward('03:00');
+  await week.getByText('Gece yarısına kadar sayılır, 30 dakika').waitFor();
+});
+
+test('devices that have not met for two days are named on Today', async () => {
+  const NAME = 'Cihazlar eşitlenmiyor';
+  const synced = (day, error) => ({ synced: { at: Date.parse(`${day}T09:05:00+03:00`), error } });
+  const open = (meta) => openApp({ device: 'phone', at: '2027-01-05T10:00', events: STARTED, meta });
+  const p = await open(synced('2027-01-03', 'key'));
+  await p.getByRole('heading', { name: NAME }).waitFor();
+  await expectText(p, 'Son eşitleme: 3 Ocak 09.05');
+  await p.evaluate(() => { // yeniden denendi, bu kez oldu
+    window.app.synced = { at: Date.now(), error: null };
+    window.app.changes.dispatchEvent(new Event('synced'));
+  });
+  await p.getByRole('heading', { name: NAME }).waitFor({ state: 'detached' });
+
+  for (const meta of [synced('2027-01-04', 'offline'), synced('2027-01-03', null)]) {
+    const calm = await open(meta);
+    await button(calm, 'Kartlar').waitFor();
+    assert.equal(await calm.getByText(NAME).count(), 0);
+  }
+});
+
 test('the screen follows the clock without a reload', async () => {
   const p = await openApp({ device: 'phone', at: '2027-01-05T19:58', events: STARTED });
   await expectText(p, '21.00\'e kadar');

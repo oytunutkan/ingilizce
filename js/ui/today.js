@@ -1,6 +1,6 @@
 // Bugün: kaçan görev, bugünün görevleri, bu hafta ve sınav başvuruları. Biten görev İngilizceye döner.
 import { translateDue, waitingCaptures } from '../core/bridge.js';
-import { addDays, at, dayLabel, dayOf, ofDay, weekdayLabel } from '../core/dates.js';
+import { addDays, at, dayLabel, dayOf, ofDay, timeLabel, weekdayLabel } from '../core/dates.js';
 import { CARD_LIMIT, cardMinutes } from '../core/effort.js';
 import { openApplications, pauseEnd, todayView } from '../core/schedule.js';
 import { block, h } from './dom.js';
@@ -11,10 +11,14 @@ import { closeWaiting, minuteText } from './session.js';
 import { unfinishedVocab } from './vocab.js';
 
 const TURNS = ['20:00', '21:00']; // kısa sürümün açıldığı ve son tarihin geçtiği saatler
+const APART_MS = 2 * 86_400_000;
+
+/** Eşitleme iki günden uzun süredir başarısız mı? Kısa kesintiler kendiliğinden düzelir, söylenmez. */
+const isApart = ({ synced, now }) => Boolean(synced?.error) && now() - (synced.at ?? 0) > APART_MS;
 
 /** @param {HTMLElement} el @param {any} ctx @param {{signal: AbortSignal}} options */
 export async function render(el, ctx, { signal }) {
-  let timer;
+  let timer, apart;
   let last = Promise.resolve();
   /** Çizimler sıraya girer; aynı anda gelen iki çizim günü iki kez kapatmaz. */
   const draw = () => (last = last.catch(() => {}).then(paint));
@@ -22,6 +26,7 @@ export async function render(el, ctx, { signal }) {
   signal.addEventListener('abort', () => clearTimeout(timer));
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') draw(); }, { signal });
   ctx.changes.addEventListener('arrived', draw, { signal });
+  ctx.changes.addEventListener('synced', () => { if (isApart(ctx) !== apart) draw(); }, { signal });
 
   async function paint() {
     if (signal.aborted) return;
@@ -30,6 +35,7 @@ export async function render(el, ctx, { signal }) {
     clearTimeout(timer);
     timer = setTimeout(draw, [...TURNS.map((t) => at(day, t)), at(addDays(day, 1), '00:00')].find((t) => t > now) - now);
 
+    apart = isApart(ctx);
     const view = await (ctx.log.start ? started(ctx, now) : beforeStart(ctx, day));
     if (!signal.aborted) el.replaceChildren(view);
   }
@@ -98,8 +104,10 @@ async function started(ctx, now) {
     }))),
     testBlock(ctx, day),
     week.map((row) => (row.done ? doneBlock(row) : taskBlock(ctx, row.occ, {
-      kind: 'week', text: `Pazar 21.00'e kadar, ${taskOf(ctx, row.occ).minutes} dakika`, hint: row.short && `Kısa sürüm yeter: ${taskOf(ctx, row.occ).short}`,
+      kind: 'week', text: `${late && row.occ.day === day ? 'Gece yarısına kadar sayılır' : 'Pazar 21.00\'e kadar'}, ${taskOf(ctx, row.occ).minutes} dakika`, hint: row.short && `Kısa sürüm yeter: ${taskOf(ctx, row.occ).short}`,
     }))),
+    isApart(ctx) && h('section', { class: 'block notice' }, h('h2', null, 'Cihazlar eşitlenmiyor'),
+      h('p', null, ctx.synced.at ? `Son eşitleme: ${timeLabel(ctx.synced.at, now)}` : 'Henüz eşitlenmedi.'), h('a', { class: 'plain', href: '#/ayarlar' }, 'Nedenine bakın')),
     openApplications(exams, ctx.log, day).map((exam) => application(ctx, exam)),
     translateDue(ctx.events, day) && block({
       kind: 'notice', title: 'Yakaladıklarınızı çevirtin', text: `${waitingCaptures(ctx.events).length} cümle bekliyor.`, open: () => ctx.go('yakala/cevir'), go: 'Çevirt',
