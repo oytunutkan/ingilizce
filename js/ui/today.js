@@ -7,7 +7,7 @@ import { block, h } from './dom.js';
 import { testBlock } from './level.js';
 import { cardQueue } from './queue.js';
 import { saidOn } from './say.js';
-import { minuteText } from './session.js';
+import { closeWaiting, minuteText } from './session.js';
 import { unfinishedVocab } from './vocab.js';
 
 const TURNS = ['20:00', '21:00']; // kısa sürümün açıldığı ve son tarihin geçtiği saatler
@@ -15,11 +15,16 @@ const TURNS = ['20:00', '21:00']; // kısa sürümün açıldığı ve son tarih
 /** @param {HTMLElement} el @param {any} ctx @param {{signal: AbortSignal}} options */
 export async function render(el, ctx, { signal }) {
   let timer;
+  let last = Promise.resolve();
+  /** Çizimler sıraya girer; aynı anda gelen iki çizim günü iki kez kapatmaz. */
+  const draw = () => (last = last.catch(() => {}).then(paint));
+
   signal.addEventListener('abort', () => clearTimeout(timer));
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') draw(); }, { signal });
   ctx.changes.addEventListener('arrived', draw, { signal });
 
-  async function draw() {
+  async function paint() {
+    if (signal.aborted) return;
     const now = ctx.now();
     const day = dayOf(now);
     clearTimeout(timer);
@@ -51,8 +56,10 @@ async function started(ctx, now) {
   const view = () => todayView({ ts: now, device: ctx.device, log: ctx.log });
 
   const cards = view().today.find((row) => row.occ.task === 'cards');
+  const answered = ctx.events.some((e) => e.type === 'card' && dayOf(e.ts) === day);
   if (cards && !cards.done && !queue.due.length && !queue.fresh.length) {
-    await ctx.record('task', { task: 'cards', occ: cards.occ.id, kind: 'full', minutes: 0, voice: 0 });
+    if (answered) await closeWaiting(ctx, { task: 'cards', occ: cards.occ.id });
+    else await ctx.record('task', { task: 'cards', occ: cards.occ.id, kind: 'full', minutes: 0, voice: 0 });
   }
 
   const { finished } = ctx;
@@ -79,7 +86,7 @@ async function started(ctx, now) {
 
   const doneBlock = ({ occ, done, minutes }) => h('section', { class: `block done${occ.id === finished ? ' turn' : ''}`, lang: 'en', 'data-task': occ.task },
     h('h2', null, taskOf(ctx, occ).en),
-    h('p', null, minutes ? `${done === 'short' ? 'Done, short version.' : 'Done.'} ${minuteText(minutes)}.` : 'No cards today.'));
+    h('p', null, minutes ? `${done === 'short' ? 'Done, short version.' : 'Done.'} ${minuteText(minutes)}.` : answered ? 'Done.' : 'No cards today.'));
 
   return screen(
     dayHead(day, pause ? h('p', null, `Mola: son gün ${dayLabel(pause)}`)

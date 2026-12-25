@@ -52,11 +52,45 @@ test('five English sentences open the lock for today', async () => {
   assert.deepEqual((await eventsOf(p, 'unlock'))[0].data, { occ: 'iys@2027-01-10', text: FIVE });
 });
 
+const SATURDAY = '2027-01-09'; // hafta sonu yeni kelime gelmez
+const NO_CARDS = [...STARTED, ...DUE('abandon', '2027-01-08'), ev('card', { w: 'abandon', ok: true }, '2027-01-08')];
+
 test('a day without cards closes itself, so no mail is sent', async () => {
-  const p = await openApp({ device: 'phone', at: '2027-01-09T10:00', events: [...STARTED, ...DUE('abandon', '2027-01-08'), ev('card', { w: 'abandon', ok: true }, '2027-01-08')] });
+  const p = await openApp({ device: 'phone', at: `${SATURDAY}T10:00`, events: NO_CARDS });
   await expectText(p, 'No cards today');
   const [t] = (await eventsOf(p, 'task')).map((e) => e.data);
   assert.deepEqual([t.occ, t.kind, t.minutes], ['cards@2027-01-09', 'full', 0]);
+});
+
+test('a session closed while a missed card was coming back still counts, with its minutes', async () => {
+  const p = await openApp({ device: 'phone', at: `${SATURDAY}T10:00`, events: [...STARTED, ...DUE('abandon', SATURDAY)] });
+  await button(p, 'Kartlar').click();
+  await p.clock.fastForward('00:30');
+  await button(p, 'Göster').click();
+  await p.clock.fastForward('00:30');
+  await button(p, 'Bilemedim').click();
+  await button(p, 'Göster').waitFor(); // aynı kart yeniden soruluyor
+  await button(p, 'Kapat').click();
+  await p.locator('[data-task=cards][lang=en]').getByText('Done. 1 minute.').waitFor();
+  const tasks = (await eventsOf(p, 'task')).map((e) => e.data);
+  assert.deepEqual(tasks, [{ task: 'cards', occ: `cards@${SATURDAY}`, kind: 'full', minutes: 1, voice: 0 }]);
+  assert.equal((await p.evaluate(() => window.app.store.meta('unfinished'))).cards, undefined, 'dakikalar ikinci kez sayılmaz');
+});
+
+test('a day that closes itself is written once, however often the screen is drawn', async () => {
+  const p = await openApp({ device: 'phone', at: `${SATURDAY}T10:00`, events: NO_CARDS, route: 'ayarlar' });
+  await p.evaluate(() => {
+    window.app.go('bugun');
+    for (let i = 0; i < 3; i++) document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await expectText(p, 'No cards today');
+  await p.evaluate(() => new Promise((resolve) => { setTimeout(resolve, 100); }));
+  assert.equal((await eventsOf(p, 'task')).length, 1);
+});
+
+test('cards answered on the other device are not called "no cards"', async () => {
+  const p = await openApp({ device: 'pc', at: `${SATURDAY}T10:00`, events: [...STARTED, ...DUE('abandon', SATURDAY), ev('card', { w: 'abandon', ok: true }, SATURDAY, '09:00', 'tel')] });
+  await p.locator('[data-task=cards][lang=en]').getByText('Done.', { exact: true }).waitFor();
 });
 
 test('a big pile of reviews holds the new words back and says so', async () => {

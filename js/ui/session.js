@@ -52,6 +52,13 @@ export async function openSession(ctx, { task, occ, signal }) {
   return session;
 }
 
+/** İşi bitmiş ama son ekranı görülmeden kapatılmış görevi, yarım kalan dakikalarıyla yazar. @param {any} ctx @param {{task: string, occ: string}} goal */
+export async function closeWaiting(ctx, { task, occ }) {
+  const { [task]: carried, ...rest } = (await ctx.store.meta(UNFINISHED)) ?? {};
+  await ctx.record('task', { task, occ, kind: 'full', minutes: minutesOf(carried?.ms ?? 0), voice: minutesOf(carried?.voiceMs ?? 0) });
+  await ctx.keep(UNFINISHED, rest);
+}
+
 /** @param {any} ctx @param {string} left kalan iş @param {...HTMLElement} more */
 export const sessionHead = (ctx, left, ...more) => h('header', { class: 'bar' },
   h('button', { class: 'plain', onclick: ctx.leave }, 'Kapat'), h('p', { role: 'status' }, left), ...more);
