@@ -17,6 +17,13 @@ test('a natural voice comes first, but only while online if it needs the interne
   assert.equal(name(edge, 'en-US', false), 'Microsoft Zira - English (United States)');
 });
 
+test('in Chrome the online Google voice comes before the old Windows voices', () => {
+  const chrome = [voice('Microsoft David - English (United States)'), voice('Microsoft Zira - English (United States)'), voice('Google US English', 'en-US', false), voice('Google UK English Female', 'en-GB', false)];
+  assert.equal(name(chrome), 'Google US English');
+  assert.equal(name(chrome, 'en-GB'), 'Google UK English Female');
+  assert.equal(name(chrome, 'en-US', false), 'Microsoft David - English (United States)');
+});
+
 test('a downloaded better voice wins, in any phone language', () => {
   assert.equal(name([voice('Samantha'), voice('Ava (Premium)')]), 'Ava (Premium)');
   assert.equal(name([voice('Samantha'), voice('Samantha (Geliştirilmiş)')]), 'Samantha (Geliştirilmiş)');

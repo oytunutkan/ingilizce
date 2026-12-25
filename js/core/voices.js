@@ -2,7 +2,7 @@
 
 // iPhone ve Mac'teki şaka sesleri de İngilizce görünür; bilinen gerçek sesler onlardan önce gelir.
 const KNOWN = /^(Samantha|Ava|Allison|Susan|Nicky|Aaron|Daniel|Kate|Serena|Karen|Microsoft|Google)\b/;
-const BETTER = /natural|premium|enhanced|geliştirilmiş|üst düzey/i;
+const BETTER = /natural|premium|enhanced|geliştirilmiş|üst düzey|^google\b/i;
 
 const language = (voice) => voice.lang.replace('_', '-');
 

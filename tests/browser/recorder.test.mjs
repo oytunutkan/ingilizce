@@ -27,6 +27,34 @@ test('a recording is measured from its own sound', async () => {
   assert.ok(talkMs > 2100 && talkMs < 2600, `konuşma ${talkMs} ms`);
 });
 
+test('speech recognition gets the sound at 16 kHz, the only rate Edge hears right', async () => {
+  const p = await openApp({ route: 'ayarlar' });
+  await p.mouse.click(5, 5);
+  const { rate, pitch } = await p.evaluate(async () => {
+    const { transcribe } = await import('/js/io/speech.js');
+    const given = [];
+    class Recognition {
+      start(track) { given.push(track); }
+      stop() { this.onend(); }
+    }
+    const audio = new AudioContext({ sampleRate: 48_000 });
+    const [tone, out, meter] = [new OscillatorNode(audio, { frequency: 1000 }), audio.createMediaStreamDestination(), audio.createAnalyser()];
+    tone.connect(out);
+    tone.start();
+    const listening = transcribe(out.stream.getAudioTracks()[0], Recognition);
+    audio.createMediaStreamSource(new MediaStream(given)).connect(meter);
+    const bands = new Uint8Array(meter.frequencyBinCount);
+    do {
+      await new Promise((resolve) => { setTimeout(resolve, 20); });
+      meter.getByteFrequencyData(bands);
+    } while (Math.max(...bands) < 150);
+    await listening.stop();
+    return { rate: given[0].getSettings().sampleRate, pitch: (bands.indexOf(Math.max(...bands)) * audio.sampleRate) / meter.fftSize };
+  });
+  assert.equal(rate, 16_000);
+  assert.ok(Math.abs(pitch - 1000) < 50, `1000 Hz'lik ses ${pitch} Hz duyuldu`);
+});
+
 test('a microphone pulled out ends the recording, what was said until then is kept', async () => {
   const p = await openApp({ route: 'ayarlar' });
   const size = await p.evaluate(async () => {
