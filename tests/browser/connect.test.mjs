@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
-import { loadScript, serveScript } from '../_gas.mjs';
+import { KEY, loadScript, serveScript } from '../_gas.mjs';
 import { ev } from '../_helpers.mjs';
 import { openApp, button, link, expectText, expectNoText, eventsOf, settled, STARTED, DUE } from './_app.mjs';
 
@@ -174,11 +174,34 @@ test('a wrong address, a closed deployment and a foreign key each say what to do
     await p.getByRole('alert').getByText(text).waitFor();
   };
   await attempt('https://script.google.com/home/projects/abc/edit', '/exec ile biten');
-  await attempt(`http://localhost:${page.address().port}/exec`, '"Herkes"');
+  await attempt(`http://localhost:${page.address().port}/exec`, /Birkaç dakika sonra yeniden deneyin.*"Herkes"/);
   await attempt(url, 'Kodu yeniden kopyalayıp');
   await p.reload();
   await link(p, 'Ayarlar').click();
   await button(p, 'Eşitlemeyi kur').waitFor(); // başarısız deneme bağlantı sayılmaz
+});
+
+test('a connected phone takes a new code after Google was set up again', async (t) => {
+  const p = await openApp({ device: 'phone', at: `${DAY}T10:00`, events: STARTED });
+  const setups = await Promise.all([1, 2].map(async (table) => {
+    const script = loadScript();
+    script.kur();
+    if (table === 2) { script.loseTable(); script.kur(); } // gerçekte iki tablonun adı hiç aynı olmaz
+    const { url, close } = await serveScript(script);
+    t.after(() => close());
+    return { script, url, code: await p.evaluate(async (link) => (await import('/js/io/sync.js')).makeCode(link), { url, key: KEY }) };
+  }));
+  await link(p, 'Ayarlar').click();
+  await p.getByLabel('Bağlantı kodu').fill(setups[0].code);
+  await button(p, 'Bağla').click();
+  await expectText(p, 'Son eşitleme: bugün 10.0');
+  assert.equal(await p.getByLabel('Bağlantı kodu').isVisible(), false);
+  await p.getByText('Yeni bağlantı kodu gir').click();
+  await p.getByLabel('Bağlantı kodu').fill(setups[1].code);
+  await button(p, 'Bağla').click();
+  await p.getByLabel('Bağlantı kodu').waitFor({ state: 'hidden' });
+  assert.equal((await p.evaluate(() => window.app.store.meta('link'))).url, setups[1].url);
+  assert.equal(setups[1].script.openDb().rows().length, STARTED.length, 'geçmişin tamamı yeni tabloya gider');
 });
 
 test('a text without a code is refused on the phone', async () => {

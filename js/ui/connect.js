@@ -6,7 +6,7 @@ import { copyButton, h, section, UNREACHABLE, whileBusy } from './dom.js';
 /** Hata kodu → ne oldu, ne yapılmalı. */
 const PROBLEMS = {
   offline: 'İnternet yok ya da Google cevap vermiyor. Bağlanınca kendiliğinden eşitlenir.',
-  address: 'Bu adresten beklenen cevap gelmedi. Dağıtımda "Erişimi olanlar" (Who has access) için "Herkes" (Anyone) seçili olmalı.',
+  address: 'Bu adresten beklenen cevap gelmedi. Birkaç dakika sonra yeniden deneyin. Sürerse dağıtımda "Erişimi olanlar" (Who has access) için "Herkes" (Anyone) seçili olmalı.',
   key: 'Google\'daki kodun anahtarı farklı. Kodu yeniden kopyalayıp betikteki kodun yerine yapıştırın, sonra yeni sürüm dağıtın.',
   busy: 'Google tarafı şu anda meşgul. Bir dakika sonra yeniden deneyin.',
   setup: 'Google\'daki tablo bulunamadı. Betik sayfasında kur işlevini yeniden çalıştırın.',
@@ -23,13 +23,13 @@ export async function connectionSection(ctx, signal) {
   async function draw() {
     const link = await ctx.store.meta('link');
     el.className = link ? '' : 'todo';
-    body.replaceChildren(...(link ? connected(ctx, link, signal) : separate(ctx, draw)));
+    body.replaceChildren(...(link ? connected(ctx, link, signal, draw) : separate(ctx, draw)));
   }
   await draw();
   return el;
 }
 
-function connected(ctx, link, signal) {
+function connected(ctx, link, signal, draw) {
   const status = h('div', { role: 'status' });
   const show = () => {
     const { at, error } = ctx.synced ?? {};
@@ -50,14 +50,17 @@ function connected(ctx, link, signal) {
         () => `Kod mail adresinize gönderildi. Maili ${other}da açın, kodun tamamını uygulamada Ayarlar > Bağlantı'ya yapıştırın.`,
         (error) => PROBLEMS[error.code]);
     }) }, ctx.device === 'pc' ? 'Telefonu bağla' : 'Bilgisayarı bağla'));
-  return [status, choices, answer, ctx.device === 'pc' && h('a', { class: 'plain', href: '#/ayarlar/esitleme' }, 'Kurulum adımları')].filter(Boolean);
+  return [status, choices, answer, ctx.device === 'pc' && h('a', { class: 'plain', href: '#/ayarlar/esitleme' }, 'Kurulum adımları'),
+    h('details', null, h('summary', null, 'Yeni bağlantı kodu gir'), codeForm(ctx, draw))].filter(Boolean);
 }
 
+const codeForm = (ctx, onDone) => connectForm(ctx, {
+  field: h('textarea', { rows: 3, autocomplete: 'off', spellcheck: 'false' }), label: 'Bağlantı kodu',
+  read: (text) => readCode(text) ?? NO_CODE, onDone,
+});
+
 function separate(ctx, draw) {
-  const form = connectForm(ctx, {
-    field: h('textarea', { rows: 3, autocomplete: 'off', spellcheck: 'false' }), label: 'Bağlantı kodu',
-    read: (text) => readCode(text) ?? NO_CODE, onDone: draw,
-  });
+  const form = codeForm(ctx, draw);
   if (ctx.device === 'phone') {
     return [
       h('p', null, 'Kod bilgisayardan gelir: orada Ayarlar > Telefonu bağla deyin, sonra gelen maildeki kodun tamamını buraya yapıştırın.'),
