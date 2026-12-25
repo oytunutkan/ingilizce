@@ -72,6 +72,7 @@ export async function render(el, ctx, { result, signal }) {
     await showResult(el, ctx);
   }
 
+  if (answers.length >= items.length) return finish(); // son cevaptan hemen sonra kapanmış
   draw();
   whileVisible(clock, { signal, save });
 }

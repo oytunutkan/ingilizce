@@ -122,3 +122,13 @@ test('a finished test shows its result instead of starting again', async () => {
   assert.equal((await eventsOf(p, 'level')).length, 1);
   assert.equal((await eventsOf(p, 'start')).length, 1);
 });
+
+test('a test closed right after its last answer still ends', async () => {
+  const kept = { set: 'full', answers: FULL.map(({ band }) => ({ band, result: band === 'N1' ? 'right' : 'unknown' })), left: 60_000 };
+  const p = await openApp({ ...NEW, route: 'sinav/kelime', meta: { 'vocab-test': kept } });
+  await expectText(p, 'Yaklaşık 1.000 kelime biliyorsunuz.');
+  assert.equal((await eventsOf(p, 'level'))[0].data.detail.bands.N1, 1);
+  assert.equal(await p.evaluate(() => window.app.store.meta('vocab-test')), null);
+  await button(p, 'Bugün').click();
+  await button(p, 'Kartlar').waitFor();
+});
