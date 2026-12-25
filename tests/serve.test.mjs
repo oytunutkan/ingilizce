@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { stat } from 'node:fs/promises';
 import { startServer } from '../tools/serve.mjs';
 
 test('serves files with the right type, nothing outside root', async () => {
@@ -8,6 +9,17 @@ test('serves files with the right type, nothing outside root', async () => {
     assert.match((await fetch(s.url + '/app.css')).headers.get('content-type'), /text\/css/);
     assert.deepEqual(await (await fetch(s.url + '/x.json')).json(), {});
     assert.equal((await fetch(s.url + '/..%2Fpackage.json')).status, 404);
+  } finally {
+    await s.close();
+  }
+});
+
+test('says how long each file is: a browser needs that to know the length of a recording', async () => {
+  const s = await startServer({ root: 'css', virtual: { 'x.txt': 'ışık' } });
+  try {
+    const length = async (name) => (await fetch(`${s.url}/${name}`)).headers.get('content-length');
+    assert.equal(await length('x.txt'), '7');
+    assert.equal(await length('app.css'), String((await stat('css/app.css')).size));
   } finally {
     await s.close();
   }

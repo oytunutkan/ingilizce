@@ -28,7 +28,7 @@ export async function startServer({ root, port = 0, virtual = {} }) {
 
   const server = http.createServer(async (req, res) => {
     const send = (status, type, body) => {
-      res.writeHead(status, { 'content-type': type, 'cache-control': 'no-store' });
+      res.writeHead(status, { 'content-type': type, 'content-length': Buffer.byteLength(body), 'cache-control': 'no-store' });
       res.end(body);
     };
     try {
