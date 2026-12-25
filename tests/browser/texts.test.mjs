@@ -206,8 +206,24 @@ test('on the phone the questions of a recording need no turning', async () => {
   assert.equal(await button(p, 'Sorulara geç').count(), 0);
 });
 
+test('without its recordings the listening test neither begins nor goes on', async () => { // boş cevaplardan seviye yazılırdı
+  const kept = { set: 'full', done: [], id: 'k2', answers: [null, null, null, null, null], plays: 0, left: 60_000 };
+  for (const [meta, ready] of [[{}, '3 recordings, 15 minutes.'], [{ 'level-listening': kept }, 'Parça 1 / 3']]) {
+    const p = await open('sinav', { meta });
+    await p.route('**/content/audio/level/k5.mp3', (route) => route.fulfill({ status: 404 }));
+    await p.evaluate(() => { location.hash = '#/sinav/dinleme'; });
+    await expectText(p, 'Bu ekran açılamadı');
+    await p.clock.fastForward('20:00');
+    assert.deepEqual(await levels(p), []);
+    await p.unroute('**/content/audio/level/k5.mp3');
+    await button(p, 'Yeniden dene').click();
+    await expectText(p, ready);
+  }
+});
+
 test('a sound that does not open costs no turn', async () => {
   const p = await open('sinav/dinleme');
+  await button(p, 'Başla').waitFor();
   await p.route('**/content/audio/**', (route) => route.abort());
   await button(p, 'Başla').click();
   await button(p, 'Dinle').click();

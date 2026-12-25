@@ -17,10 +17,17 @@ const KINDS = {
 const soundOf = (id) => `content/audio/level/${id}.mp3`;
 const loadTexts = (ctx, part) => ctx.content.loadJson(`level/${part}.json`);
 
+/** Kayıtlar açılabiliyor mu? Açılamıyorsa hata atar, bölüm başlamaz; yoksa boş cevaplardan yanlış seviye yazılırdı. */
+const needSounds = (texts) => Promise.all(texts.map(async ({ id }) => {
+  const { ok, status } = await fetch(soundOf(id), { headers: { range: 'bytes=0-1' } });
+  if (!ok) throw new Error(`${soundOf(id)}: ${status}`);
+}));
+
 /** @param {HTMLElement} el @param {any} ctx @param {{part: 'reading'|'listening', set: string, signal: AbortSignal, onDone: () => void}} options */
 export async function render(el, ctx, { part, set, signal, onDone }) {
   const kind = KINDS[part];
   const [texts, kept] = await Promise.all([loadTexts(ctx, part), ctx.store.meta(stateKey(part))]);
+  if (part === 'listening') await needSounds(texts);
   if (signal.aborted) return;
   const seen = seenTexts(ctx.events, part);
   const open = (level, done) => {
