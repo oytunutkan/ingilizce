@@ -152,6 +152,10 @@ export const DUE = (w, day = '2027-01-05') => {
   return [ev('card', { w, intro: true }, before.toISOString().slice(0, 10))];
 };
 
+/** Kullanıcının eklediği ve tekrarı o gün gelen kelimeler. @param {number} count @param {string} [day] */
+export const PILE = (count, day) => Array.from({ length: count }, (_, i) => `mine${i}`)
+  .flatMap((w) => [ev('word_add', { w, tr: 'benim', ex: '' }, '2027-01-03'), ...DUE(w, day)]);
+
 /** Uygulamayı arka plana alır ya da öne getirir. @param {import('playwright-core').Page} page @param {'hidden'|'visible'} state */
 export const turn = (page, state) => page.evaluate((s) => {
   Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => s });
@@ -177,9 +181,9 @@ export const arrive = (page, ...events) => page.evaluate(async (list) => {
 export const settled = (page) => page.locator('[aria-busy=true]').waitFor({ state: 'detached' });
 
 /** Oturum bitene kadar her karta "Öğreneceğim", "Göster" ya da "Bildim" der. */
-export async function answerAll(page, { most = Infinity, wait = 0 } = {}) {
+export async function answerAll(page, { most = Infinity, wait = 0 } = {}) { // görev bitip kart kalınca da durur
   const next = page.getByRole('button', { name: /^(Öğreneceğim|Göster|Bildim)$/ });
-  const over = page.getByRole('button', { name: /^Biraz daha/ });
+  const over = page.getByRole('button', { name: /^(Biraz daha|Kartlara devam et)/ });
   for (let i = 0; i < most; i++) {
     await settled(page);
     await next.or(over).first().waitFor();

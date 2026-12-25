@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ev } from '../_helpers.mjs';
-import { openApp, button, link, expectText, expectNoText, eventsOf, answerAll, settled, STARTED, DUE } from './_app.mjs';
+import { openApp, button, link, expectText, expectNoText, eventsOf, answerAll, settled, STARTED, DUE, PILE } from './_app.mjs';
 
 const phone = (more = {}) => openApp({ device: 'phone', at: '2027-01-05T10:00', events: STARTED, ...more });
 const tasks = async (p) => (await eventsOf(p, 'task')).map((e) => e.data);
@@ -130,13 +130,30 @@ test('after 20:00 five cards are enough', async () => {
 test('ten active minutes complete the task, the rest is extra', async () => {
   const p = await phone();
   await button(p, 'Kartlar').click();
-  await answerAll(p, { most: 21, wait: 30_000 });
+  await answerAll(p, { wait: 30_000 });
   const [t] = await tasks(p);
   assert.deepEqual([t.kind, Math.floor(t.minutes)], ['full', 10]);
+  await p.getByRole('heading', { name: 'Done.' }).waitFor();
+  await expectText(p, 'Bugünlük yeter, kalan kartlar bekleyebilir.');
+  await button(p, 'Kartlara devam et').click();
+  await answerAll(p, { most: 1, wait: 30_000 });
   await button(p, 'Kapat').click();
   await p.locator('[data-task=cards][lang=en]').waitFor();
   const extra = (await tasks(p))[1];
   assert.deepEqual([extra.occ, extra.kind], [null, 'extra']);
+});
+
+test('a big pile shows the minutes left, and the last one lasts until the answer', async () => {
+  const p = await phone({ events: [...STARTED, ...PILE(200)] });
+  await button(p, 'Kartlar').click();
+  await expectText(p, '10 dakika kaldı');
+  await answerAll(p, { most: 6, wait: 55_000 });
+  await expectText(p, '5 dakika kaldı');
+  await answerAll(p, { most: 5, wait: 55_000 }); // on dakika "Göster" dokunuşunda doldu
+  await expectText(p, '1 dakika kaldı');
+  await answerAll(p, { most: 1 });
+  await expectText(p, 'Bugünlük yeter');
+  await expectNoText(p, /19\d/);
 });
 
 test('minutes of an unfinished session are kept', async () => {

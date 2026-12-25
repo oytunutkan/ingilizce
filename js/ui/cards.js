@@ -1,11 +1,12 @@
 // Kartlar: önce tekrarlar, sonra yeni kelimeler.
 import { dayOf } from '../core/dates.js';
+import { CARD_LIMIT, cardMinutes } from '../core/effort.js';
 import { answerDrill, dropFromDrill, refillDrill, startDrill, withGap } from '../core/drill.js';
 import { h, onKeys, popup, textField, typedIn, whileBusy } from './dom.js';
 import { cardQueue } from './queue.js';
 import { finishView, fit, half, listenButton, minuteText, openSession, plural, sessionHead } from './session.js';
 
-const FULL_MS = 10 * 60_000;
+const FULL_MS = CARD_LIMIT * 60_000;
 const SHORT_CARDS = 5;
 const MORE = 10;
 const KINDS = {
@@ -59,9 +60,19 @@ export async function render(el, ctx, { occ, signal }) {
       drill = refillDrill(drill, queue.fresh);
       await load(queue, drill.line.map((s) => s.w).filter((w) => !words.has(w)));
     }
-    if (session.goal && session.ms >= FULL_MS) await session.finish();
+    if (session.goal && session.ms >= FULL_MS) {
+      await session.finish();
+      if (drill.line.length) return enough();
+    }
     await next();
   });
+
+  /** Uzun yığında kart sayısı değil, göreve kalan süre yazar. */
+  function leftText() {
+    const kinds = (kind) => drill.line.filter((step) => step.kind === kind).length;
+    const minutes = Math.max(1, Math.ceil((FULL_MS - session.ms) / 60_000));
+    return session.goal && cardMinutes({ due: kinds('ask'), fresh: kinds('intro') }) > minutes ? `${minutes} dakika kaldı` : `${drill.line.length} kart kaldı`;
+  }
 
   function draw() {
     const step = drill.line[0];
@@ -85,13 +96,13 @@ export async function render(el, ctx, { occ, signal }) {
       : [button('Göster', show, 'main wide')];
     keys = all ? { 1: () => answer(first[1]), 2: () => answer(second[1]) } : { ' ': show };
 
-    const enough = session.canEndShort() && answeredBefore + drill.answered >= SHORT_CARDS;
+    const shortDone = session.canEndShort() && answeredBefore + drill.answered >= SHORT_CARDS;
     el.replaceChildren(h('div', { class: 'study' },
-      sessionHead(ctx, `${drill.line.length} kart kaldı`),
+      sessionHead(ctx, leftText()),
       asked === 'en' ? [halves.en, halves.tr] : [halves.tr, halves.en],
       h('div', { class: 'aside' },
         all && h('button', { class: 'plain', onclick: () => correct(word) }, 'Bu kart yanlış'),
-        enough && h('button', { class: 'plain', onclick: endShort }, 'Kısa sürümü bitir')),
+        shortDone && h('button', { class: 'plain', onclick: endShort }, 'Kısa sürümü bitir')),
       h('footer', { class: 'acts' }, actions)));
     el.querySelector('.acts .main').focus({ preventScroll: true });
   }
@@ -124,14 +135,19 @@ export async function render(el, ctx, { occ, signal }) {
     ctx.go('bugun');
   }
 
+  function showDone(...actions) {
+    keys = {};
+    el.replaceChildren(finishView(ctx, { text: `${plural(answeredBefore + drill.answered, 'card')}, ${minuteText(session.minutes)}.`, actions }));
+  }
+
+  /** Görev bitti ama kart kaldı. */
+  const enough = () => showDone(h('p', { class: 'lead' }, 'Bugünlük yeter, kalan kartlar bekleyebilir.'),
+    h('button', { class: 'outline', onclick: next }, 'Kartlara devam et'));
+
   async function over() {
     keys = {};
-    const count = answeredBefore + drill.answered;
     await session.finish();
-    el.replaceChildren(finishView(ctx, {
-      text: `${plural(count, 'card')}, ${minuteText(session.minutes)}.`,
-      actions: [h('button', { class: 'outline', onclick: () => begin(MORE) }, `Biraz daha (${MORE} kelime)`)],
-    }));
+    showDone(h('button', { class: 'outline', onclick: () => begin(MORE) }, `Biraz daha (${MORE} kelime)`));
     ctx.done();
   }
 

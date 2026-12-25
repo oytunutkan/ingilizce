@@ -1,7 +1,7 @@
 // Bugün: kaçan görev, bugünün görevleri, bu hafta ve sınav başvuruları. Biten görev İngilizceye döner.
 import { translateDue, waitingCaptures } from '../core/bridge.js';
 import { addDays, at, dayLabel, dayOf, ofDay, weekdayLabel } from '../core/dates.js';
-import { cardMinutes } from '../core/effort.js';
+import { CARD_LIMIT, cardMinutes } from '../core/effort.js';
 import { openApplications, pauseEnd, todayView } from '../core/schedule.js';
 import { block, h } from './dom.js';
 import { testBlock } from './level.js';
@@ -62,14 +62,17 @@ async function started(ctx, now) {
   const late = now >= at(day, '21:00');
   const pause = pauseEnd(ctx.log, day);
   const [due, fresh] = [queue.due.length, queue.fresh.length];
+  const long = cardMinutes({ due, fresh }) > CARD_LIMIT;
   const sentences = Math.max(1, ctx.settings.sayPerDay - saidOn(ctx, day));
   const amount = {
-    cards: [due && `${due} tekrar`, fresh && `${fresh} yeni kelime`, `${cardMinutes({ due, fresh })} dakika`].filter(Boolean).join(', '),
+    cards: long ? `${CARD_LIMIT} dakika yeter`
+      : [due && `${due} tekrar`, fresh && `${fresh} yeni kelime`, `${cardMinutes({ due, fresh })} dakika`].filter(Boolean).join(', '),
     say: `${sentences} cümle, ${sentences} dakika`,
   };
   const waitingFor = (row) => [
     row.nudge && `${row.nudge}.`,
     row.occ.task === 'cards' && queue.paused && 'Çok tekrar birikti, bugün yeni kelime yok.',
+    row.occ.task === 'cards' && long && 'Kalan kartlar bekleyebilir.',
     late ? 'Gece yarısına kadar sayılır.' : null,
     row.short && `Kısa sürüm yeter: ${taskOf(ctx, row.occ).short}`,
   ].filter(Boolean).join(' ');

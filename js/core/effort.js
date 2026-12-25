@@ -20,6 +20,9 @@ export function lengthText(minutes, [hour, minute] = ['sa', 'dk']) {
 
 const CARD_S = { due: 10, fresh: 30 }; // yeni kelime aynı oturumda yeniden sorulur
 
+/** Kart görevi bu kadar dakikada biter; yığılan tekrarlar borç değildir, bekler. */
+export const CARD_LIMIT = 10;
+
 /** Kartların yaklaşık süresi, dakika. @param {{due: number, fresh: number}} count */
 export const cardMinutes = ({ due, fresh }) => Math.max(1, Math.round((due * CARD_S.due + fresh * CARD_S.fresh) / 60));
 

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ev } from '../_helpers.mjs';
-import { openApp, button, link, expectText, expectNoText, eventsOf, STARTED, DUE } from './_app.mjs';
+import { openApp, button, link, expectText, expectNoText, eventsOf, STARTED, DUE, PILE } from './_app.mjs';
 
 const FOUR = 'I was tired last night. I did not open the app. Today I will finish it. My plan is simple now.';
 const FIVE = `${FOUR} I start with ten minutes.`;
@@ -60,11 +60,20 @@ test('a day without cards closes itself, so no mail is sent', async () => {
 });
 
 test('a big pile of reviews holds the new words back and says so', async () => {
-  const own = Array.from({ length: 41 }, (_, i) => `mine${i}`);
-  const added = own.map((w) => ev('word_add', { w, tr: 'benim', ex: '' }, '2027-01-03'));
-  const p = await openApp({ device: 'phone', at: '2027-01-05T10:00', events: [...STARTED, ...added, ...own.flatMap((w) => DUE(w))] });
+  const p = await openApp({ device: 'phone', at: '2027-01-05T10:00', events: [...STARTED, ...PILE(41)] });
   await expectText(p, '41 tekrar, 7 dakika');
   await expectText(p, 'Çok tekrar birikti, bugün yeni kelime yok.');
+  await expectNoText(p, 'bekleyebilir');
+});
+
+test('after a break the cards ask for ten minutes, not for the whole pile', async () => {
+  const p = await openApp({ device: 'phone', at: '2027-01-05T10:00', events: [...STARTED, ...PILE(200)] });
+  await p.locator('[data-task=cards]').getByText('10 dakika yeter', { exact: true }).waitFor();
+  await expectText(p, 'Çok tekrar birikti, bugün yeni kelime yok. Kalan kartlar bekleyebilir.');
+  await expectNoText(p, '200');
+  await button(p, 'Kartlar').click();
+  await expectText(p, '10 dakika kaldı');
+  await expectNoText(p, '200');
 });
 
 test('an application can be ticked off', async () => {
