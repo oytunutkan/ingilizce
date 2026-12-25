@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { startServer } from '../tools/serve.mjs';
 
 test('serves files with the right type, nothing outside root', async () => {
-  const s = await startServer({ root: 'risk', virtual: { 'x.json': '{}' } });
+  const s = await startServer({ root: 'css', virtual: { 'x.json': '{}' } });
   try {
-    assert.match((await fetch(s.url + '/index.html')).headers.get('content-type'), /text\/html/);
+    assert.match((await fetch(s.url + '/app.css')).headers.get('content-type'), /text\/css/);
     assert.deepEqual(await (await fetch(s.url + '/x.json')).json(), {});
     assert.equal((await fetch(s.url + '/..%2Fpackage.json')).status, 404);
   } finally {
