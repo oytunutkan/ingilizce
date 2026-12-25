@@ -58,6 +58,14 @@ test('a word added by hand is asked soon, whatever its card said before', () => 
   assert.equal(added('2027-01-20'), undefined, 'kartı olmayan kelime yeni gelir');
 });
 
+test('the example corrected on the card stays unless a new one is written', () => {
+  const fix = (ex) => cardsFrom([
+    ev('card_fix', { w: 'a', ex: 'The old one.' }, '2027-01-05'),
+    ev('word_add', { w: 'a', tr: 'a', ex }, '2027-01-20'),
+  ]).get('a').fix;
+  assert.deepEqual([fix(''), fix('The new one.')], [{ ex: 'The old one.' }, {}]);
+});
+
 test('new words: 10 on weekdays, none above 40 waiting, half from NAWL', () => {
   assert.deepEqual(queue('2027-01-04').fresh.slice(0, 4), ['n1', 'a1', 'n2', 'a2']);
   assert.equal(queue('2027-01-04').fresh.length, 10);

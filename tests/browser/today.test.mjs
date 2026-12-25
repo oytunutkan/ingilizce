@@ -125,8 +125,9 @@ test('a late application says so', async () => {
 });
 
 test('after nine the day still counts until midnight', async () => {
-  const p = await openApp({ device: 'phone', at: '2027-01-05T21:10', events: STARTED });
-  await expectText(p, 'Gece yarısına kadar sayılır');
+  const p = await openApp({ device: 'phone', at: '2027-01-05T21:10', events: STARTED, first: '2027-01-01' });
+  await p.locator('[data-task=cards]').getByText('Gece yarısına kadar sayılır').waitFor();
+  await p.locator('[data-task=yokdil]').getByText('Pazar 21.00\'e kadar').waitFor();
 });
 
 test('after nine on Sunday the week still counts until midnight', async () => {

@@ -159,6 +159,7 @@ test('restoring keeps the work already on the device and refuses other files', a
   await send(JSON.stringify({ app: 'ingilizce', v: 1, events: [other] }));
   await expectText(p, 'Geri yüklendi: 1 yeni kayıt.');
   await expectNoText(p, 'Bu dosya bir yedek değil.');
+  await expectNoText(p, 'bozuktu');
   assert.deepEqual((await dataOf(p, 'capture')).map((x) => x.tr), ['Yağmur yağıyor.', 'Otobüsü kaçırdım.']);
 });
 

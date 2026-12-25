@@ -38,12 +38,13 @@ test('a device asks only for what came after its last visit', () => {
 
 const sheet = () => gas.state.files.values().next().value.getSheetByName('olaylar');
 
-test('a row emptied by hand in the sheet is passed over', () => {
-  sync('pc1', 0, [E('pc1', 1), E('pc1', 2), E('pc1', 3)]);
+test('rows emptied or overwritten by hand in the sheet are passed over', () => {
+  sync('pc1', 0, [E('pc1', 1), E('pc1', 2), E('pc1', 3), E('pc1', 4)]);
   sheet().getRange(2, 1).setValue('');
+  sheet().getRange(3, 1).setValue('7');
   const r = sync('tel', 0, [E('tel', 1)]);
-  assert.deepEqual([r.events.map((e) => e.id), r.next, r.have], [['pc1-1', 'pc1-3'], 4, 1]);
-  assert.deepEqual(sync('pc1', 3, []).events.map((e) => e.id), ['tel-1'], 'sıra kaymaz');
+  assert.deepEqual([r.events.map((e) => e && e.id), r.next, r.have], [['pc1-1', 'pc1-4'], 5, 1]);
+  assert.deepEqual(sync('pc1', 4, []).events.map((e) => e.id), ['tel-1'], 'sıra kaymaz');
 });
 
 test('after rows were deleted a device reads the whole sheet again', () => {

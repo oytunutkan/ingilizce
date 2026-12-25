@@ -50,7 +50,6 @@ function addAgain(c, day, { ex }) {
   c.hidden = false;
   delete c.fix.tr; // yeni yazılan geçerlidir
   if (ex) delete c.fix.ex;
-  if (!c.introduced) return;
   c.hits = 0;
   c.due = c.lastDay === day ? addDays(day, 1) : day;
 }

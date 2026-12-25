@@ -105,10 +105,29 @@ test('a sync that stopped on this device is not blamed on Google', async (t) => 
   await p.getByText('Bu cihazdaki kayıtlara ulaşılamadı').waitFor({ state: 'detached' });
 });
 
+test('the warning goes with the next thing that is saved', async () => {
+  const p = await openApp({ device: 'phone', events: STARTED, route: 'yakala' });
+  await p.getByLabel('Türkçe', { exact: true }).fill('Otobüsü kaçırdım.');
+  await breakStore(p);
+  await button(p, 'Kaydet').click();
+  await p.getByRole('alert').getByText('Kaydedilemedi').waitFor();
+  await breakStore(p, false);
+  await button(p, 'Kaydet').click(); // yazılan kutuda duruyor
+  await expectText(p, 'Kaydedildi, çevrilmeyi bekliyor.');
+  await expectNoText(p, 'Kaydedilemedi');
+  assert.deepEqual((await eventsOf(p, 'capture')).map((e) => e.data), [{ tr: 'Otobüsü kaçırdım.' }]);
+});
+
 test('any other failure is not silent either', async () => {
   const p = await openApp({ events: STARTED });
-  await p.evaluate(() => { Promise.reject(new TypeError('Failed to fetch')); });
-  await p.getByRole('alert').getByText('Son işlem yarıda kaldı').waitFor();
-  await link(p, 'Çalış').click();
-  await expectNoText(p, 'Son işlem yarıda kaldı');
+  const failures = {
+    Çalış: () => { Promise.reject(new TypeError('Failed to fetch')); },
+    Bugün: () => { Object.assign(document.createElement('button'), { onclick() { throw new TypeError('x is null'); } }).click(); },
+  };
+  for (const [next, fail] of Object.entries(failures)) {
+    await p.evaluate(fail);
+    await p.getByRole('alert').getByText('Son işlem yarıda kaldı').waitFor();
+    await link(p, next).click();
+    await expectNoText(p, 'Son işlem yarıda kaldı');
+  }
 });
