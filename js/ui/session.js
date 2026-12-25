@@ -60,6 +60,13 @@ export async function closeWaiting(ctx, { task, occ }) {
   await ctx.keep(UNFINISHED, rest);
 }
 
+/** Ekranın içini değiştiren işlev; bu arada başka sayfaya geçildiyse bir şey yapmaz. @param {HTMLElement} el @param {AbortSignal} signal */
+export const screenOf = (el, signal) => (...body) => {
+  if (signal.aborted) return;
+  el.replaceChildren(...body);
+  scrollTo(0, 0);
+};
+
 /** @param {any} ctx @param {string} left kalan iş @param {...HTMLElement} more */
 export const sessionHead = (ctx, left, ...more) => h('header', { class: 'bar' },
   h('button', { class: 'plain', onclick: ctx.leave }, 'Kapat'), h('p', { role: 'status' }, left), ...more);
@@ -82,6 +89,9 @@ export function finishView(ctx, { title = 'Done.', text, notes = [], actions = [
 
 /** Bir dilin alanı: Türkçe turkuaz, İngilizce lacivert. @param {'tr'|'en'} lang */
 export const half = (lang, ...children) => h('section', { class: `half ${lang}`, lang }, ...children);
+
+/** İngilizce metin ya da konu solda, yapılacak iş sağda. @param {any} ctx @param {string} place @param {any} english @param {...any} work */
+export const besideView = (ctx, place, english, ...work) => h('div', { class: 'study official' }, sessionHead(ctx, place), half('en', english), h('div', { class: 'page' }, work));
 
 /** `.word` yazısını en uzun sözcüğe göre küçülten stil. @param {string} text */
 export const fit = (text) => `--n:${Math.max(...text.split(/\s+/).map((part) => part.length))}`;

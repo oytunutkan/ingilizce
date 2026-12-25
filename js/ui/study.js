@@ -6,6 +6,7 @@ import * as chat from './chat.js';
 import * as essay from './essay.js';
 import * as iys from './iys.js';
 import * as say from './say.js';
+import * as talk from './talk.js';
 import * as yokdil from './yokdil.js';
 import { h } from './dom.js';
 
@@ -13,21 +14,29 @@ const EXERCISES = {
   cards: { screen: cards, text: 'Kelimeleri tekrar edin, yenilerini öğrenin.' },
   say: { screen: say, text: 'Türkçe cümleyi 20 saniyede İngilizce söyleyin.' },
   chat: { screen: chat, text: 'Claude, ChatGPT ya da Gemini ile İngilizce konuşun.' },
+  talk: { screen: talk, text: 'Aynı konuyu üç kez, her seferinde daha kısa sürede anlatın.' },
   write: { screen: essay, text: 'Yazın, ipuçlarıyla düzeltin, doğrusunu görün.' },
   yokdil: { screen: yokdil, text: 'Sınav hızında 12 soru, sonunda açıklamalar.' },
   iys: { screen: iys, text: 'ODTÜ\'nün resmî örnekleriyle süreli çalışma.' },
 };
 
+/** Haftada iki kez yapılan görevin ikincisi listede ayrı durmaz. */
+const SECOND = { talk: 'retell' };
+const exerciseOf = (task) => Object.keys(SECOND).find((name) => SECOND[name] === task) ?? task;
+
 const taskOf = (ctx, id) => ctx.log.tasks.find((t) => t.id === id);
+/** Çalışmanın sayılacağı görev; birincisi bittiyse ikincisi. */
+const goalOf = (ctx, name) => [name, SECOND[name]].filter(Boolean).map((task) => aimOf({ ts: ctx.now(), log: ctx.log, task })).find(Boolean) ?? null;
 const elsewhere = (ctx, id) => taskOf(ctx, id).pcOnly && ctx.device === 'phone';
 
 /** @param {HTMLElement} el @param {any} ctx @param {{args: string[], signal: AbortSignal}} options */
 export function render(el, ctx, { args: [id, size], signal }) {
   const list = () => el.replaceChildren(exercises(ctx));
   const [task, day] = (id ?? '').split('@');
-  if (Object.hasOwn(EXERCISES, task) && !elsewhere(ctx, task)) {
+  const name = exerciseOf(task);
+  if (Object.hasOwn(EXERCISES, name) && !elsewhere(ctx, name)) {
     const asked = day && !(ctx.log.done.get(id) ?? []).some((d) => d.kind === 'full') ? id : null;
-    return EXERCISES[task].screen.render(el, ctx, { occ: asked ?? aimOf({ ts: ctx.now(), log: ctx.log, task }), size, signal });
+    return EXERCISES[name].screen.render(el, ctx, { occ: asked ?? goalOf(ctx, name), size, signal });
   }
 
   ctx.changes.addEventListener('arrived', list, { signal });
@@ -43,7 +52,7 @@ const exercises = (ctx) => h('div', { class: 'today exercises' }, h('header', { 
   })));
 
 function countsAs(ctx, name) {
-  const goal = aimOf({ ts: ctx.now(), log: ctx.log, task: name });
+  const goal = goalOf(ctx, name);
   if (!goal) return 'Fazladan çalışma olarak sayılır';
   if (goal.split('@')[1] < dayOf(ctx.now())) return 'Son tarihi geçen görev';
   return taskOf(ctx, name).weekly ? 'Bu haftanın görevi' : 'Bugünün görevi';

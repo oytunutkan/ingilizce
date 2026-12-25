@@ -128,6 +128,47 @@ test('the most common mistakes stand with their last example', async () => {
   await p.locator('.mistakes li').first().getByText('Edat').waitFor();
 });
 
+const round = (seconds, words, longPauses) => ({ seconds, words, talkMs: seconds * 1000, longPauses });
+const talk = (day, words, longPauses) => ev('talk', { topic: 't1', rounds: [round(240, 300, 20), round(180, 240, 12), round(120, words, longPauses)], text: '' }, day);
+const cells = (table) => table.evaluate((el) => [...el.rows].map((row) => [...row.cells].map((cell) => cell.innerText.trim())));
+
+test('fluency puts the last session next to the first', async () => {
+  const p = await open([talk('2027-01-02', 152, 7), talk('2027-01-04', 180, 5), talk('2027-01-05', 216, 3),
+    ev('talk', { topic: 't2', rounds: [round(120, 100, 9)], text: '' }, DAY)]); // tek turluk kısa sürüm karşılaştırılmaz
+  await p.getByRole('heading', { name: 'Akıcılık' }).waitFor();
+  assert.deepEqual(await cells(p.getByRole('table')), [
+    ['', 'İlk oturum, 2 Ocak', 'Son oturum, 5 Ocak'], ['Dakikada sözcük', '76', '108'], ['Dakikada uzun duraklama', '3,5', '1,5']]);
+  await p.getByText('Bütün oturumlar').click();
+  assert.deepEqual(await cells(p.locator('details table')), [
+    ['Gün', 'Dakikada sözcük', 'Dakikada uzun duraklama'], ['5 Ocak', '108', '1,5'], ['4 Ocak', '90', '2,5'], ['2 Ocak', '76', '3,5']]);
+  assert.equal(await p.getByLabel('Kaydınız').count(), 0, 'kayıtlar bilgisayardadır');
+  assert.deepEqual(p.errors, []);
+});
+
+test('the first session stands alone until there is a second', async () => {
+  const p = await open([talk('2027-01-02', 152, 7)]);
+  assert.deepEqual(await cells(p.getByRole('table')), [['', 'İlk oturum, 2 Ocak'], ['Dakikada sözcük', '76'], ['Dakikada uzun duraklama', '3,5']]);
+  await expectNoText(p, 'Bütün oturumlar');
+});
+
+test('the recordings of the first and the last session can be heard on this computer', async () => {
+  const p = await open([talk('2027-01-02', 152, 7), talk('2027-01-04', 180, 5), talk('2027-01-05', 216, 3)], { device: 'pc', route: '' });
+  const record = (day) => p.evaluate((day) => window.app.store.putBlob(`talk-${day}`, new Blob(['ses'], { type: 'audio/webm' })), day);
+  await record('2027-01-04');
+  await record('2027-01-05');
+  await link(p, 'Gelişim').click();
+  await p.getByLabel('Kaydınız').waitFor();
+  assert.deepEqual((await cells(p.getByRole('table')))[3], ['Son turun kaydı', 'Bu bilgisayarda yok', '']);
+  await p.evaluate(() => { window.playing = document.querySelector('audio'); });
+  await turn(p, 'visible');
+  await settled(p);
+  assert.equal(await p.evaluate(() => window.playing.isConnected), true, 'pencereye dönünce çalan kayıt kesilmez');
+  await record('2027-01-02');
+  await link(p, 'Bugün').click();
+  await link(p, 'Gelişim').click();
+  await p.getByLabel('Kaydınız').nth(1).waitFor();
+});
+
 test('words and practice results are listed', async () => {
   const card = (w, day, data) => ev('card', { w, ...data }, day);
   const known = (w) => [card(w, '2026-12-20', { intro: true }), ...['2026-12-21', '2026-12-24', '2026-12-31'].map((day) => card(w, day, { ok: true }))];
@@ -171,5 +212,6 @@ test('before any work the screen shows only what can be done', async () => {
   await expectNoText(p, 'Kelimeler');
   await expectNoText(p, 'Denemeler');
   await expectNoText(p, 'En sık hatalarınız');
+  await expectNoText(p, 'Akıcılık');
   assert.deepEqual(p.errors, []);
 });

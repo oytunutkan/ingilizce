@@ -14,6 +14,10 @@ const REFUSED = {
   NotFoundError: 'Bağlı mikrofon bulunamadı. Mikrofonu ya da kulaklığı takıp yeniden deneyin.',
 };
 const IN_USE = 'Mikrofonu başka bir program kullanıyor olabilir. O programı kapatıp yeniden deneyin.';
+const LEAST = 1 / 4; // ayrılan sürenin bundan azı yanlışlıkla bitirilmiş olabilir
+
+/** İlk kayıttan önce söylenir. */
+export const VOICE_GOES = 'Ses, yazıya dökülmek için tarayıcınızın şirketine gider: Edge\'de Microsoft, Chrome\'da Google. Kayıt yalnızca bu bilgisayarda kalır.';
 
 /**
  * @typedef {{place: string, ask: any[], seconds: number, prepare?: number, name: string, hints?: any[], mayType?: boolean}} Turn
@@ -26,6 +30,11 @@ const IN_USE = 'Mikrofonu başka bir program kullanıyor olabilir. O programı k
 export function voiceSteps(el, ctx, signal) {
   let release = () => {}; // açık mikrofonu ve ses tanımayı kapatır
   signal.addEventListener('abort', () => release());
+
+  /** Kayıt olmadıysa ya da yarım kaldıysa: ne olduğu ve ne yapılabileceği. */
+  const halt = ({ place }, title, text, ...buttons) => el.replaceChildren(sessionHead(ctx, place), h('div', { class: 'page' },
+    h('h1', null, title), h('p', { class: 'lead' }, text), h('div', { class: 'pair' }, buttons)));
+  const later = () => h('button', { class: 'plain', onclick: ctx.leave }, 'Sonra yap');
 
   /** Kullanıcı konuşup bitirince söylediğini verir. @param {Turn} turn @param {boolean} [again] soru daha önce görüldüyse hazırlık süresi verilmez @returns {Promise<Spoken>} */
   const take = (turn, again = false) => new Promise((resolve) => {
@@ -43,12 +52,10 @@ export function voiceSteps(el, ctx, signal) {
 
     function refuse({ name }, retry) {
       release();
-      el.replaceChildren(sessionHead(ctx, turn.place), h('div', { class: 'page' },
-        h('h1', null, 'Mikrofon açılamadı'), h('p', { class: 'lead' }, REFUSED[name] ?? IN_USE),
-        h('div', { class: 'pair' },
-          h('button', { class: 'solid', onclick: () => open(retry) }, 'Yeniden dene'),
-          turn.mayType && h('button', { class: 'outline', onclick: () => resolve({ text: '', metrics: null, heard: false, ms: 0, typed: true }) }, 'Söylediğimi yazacağım'),
-          h('button', { class: 'plain', onclick: ctx.leave }, 'Sonra yap'))));
+      halt(turn, 'Mikrofon açılamadı', REFUSED[name] ?? IN_USE,
+        h('button', { class: 'solid', onclick: () => open(retry) }, 'Yeniden dene'),
+        turn.mayType && h('button', { class: 'outline', onclick: () => resolve({ text: '', metrics: null, heard: false, ms: 0, typed: true }) }, 'Söylediğimi yazacağım'),
+        later());
     }
 
     /** Soru ve işleyen saat. */
@@ -100,6 +107,24 @@ export function voiceSteps(el, ctx, signal) {
     open(again);
   });
 
+  /** Bir konuyu anlattırır. Ses duyulmadıysa ya da kayıt hemen bitirildiyse yeniden anlatılabilir. @param {Turn} turn @returns {Promise<Spoken>} */
+  async function tell(turn) {
+    for (let again = false; ; again = true) {
+      const spoken = await take(turn, again);
+      const silent = !spoken.heard && !spoken.metrics?.talkMs;
+      if (!silent && spoken.ms >= turn.seconds * 1000 * LEAST) return spoken;
+      const enough = await new Promise((resolve) => {
+        const retry = (name) => h('button', { class: 'solid', onclick: () => resolve(false) }, name);
+        if (silent) halt(turn, 'Ses duyulmadı', 'Mikrofonun açık ve doğru mikrofonun seçili olduğuna bakın.', retry('Yeniden kaydet'), later());
+        else {
+          halt(turn, 'Çok kısa sürdü', `Ayrılan ${turn.seconds / 60} dakikanın ${Math.max(1, Math.round(spoken.ms / 1000))} saniyesini kullandınız. Yanlışlıkla bitirdiyseniz yeniden anlatın.`,
+            retry('Yeniden anlat'), h('button', { class: 'outline', onclick: () => resolve(true) }, 'Böyle devam et'));
+        }
+      });
+      if (enough) return spoken;
+    }
+  }
+
   /**
    * Yazıya dökülen metin düzeltilir; mikrofonsuz cevapta doğrudan yazılır.
    * @param {Turn} turn @param {Spoken} spoken @param {string} action ilerleten düğmenin adı @param {(spoken: Spoken) => void} [onChange] yarım kalan düzeltmeyi saklamak için
@@ -136,5 +161,5 @@ export function voiceSteps(el, ctx, signal) {
     }
   }
 
-  return { take, check };
+  return { take, tell, check };
 }

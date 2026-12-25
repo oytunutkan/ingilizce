@@ -120,10 +120,10 @@ const dayHead = (day, right) => h('header', { class: 'day' }, h('h1', null, `${d
 
 const taskOf = (ctx, occ) => ctx.log.tasks.find((t) => t.id === occ.task);
 
-/** Sesli görevin kısa sürümü kaydedilir, kayıt bilgisayardadır. */
+/** Telefonda da yapılabilen sesli görevin kısa sürümü kaydedilir, kayıt bilgisayardadır. */
 function shortHint(ctx, occ) {
-  const { short, voice } = taskOf(ctx, occ);
-  return voice && ctx.device === 'phone' ? `Kısa sürüm bilgisayarda yapılır: ${short}` : `Kısa sürüm yeter: ${short}`;
+  const { short, voice, pcOnly } = taskOf(ctx, occ);
+  return voice && !pcOnly && ctx.device === 'phone' ? `Kısa sürüm bilgisayarda yapılır: ${short}` : `Kısa sürüm yeter: ${short}`;
 }
 
 function taskBlock(ctx, occ, options) {

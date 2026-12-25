@@ -1,4 +1,4 @@
-// Birden çok ekranın kullandığı parçalar: sınav bölümlerinin adları, ilk ekranı, sonuç başlığı, seviye çubukları ve hata listesi.
+// Birden çok ekranın kullandığı parçalar: sınav bölümlerinin adları, ilk ekranı, sonuç başlığı, seviye çubukları, hata listesi ve akıcılık sayıları.
 import { LEVELS } from '../core/level.js';
 import { h } from './dom.js';
 import { fit, half, sessionHead } from './session.js';
@@ -24,6 +24,12 @@ export const mistakeList = (rows) => h('ul', { class: 'mistakes' }, rows.map(({ 
   h('p', { class: 'said', lang: 'en' }, said),
   h('p', { class: 'fix', lang: 'en' }, fix),
   tip && h('p', null, tip))));
+
+export const LONG_PAUSE = 'Uzun duraklama, bir saniye ya da daha uzun susmaktır. Cümle aralarında olağandır, azalması gereken cümle ortasındakilerdir.';
+
+/** Hız ve duraklama satırları; her sütun bir tur ya da bir oturum. @param {{wpm: number|null, pauses: number|null}[]} columns ölçülemeyen null */
+export const paceRows = (columns) => [['Dakikada sözcük', 'wpm'], ['Dakikada uzun duraklama', 'pauses']].map(([name, key]) => h('tr', null,
+  h('th', { scope: 'row' }, name), columns.map((column) => h('td', null, column[key]?.toLocaleString('tr') ?? '–'))));
 
 /** Yarım kalan bölümün cihazda durduğu yer. */
 export const stateKey = (part) => `level-${part}`;

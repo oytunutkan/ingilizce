@@ -1,13 +1,16 @@
-// Gelişim: haftanın süresi, uygulama dışında geçen süre, beceriler, kelimeler ve denemeler. Puan, seri ve karşılaştırma yoktur.
+// Gelişim: haftanın süresi, uygulama dışında geçen süre, beceriler, akıcılık, hatalar, kelimeler ve denemeler. Puan, seri ve karşılaştırma yoktur.
 import { addDays, dayLabel, dayOf, mondayOf, rangeLabel } from '../core/dates.js';
 import { lengthText } from '../core/effort.js';
+import { talkTrend } from '../core/fluency.js';
 import { levelsFrom, PARTS } from '../core/level.js';
 import { commonMistakes } from '../core/mistakes.js';
 import { lastWeeks, outsideEntries, practiceResults, weekSummary, wordSummary } from '../core/progress.js';
 import { cardsFrom } from '../core/srs.js';
 import { h, section, typedIn, whileBusy } from './dom.js';
-import { meters, mistakeList, SECTIONS } from './parts.js';
+import { LONG_PAUSE, meters, mistakeList, paceRows, SECTIONS } from './parts.js';
+import { recordingPlayer } from './player.js';
 import { half, minuteText } from './session.js';
+import { recordingOf } from './talk.js';
 
 const WEEKS = 8;
 const MINUTES_MAX = 600;
@@ -19,6 +22,7 @@ const entryText = ({ kind, minutes }) => `${small(KINDS[kind] ?? KINDS.diger)}, 
 /** @param {HTMLElement} el @param {any} ctx @param {{signal: AbortSignal}} options */
 export async function render(el, ctx, { signal }) {
   const { sessions } = await ctx.content.loadJson('practice/iys.json');
+  const players = await talkPlayers(ctx, signal); // yenilenirken çalan kayıt kesilmesin diye bir kez kurulur
   const range = h('p');
   const week = h('section', { class: 'half en', lang: 'en' });
   const outside = outsideForm(ctx, draw);
@@ -31,7 +35,7 @@ export async function render(el, ctx, { signal }) {
     range.textContent = rangeLabel(monday, addDays(monday, 6));
     week.replaceChildren(...spent(ctx, weekSummary(ctx.events, monday)));
     outside.list(outsideEntries(ctx.events, monday));
-    more.replaceChildren(...[weeks(ctx, day), skills(ctx), mistakes(ctx, day), words(ctx), practices(ctx, sessions)].filter(Boolean));
+    more.replaceChildren(...[weeks(ctx, day), skills(ctx), fluency(ctx, players), mistakes(ctx, day), words(ctx), practices(ctx, sessions)].filter(Boolean));
   }
   draw();
   if (signal.aborted) return;
@@ -115,6 +119,29 @@ function skills(ctx) {
     })),
     missing.length > 0 && h('p', null, known.length ? `Ölçülmeyen: ${missing.join(', ')}.` : 'Seviyeniz henüz ölçülmedi.'),
     h('a', { class: 'plain', href: '#/sinav' }, 'Seviye sınavı'));
+}
+
+/** İlk ve son anlatım. @param {any} ctx @returns {ReturnType<typeof talkTrend>} */
+const talkEnds = (ctx) => talkTrend(ctx.events).filter((_, i, all) => i === 0 || i === all.length - 1);
+
+/** İlk ve son anlatımın bu bilgisayardaki kaydı, gününe göre. @param {any} ctx @param {AbortSignal} signal */
+async function talkPlayers(ctx, signal) {
+  const found = await Promise.all(talkEnds(ctx).map(async ({ day }) => [day, await ctx.store.getBlob(recordingOf(day))]));
+  return new Map(found.filter(([, blob]) => blob).map(([day, blob]) => [day, recordingPlayer(blob, signal)]));
+}
+
+function fluency(ctx, players) {
+  const ends = talkEnds(ctx);
+  const all = talkTrend(ctx.events).reverse();
+  return ends.length > 0 && section('Akıcılık',
+    h('table', { class: 'pace' },
+      h('thead', null, h('tr', null, h('td'), ends.map(({ day }, i) => h('th', { scope: 'col' }, `${i ? 'Son' : 'İlk'} oturum, ${dayLabel(day)}`)))),
+      h('tbody', null, paceRows(ends),
+        players.size > 0 && h('tr', null, h('th', { scope: 'row' }, 'Son turun kaydı'), ends.map(({ day }) => h('td', null, players.get(day) ?? h('small', null, 'Bu bilgisayarda yok')))))),
+    h('p', null, `Sayılar 4/3/2 anlatımının son turundandır. ${LONG_PAUSE}`),
+    all.length > ends.length && h('details', null, h('summary', null, 'Bütün oturumlar'), h('table', null,
+      h('thead', null, h('tr', null, ['Gün', 'Dakikada sözcük', 'Dakikada uzun duraklama'].map((name) => h('th', { scope: 'col' }, name)))),
+      h('tbody', null, all.map(({ day, wpm, pauses }) => h('tr', null, [dayLabel(day), wpm, pauses.toLocaleString('tr')].map((text) => h('td', null, text))))))));
 }
 
 function mistakes(ctx, day) {

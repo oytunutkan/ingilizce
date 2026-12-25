@@ -48,6 +48,8 @@ const RECORDS = {
     { from: 'chat', items: [{ said: 'I am agree', fix: 'I agree', type: 3, tip: '' }] }, { from: 'chat', items: [{ said: 'I am agree', fix: 'I agree', type: 'verb' }] }],
   chat: [{ topic: null, minutes: 22, turns: null, mode: 'voice', summary: null }, { minutes: 22, turns: null, mode: 'voice', summary: null }, { topic: 't1', minutes: '22', turns: 18, mode: 'voice', summary: null },
     { topic: 't1', minutes: 22, turns: 'çok', mode: 'voice', summary: null }, { topic: 't1', minutes: 22, turns: 18, summary: null }, { topic: 't1', minutes: 22, turns: 18, mode: 'text', summary: 3 }],
+  talk: [{ topic: null, rounds: [{ seconds: 240, words: 300, talkMs: 220000, longPauses: 9 }, { seconds: 180, words: 0, talkMs: null, longPauses: null }], text: 'last summer' }, { topic: 't1', text: 'last summer' }, { topic: 't1', rounds: [null], text: '' },
+    { topic: 't1', rounds: [{ seconds: 240, words: '300', talkMs: null, longPauses: null }], text: '' }, { topic: 't1', rounds: [{ seconds: 240, words: 300, longPauses: 9 }], text: '' }, { topic: 't1', rounds: [], text: null }, { rounds: [], text: '' }],
   write: [{ id: 'i1', kind: 'iys', text: 'I am agree.', revised: null, better: null, paper: false }, { kind: 'iys', text: 'I am agree.', revised: null, better: null, paper: false },
     { id: 'i1', kind: 'iys', revised: 'I agree.', better: 'I agree.', paper: false }, { id: 'i1', kind: 'iys', text: 'I am agree.', better: null, paper: false }, { id: 'i1', kind: 'iys', text: 'I am agree.', revised: null, better: 5, paper: false },
     { id: 'i1', text: 'I am agree.', revised: null, better: null, paper: true }, { id: 'i1', kind: 'iys', text: 'I am agree.', revised: null, better: null, paper: 'evet' }],

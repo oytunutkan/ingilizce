@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ev } from './_helpers.mjs';
-import { newCode, capturePrompt, chatPrompt, fixPrompt, hintPrompt, levelPrompt, parseReport, waitingCaptures, translated, capturedItems, translateDue } from '../js/core/bridge.js';
+import { newCode, capturePrompt, chatPrompt, fixPrompt, hintPrompt, levelPrompt, parseReport, talkPrompt, waitingCaptures, translated, capturedItems, translateDue } from '../js/core/bridge.js';
 
 const YAKALA = { task: 'yakala', code: 'K7P2' };
 const report = (more = {}) => JSON.stringify({ v: 1, ...YAKALA, items: [{ id: 'tel-4', en: 'I missed the bus.', alts: ['I missed my bus.'], note: 'kaçırmak = miss' }], ...more });
@@ -137,6 +137,35 @@ test('the chat request itself is never read as a report', () => {
   assert.deepEqual(readChat(text), { ok: false, reason: 'json' });
   const cut = '{"v":1,"task":"chat","code":"K7P2","turns":18,"errors":[{"said":"I am agree","fix":"I agree","type":"verb","tip_tr":""},{"said":"He don';
   assert.deepEqual(readChat(`Siz: ${text}\n\nClaude: ${cut}`).data.errors.map((x) => x.said), ['I am agree']);
+});
+
+const TALK = { task: 'talk', code: 'K7P2' };
+const readTalk = (more) => parseReport(typeof more === 'string' ? more : JSON.stringify({ v: 1, ...TALK, ...more }), TALK);
+const askTalk = (more) => talkPrompt({ code: 'K7P2', topic: TRIP, text: 'last summer i go to the sea with my friends', level: 'B1', ...more });
+const slip = (said, fix) => ({ said, fix, type: 'tense', tip_tr: 'geçmişte bitmiş' });
+
+test('after the first round of a talk the tool picks what to say right in the next ones', () => {
+  const text = askTalk();
+  for (const part of ['my speaking level is about B1', 'A trip that went wrong', 'where you were going; what went wrong; how it ended', 'last summer i go to the sea with my friends', 'at most three', 'say again',
+    'speech recognition', '"task":"talk","code":"K7P2"', 'article, preposition, verb, tense, word choice, word order, literal translation']) assert.ok(text.includes(part), part);
+  const own = askTalk({ topic: { id: null, kind: 'talk', en: 'Kediler', points: [] } });
+  assert.ok(own.includes('Kediler'));
+  for (const other of ['means me', 'undefined', 'null', 'false']) assert.ok(!own.includes(other), other);
+});
+
+test('a talk brings back at most three mistakes, none is a good answer too', () => {
+  const { ok, data } = readTalk({ errors: [slip('I go', 'I went'), slip('ok', 'ok'), slip('He say', 'He said'), slip('We was', 'We were'), slip('It rain', 'It rained')] });
+  assert.deepEqual([ok, data.errors.map((x) => x.said)], [true, ['I go', 'He say', 'We was']]);
+  assert.deepEqual(data.errors[0], { said: 'I go', fix: 'I went', type: 'tense', tip: 'geçmişte bitmiş' });
+  assert.deepEqual(readTalk({ errors: [] }), { ok: true, data: { ...TALK, errors: [] } });
+  assert.equal(readTalk({}).reason, 'shape');
+});
+
+test('the request about a talk is no report, a cut answer after it is', () => {
+  const text = askTalk();
+  assert.equal(readTalk(text).ok, false);
+  const { ok, partial, data } = readTalk(`Siz: ${text}\n\nClaude: {"v":1,"task":"talk","code":"K7P2","errors":[{"said":"I go","fix":"I went","type":"tense","tip_tr":""},{"said":"He sa`);
+  assert.deepEqual([ok, partial, data.errors.map((x) => x.fix)], [true, true, ['I went']]);
 });
 
 const HINTS = { task: 'write-hints', code: 'K7P2' };

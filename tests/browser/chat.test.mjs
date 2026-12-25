@@ -229,6 +229,7 @@ test('silence is not a talk', RECORDS, async () => {
   await button(p, TRIP).click();
   await button(p, 'Konuşmaya başla').click();
   await expectText(p, 'Kayıt sürüyor');
+  await p.clock.fastForward('01:00');
   await p.waitForTimeout(600);
   await button(p, 'Bitirdim').click();
   await expectText(p, 'Ses duyulmadı');
@@ -236,6 +237,12 @@ test('silence is not a talk', RECORDS, async () => {
   await p.evaluate(() => { window.heard = 'here I am'; });
   await button(p, 'Yeniden kaydet').click();
   await expectText(p, 'Kayıt sürüyor');
+  await button(p, 'Bitirdim').click();
+  await expectText(p, 'Çok kısa sürdü'); // hemen bitirilen anlatım görevi sessizce kapatmaz
+  assert.deepEqual(await dataOf(p, 'task'), []);
+  await button(p, 'Yeniden anlat').click();
+  await expectText(p, 'Kayıt sürüyor');
+  await p.clock.fastForward('01:00');
   await button(p, 'Bitirdim').click();
   await expectText(p, 'Done.');
   assert.equal((await dataOf(p, 'task'))[0].kind, 'short');
@@ -247,6 +254,7 @@ test('a talk that the browser could not write down still counts', RECORDS, async
   await button(p, TRIP).click();
   await button(p, 'Konuşmaya başla').click();
   await expectText(p, 'Kayıt sürüyor');
+  await p.clock.fastForward('01:00');
   await p.waitForTimeout(1200);
   await button(p, 'Bitirdim').click();
   await expectText(p, 'Done.');

@@ -2,7 +2,6 @@
 // Kısa sürümü yapay zekâsızdır: burada kaydedilen üç dakikalık anlatım.
 import { chatPrompt, TEXT_MAX } from '../core/bridge.js';
 import { dayOf } from '../core/dates.js';
-import { minutesOf } from '../core/effort.js';
 import { levelOf } from '../core/level.js';
 import { commonMistakes } from '../core/mistakes.js';
 import { countSentences } from '../core/schedule.js';
@@ -10,10 +9,9 @@ import { reportWords } from './addword.js';
 import { h, section, typedIn, whileBusy } from './dom.js';
 import { mistakeList, PRACTICED } from './parts.js';
 import { CUT, forgetCode, pasteBox, TOOLS } from './paste.js';
-import { recordingPlayer } from './player.js';
-import { finishView, half, minuteText, openSession, sessionHead } from './session.js';
-import { topicPicker } from './topic.js';
-import { voiceSteps } from './voice.js';
+import { besideView, finishView, minuteText, openSession, screenOf, sessionHead } from './session.js';
+import { shortTalk } from './tell.js';
+import { topicPicker, topicText } from './topic.js';
 
 const STATE = 'chat';
 const RECORDING = 'chat-short';
@@ -22,7 +20,7 @@ const GUESS_MAX = 60; // unutulan sohbet saatlerce sayılmasın
 const MINUTES_MAX = 240;
 const BRING_BACK = 2; // istemde doğrusu kullandırılan hata sayısı
 const SENTENCES = 3;
-const SHORT = { seconds: 180, prepare: 60 };
+const SHORT_SECONDS = 180;
 
 /** Sesli konuşmanın açıldığı yer, araçların kendi yardım sayfalarından (Aralık 2026). Gemini'nin sitesinde sesli konuşma yoktur. */
 const VOICE = { Claude: 'Sağ alttaki ses dalgası simgesi.', ChatGPT: 'Mesaj kutusunun sağındaki ses simgesi.', Gemini: 'Uygulamada en alttaki Live.' };
@@ -38,17 +36,11 @@ const toolsOn = (device) => TOOLS.map((tool) => (tool.name === 'Gemini' && devic
 /** @param {HTMLElement} el @param {any} ctx @param {{occ: string|null, size?: string, signal: AbortSignal}} options */
 export async function render(el, ctx, { occ, size, signal }) {
   const session = await openSession(ctx, { task: 'chat', occ, signal });
-  const steps = voiceSteps(el, ctx, signal);
+  const show = screenOf(el, signal);
   /** @type {State|null} */
   let state = (await ctx.store.meta(STATE)) ?? null;
   const keep = (next) => ctx.keep(STATE, state = next);
   const shortOpen = () => ctx.device === 'pc' && session.canEndShort();
-
-  function show(...body) {
-    if (signal.aborted) return;
-    el.replaceChildren(...body);
-    scrollTo(0, 0);
-  }
 
   async function choose() {
     const picker = await topicPicker(ctx, {
@@ -63,24 +55,13 @@ export async function render(el, ctx, { occ, size, signal }) {
     show(sessionHead(ctx, 'Yapay zekâ sohbeti'), picker);
   }
 
-  async function chooseShort() {
-    const picker = await topicPicker(ctx, {
-      kinds: ['talk'], onPick: (topic) => tell(topic),
-      body: [h('p', { class: 'lead' }, 'Bir dakika hazırlanır, sonra üç dakika anlatırsınız.'),
-        h('p', null, 'Ses, yazıya dökülmek için tarayıcınızın şirketine gider: Edge\'de Microsoft, Chrome\'da Google. Kayıt yalnızca bu bilgisayarda kalır.')],
-      actions: h('button', { class: 'plain', onclick: choose }, 'Sohbet yapacağım'),
-    });
-    show(sessionHead(ctx, '3 dakika anlatım'), picker);
-  }
+  const chooseShort = () => shortTalk(el, ctx, {
+    session, signal, seconds: SHORT_SECONDS, name: RECORDING, back: { label: 'Sohbet yapacağım', run: choose },
+    record: (topic, { text }, minutes) => ctx.record('chat', { topic: topic.id, minutes, turns: null, mode: 'voice', summary: text || null }),
+  });
 
   /** Konu solda, yapılacak iş sağda. */
-  const beside = (...work) => {
-    const { kind, en, points } = state.topic;
-    show(h('div', { class: 'study official' }, sessionHead(ctx, 'Yapay zekâ sohbeti'),
-      half('en', kind === 'role' && h('p', { class: 'tag' }, 'Role play'), h('h1', null, en),
-        points.length > 0 && h('ul', { class: 'points' }, points.map((point) => h('li', null, point)))),
-      h('div', { class: 'page' }, work)));
-  };
+  const beside = (...work) => show(besideView(ctx, 'Yapay zekâ sohbeti', topicText(state.topic), ...work));
 
   async function talk() {
     const { topic } = state;
@@ -150,27 +131,6 @@ export async function render(el, ctx, { occ, size, signal }) {
       ],
       more: [errors.length > 0 && section('Hatalarınız', mistakeList(errors)), words.length > 0 && section('Kelimeler', reportWords(ctx, words))],
     }));
-  }
-
-  /** Kısa sürüm. */
-  async function tell(topic, again = false, from = ctx.now()) {
-    const { text, heard, metrics, ms } = await steps.take({ place: '3 dakika anlatım', ask: [topic.en, ...topic.points].map((line) => h('p', null, line)), name: RECORDING, ...SHORT }, again);
-    if (!heard && !metrics?.talkMs) {
-      return show(sessionHead(ctx, '3 dakika anlatım'), h('div', { class: 'page' }, h('h1', null, 'Ses duyulmadı'),
-        h('p', { class: 'lead' }, 'Mikrofonun açık ve doğru mikrofonun seçili olduğuna bakın.'),
-        h('div', { class: 'pair' }, h('button', { class: 'solid', onclick: () => tell(topic, true, from) }, 'Yeniden kaydet'), h('button', { class: 'plain', onclick: ctx.leave }, 'Sonra yap'))));
-    }
-    await whileBusy(el, async () => {
-      const minutes = minutesOf(ctx.now() - from);
-      await ctx.record('chat', { topic: topic.id, minutes, turns: null, mode: 'voice', summary: text || null });
-      await session.finish('short', minutes, minutesOf(ms));
-      const recording = await ctx.store.getBlob(RECORDING);
-      show(finishView(ctx, {
-        text: `${minuteText(minutesOf(ms))} of talking.`,
-        notes: ['Kendinizi bir kez dinleyin. Söyleyemediğiniz bir şey olduysa Türkçesini Yakala\'ya yazın, İngilizcesi alıştırma olur.'],
-        more: [recording && section('Kaydınız', recordingPlayer(recording, signal))],
-      }));
-    });
   }
 
   if (size === 'kisa' && shortOpen()) await chooseShort();

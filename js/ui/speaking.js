@@ -4,7 +4,7 @@ import { h, popup, whileBusy } from './dom.js';
 import { opening, paragraphs, startView, stateKey } from './parts.js';
 import { ratings, score } from './scoring.js';
 import { half, plural, sessionHead } from './session.js';
-import { voiceSteps } from './voice.js';
+import { VOICE_GOES, voiceSteps } from './voice.js';
 
 const KEY = stateKey('speaking');
 const recordingName = (set, id) => `speaking-${set}-${id}`;
@@ -27,7 +27,7 @@ export async function render(el, ctx, { set, signal, onDone }) {
     el.replaceChildren(startView(ctx, {
       part: 'speaking', en: `${plural(questions.length, 'question')}, ${MINUTES.speaking[set]} minutes.`,
       tr: ['Takılırsanız durup devam edin. Her cevaptan sonra yazıya dökülen metni düzeltebilirsiniz.',
-        'Ses, yazıya dökülmek için tarayıcınızın şirketine gider: Edge\'de Microsoft, Chrome\'da Google. Kayıt yalnızca bu bilgisayarda kalır.'],
+        VOICE_GOES],
       onStart: () => next({ set, answers: [] }),
     }));
   }

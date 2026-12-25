@@ -43,6 +43,7 @@ const RECORDS = {
   captured: has({ items: listOf(has({ id: text, tr: text, en: text, alts: listOf(text), note: text })) }),
   mistakes: has({ from: text, items: listOf(has({ said: text, fix: text, type: orNull(text), tip: text })) }),
   chat: has({ topic: orNull(text), minutes: number, turns: orNull(number), mode: text, summary: orNull(text) }),
+  talk: has({ topic: orNull(text), rounds: listOf(has({ seconds: number, words: number, talkMs: orNull(number), longPauses: orNull(number) })), text }),
   write: has({ id: text, kind: text, text, revised: orNull(text), better: orNull(text), paper: flag }),
   outside: has({ kind: text, minutes: number }),
   outside_drop: has({ id: text }),

@@ -10,7 +10,7 @@ import { countdown, whileVisible } from './clock.js';
 import { h, section, whileBusy } from './dom.js';
 import { mistakeList, paperView, paragraphs, PRACTICED } from './parts.js';
 import { CUT, forgetCode, pasteBox } from './paste.js';
-import { finishView, half, minuteText, openSession, plural, sessionHead } from './session.js';
+import { besideView, finishView, minuteText, openSession, plural, screenOf } from './session.js';
 
 const STATE = 'write';
 const SENTENCES = 3;
@@ -35,6 +35,7 @@ export async function render(el, ctx, { occ, signal }) {
   const [prompts, kept] = await Promise.all([ctx.content.loadJson('write.json'), ctx.store.meta(STATE)]);
   const session = await openSession(ctx, { task: 'write', occ, signal });
   const steps = { write, hints: askHints, revise, fix: askFixes };
+  const show = screenOf(el, signal);
   /** @type {State} */
   let state = prompts.some((x) => x.id === kept?.id) ? kept : blankPage();
   const keep = (more) => ctx.keep(STATE, state = { ...state, ...more });
@@ -57,12 +58,6 @@ export async function render(el, ctx, { occ, signal }) {
     await forgetCode(ctx, task);
     await turnTo(step, more);
   });
-
-  function show(view) {
-    if (signal.aborted) return;
-    el.replaceChildren(view);
-    scrollTo(0, 0);
-  }
 
   const sheet = (value, onInput, more) => h('textarea', { lang: 'en', autocomplete: 'off', maxlength: TEXT_MAX, ...more, oninput: () => {
     session.tap();
@@ -138,7 +133,7 @@ export async function render(el, ctx, { occ, signal }) {
   }
 
   /** Metin solda, yapay zekâdan istenen sağda. */
-  const beside = (text, ...work) => show(h('div', { class: 'study official' }, sessionHead(ctx, place()), half('en', text), h('div', { class: 'page' }, work)));
+  const beside = (text, ...work) => show(besideView(ctx, place(), text, ...work));
   const written = (...pieces) => h('div', { class: 'written' }, pieces);
   const level = () => levelOf(ctx.events, 'writing');
 

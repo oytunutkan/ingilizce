@@ -6,6 +6,13 @@ import { half } from './session.js';
 
 const OWN_MAX = 120;
 
+/** Konu ve değinilecek noktalar, okunmak için. @param {import('../core/topics.js').Topic} topic */
+export const topicText = ({ kind, en, points }) => [kind === 'role' && h('p', { class: 'tag' }, 'Role play'), h('h1', null, en),
+  points.length > 0 && h('ul', { class: 'points' }, points.map((point) => h('li', null, point)))];
+
+/** Aynısı, konuşurken göz atmak için. @param {import('../core/topics.js').Topic} topic */
+export const topicLines = ({ en, points }) => [en, ...points].map((line) => h('p', null, line));
+
 /** İlgi alanları; her işaret hemen kaydedilir. @param {any} ctx @param {() => void} [onChange] */
 export function interestPicks(ctx, onChange = () => {}) {
   const box = h('fieldset', { class: 'picks', 'aria-label': 'İlgi alanları', onchange: async () => {

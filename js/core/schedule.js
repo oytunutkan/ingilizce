@@ -19,7 +19,9 @@ export const TASKS = [
   { id: 'cards', label: 'Kartlar', en: 'Cards', days: [0, 1, 2, 3, 4, 5, 6], short: '5 kart' },
   { id: 'say', label: 'Bunu İngilizce söyle', en: 'Say it in English', days: [1, 2, 3, 4, 5, 6], short: '2 cümle' },
   { id: 'chat', label: 'Yapay zekâ sohbeti', en: 'Conversation', weekly: true, first: '2027-01-03', minutes: 30, short: '3 dakika anlatım', voice: true },
+  { id: 'talk', label: '4/3/2 anlatım', en: '4/3/2 talk', weekly: true, first: '2027-01-03', minutes: 25, short: '2 dakika', voice: true, pcOnly: true },
   { id: 'write', label: 'Yazma', en: 'Writing', weekly: true, first: '2027-01-03', minutes: 30, short: '3 cümle', pcOnly: true },
+  { id: 'retell', label: '4/3/2 anlatım, ikinci konu', en: '4/3/2 talk, second topic', weekly: true, first: '2027-03-07', minutes: 25, short: '2 dakika', voice: true, pcOnly: true },
   { id: 'iys', label: 'İYS denemesi', en: 'İYS practice', weekly: true, first: '2027-01-03', last: '2027-02-21', exam: '2027-02-25', minutes: 30, short: '10 dakika', pcOnly: true },
   { id: 'yokdil', label: 'YÖKDİL denemesi', en: 'YÖKDİL practice', weekly: true, first: '2027-01-03', last: '2027-02-21', exam: '2027-02-28', minutes: 30, short: '5 soru' },
 ];
