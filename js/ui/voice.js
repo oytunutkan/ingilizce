@@ -18,7 +18,8 @@ const IN_USE = 'Mikrofonu başka bir program kullanıyor olabilir. O programı k
 /**
  * @typedef {{place: string, ask: any[], seconds: number, prepare?: number, name: string, hints?: any[], mayType?: boolean}} Turn
  *   `ask` İngilizce yarıda, `hints` saatin altında durur; `name` kaydın saklandığı ad; `mayType`: mikrofon açılamazsa yazmak da önerilir
- * @typedef {{text: string, metrics: {talkMs: number, longPauses: number, longestMs: number}|null, heard: boolean, typed?: true}} Spoken
+ * @typedef {{text: string, metrics: {talkMs: number, longPauses: number, longestMs: number}|null, heard: boolean, ms: number, typed?: true}} Spoken
+ *   `metrics` seste ölçülen, `ms` saatle tutulan konuşma süresi
  */
 
 /** Ekrandan çıkılınca mikrofon kapanır, bekleyen adım sonuç vermez. @param {HTMLElement} el @param {any} ctx @param {AbortSignal} signal */
@@ -46,7 +47,7 @@ export function voiceSteps(el, ctx, signal) {
         h('h1', null, 'Mikrofon açılamadı'), h('p', { class: 'lead' }, REFUSED[name] ?? IN_USE),
         h('div', { class: 'pair' },
           h('button', { class: 'solid', onclick: () => open(retry) }, 'Yeniden dene'),
-          turn.mayType && h('button', { class: 'outline', onclick: () => resolve({ text: '', metrics: null, heard: false, typed: true }) }, 'Söylediğimi yazacağım'),
+          turn.mayType && h('button', { class: 'outline', onclick: () => resolve({ text: '', metrics: null, heard: false, ms: 0, typed: true }) }, 'Söylediğimi yazacağım'),
           h('button', { class: 'plain', onclick: ctx.leave }, 'Sonra yap'))));
     }
 
@@ -80,8 +81,10 @@ export function voiceSteps(el, ctx, signal) {
     function record(stream) {
       const recording = startRecording(stream);
       const listening = transcribe(stream.getAudioTracks()[0]);
+      const from = ctx.now();
       release = () => { listening.stop(); closeMicrophone(stream); };
       timed({ seconds: turn.seconds, status: 'Kayıt sürüyor', action: 'Bitirdim', onEnd: async (line) => {
+        const ms = ctx.now() - from;
         let spoken;
         await whileBusy(el, async () => {
           line.textContent = 'Yazıya dökülüyor';
@@ -89,7 +92,7 @@ export function voiceSteps(el, ctx, signal) {
           closeMicrophone(stream);
           release = () => {};
           await ctx.store.putBlob(turn.name, blob).catch(() => {}); // yer kalmadıysa metin yine de alınır
-          spoken = { text: text.slice(0, TEXT_MAX), metrics: db && analysePauses(db, frameMs), heard: text !== '' };
+          spoken = { text: text.slice(0, TEXT_MAX), metrics: db && analysePauses(db, frameMs), heard: text !== '', ms };
         });
         if (spoken) resolve(spoken); // süre dolarken "Bitirdim"e basıldıysa ikincisi boş döner
       } });

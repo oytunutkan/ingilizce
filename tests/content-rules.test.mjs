@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { orderFrom, formsFrom } from '../tools/import-lists.mjs';
 import { packsOf } from '../js/core/packs.js';
-import { checkWord, checkPack, checkSay, checkChoices, checkVocab, checkQuestion, checkSession, checkSounds, checkTips, checkTexts, checkPrompts, checkRubric } from '../tools/check-content.mjs';
+import { checkWord, checkPack, checkSay, checkChoices, checkVocab, checkQuestion, checkSession, checkSounds, checkTips, checkTexts, checkPrompts, checkRubric, checkTopics } from '../tools/check-content.mjs';
+import { INTERESTS } from '../js/core/topics.js';
 import { markOf } from '../tools/make-audio.mjs';
 
 test('word order follows frequency and spreadsheet damage is repaired', () => {
@@ -193,6 +194,32 @@ test('there are thirty different short tips, each with an English start', () => 
   const broken = [{ tr: 'a'.repeat(111), en: 'Yes.' }, { tr: 'Deneyin  şunu', en: 'b'.repeat(91) }, { tr: 'Deneyin 2', en: '' }, { tr: 'Deneyin 4', en: 'Try number 4.' }];
   assert.deepEqual(checkTips([...broken, ...tips.slice(4)]), [
     'ipucu 1: Türkçesi 111 karakter', 'ipucu 2: İngilizcesi 91 karakter', 'ipucu 2: fazla boşluk', 'ipucu 3: İngilizcesi boş', 'iki kez: Deneyin 4']);
+});
+
+/** 60 anlatım ve 40 canlandırma; 20'si bilgisayar, 60'ı B1. */
+const topicList = (change = () => ({})) => [['general', 'B1', 50], ['general', 'B2', 30], ['cs', 'B1', 10], ['cs', 'B2', 10]]
+  .flatMap(([topic, level, n]) => Array.from({ length: n }, (_, i) => ({ topic, level, kind: ['talk', 'role', 'talk', 'role', 'talk'][i % 5], tags: [Object.keys(INTERESTS)[i % 12]] })))
+  .map((x, i) => ({ id: `x${i}`, en: `Topic ${i}`, tr: `Konu ${i}`, points: ['one', 'two', 'three'], ...x, ...change(`x${i}`, x) }));
+
+test('a topic has its own name, three points and known tags', () => {
+  const found = (more) => checkTopics(topicList((id) => (id === 'x0' ? more : {})));
+  assert.deepEqual(found({}), []);
+  assert.deepEqual(found({ id: 'x1' }), ['x1: 2 kez']);
+  assert.deepEqual(found({ en: 'Topic 1' }), ['Topic 1: 2 kez']);
+  assert.deepEqual(found({ en: 'a'.repeat(71) }), ['x0: 71 karakter']);
+  assert.deepEqual(found({ tr: ' ' }), ['x0: ad boş', 'x0: fazla boşluk']);
+  assert.deepEqual(found({ points: ['one', 'two  words'] }), ['x0: 2 nokta', 'x0: fazla boşluk']);
+  assert.deepEqual(found({ tags: ['daily', 'cars'] }), ['x0: etiket "cars"']);
+});
+
+test('the topics keep their shares, every interest has easy ones, talks and role plays take turns', () => {
+  assert.deepEqual(checkTopics(topicList().filter((x) => x.id !== 'x99')), ['anlatım: 59, 60 olmalı', 'bilgisayar: 19, 20 olmalı']);
+  assert.deepEqual(checkTopics(topicList().filter((x) => x.id !== 'x1')), ['canlandırma: 39, 40 olmalı', 'B1: 59, 60 olmalı']);
+  const noScience = topicList((id, { tags, topic, level }) => (topic === 'general' && level === 'B1' && tags[0] === 'science' ? { tags: ['daily'] } : {}));
+  assert.deepEqual(checkTopics(noScience), ['science: 0 kolay konu']);
+  const swap = (a, b) => topicList((id) => ({ [a]: { kind: 'talk' }, [b]: { kind: 'role' } }[id] ?? {}));
+  assert.deepEqual(checkTopics(swap('x6', 'x2')), ['art arda 4 anlatım']);
+  assert.deepEqual(checkTopics(topicList().sort((a, b) => (a.level === b.level ? 0 : a.level < b.level ? -1 : 1))), []);
 });
 
 const ask = (n, turn = 0) => ({ q: `Question ${n}?`, options: ['aa', 'bb', 'cc', 'dd'], answer: ([0, 0, 1, 2, 3][n] + turn) % 4, why: 'Metinde yazıyor.' });

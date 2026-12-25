@@ -2,6 +2,7 @@
 import { dayOf } from '../core/dates.js';
 import { aimOf } from '../core/schedule.js';
 import * as cards from './cards.js';
+import * as chat from './chat.js';
 import * as iys from './iys.js';
 import * as say from './say.js';
 import * as yokdil from './yokdil.js';
@@ -10,6 +11,7 @@ import { h } from './dom.js';
 const EXERCISES = {
   cards: { screen: cards, text: 'Kelimeleri tekrar edin, yenilerini öğrenin.' },
   say: { screen: say, text: 'Türkçe cümleyi 20 saniyede İngilizce söyleyin.' },
+  chat: { screen: chat, text: 'Claude, ChatGPT ya da Gemini ile İngilizce konuşun.' },
   yokdil: { screen: yokdil, text: 'Sınav hızında 12 soru, sonunda açıklamalar.' },
   iys: { screen: iys, text: 'ODTÜ\'nün resmî örnekleriyle süreli çalışma.' },
 };

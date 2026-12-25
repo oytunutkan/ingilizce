@@ -21,6 +21,7 @@ const has = (fields) => (x) => object(x) && Object.entries(fields).every(([name,
 const TEXTS = has({ texts: listOf(has({ id: text })) });
 const RATED = has({ answers: Array.isArray, reports: Array.isArray });
 const DETAILS = { vocab: has({ bands: object, start: text }), reading: TEXTS, listening: TEXTS, writing: RATED, speaking: RATED };
+const likeDefault = (key) => (Array.isArray(DEFAULTS[key]) ? listOf(text) : (x) => typeof x === typeof DEFAULTS[key]);
 const LEVEL = has({ part: oneOf(PARTS), level: oneOf(LEVELS) });
 
 /** Her kayıt türünde ekranların güvendiği alanlar. Bozuk bir kayıt içeri girseydi uygulama her açılışta takılırdı. */
@@ -40,12 +41,13 @@ const RECORDS = {
   capture_drop: has({ id: text }),
   captured: has({ items: listOf(has({ id: text, tr: text, en: text, alts: listOf(text), note: text })) }),
   mistakes: has({ from: text, items: listOf(has({ said: text, fix: text, type: orNull(text), tip: text })) }),
+  chat: has({ topic: orNull(text), minutes: number, turns: orNull(number), mode: text, summary: orNull(text) }),
   outside: has({ kind: text, minutes: number }),
   outside_drop: has({ id: text }),
   practice: has({ exam: text, set: orNull(number), from: number, right: orNull(number), total: orNull(number), minutes: number, wrong: listOf(number) }),
   level: (x) => LEVEL(x) && text(x.set) && DETAILS[x.part](x.detail),
   level_manual: LEVEL,
-  setting: (x) => has({ key: oneOf(Object.keys(DEFAULTS)) })(x) && typeof x.value === typeof DEFAULTS[x.key],
+  setting: (x) => has({ key: oneOf(Object.keys(DEFAULTS)) })(x) && likeDefault(x.key)(x.value),
 };
 
 const isEvent = (e) => object(e) && text(e.id) && text(e.dev) && Number.isInteger(e.n) && number(e.ts) && text(e.type)

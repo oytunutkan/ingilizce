@@ -6,6 +6,7 @@ import { countWords, CRITERIA } from '../js/core/bridge.js';
 import { withGap } from '../js/core/drill.js';
 import { LEVELS, MINUTES } from '../js/core/level.js';
 import { packsOf } from '../js/core/packs.js';
+import { INTERESTS } from '../js/core/topics.js';
 import { readLists } from './import-lists.mjs';
 import { KBPS, markOf, RECORDED, turnsOf } from './make-audio.mjs';
 
@@ -31,6 +32,11 @@ const VOICES = ['af_heart', 'am_michael', 'bf_emma', 'bm_george'];
 const SPEED = [0.6, 1.2];
 /** Kaydın dakikadaki kelimesi. ODTÜ'nün örnek sınavlarında (yaklaşık B2) anlatım 132-159, karşılıklı konuşma 169-185. */
 const PACE = { A2: [110, 130], B1: [130, 150], B2: [145, 175], C1: [160, 180] };
+const TOPICS = [['anlatım', (x) => x.kind === 'talk', 60], ['canlandırma', (x) => x.kind === 'role', 40], ['bilgisayar', (x) => x.topic === 'cs', 20], ['B1', (x) => x.level === 'B1', 60]];
+const TOPIC_MAX = 70;
+const TOPIC_POINTS = 3;
+const EASY_PER_INTEREST = 4;
+const SAME_KIND = 3;
 const PROMPTS = { writing: { full: 2, short1: 1 }, speaking: { full: 5, short1: 5 } };
 
 const untidy = (text) => /^\s|\s$|\s{2}/.test(text);
@@ -281,6 +287,40 @@ export function checkTips(tips) {
   ].filter(Boolean);
 }
 
+/** Konuşma konuları. Öneriler dosya sırasıyla gelir: türler sırada karışıktır, her ilgi alanının B1'de de karşılığı vardır. @param {import('../js/core/topics.js').Topic[]} topics @returns {string[]} */
+export function checkTopics(topics) {
+  const problems = [...repeated(topics.map((x) => x.id)), ...repeated(topics.map((x) => x.en))];
+  for (const { id, en, tr, tags, points } of topics) {
+    const add = (text) => problems.push(`${id}: ${text}`);
+    if (!en.trim() || !tr.trim()) add('ad boş');
+    if (en.length > TOPIC_MAX) add(`${en.length} karakter`);
+    if (points.length !== TOPIC_POINTS) add(`${points.length} nokta`);
+    tags.filter((tag) => !INTERESTS[tag]).forEach((tag) => add(`etiket "${tag}"`));
+    if ([en, tr, ...points].some(untidy)) add('fazla boşluk');
+  }
+  for (const [name, fits, wanted] of TOPICS) {
+    const count = topics.filter(fits).length;
+    if (count !== wanted) problems.push(`${name}: ${count}, ${wanted} olmalı`);
+  }
+  const general = topics.filter((x) => x.topic === 'general');
+  const easy = general.filter((x) => x.level === 'B1'); // B1'deki kullanıcının gördükleri; B2'deki hepsini görür
+  for (const tag of Object.keys(INTERESTS)) {
+    const count = easy.filter((x) => x.tags.includes(tag)).length;
+    if (count < EASY_PER_INTEREST) problems.push(`${tag}: ${count} kolay konu`);
+  }
+  return [...problems, ...new Set([easy, general].flatMap(crowds))];
+}
+
+/** Aynı türden art arda gelen konular. */
+function crowds(topics) {
+  let run = 0;
+  return topics.flatMap(({ kind }, i) => {
+    run = kind === topics[i - 1]?.kind ? run + 1 : 1;
+    const ends = kind !== topics[i + 1]?.kind;
+    return ends && run > SAME_KIND ? [`art arda ${run} ${kind === 'talk' ? 'anlatım' : 'canlandırma'}`] : [];
+  });
+}
+
 async function check() {
   const problems = [];
   const read = async (name) => JSON.parse(await readFile(new URL(name, CONTENT), 'utf8'));
@@ -333,9 +373,11 @@ async function check() {
 
   const tips = await read('tips.json');
   add('tips', checkTips(tips));
+  const topics = await read('topics.json');
+  add('topics', checkTopics(topics));
 
   if (problems.length) console.error(problems.join('\n'));
-  console.log(`${words} kelime, ${say.length} cümle, ${asked.length} kelime sınavı sorusu, ${texts.reading.length} okuma ve ${texts.listening.length} dinleme metni, ${questions.length} YÖKDİL sorusu, ${sessions.length} İYS oturumu, ${tips.length} ipucu. ${problems.length} sorun`);
+  console.log(`${words} kelime, ${say.length} cümle, ${asked.length} kelime sınavı sorusu, ${texts.reading.length} okuma ve ${texts.listening.length} dinleme metni, ${questions.length} YÖKDİL sorusu, ${sessions.length} İYS oturumu, ${tips.length} ipucu, ${topics.length} konu. ${problems.length} sorun`);
   if (problems.length) process.exit(1);
 }
 

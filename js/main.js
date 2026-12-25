@@ -28,9 +28,10 @@ const SCREENS = {
   ayarlar: { title: 'Ayarlar', render: settings.render },
 };
 
-// Yalnızca geliştirirken: `?first=2027-01-01` haftalık görevleri o günden açar.
+// Yalnızca geliştirirken: `?first=2027-01-01` haftalık görevleri o günden açar, `&weekly=chat,iys` yalnızca bunları.
 const first = local ? params.get('first') : null;
-const tasks = first ? TASKS.map((t) => (t.weekly ? { ...t, first } : t)) : TASKS;
+const weekly = params.get('weekly')?.split(',');
+const tasks = first ? TASKS.map((t) => (t.weekly ? { ...t, first: weekly?.includes(t.id) === false ? '9999-01-01' : first } : t)) : TASKS;
 
 const { store, device, synced, events } = await readDevice();
 const ctx = {

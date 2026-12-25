@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ev } from './_helpers.mjs';
-import { newCode, capturePrompt, levelPrompt, parseReport, waitingCaptures, translated, capturedItems, translateDue } from '../js/core/bridge.js';
+import { newCode, capturePrompt, chatPrompt, levelPrompt, parseReport, waitingCaptures, translated, capturedItems, translateDue } from '../js/core/bridge.js';
 
 const YAKALA = { task: 'yakala', code: 'K7P2' };
 const report = (more = {}) => JSON.stringify({ v: 1, ...YAKALA, items: [{ id: 'tel-4', en: 'I missed the bus.', alts: ['I missed my bus.'], note: 'kaçırmak = miss' }], ...more });
@@ -108,6 +108,35 @@ test('the empty form of the request is not taken for a mistake or a word', () =>
   const form = JSON.stringify(chat({ errors: [{ said: '...', fix: '...', type: '...', tip_tr: '...' }], words: [{ en: '...', tr: '...', ex: '...' }] }));
   assert.deepEqual([readChat(form).data.errors, readChat(form).data.words], [[], []]);
   assert.equal(readChat(form.slice(0, -2)).reason, 'json');
+});
+
+const TRIP = { id: 't1', kind: 'talk', en: 'A trip that went wrong', points: ['where you were going', 'what went wrong', 'how it ended'] };
+const askChat = (more) => chatPrompt({ code: 'K7P2', topic: TRIP, level: 'B1+', minutes: 20, mistakes: [], ...more });
+
+test('the chat request carries the level, the rules and the report form', () => {
+  const text = askChat({ mistakes: [{ said: 'in Monday', fix: 'on Monday', type: 'preposition', tip: '' }] });
+  for (const part of ['B1+', 'one question at a time', 'Do not correct', 'RAPOR', '"code":"K7P2"', 'on Monday', 'in Monday', 'A trip that went wrong',
+    'where you were going; what went wrong; how it ended', 'about 20 minutes', 'speech recognition',
+    'article, preposition, verb, tense, word choice, word order, literal translation']) assert.ok(text.includes(part), part);
+  assert.ok(!text.includes('role'), 'canlandırma değil');
+});
+
+test('in a role play the tool takes the other part', () => {
+  const text = askChat({ topic: { id: 'r1', kind: 'role', en: 'Your suitcase did not arrive', points: ['describe the suitcase'] } });
+  for (const part of ['Your suitcase did not arrive', 'You play the other person', 'describe the suitcase', 'leave the role']) assert.ok(text.includes(part), part);
+});
+
+test('a topic of your own and a clean record leave no empty rules behind', () => {
+  const text = askChat({ topic: { id: null, kind: 'talk', en: 'Kediler', points: [] } });
+  assert.ok(text.includes('Kediler'));
+  for (const other of ['means me', 'got these wrong', 'undefined', 'null', ': .']) assert.ok(!text.includes(other), other);
+});
+
+test('the chat request itself is never read as a report', () => {
+  const text = askChat({ mistakes: [{ said: 'in Monday', fix: 'on Monday', type: 'preposition', tip: '' }] });
+  assert.deepEqual(readChat(text), { ok: false, reason: 'json' });
+  const cut = '{"v":1,"task":"chat","code":"K7P2","turns":18,"errors":[{"said":"I am agree","fix":"I agree","type":"verb","tip_tr":""},{"said":"He don';
+  assert.deepEqual(readChat(`Siz: ${text}\n\nClaude: ${cut}`).data.errors.map((x) => x.said), ['I am agree']);
 });
 
 const WRITING = { task: 'level-writing', code: 'K7P2' };

@@ -6,7 +6,7 @@ const SENTENCES = 5;
 
 /** @param {HTMLElement} el @param {any} ctx @param {{missed: import('../core/schedule.js').Occ, signal: AbortSignal}} options */
 export function render(el, ctx, { missed, signal }) {
-  const { label, minutes, short } = ctx.log.tasks.find((t) => t.id === missed.task);
+  const { label, minutes, short, voice } = ctx.log.tasks.find((t) => t.id === missed.task);
   const start = (size) => () => ctx.go(`calis/${missed.id}/${size}`);
   // Görev öbür cihazda bitmiş olabilir; yazılmakta olan cümleler silinmez.
   ctx.changes.addEventListener('arrived', () => { if (!el.querySelector('textarea')?.value) ctx.go('bugun'); }, { signal });
@@ -19,7 +19,7 @@ export function render(el, ctx, { missed, signal }) {
       h('div', { class: 'choices' },
         h('button', { class: 'solid', onclick: start('tam') }, `Tam sürüm (${minutes} dk)`),
         h('button', { class: 'outline', onclick: start('kisa') }, `Kısa sürüm (${short})`)),
-      h('button', { class: 'plain', onclick: askSentences }, 'Bugün yapamam'),
+      h('button', { class: 'plain', onclick: askSentences }, voice ? 'Şimdi konuşamam' : 'Bugün yapamam'),
       h('p', null, 'Telefonda kartlar ve cümleler açık.'))));
 
   function askSentences() {

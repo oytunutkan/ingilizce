@@ -6,11 +6,13 @@ import { backupSection } from './backup.js';
 import { connectionSection, renderSetup } from './connect.js';
 import { h, section, typedIn, whileBusy } from './dom.js';
 import { SECTIONS as SKILLS } from './parts.js';
+import { interestPicks } from './topic.js';
 
-const SECTIONS = [connectionSection, amountSection, voiceSection, pauseSection, examSection, levelSection, backupSection, deviceSection, versionSection];
+const SECTIONS = [connectionSection, amountSection, topicSection, voiceSection, pauseSection, examSection, levelSection, backupSection, deviceSection, versionSection];
 
 const WORDS = [5, 10, 15, 20, 25, 30];
 const SENTENCES = [3, 5, 8, 10, 15, 20];
+const CS_SHARES = [0, 10, 20, 35, 50].map((share) => [share, `%${share}`]);
 const SPEEDS = [[0.8, 'Yavaş'], [0.95, 'Normal'], [1.1, 'Hızlı']];
 const SAMPLE = 'This is how your cards will sound.';
 
@@ -24,7 +26,7 @@ export async function render(el, ctx, { args: [page], signal }) {
 /** Kayıtlardan çizilen parça; öbür cihazdan kayıt gelince ya da yedek geri yüklenince yenilenir. @param {any} ctx @param {AbortSignal} signal @param {() => any[]} make */
 function live(ctx, signal, make) {
   const box = h('div', { class: 'body' });
-  const controls = () => [...box.querySelectorAll('button, select')];
+  const controls = () => [...box.querySelectorAll('button, select, input')];
   const draw = () => {
     const focused = controls().indexOf(document.activeElement);
     box.replaceChildren(h('div', { class: 'body' }, make()));
@@ -46,6 +48,12 @@ function amountSection(ctx, signal) {
   const { box } = live(ctx, signal, () => [h('div', { class: 'choices' }, amount('Günde yeni kelime', 'newPerDay', WORDS), amount('Günde cümle', 'sayPerDay', SENTENCES))]);
   return section('Günlük miktar', box,
     h('p', null, 'Her yeni kelime, ilerideki tekrarlarıyla birlikte günde yaklaşık bir dakika ekler. Her cümle de bir dakika sürer.'));
+}
+
+function topicSection(ctx, signal) {
+  const { box } = live(ctx, signal, () => [interestPicks(ctx),
+    h('div', { class: 'choices' }, select('Bilgisayar mühendisliği payı', CS_SHARES, ctx.settings.csShare, (value) => setting(ctx, 'csShare', Number(value))))]);
+  return section('İlgi alanları', h('p', null, 'Konuşma konuları bunlara göre önerilir.'), box);
 }
 
 function voiceSection(ctx, signal) {
@@ -100,7 +108,7 @@ async function examSection(ctx, signal) {
     await ctx.record('applied', applied ? { exam, undo: true } : { exam });
     draw();
   };
-  const { box, draw } = live(ctx, signal, () => [h('ul', { class: 'exams' }, coming.map(({ id, label, open, close, late, url }) => {
+  const { box, draw } = live(ctx, signal, () => [h('ul', { class: 'rows' }, coming.map(({ id, label, open, close, late, url }) => {
     const applied = ctx.log.applied.has(id);
     return h('li', null,
       h('div', null, h('h3', null, label), h('p', null, `${rangeLabel(open, close)}${late ? `, geç başvuru ${dayLabel(late)}` : ''}`),
@@ -132,7 +140,7 @@ function deviceSection(ctx) {
     ctx.go('ayarlar');
   } }, name);
   return section('Bu cihaz',
-    h('p', null, 'Konuşma ve yazma görevleri bilgisayarda açılır. Kaçan haftalık görev yalnızca bilgisayarda öne geçer.'),
+    h('p', null, 'Yazma ve ses kaydı isteyen görevler bilgisayarda açılır. Kaçan haftalık görev yalnızca bilgisayarda öne geçer.'),
     h('div', { class: 'choices' }, choice('phone', 'Telefon'), choice('pc', 'Bilgisayar')));
 }
 

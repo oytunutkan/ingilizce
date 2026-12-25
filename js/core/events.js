@@ -2,11 +2,11 @@
 
 /**
  * @typedef {{id: string, dev: string, n: number, ts: number, type: string, data: any}} Ev
- * @typedef {{newPerDay: number, sayPerDay: number, voice: string, rate: number}} Settings
+ * @typedef {{newPerDay: number, sayPerDay: number, voice: string, rate: number, interests: string[], csShare: number}} Settings
  */
 
-/** @type {Settings} */
-export const DEFAULTS = { newPerDay: 10, sayPerDay: 5, voice: 'en-US', rate: 0.95 };
+/** `csShare`: konular içinde bilgisayar mühendisliğinin yüzdesi. @type {Settings} */
+export const DEFAULTS = { newPerDay: 10, sayPerDay: 5, voice: 'en-US', rate: 0.95, interests: [], csShare: 20 };
 
 const byTime = (a, b) => a.ts - b.ts || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 

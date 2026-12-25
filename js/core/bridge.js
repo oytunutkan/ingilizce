@@ -111,6 +111,43 @@ Reply with one JSON block in this form and nothing else. Do not change "v", "tas
 `;
 }
 
+/** Konu, öğrenciye söylenen noktalarıyla. @param {import('./topics.js').Topic} topic */
+function scene({ kind, en, points }) {
+  const cover = (title) => points.length > 0 && `${title} ("you" means me, the learner): ${points.join('; ')}.`;
+  if (kind === 'role') {
+    return ['# Role play', en, cover('What I have to do in this scene'),
+      'You play the other person and stay in that role. Do not make it too easy: bring up a small problem or a question I do not expect. When the scene is over, leave the role and ask me about similar situations in my own life.'];
+  }
+  return ['# Topic', en, cover('What I should talk about')];
+}
+
+/** Sesli sohbeti başlatan ve sonunda raporu isteyen istem. Boş biçimdeki N bilerek tırnaksızdır: istemin kendisi rapor sayılmaz. @param {{code: string, topic: import('./topics.js').Topic, level: string, minutes: number, mistakes: import('./mistakes.js').Mistake[]}} options `mistakes`: doğrusu kullandırılacak hatalar @returns {string} */
+export const chatPrompt = ({ code, topic, level, minutes, mistakes }) => `I want to practice speaking English with you. I am an adult learner, my first language is Turkish, and my speaking level is about ${level} (CEFR). I will switch to voice mode in this chat, so we will talk out loud until I ask for the report.
+
+${scene(topic).filter(Boolean).join('\n')}
+
+# How to talk with me
+- Use natural, everyday spoken English at my level or just above it. Keep each turn to one to three short sentences. No lists, no headings, no emojis.
+- React to what I said, then ask one question at a time and wait for my answer.
+- I should talk much more than you. When my answer is short, ask "Why?", "How?" or "Tell me more about that."
+- Do not correct me, do not teach grammar and do not use Turkish while we talk. If you do not understand me, ask me to say it in another way. If I am stuck on a word, give me that word and let me go on.
+- Keep going for about ${minutes} minutes. I will end the conversation; do not end it or sum it up yourself.${mistakes.length ? `
+- I recently got these wrong. Do not mention it, but ask questions that make me need the right form: ${mistakes.map(({ said, fix }) => `"${fix}" (I said "${said}")`).join('; ')}.` : ''}
+
+# The report
+When I write RAPOR, the conversation is over. Reply with one JSON block in this form and nothing else:
+
+{"v":1,"task":"chat","code":"${code}","turns":N,"errors":[{"said":"...","fix":"...","type":"...","tip_tr":"..."}],"words":[{"en":"...","tr":"...","ex":"..."}]}
+
+- Keep "v", "task" and "code" as they are. "turns" is the number of times I spoke.
+- "errors": at most five mistakes I really made in this conversation, the most important first: those that change the meaning and those I repeated. "said" is my own sentence. "fix" is the same sentence, corrected with as few changes as possible. "type" is one of these: ${ERROR_TYPES.join(', ')}. "tip_tr" is one short sentence in Turkish that gives the reason.
+- My words reached you through speech recognition. Do not report punctuation, capital letters, or an odd word that sounds like a sensible one.
+- "words": at most five useful words or phrases from our talk that I needed, did not know or used wrongly. "en" is the dictionary form, "tr" is its meaning in Turkish, "ex" is a short example sentence.
+- If a list has nothing in it, write [].
+
+Start now: greet me in one sentence and ask your first question.
+`;
+
 const isText = (x) => typeof x === 'string' && x.trim() !== '';
 const texts = (list) => (Array.isArray(list) ? list.filter(isText).map((x) => x.trim()) : []);
 

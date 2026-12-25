@@ -64,7 +64,7 @@ export async function render(el, ctx, { set, signal, onDone }) {
       opening(`Question ${state.answers.length + 1}.`, `${prepare ? `${lengthText(prepare)} to prepare, ` : ''}${lengthText(seconds)} to talk.`),
       half('tr', h('p', { class: 'lead' }, prepare ? 'Hazır olunca soru görünür. Hazırlık süresi bitince kayıt başlar.' : 'Hazır olunca soru görünür ve kayıt başlar.'),
         h('button', { class: 'solid', onclick: () => answer(state) }, 'Hazırım'),
-        mayType && h('button', { class: 'outline', onclick: () => next({ ...state, draft: { text: '', metrics: null, heard: false, typed: true } }) }, 'Söylediğimi yazacağım'))));
+        mayType && h('button', { class: 'outline', onclick: () => next({ ...state, draft: { text: '', metrics: null, heard: false, ms: 0, typed: true } }) }, 'Söylediğimi yazacağım'))));
   }
 
   async function answer(state) {

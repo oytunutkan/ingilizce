@@ -46,6 +46,8 @@ const RECORDS = {
     { code: 'ABCD', items: [{ id: 'pc1-3', tr: 'Kaçırdım.', en: 'I missed it.', note: '' }] }],
   mistakes: [{ from: 'chat', items: [{ said: 'I am agree', fix: 'I agree', type: null, tip: '' }] }, { items: [] }, { from: 'chat' }, { from: 'chat', items: [{ said: 'I am agree', type: null, tip: '' }] },
     { from: 'chat', items: [{ said: 'I am agree', fix: 'I agree', type: 3, tip: '' }] }, { from: 'chat', items: [{ said: 'I am agree', fix: 'I agree', type: 'verb' }] }],
+  chat: [{ topic: null, minutes: 22, turns: null, mode: 'voice', summary: null }, { minutes: 22, turns: null, mode: 'voice', summary: null }, { topic: 't1', minutes: '22', turns: 18, mode: 'voice', summary: null },
+    { topic: 't1', minutes: 22, turns: 'çok', mode: 'voice', summary: null }, { topic: 't1', minutes: 22, turns: 18, summary: null }, { topic: 't1', minutes: 22, turns: 18, mode: 'text', summary: 3 }],
   outside: [{ kind: 'dizi', minutes: 45 }, { kind: 'dizi', minutes: '45' }, { minutes: 45 }],
   outside_drop: [{ id: 'pc1-3' }, { id: 3 }],
   practice: [{ exam: 'iys', set: null, from: 0, right: null, total: null, minutes: 24.6, wrong: [] }, { exam: 'iys', set: 1, from: 0, right: 3, total: 5, minutes: 20 }, { exam: 'iys', set: 1, from: 0, right: '3', total: 5, minutes: 20, wrong: [] },
@@ -56,9 +58,20 @@ const RECORDS = {
   setting: [{ key: 'newPerDay', value: 15 }, { key: 'newPerDay', value: 'çok' }, { key: 'voice', value: 3 }, { key: 'constructor', value: 1 }],
 };
 
+/** Üç sağlam kaydın yanına bunu koyar. @returns {[number, number]} alınan ve reddedilen kayıt sayısı */
+function came(type, data) {
+  const { events, skipped } = importAll(exportAll([...E, { ...ev(type, {}, '2027-01-05'), data }]));
+  return [events.length, skipped];
+}
+
+test('a setting that holds a list is checked item by item', () => {
+  const interests = (value) => came('setting', { key: 'interests', value });
+  assert.deepEqual([interests([]), interests(['film', 'food'])], [[4, 0], [4, 0]]);
+  for (const bad of ['film', {}, null, [3], undefined]) assert.deepEqual(interests(bad), [3, 1], JSON.stringify(bad));
+  assert.deepEqual(came('setting', { key: 'csShare', value: ['film'] }), [3, 1]);
+});
+
 test('a record that would stop a screen never comes in, so the app always opens again', () => {
-  const read = (type, data) => importAll(exportAll([...E, { ...ev(type, {}, '2027-01-05'), data }]));
-  const came = (type, data) => { const { events, skipped } = read(type, data); return [events.length, skipped]; };
   for (const [type, [good, ...bad]] of Object.entries(RECORDS)) {
     assert.deepEqual(came(type, good), [4, 0], `${type} ${JSON.stringify(good)}`);
     for (const data of bad) assert.deepEqual(came(type, data), [3, 1], `${type} ${JSON.stringify(data)}`);

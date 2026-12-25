@@ -35,7 +35,7 @@ test('where typing is allowed a refused microphone offers it', async () => {
   const p = await open({ mic: 'missing' });
   await start(p, 'take', { mayType: true });
   await button(p, 'Söylediğimi yazacağım').click();
-  assert.deepEqual(await result(p), { text: '', metrics: null, heard: false, typed: true });
+  assert.deepEqual(await result(p), { text: '', metrics: null, heard: false, ms: 0, typed: true });
 });
 
 test('while talking the question and the notes stay in sight', async () => {
@@ -50,6 +50,19 @@ test('while talking the question and the notes stay in sight', async () => {
   const { metrics } = await result(p);
   assert.ok(metrics.talkMs >= 0, JSON.stringify(metrics));
   assert.ok(await p.evaluate(async () => (await window.app.store.getBlob('deneme')).size > 0));
+});
+
+test('the length of the talk is measured without the preparation', async () => {
+  const p = await open();
+  await start(p, 'take', { seconds: 180, prepare: 60 });
+  await expectText(p, 'Hazırlanın');
+  await p.clock.fastForward('00:30');
+  await button(p, 'Konuşmaya başla').click();
+  await expectText(p, 'Kayıt sürüyor');
+  await p.clock.fastForward('02:00');
+  await button(p, 'Bitirdim').click();
+  const { ms } = await result(p);
+  assert.ok(ms >= 120_000 && ms < 130_000, String(ms));
 });
 
 test('misheard words are corrected before the text is used', async () => {

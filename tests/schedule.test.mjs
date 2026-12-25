@@ -5,7 +5,8 @@ import { T, ev } from './_helpers.mjs';
 import { TASKS, logFrom, openApplications, occurrences, occAt, aimOf, shortOpen, todayView, pauseEnd, pauseError, countSentences, mailPlan } from '../js/core/schedule.js';
 
 const exams = JSON.parse(await readFile(new URL('../content/exams.json', import.meta.url), 'utf8'));
-const OPEN = TASKS.map((t) => (t.weekly ? { ...t, first: '2027-01-01' } : t));
+// Takvimin kuralları bu dört görevle denenir; sonradan eklenen görevler beklenenleri değiştirmez.
+const OPEN = TASKS.filter(({ id }) => ['cards', 'say', 'iys', 'yokdil'].includes(id)).map((t) => (t.weekly ? { ...t, first: '2027-01-01' } : t));
 const FIVE = 'I was tired last night. I did not open the app. Today I will finish it. My plan is simple now. I start with ten minutes.';
 
 let events, log;
@@ -24,6 +25,14 @@ test('the published calendar has a practice of each exam on eight Sundays, one f
   const sundays = ['2027-01-03', '2027-01-10', '2027-01-17', '2027-01-24', '2027-01-31', '2027-02-07', '2027-02-14', '2027-02-21'];
   assert.deepEqual(days('yokdil'), sundays);
   assert.deepEqual(days('iys'), sundays);
+});
+
+test('the weekly conversation comes first in the week and goes on after the exams', () => {
+  const published = logFrom([ev('start', { day: '2026-12-27' }, '2026-12-27')]);
+  const week = (day) => todayView({ ts: T(day), device: 'pc', log: published }).week.map((r) => r.occ.id);
+  assert.deepEqual(week('2027-01-06'), ['chat@2027-01-10', 'iys@2027-01-10', 'yokdil@2027-01-10']);
+  assert.deepEqual(week('2027-06-16'), ['chat@2027-06-20']);
+  assert.equal(occurrences(published, '2026-12-27', '2027-01-31').find((o) => o.task === 'chat').day, '2027-01-03');
 });
 
 test('short versions appear at 20:00, for weekly tasks on Sunday', () => {

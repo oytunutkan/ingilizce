@@ -44,9 +44,10 @@ export async function whileBusy(el, work) {
   }
 }
 
-/** Metni panoya alan düğme. Pano kapalıysa metin elle kopyalansın diye seçili açılır. @param {string} label @param {string} text */
-export function copyButton(label, text) {
+/** Metni panoya alan düğme. Pano kapalıysa metin elle kopyalansın diye seçili açılır. @param {string} label @param {string} text @param {() => void} [onCopy] */
+export function copyButton(label, text, onCopy = () => {}) {
   const button = h('button', { type: 'button', class: 'solid', onclick: async () => {
+    onCopy();
     try {
       await navigator.clipboard.writeText(text);
     } catch {

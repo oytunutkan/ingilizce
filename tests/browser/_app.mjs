@@ -59,10 +59,11 @@ function watchErrors(page) {
 
 /**
  * Uygulamayı belirli bir anda, belirli olaylarla açar. `at` Türkiye saatidir. `first` verilmezse haftalık görev yoktur.
- * @param {{device?: 'pc'|'phone'|null, at?: string, events?: any[], first?: string, viewport?: {width: number, height: number}, route?: string, meta?: Record<string, any>, mic?: 'works'|'denied'|'missing', heard?: string}} options
+ * `weekly`: o günden başlayacak haftalık görevler; sonradan eklenen bir görev eski testlerin gününü değiştirmesin diye ada göre seçilir.
+ * @param {{device?: 'pc'|'phone'|null, at?: string, events?: any[], first?: string, weekly?: string[], viewport?: {width: number, height: number}, route?: string, meta?: Record<string, any>, mic?: 'works'|'denied'|'missing', heard?: string}} options
  *   `meta` cihazda duran yarım işler; `heard` ses tanımanın duyduğu söz (`window.heard` ile sonradan değişir)
  */
-export async function openApp({ device = 'pc', at = '2027-01-04T10:00', events = [], first = '9999-01-01', viewport, route = '', meta = {}, mic = 'works', heard = '' } = {}) {
+export async function openApp({ device = 'pc', at = '2027-01-04T10:00', events = [], first = '9999-01-01', weekly = ['iys', 'yokdil'], viewport, route = '', meta = {}, mic = 'works', heard = '' } = {}) {
   const { url } = await appServer();
   const context = await (await browser()).newContext({
     viewport: viewport ?? (device === 'phone' ? PHONE : PC),
@@ -110,8 +111,11 @@ export async function openApp({ device = 'pc', at = '2027-01-04T10:00', events =
       if (u.text) window.spoken.push(u.text);
       else if (navigator.userActivation.isActive && window.event) window.woken += 1;
     };
-    window.copied = []; // gerçek panoya dokunulmaz
-    navigator.clipboard.writeText = async (text) => { window.copied.push(text); };
+    window.copied = JSON.parse(sessionStorage.getItem('copied') ?? '[]'); // gerçek panoya dokunulmaz; sayfa yenilense de durur
+    navigator.clipboard.writeText = async (text) => {
+      window.copied.push(text);
+      sessionStorage.setItem('copied', JSON.stringify(window.copied));
+    };
   }, { mic, heard });
   await page.goto(`${url}/bos.html`);
   await page.evaluate(async ({ device, events, meta }) => {
@@ -121,7 +125,7 @@ export async function openApp({ device = 'pc', at = '2027-01-04T10:00', events =
     await store.addRemote(events);
     for (const [key, value] of Object.entries(meta)) await store.setMeta(key, value);
   }, { device, events, meta });
-  await page.goto(`${url}/index.html?first=${first}${route ? `#/${route}` : ''}`);
+  await page.goto(`${url}/index.html?first=${first}&weekly=${weekly.join()}${route ? `#/${route}` : ''}`);
   await page.waitForFunction(() => window.app?.ready);
   return page;
 }
@@ -208,6 +212,13 @@ export const arrive = (page, ...events) => page.evaluate(async (list) => {
 
 /** Son dokunuşun kaydı bitti mi? */
 export const settled = (page) => page.locator('[aria-busy=true]').waitFor({ state: 'detached' });
+
+/** Son kopyalanan istemin koduyla raporu yapıştırır. @param {{task: string}} data */
+export async function report(page, data) {
+  const code = /"code":"(\w{4})"/.exec(await page.evaluate(() => window.copied.at(-1)))[1];
+  await page.getByLabel('Rapor').fill(JSON.stringify({ v: 1, code, ...data }));
+  await button(page, 'Raporu ekle').click();
+}
 
 /** Düğmeye aceleyle iki kez dokunur; ikinci dokunuş, yerine gelen düğmenin üstüne düşer. */
 export async function tapTwice(page, name) {

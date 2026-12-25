@@ -1,5 +1,5 @@
-// Karta kelime ekleme; sınav denemeleri ve Yakala paylaşır.
-import { h, popup, textField, typedIn } from './dom.js';
+// Karta kelime ekleme; sınav denemeleri, Yakala ve yapay zekâ raporları paylaşır.
+import { h, popup, textField, typedIn, whileBusy } from './dom.js';
 
 /** Kelime listelerde varsa Türkçesi hazır gelir. @param {any} ctx @param {{w?: string, ex?: string, onSave: (w: string) => void, onCancel?: () => void}} options @returns {HTMLElement} */
 export function wordForm(ctx, { w = '', ex = '', onSave, onCancel }) {
@@ -34,6 +34,16 @@ export const addWord = (el, ctx, status, word) => popup(el, 'Kelime ekle', (clos
   close();
   status.replaceChildren(h('b', { lang: 'en' }, w), ' kartlara eklendi.');
 } }));
+
+/** Rapordan gelen kelimeler; istenen karta eklenir. @param {any} ctx @param {{w: string, tr: string, ex: string}[]} words */
+export const reportWords = (ctx, words) => h('ul', { class: 'rows' }, words.map((word) => {
+  const add = h('button', { class: 'outline', onclick: () => whileBusy(row, async () => {
+    await ctx.record('word_add', word);
+    add.replaceWith(h('p', { role: 'status' }, 'Eklendi'));
+  }) }, 'Karta ekle');
+  const row = h('li', null, h('div', null, h('h3', { lang: 'en' }, word.w), h('p', null, word.tr), word.ex && h('p', { lang: 'en' }, word.ex)), add);
+  return row;
+}));
 
 /** "Kelime ekle" düğmesi ve yanında eklenen kelime. @param {any} ctx @param {{w?: string, ex?: string}} [word] formda hazır gelenler */
 export function addWordButton(ctx, word) {

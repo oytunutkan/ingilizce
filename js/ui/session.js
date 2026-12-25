@@ -29,11 +29,11 @@ export async function openSession(ctx, { task, occ, signal }) {
       effort = addEffort(effort, ctx.now(), options);
       keep();
     },
-    /** Görevi yazar; oturum sürerse kalanı fazladan sayılır. @param {'full'|'short'} [kind] @param {number} [minutes] süreyi kendi saatiyle tutan ekranlar verir */
-    async finish(kind = 'full', minutes) {
+    /** Görevi yazar; oturum sürerse kalanı fazladan sayılır. Süreyi kendi saatiyle tutan ekranlar dakikaları kendileri verir. @param {'full'|'short'} [kind] @param {number} [minutes] @param {number} [voice] sesli konuşulan kısım */
+    async finish(kind = 'full', minutes, voice) {
       if (goal === null && !minutes && !effort.ms) return;
       const before = { goal, written, effort };
-      const data = { task, occ: goal, kind: goal ? kind : 'extra', minutes: Math.max(0.1, minutes ?? minutesOf(effort.ms)), voice: minutesOf(effort.voiceMs) };
+      const data = { task, occ: goal, kind: goal ? kind : 'extra', minutes: Math.max(0.1, minutes ?? minutesOf(effort.ms)), voice: voice ?? minutesOf(effort.voiceMs) };
       goal = null;
       written += effort.ms;
       effort = startEffort(ctx.now());

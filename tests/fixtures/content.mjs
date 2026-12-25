@@ -73,6 +73,17 @@ const scale = (name) => ({
 });
 const rubric = { version: 'r1', writing: scale('Writing'), speaking: scale('Speaking') };
 
+const topic = (id, kind, tags, en, tr, more) => ({ id, kind, topic: 'general', level: 'B1', tags, en, tr, points: ['where it was', 'what happened', 'how it ended'], ...more });
+/** İlgi alanı seçilmemiş yeni kullanıcıya önce t3 (bilgisayar), t1 ve r1, sonra t2 ve t4 önerilir. */
+const topics = [
+  topic('t1', 'talk', ['travel'], 'A trip that went wrong', 'Ters giden bir yolculuk'),
+  topic('r1', 'role', ['daily'], 'Returning broken headphones', 'Bozuk kulaklığı iade etmek'),
+  topic('t2', 'talk', ['music'], 'A song that brings back a memory', 'Bana bir şey hatırlatan şarkı'),
+  topic('t3', 'talk', ['tech'], 'My first computer', 'İlk bilgisayarım', { topic: 'cs' }),
+  topic('t4', 'talk', ['games'], 'A game I played for hours', 'Saatlerce oynadığım bir oyun'),
+  topic('t5', 'talk', ['work'], 'What my generation wants from work', 'Benim kuşağım işten ne bekliyor?', { level: 'B2' }),
+];
+
 /** Düz bir ses. @param {number} ms */
 export function tone(ms) {
   const RATE = 8000;
@@ -89,6 +100,7 @@ export const FIXTURES = Object.fromEntries(Object.entries({
   'content/words/index.json': { N1: [], N2: [], N3: words.map(([w]) => w), A: [], packs: ['n3-1'] },
   'content/words/n3-1.json': words,
   'content/say.json': say,
+  'content/topics.json': topics,
   'content/practice/yokdil-1.json': yokdil,
   'content/level/reading.json': reading,
   'content/level/listening.json': listening,

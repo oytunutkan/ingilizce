@@ -13,7 +13,7 @@ test('merge does not depend on order, drops duplicates, last setting wins', () =
 
 test('settings start from the defaults', () => {
   const s = settingsFrom([ev('setting', { key: 'voice', value: 'en-GB' }, '2027-01-04')]);
-  assert.deepEqual([s.newPerDay, s.sayPerDay, s.voice, s.rate], [10, 5, 'en-GB', 0.95]);
+  assert.deepEqual([s.newPerDay, s.sayPerDay, s.voice, s.rate, s.interests, s.csShare], [10, 5, 'en-GB', 0.95, [], 20]);
 });
 
 test('two events in the same millisecond keep one order on every device', () => {

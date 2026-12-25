@@ -87,7 +87,7 @@ async function started(ctx, now) {
     row.occ.task === 'cards' && queue.paused && 'Çok tekrar birikti, bugün yeni kelime yok.',
     row.occ.task === 'cards' && long && 'Kalan kartlar bekleyebilir.',
     late ? 'Gece yarısına kadar sayılır.' : null,
-    row.short && `Kısa sürüm yeter: ${taskOf(ctx, row.occ).short}`,
+    row.short && shortHint(ctx, row.occ),
   ].filter(Boolean).join(' ');
 
   const doneBlock = ({ occ, done, minutes }) => h('section', { class: `block done${occ.id === finished ? ' turn' : ''}`, lang: 'en', 'data-task': occ.task },
@@ -104,7 +104,7 @@ async function started(ctx, now) {
     }))),
     testBlock(ctx, day),
     week.map((row) => (row.done ? doneBlock(row) : taskBlock(ctx, row.occ, {
-      kind: 'week', text: `${late && row.occ.day === day ? 'Gece yarısına kadar sayılır' : 'Pazar 21.00\'e kadar'}, ${taskOf(ctx, row.occ).minutes} dakika`, hint: row.short && `Kısa sürüm yeter: ${taskOf(ctx, row.occ).short}`,
+      kind: 'week', text: `${late && row.occ.day === day ? 'Gece yarısına kadar sayılır' : 'Pazar 21.00\'e kadar'}, ${taskOf(ctx, row.occ).minutes} dakika`, hint: row.short && shortHint(ctx, row.occ),
     }))),
     isApart(ctx) && h('section', { class: 'block notice' }, h('h2', null, 'Cihazlar eşitlenmiyor'),
       h('p', null, ctx.synced.at ? `Son eşitleme: ${timeLabel(ctx.synced.at, now)}` : 'Henüz eşitlenmedi.'), h('a', { class: 'plain', href: '#/ayarlar' }, 'Nedenine bakın')),
@@ -119,6 +119,12 @@ async function started(ctx, now) {
 const dayHead = (day, right) => h('header', { class: 'day' }, h('h1', null, `${dayLabel(day)} ${weekdayLabel(day)}`), right);
 
 const taskOf = (ctx, occ) => ctx.log.tasks.find((t) => t.id === occ.task);
+
+/** Sesli görevin kısa sürümü kaydedilir, kayıt bilgisayardadır. */
+function shortHint(ctx, occ) {
+  const { short, voice } = taskOf(ctx, occ);
+  return voice && ctx.device === 'phone' ? `Kısa sürüm bilgisayarda yapılır: ${short}` : `Kısa sürüm yeter: ${short}`;
+}
 
 function taskBlock(ctx, occ, options) {
   const { label, pcOnly } = taskOf(ctx, occ);

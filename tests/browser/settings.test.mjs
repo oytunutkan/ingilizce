@@ -80,6 +80,24 @@ test('the daily amount decides how many new words and sentences come', async () 
   assert.deepEqual([await range('Günde yeni kelime'), await range('Günde cümle')], [['5', '30'], ['3', '20']]);
 });
 
+test('the interests and the share of computer topics can be changed', async () => {
+  const p = await open({ events: [...STARTED, ev('setting', { key: 'interests', value: ['music'] }, '2027-01-02')] });
+  assert.ok(await p.getByLabel('Müzik').isChecked());
+  await p.getByLabel('Film ve dizi').check();
+  await p.getByLabel('Müzik').uncheck();
+  const share = p.getByLabel('Bilgisayar mühendisliği payı');
+  assert.equal(await share.inputValue(), '20');
+  assert.deepEqual(await share.locator('option').allInnerTexts(), ['%0', '%10', '%20', '%35', '%50']);
+  await share.selectOption('50');
+  await settled(p);
+  assert.deepEqual((await dataOf(p, 'setting')).slice(1), [
+    { key: 'interests', value: ['film', 'music'] }, { key: 'interests', value: ['film'] }, { key: 'csShare', value: 50 }]);
+  await arrive(p, ev('setting', { key: 'interests', value: ['film', 'food'] }, TODAY, '10:30', 'pc2'));
+  await p.waitForFunction(() => document.querySelector('input[value=food]').checked);
+  assert.ok(!await p.getByLabel('Müzik').isChecked());
+  assert.equal(await share.inputValue(), '50');
+});
+
 test('a choice made on the other device appears, the keyboard stays where it was', async () => {
   const p = await open();
   const words = p.getByLabel('Günde yeni kelime');
