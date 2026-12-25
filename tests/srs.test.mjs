@@ -41,6 +41,23 @@ test('practice on the day of introduction does not lengthen the interval', () =>
   assert.deepEqual([c.hits, c.due], [0, '2027-01-05']);
 });
 
+test('a word added by hand is asked soon, whatever its card said before', () => {
+  const added = (day, ...before) => cardsFrom([...before, ev('word_add', { w: 'a', tr: 'a', ex: '' }, day)]).get('a');
+  const intro = ev('card', { w: 'a', intro: true }, '2027-01-04');
+  const right = ['2027-01-05', '2027-01-08', '2027-01-15'].map((day) => ev('card', { w: 'a', ok: true }, day));
+
+  const known = added('2027-01-20', ev('card_known', { w: 'a' }, '2027-01-04'));
+  assert.deepEqual([known.known, known.introduced], [false, null]);
+  assert.equal(queue('2027-01-20', new Map([['a', known]]), { userWords: ['a'] }).fresh[0], 'a', 'yeni kelime gibi gelir');
+  const hidden = added('2027-01-20', intro, ev('card_fix', { w: 'a', hide: true }, '2027-01-05'));
+  assert.deepEqual([hidden.hidden, hidden.due], [false, '2027-01-20']);
+  const learned = added('2027-01-20', intro, ...right); // tekrarı 5 Şubat'taydı
+  assert.deepEqual([learned.hits, learned.due], [0, '2027-01-20']);
+  assert.equal(added('2027-01-15', intro, ...right).due, '2027-01-16', 'bugün cevaplandıysa yarın');
+  assert.deepEqual(added('2027-01-20', intro, ev('card_fix', { w: 'a', tr: 'eski', col: 'a b' }, '2027-01-05')).fix, { col: 'a b' }, 'yeni yazılan karşılık geçerlidir');
+  assert.equal(added('2027-01-20'), undefined, 'kartı olmayan kelime yeni gelir');
+});
+
 test('new words: 10 on weekdays, none above 40 waiting, half from NAWL', () => {
   assert.deepEqual(queue('2027-01-04').fresh.slice(0, 4), ['n1', 'a1', 'n2', 'a2']);
   assert.equal(queue('2027-01-04').fresh.length, 10);

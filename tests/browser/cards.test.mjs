@@ -103,6 +103,13 @@ test('an own word without an example can be learned in both directions', async (
   assert.deepEqual([...fresh.errors, ...later.errors], []);
 });
 
+test('a listed word added by hand keeps its kind, partner and example', async () => {
+  const p = await phone({ events: [...STARTED, ev('word_add', { w: 'crew', tr: 'tayfa', ex: '' }, '2027-01-04')] });
+  await button(p, 'Kartlar').click();
+  await p.getByRole('heading', { name: 'crew' }).waitFor();
+  for (const text of ['tayfa', 'noun', 'The crew saved everyone on board.', 'a film crew']) await expectText(p, text);
+});
+
 test('a word that is already known is replaced by the next one', async () => {
   const p = await phone();
   await button(p, 'Kartlar').click();

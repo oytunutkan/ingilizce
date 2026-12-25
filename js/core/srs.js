@@ -24,6 +24,7 @@ export function cardsFrom(events) {
   for (const { type, ts, data } of events) {
     if (type === 'card') answer(card(data.w), dayOf(ts), data);
     else if (type === 'card_known') card(data.w).known = true;
+    else if (type === 'word_add' && cards.has(data.w)) addAgain(cards.get(data.w), dayOf(ts), data);
     else if (type === 'card_fix') {
       const { w, hide, ...fix } = data;
       const c = card(w);
@@ -41,6 +42,17 @@ function answer(c, day, { intro, ok }) {
   if (intro) c.hits = 0;
   else c.hits = ok ? c.hits + 1 : 0;
   c.due = addDays(day, intervalOf(c));
+}
+
+/** Elle yeniden eklenen kelime, bilinen, gizli ya da öğrenilmiş olsa da yakında sorulur. */
+function addAgain(c, day, { ex }) {
+  c.known = false;
+  c.hidden = false;
+  delete c.fix.tr; // yeni yazılan geçerlidir
+  if (ex) delete c.fix.ex;
+  if (!c.introduced) return;
+  c.hits = 0;
+  c.due = c.lastDay === day ? addDays(day, 1) : day;
 }
 
 /** Kullanıcının eklediği kelimeler, kelime dosyasının biçiminde. @param {import('./events.js').Ev[]} events sıralı olaylar @returns {Map<string, import('../io/content.js').Word>} */
