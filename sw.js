@@ -1,4 +1,4 @@
-// sürüm: geliştirme
+// sürüm: 1b184c13
 // İnternetsiz açılış. Dosyalar içerikten türeyen işaretleriyle saklanır; yeni sürüm yalnızca değişenleri indirir.
 import { VERSION, FILES, AUDIO } from './precache.js';
 import { shouldHandle, sliceRange } from './js/io/sw-rules.js';
