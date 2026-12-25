@@ -41,10 +41,10 @@ export const startView = (ctx, { part, en, tr, onStart }) => {
     half('tr', tr.map((text) => h('p', { class: 'lead' }, text)), h('button', { class: 'solid', onclick: onStart }, 'Başla')));
 };
 
-/** Yazma ya da konuşma sorusu solda, cevabın yazıldığı kâğıt sağda. @param {any} ctx @param {{head: any[], question: string, body: any[], action: string, onNext: () => void}} options */
-export const paperView = (ctx, { head: [place, ...more], question, body, action, onNext }) => h('div', { class: 'study paper' },
+/** Yazma ya da konuşma sorusu solda, cevabın yazıldığı kâğıt sağda. @param {any} ctx @param {{head: any[], ask: any[], body: any[], action: string, onNext: () => void}} options */
+export const paperView = (ctx, { head: [place, ...more], ask, body, action, onNext }) => h('div', { class: 'study paper' },
   sessionHead(ctx, place, ...more),
-  half('en', paragraphs(question)),
+  half('en', ask),
   h('div', { class: 'sheet' }, body),
   h('footer', { class: 'acts' }, h('button', { class: 'main', onclick: onNext }, action)));
 

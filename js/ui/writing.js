@@ -3,7 +3,7 @@ import { countWords } from '../core/bridge.js';
 import { MINUTES } from '../core/level.js';
 import { countdown, whileVisible } from './clock.js';
 import { h, whileBusy } from './dom.js';
-import { paperView, startView, stateKey } from './parts.js';
+import { paperView, paragraphs, startView, stateKey } from './parts.js';
 import { ratings, score } from './scoring.js';
 import { plural } from './session.js';
 
@@ -73,7 +73,7 @@ export async function render(el, ctx, { set, signal, onDone }) {
     }
 
     el.replaceChildren(paperView(ctx, {
-      head: [`Yazı ${place + 1} / ${tasks.length}`, clock.el], question,
+      head: [`Yazı ${place + 1} / ${tasks.length}`, clock.el], ask: paragraphs(question),
       body: [h('label', null, 'Metniniz', page), count, problem, over],
       action: last ? 'Bitir' : 'Sonraki yazı', onNext: submit,
     }));
