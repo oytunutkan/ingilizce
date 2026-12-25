@@ -12,15 +12,19 @@ test('backup restores without duplicates and refuses other files', () => {
   assert.equal(importAll('{"x":1}').error, 'Bu dosya bir yedek değil.');
 });
 
-test('a cut, empty or altered file is refused as a whole', () => {
-  const text = exportAll(E);
-  assert.deepEqual(importAll(text.slice(0, -20)), NOT_A_BACKUP);
+test('a cut, empty or foreign file is refused as a whole', () => {
+  assert.deepEqual(importAll(exportAll(E).slice(0, -20)), NOT_A_BACKUP);
   assert.deepEqual(importAll(''), NOT_A_BACKUP);
   assert.deepEqual(importAll('null'), NOT_A_BACKUP);
   assert.deepEqual(importAll('{"app":"ingilizce","v":1}'), NOT_A_BACKUP);
-  assert.deepEqual(importAll(text.replace('"type":"capture"', '"tip":"capture"')), NOT_A_BACKUP);
-  assert.deepEqual(importAll(text.replace(/"n":\d+/, '"n":null')), NOT_A_BACKUP);
-  assert.deepEqual(importAll(text.replace(/"ts":\d+/, '"ts":"dün"')), NOT_A_BACKUP);
+});
+
+test('one damaged record does not cost the person the rest of the backup', () => {
+  const text = exportAll(E);
+  assert.deepEqual(importAll(text), { events: E, skipped: 0 });
+  assert.deepEqual(importAll(text.replace('"type":"capture"', '"tip":"capture"')), { events: [E[0], E[2]], skipped: 1 });
+  assert.deepEqual(importAll(text.replace(/"n":\d+/, '"n":null')), { events: E.slice(1), skipped: 1 });
+  assert.deepEqual(importAll(text.replace(/"ts":\d+/, '"ts":"dün"')), { events: E.slice(1), skipped: 1 });
 });
 
 // Her tür için: uygulamanın yazdığı biçim, sonra bir ekranı düşürecek bozuk biçimler.
@@ -50,15 +54,16 @@ const RECORDS = {
   setting: [{ key: 'newPerDay', value: 15 }, { key: 'newPerDay', value: 'çok' }, { key: 'voice', value: 3 }, { key: 'constructor', value: 1 }],
 };
 
-test('a backup with a damaged record is refused, so the app always opens again', () => {
+test('a record that would stop a screen never comes in, so the app always opens again', () => {
   const read = (type, data) => importAll(exportAll([...E, { ...ev(type, {}, '2027-01-05'), data }]));
+  const came = (type, data) => { const { events, skipped } = read(type, data); return [events.length, skipped]; };
   for (const [type, [good, ...bad]] of Object.entries(RECORDS)) {
-    assert.equal(read(type, good).events?.length, 4, `${type} ${JSON.stringify(good)}`);
-    for (const data of bad) assert.deepEqual(read(type, data), NOT_A_BACKUP, `${type} ${JSON.stringify(data)}`);
+    assert.deepEqual(came(type, good), [4, 0], `${type} ${JSON.stringify(good)}`);
+    for (const data of bad) assert.deepEqual(came(type, data), [3, 1], `${type} ${JSON.stringify(data)}`);
   }
-  assert.equal(read('gelecekteki', { x: 1 }).events.length, 4, 'tanınmayan tür zarar vermez');
-  assert.deepEqual(read('gelecekteki', null), NOT_A_BACKUP);
-  assert.equal(read('__proto__', { x: 1 }).events.length, 4);
+  assert.deepEqual(came('gelecekteki', { x: 1 }), [4, 0], 'tanınmayan tür zarar vermez');
+  assert.deepEqual(came('gelecekteki', null), [3, 1]);
+  assert.deepEqual(came('__proto__', { x: 1 }), [4, 0]);
 });
 
 test('every record the app writes is known to the backup', async () => {

@@ -36,7 +36,7 @@ export const PC = { width: 1280, height: 800 };
 /** Uygulamanın bu testte yazdığı her kayıt yedekten geri yüklenebilmelidir; yoksa kullanıcının gerçek yedeği reddedilirdi. */
 async function checkBackup(page) {
   const own = page.isClosed() ? [] : await page.evaluate(() => window.app?.store.own(0));
-  for (const e of own ?? []) if (importAll(exportAll([e])).error) throw new Error(`Yedek bu kaydı reddediyor: ${JSON.stringify(e)}`);
+  for (const e of own ?? []) if (importAll(exportAll([e])).skipped) throw new Error(`Yedek bu kaydı reddediyor: ${JSON.stringify(e)}`);
 }
 
 /** Sayfada yakalanmamış hata olursa testi düşürür. */

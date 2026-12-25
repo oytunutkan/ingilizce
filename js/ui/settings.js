@@ -111,11 +111,15 @@ async function examSection(ctx, signal) {
 }
 
 function levelSection(ctx, signal) {
-  const { box } = live(ctx, signal, () => {
+  const choose = async (part, level) => {
+    await ctx.record('level_manual', { part, level });
+    draw(); // "Ölçülmedi" listeden kalkar
+  };
+  const { box, draw } = live(ctx, signal, () => {
     const levels = levelsFrom(ctx.events);
     return [h('div', { class: 'choices' }, PARTS.map((part) => select(SKILLS[part].name,
       [...(levels[part] ? [] : [['', 'Ölçülmedi']]), ...LEVELS.map((level) => [level, level])], levels[part]?.level ?? '',
-      (level) => ctx.record('level_manual', { part, level }))))];
+      (level) => choose(part, level))))];
   });
   return section('Seviyeler',
     h('p', null, 'Bir sonuç size uymuyorsa elle değiştirin. Kelime seviyesi, yeni kartların hangi listeden geleceğini de belirler. Sonraki sınavın sonucu buradaki seçimin yerine geçer.'), box);

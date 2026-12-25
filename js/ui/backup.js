@@ -11,10 +11,10 @@ export function backupSection(ctx) {
   const restore = async (input) => {
     const [file] = input.files;
     if (!file) return;
-    const { events, error } = importAll(await file.text());
+    const { events, skipped, error } = importAll(await file.text());
     input.value = ''; // aynı dosya yeniden seçilebilsin
     problem.textContent = error ?? '';
-    said.textContent = error ? '' : await merge(ctx, events);
+    said.textContent = error ? '' : [await merge(ctx, events), skipped > 0 && `${skipped} kayıt bozuktu, alınmadı.`].filter(Boolean).join(' ');
   };
   const choices = h('div', { class: 'choices' },
     h('button', { class: 'outline', onclick: () => save(ctx) }, 'Yedeği indir'),
@@ -29,7 +29,7 @@ export function backupSection(ctx) {
 /** Dosyadaki kayıtlardan bu cihazda olmayanları ekler; öbür cihaza da gitsinler diye her şey yeniden gönderilir. @returns {Promise<string>} ne olduğu */
 async function merge(ctx, events) {
   const known = new Set(ctx.events.map((e) => e.id));
-  if (events.every((e) => known.has(e.id))) return 'Yeni bir şey yok, yedekteki her şey bu cihazda var.';
+  if (events.every((e) => known.has(e.id))) return 'Yeni bir şey yok, yedektekiler bu cihazda zaten var.';
   await ctx.store.setMeta('restored', ctx.now());
   const added = await ctx.store.addRemote(events);
   await ctx.done();

@@ -106,7 +106,8 @@ test('a level can be set by hand, a new test result replaces it', async () => {
   assert.equal(await choice('Kelime').inputValue(), 'B1');
   assert.equal(await choice('Dinleme').inputValue(), '');
   await choice('Dinleme').selectOption('B2');
-  await settled(p);
+  await choice('Dinleme').getByText('Ölçülmedi').waitFor({ state: 'detached' }); // seviye boşa çevrilemez
+  assert.equal(await choice('Dinleme').inputValue(), 'B2');
   assert.deepEqual(await dataOf(p, 'level_manual'), [{ part: 'listening', level: 'B2' }]);
   await link(p, 'Gelişim').click();
   await expectText(p, 'Dinleme');
@@ -146,7 +147,7 @@ test('a backup opened on an empty device shows the same cards', async () => {
   await toToday(b);
   await expectText(b, '1 tekrar');
   await restore(b, await file.path());
-  await expectText(b, 'Yeni bir şey yok, yedekteki her şey bu cihazda var.');
+  await expectText(b, 'Yeni bir şey yok, yedektekiler bu cihazda zaten var.');
 });
 
 test('restoring keeps the work already on the device and refuses other files', async () => {
@@ -159,6 +160,17 @@ test('restoring keeps the work already on the device and refuses other files', a
   await expectText(p, 'Geri yüklendi: 1 yeni kayıt.');
   await expectNoText(p, 'Bu dosya bir yedek değil.');
   assert.deepEqual((await dataOf(p, 'capture')).map((x) => x.tr), ['Yağmur yağıyor.', 'Otobüsü kaçırdım.']);
+});
+
+test('a damaged record in a backup is left out and said so', async () => {
+  const p = await open();
+  const send = (...events) => p.getByLabel('Yedekten geri yükle').setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ app: 'ingilizce', v: 1, events })) });
+  const [good, bad] = [ev('capture', { tr: 'Yağmur yağıyor.' }, '2027-01-03', '12:00', 'eski'), ev('level_manual', { part: 'vocab', level: '' }, '2027-01-03', '12:00', 'eski')];
+  await send(good, bad);
+  await expectText(p, 'Geri yüklendi: 1 yeni kayıt. 1 kayıt bozuktu, alınmadı.');
+  assert.deepEqual(await dataOf(p, 'level_manual'), []);
+  await send(good, bad);
+  await expectText(p, 'Yeni bir şey yok, yedektekiler bu cihazda zaten var. 1 kayıt bozuktu, alınmadı.');
 });
 
 test('what a backup brings is shown at once and sent to the other device', async () => {

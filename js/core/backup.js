@@ -50,11 +50,12 @@ const RECORDS = {
 const isEvent = (e) => object(e) && text(e.id) && text(e.dev) && Number.isInteger(e.n) && number(e.ts) && text(e.type)
   && (Object.hasOwn(RECORDS, e.type) ? RECORDS[e.type] : object)(e.data);
 
-/** Dosyanın bir yeri bozuksa hiçbir şey alınmaz. @param {string} text @returns {{events: import('./events.js').Ev[]}|{error: string}} */
+/** Bozuk kayıt alınmaz ama sayılır; tek bir kayıt, yedeğin geri kalanını yakmaz. @param {string} text @returns {{events: import('./events.js').Ev[], skipped: number}|{error: string}} */
 export function importAll(text) {
   let file = null;
   try { file = JSON.parse(text); } catch { /* aşağıda reddedilir */ }
   if (file?.app === APP && file.v > VERSION) return { error: 'Bu yedek uygulamanın daha yeni bir sürümünden. Önce uygulamayı güncelleyin.' };
-  if (file?.app !== APP || !Array.isArray(file.events) || !file.events.every(isEvent)) return { error: 'Bu dosya bir yedek değil.' };
-  return { events: file.events };
+  if (file?.app !== APP || !Array.isArray(file.events)) return { error: 'Bu dosya bir yedek değil.' };
+  const events = file.events.filter(isEvent);
+  return { events, skipped: file.events.length - events.length };
 }
