@@ -75,11 +75,14 @@ export async function openApp({ device = 'pc', at = '2027-01-04T10:00', events =
     };
     window.listening = 0; // açık ses tanıma sayısı
     window.SpeechRecognition = class {
-      start() { window.listening += 1; }
+      start() {
+        window.listening += 1;
+        setTimeout(() => this.onstart());
+      }
       stop() {
         setTimeout(() => {
           window.listening -= 1;
-          if (window.heard) this.onresult({ results: [[{ transcript: window.heard }]] });
+          if (window.heard) this.onresult({ results: [Object.assign([{ transcript: window.heard }], { isFinal: true })] });
           this.onend();
         });
       }

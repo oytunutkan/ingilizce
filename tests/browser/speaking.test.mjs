@@ -169,6 +169,18 @@ test('the recording ends by itself when the time is over', async () => {
   assert.equal(await said(p).inputValue(), 'we went to izmir');
 });
 
+test('while the last words are being written down it says so', async () => {
+  const p = await openLevel('speaking', { heard: 'we went to izmir', answered: 1 });
+  await button(p, 'Hazırım').click();
+  await expectText(p, 'Kayıt sürüyor');
+  await p.clock.pauseAt(await p.evaluate(() => Date.now() + 5000));
+  await button(p, 'Bitirdim').click();
+  await expectText(p, 'Yazıya dökülüyor');
+  await expectNoText(p, 'Kayıt sürüyor');
+  await p.clock.resume();
+  await said(p).waitFor();
+});
+
 test('the last question gives a minute to prepare', async () => {
   const p = await openLevel('speaking', { heard: 'my teacher helped me', answered: 4 });
   await expectText(p, '1 minute to prepare, 2 minutes to talk.');

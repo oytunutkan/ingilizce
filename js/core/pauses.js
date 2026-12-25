@@ -5,8 +5,8 @@ const MARGIN_DB = 10;
 const LONG_PAUSE_MS = 1000;
 const CLICK_MS = 300; // kaydı bitiren tıklamanın sesi de kayda girer, sondaki bu süreye bakılmaz
 
-// Eşik odanın gürültüsüne uyar: en sessiz %10'un biraz üstü, ama hiç susulmayan kayıtta konuşmanın kendisini sessizlik saymaz.
-function silenceLimit(db) {
+/** Eşik odanın gürültüsüne uyar: en sessiz %10'un biraz üstü, ama hiç susulmayan kayıtta konuşmanın kendisini sessizlik saymaz. @param {number[]} db @returns {number} */
+export function silenceLimit(db) {
   const sorted = [...db].sort((a, b) => a - b);
   const quiet = sorted[Math.floor(sorted.length * 0.1)];
   const loud = sorted[Math.floor(sorted.length * 0.9)];

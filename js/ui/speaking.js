@@ -2,7 +2,7 @@
 import { MINUTES } from '../core/level.js';
 import { analysePauses } from '../core/pauses.js';
 import { closeMicrophone, openMicrophone, startRecording } from '../io/recorder.js';
-import { transcribe } from '../io/speech.js';
+import { transcribe } from '../io/transcribe.js';
 import { countdown } from './clock.js';
 import { h, popup, whileBusy } from './dom.js';
 import { opening, paperView, paragraphs, startView, stateKey } from './parts.js';
@@ -103,16 +103,17 @@ export async function render(el, ctx, { set, signal, onDone }) {
 
   /** Soru ve işleyen saat. */
   function timed(state, { seconds, status, action, onEnd }) {
+    const line = h('p', { class: 'lead', role: 'status' }, status);
     const clock = countdown(ctx, { left: seconds * 1000, signal, onTick: (left) => { if (left <= 0) end(); } });
     const end = () => {
       clock.end();
-      onEnd();
+      onEnd(line);
     };
     clock.el.className = 'huge';
     el.replaceChildren(h('div', { class: 'study speaking' },
       sessionHead(ctx, placeOf(state)),
       half('en', paragraphs(questionOf(state).text)),
-      half('tr', h('p', { class: 'lead', role: 'status' }, status), clock.el, h('button', { class: 'solid', onclick: end }, action))));
+      half('tr', line, clock.el, h('button', { class: 'solid', onclick: end }, action))));
     clock.start();
   }
 
@@ -133,7 +134,8 @@ export async function render(el, ctx, { set, signal, onDone }) {
     const recording = startRecording(stream);
     const listening = transcribe(stream.getAudioTracks()[0]);
     release = () => { listening.stop(); closeMicrophone(stream); };
-    timed(state, { seconds, status: 'Kayıt sürüyor', action: 'Bitirdim', onEnd: () => whileBusy(el, async () => {
+    timed(state, { seconds, status: 'Kayıt sürüyor', action: 'Bitirdim', onEnd: (line) => whileBusy(el, async () => {
+      line.textContent = 'Yazıya dökülüyor';
       const [{ blob, db, frameMs }, text] = await Promise.all([recording.stop(), listening.stop()]);
       closeMicrophone(stream);
       release = () => {};

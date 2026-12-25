@@ -36,7 +36,8 @@ async function volumes(blob) {
   return Array.from({ length: Math.floor(samples.length / size) }, (_, i) => volume(samples.subarray(i * size, (i + 1) * size)));
 }
 
-function volume(frame) {
+/** @param {Float32Array} frame @returns {number} dB */
+export function volume(frame) {
   const power = frame.reduce((sum, x) => sum + x * x, 0) / frame.length;
   return Math.max(SILENCE_DB, 10 * Math.log10(power));
 }
