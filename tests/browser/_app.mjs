@@ -132,6 +132,15 @@ export async function openShell() {
   return { page, dir, release };
 }
 
+/** Sınav sesleri arka planda iner. `waitForFunction` burada işe yaramaz: eşzamansız koşulun verdiği söz, içi "hayır" olsa da doğru sayılır. */
+export async function soundsArrived(page) {
+  const end = Date.now() + WAIT;
+  while (await page.evaluate(async () => (await (await fetch('surum.json')).json()).audio.missing)) {
+    if (Date.now() > end) throw new Error('Sesler inmedi.');
+    await page.waitForTimeout(50);
+  }
+}
+
 export const button = (page, name) => page.getByRole('button', { name, exact: true });
 export const link = (page, name) => page.getByRole('link', { name, exact: true });
 export const expectText = (page, text) => page.getByText(text).first().waitFor();

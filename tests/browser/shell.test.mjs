@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { openApp, openShell, button, link, expectText, STARTED } from './_app.mjs';
+import { openApp, openShell, soundsArrived, button, link, expectText, STARTED } from './_app.mjs';
 
 const TABS = ['Bugün', 'Çalış', 'Yakala', 'Gelişim', 'Ayarlar'];
 
@@ -17,7 +17,7 @@ test('opens without internet after the first visit', async () => {
 
 test('cached audio answers a Range request with 206', async () => { // iPhone sesi yalnızca böyle çalar
   const { page } = await openShell();
-  await page.waitForFunction(async () => (await (await fetch('surum.json')).json()).audio.missing === 0);
+  await soundsArrived(page);
   await page.context().setOffline(true);
   const answer = await page.evaluate(async () => {
     const r = await fetch('content/audio/test.mp3', { headers: { Range: 'bytes=0-99' } });
@@ -112,7 +112,7 @@ test('work done in a second window opens the lock in the first', async () => { /
 test('the settings show the installed version and how many sounds have arrived', async () => {
   const { page } = await openShell();
   await button(page, 'Telefon').click();
-  await page.waitForFunction(async () => (await (await fetch('surum.json')).json()).audio.missing === 0);
+  await soundsArrived(page);
   await link(page, 'Ayarlar').click();
   await expectText(page, /^[0-9a-f]{8}\. Sınav sesleri: 1 \/ 1 indi\.$/);
 });
