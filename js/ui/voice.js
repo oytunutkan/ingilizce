@@ -1,4 +1,5 @@
 // Konuşma adımı: mikrofon açılır, söylenen kaydedilip yazıya dökülür, kullanıcı yanlış anlaşılan sözcükleri düzeltir.
+import { TEXT_MAX } from '../core/bridge.js';
 import { analysePauses } from '../core/pauses.js';
 import { closeMicrophone, openMicrophone, startRecording } from '../io/recorder.js';
 import { transcribe } from '../io/transcribe.js';
@@ -8,7 +9,6 @@ import { paperView } from './parts.js';
 import { recordingPlayer } from './player.js';
 import { half, sessionHead } from './session.js';
 
-const TEXT_MAX = 5000;
 const REFUSED = {
   NotAllowedError: 'Mikrofon izni kapalı. Pencerenin üstündeki kilit simgesinden site izinlerini açıp mikrofona izin verin.',
   NotFoundError: 'Bağlı mikrofon bulunamadı. Mikrofonu ya da kulaklığı takıp yeniden deneyin.',

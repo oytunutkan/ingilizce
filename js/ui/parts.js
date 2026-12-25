@@ -14,6 +14,8 @@ export const SECTIONS = {
 };
 export const APPROXIMATE = 'Bu bir tahmindir, resmî belge yerine geçmez.';
 
+/** Raporlardan gelen hatalar kaydedilince söylenen. */
+export const PRACTICED = 'Hatalarınız sonraki günlerde "Bunu İngilizce söyle" alıştırmasında sorulacak.';
 const MISTAKES = { article: 'a/an/the', preposition: 'Edat', verb: 'Fiil', tense: 'Zaman', 'word choice': 'Kelime seçimi', 'word order': 'Söz dizimi', 'literal translation': 'Birebir çeviri' };
 
 /** Hatalar alt alta: önce kullanıcının sözü, sonra doğrusu. @param {(import('../core/mistakes.js').Mistake & {note?: string})[]} rows `note` türün yanında durur */

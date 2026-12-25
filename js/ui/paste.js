@@ -10,6 +10,9 @@ const UNREADABLE = 'Rapor okunamadı. Araçtan yalnızca JSON bloğunu yeniden i
 const ANY_TOOL = 'Hangisini kullandığınız fark etmez, uygulaması da olur.';
 const WHOLE = 'Cevabın tamamını kopyalayabilirsiniz, içindeki rapor bulunur.';
 
+/** Raporun yalnızca bir kısmı okunabildiğinde söylenen. */
+export const CUT = 'Rapor yarım gelmiş, okunabilen satırları alındı.';
+
 const keyOf = (task) => `code-${task}`;
 
 /** Kopyalanmış istemi geçersiz kılar: raporu gelmeden biten görevin geç gelen raporu sonrakine sayılmasın. @param {any} ctx @param {import('../core/bridge.js').ReportTask} task */

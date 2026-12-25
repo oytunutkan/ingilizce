@@ -1,5 +1,5 @@
 // Konu seçimi: üç öneri, sonraki öneriler ve kullanıcının kendi konusu. Sohbet ve anlatım paylaşır.
-import { levelsFrom } from '../core/level.js';
+import { levelOf } from '../core/level.js';
 import { INTERESTS, suggestTopics, usedTopics } from '../core/topics.js';
 import { block, h, popup, textField, typedIn, whileBusy } from './dom.js';
 import { half } from './session.js';
@@ -15,9 +15,6 @@ export function interestPicks(ctx, onChange = () => {}) {
   return box;
 }
 
-/** @param {any} ctx @returns {string} konuşma seviyesi; ölçülmediyse B1 */
-export const speakingLevel = (ctx) => levelsFrom(ctx.events).speaking?.level ?? 'B1';
-
 /**
  * @param {any} ctx
  * @param {{kinds: ('talk'|'role')[], onPick: (topic: import('../core/topics.js').Topic) => any, body?: any[], actions?: any[]}} options
@@ -28,7 +25,7 @@ export async function topicPicker(ctx, { kinds, onPick, body, actions }) {
   const topics = await ctx.content.loadJson('topics.json');
   const chosen = () => ctx.events.some((e) => e.type === 'setting' && e.data.key === 'interests');
   const asks = !chosen();
-  const level = speakingLevel(ctx);
+  const level = levelOf(ctx.events, 'speaking');
   let page = 0;
 
   const pick = (topic) => whileBusy(el, async () => {

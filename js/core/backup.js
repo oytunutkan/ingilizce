@@ -10,6 +10,7 @@ export const exportAll = (events) => JSON.stringify({ app: APP, v: VERSION, even
 
 const text = (x) => typeof x === 'string';
 const number = (x) => Number.isFinite(x);
+const flag = (x) => typeof x === 'boolean';
 const day = (x) => text(x) && /^\d{4}-\d\d-\d\d$/.test(x) && !Number.isNaN(Date.parse(x));
 const oneOf = (list) => (x) => list.includes(x);
 const listOf = (check) => (x) => Array.isArray(x) && x.every(check);
@@ -42,6 +43,7 @@ const RECORDS = {
   captured: has({ items: listOf(has({ id: text, tr: text, en: text, alts: listOf(text), note: text })) }),
   mistakes: has({ from: text, items: listOf(has({ said: text, fix: text, type: orNull(text), tip: text })) }),
   chat: has({ topic: orNull(text), minutes: number, turns: orNull(number), mode: text, summary: orNull(text) }),
+  write: has({ id: text, kind: text, text, revised: orNull(text), better: orNull(text), paper: flag }),
   outside: has({ kind: text, minutes: number }),
   outside_drop: has({ id: text }),
   practice: has({ exam: text, set: orNull(number), from: number, right: orNull(number), total: orNull(number), minutes: number, wrong: listOf(number) }),

@@ -1,17 +1,18 @@
 // Yapay zekâ sohbeti. Sohbet dış araçta sesli yapılır, gelen rapor görevi bitirir; rapor gelmezse üç cümlelik özet yeter.
 // Kısa sürümü yapay zekâsızdır: burada kaydedilen üç dakikalık anlatım.
-import { chatPrompt } from '../core/bridge.js';
+import { chatPrompt, TEXT_MAX } from '../core/bridge.js';
 import { dayOf } from '../core/dates.js';
 import { minutesOf } from '../core/effort.js';
+import { levelOf } from '../core/level.js';
 import { commonMistakes } from '../core/mistakes.js';
 import { countSentences } from '../core/schedule.js';
 import { reportWords } from './addword.js';
 import { h, section, typedIn, whileBusy } from './dom.js';
-import { mistakeList } from './parts.js';
-import { forgetCode, pasteBox, TOOLS } from './paste.js';
+import { mistakeList, PRACTICED } from './parts.js';
+import { CUT, forgetCode, pasteBox, TOOLS } from './paste.js';
 import { recordingPlayer } from './player.js';
-import { half, minuteText, openSession, sessionHead } from './session.js';
-import { speakingLevel, topicPicker } from './topic.js';
+import { finishView, half, minuteText, openSession, sessionHead } from './session.js';
+import { topicPicker } from './topic.js';
 import { voiceSteps } from './voice.js';
 
 const STATE = 'chat';
@@ -21,7 +22,6 @@ const GUESS_MAX = 60; // unutulan sohbet saatlerce sayılmasın
 const MINUTES_MAX = 240;
 const BRING_BACK = 2; // istemde doğrusu kullandırılan hata sayısı
 const SENTENCES = 3;
-const SUMMARY_MAX = 5000;
 const SHORT = { seconds: 180, prepare: 60 };
 
 /** Sesli konuşmanın açıldığı yer, araçların kendi yardım sayfalarından (Aralık 2026). Gemini'nin sitesinde sesli konuşma yoktur. */
@@ -92,7 +92,7 @@ export async function render(el, ctx, { occ, size, signal }) {
     const mistakes = commonMistakes(ctx.events, dayOf(ctx.now())).slice(0, BRING_BACK).map((x) => x.last);
     beside(await pasteBox(ctx, {
       task: 'chat',
-      prompt: (code) => chatPrompt({ code, topic, level: speakingLevel(ctx), minutes: TALK_MINUTES, mistakes }),
+      prompt: (code) => chatPrompt({ code, topic, level: levelOf(ctx.events, 'speaking'), minutes: TALK_MINUTES, mistakes }),
       hint: `İstemi gönderin, sonra aynı sohbette sesli konuşmayı açın. Yaklaşık ${TALK_MINUTES} dakika konuşun.`,
       tools: toolsOn(ctx.device),
       askHint: 'Bitince sesli konuşmayı kapatıp RAPOR yazın, gelen cevabın tamamını yapıştırın.',
@@ -106,7 +106,7 @@ export async function render(el, ctx, { occ, size, signal }) {
   function ask() {
     const { lost, minutes, summary } = state;
     const problem = h('p', { role: 'alert', class: 'problem' });
-    const text = lost && h('textarea', { lang: 'en', rows: 5, maxlength: SUMMARY_MAX, required: true, oninput: () => keep({ ...state, summary: text.value }) }, summary);
+    const text = lost && h('textarea', { lang: 'en', rows: 5, maxlength: TEXT_MAX, required: true, oninput: () => keep({ ...state, summary: text.value }) }, summary);
     const how = (value, name) => h('label', null, h('input', { type: 'radio', name: 'how', value, required: true }), name);
     const save = async () => {
       if (lost && countSentences(text.value) < SENTENCES) {
@@ -141,21 +141,16 @@ export async function render(el, ctx, { occ, size, signal }) {
     await keep(null);
 
     const { errors = [], words = [], partial } = report ?? {};
-    over({
+    show(finishView(ctx, {
       title: voice ? 'Done.' : 'Saved.', text: `${minuteText(minutes)} of conversation.`,
       notes: [
         !voice && [goal && 'Görev sesli sohbetle tamamlanır.', missed ? 'Yazıştığınız için kilit bugünlük açıldı.' : 'Yazışmanız fazladan çalışma sayıldı.'].filter(Boolean).join(' '),
-        partial && 'Rapor yarım gelmiş, okunabilen satırları alındı.',
-        errors.length > 0 ? 'Hatalarınız sonraki günlerde "Bunu İngilizce söyle" alıştırmasında sorulacak.' : report && 'Raporda hata yok.',
+        partial && CUT,
+        errors.length > 0 ? PRACTICED : report && 'Raporda hata yok.',
       ],
       more: [errors.length > 0 && section('Hatalarınız', mistakeList(errors)), words.length > 0 && section('Kelimeler', reportWords(ctx, words))],
-    });
+    }));
   }
-
-  const over = ({ title, text, notes, more }) => show(h('div', { class: `study over ${more.some(Boolean) ? 'result' : ''}` },
-    half('en', h('h1', { class: 'huge' }, title), h('p', { class: 'lead' }, text)),
-    half('tr', notes.filter(Boolean).map((note) => h('p', { class: 'lead' }, note)), h('button', { class: 'solid', onclick: () => ctx.go('bugun') }, 'Bugün')),
-    more.some(Boolean) && h('div', { class: 'sections' }, more)));
 
   /** Kısa sürüm. */
   async function tell(topic, again = false, from = ctx.now()) {
@@ -170,11 +165,11 @@ export async function render(el, ctx, { occ, size, signal }) {
       await ctx.record('chat', { topic: topic.id, minutes, turns: null, mode: 'voice', summary: text || null });
       await session.finish('short', minutes, minutesOf(ms));
       const recording = await ctx.store.getBlob(RECORDING);
-      over({
-        title: 'Done.', text: `${minuteText(minutesOf(ms))} of talking.`,
+      show(finishView(ctx, {
+        text: `${minuteText(minutesOf(ms))} of talking.`,
         notes: ['Kendinizi bir kez dinleyin. Söyleyemediğiniz bir şey olduysa Türkçesini Yakala\'ya yazın, İngilizcesi alıştırma olur.'],
         more: [recording && section('Kaydınız', recordingPlayer(recording, signal))],
-      });
+      }));
     });
   }
 

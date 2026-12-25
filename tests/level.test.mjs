@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ev } from './_helpers.mjs';
-import { LEVELS, PARTS, scoreVocab, cardStart, nextStep, placeTestlets, mergeLevels, levelsFrom, weakest, retestDue, openTest, nextTestDay, startFrom, pickText, firstLevel, seenTexts, resultsFor } from '../js/core/level.js';
+import { LEVELS, PARTS, scoreVocab, cardStart, nextStep, placeTestlets, mergeLevels, levelsFrom, levelOf, weakest, retestDue, openTest, nextTestDay, startFrom, pickText, firstLevel, seenTexts, resultsFor } from '../js/core/level.js';
 
 const BANDS = ['N1', 'N2', 'N3', 'A'];
 const answers = (band, counts) => Object.entries(counts).flatMap(([result, n]) => Array(n).fill({ band, result }));
@@ -70,6 +70,7 @@ test('the newest result of each skill counts, by hand or by test', () => {
   assert.deepEqual(levels.speaking, { level: 'B1', day: '2027-01-09', manual: false });
   assert.deepEqual(levels.reading, { level: 'C1', day: '2027-01-20', manual: true });
   assert.deepEqual(levelsFrom([]), {});
+  assert.deepEqual([levelOf(FULL, 'writing'), levelOf([], 'writing')], ['B1+', 'B1'], 'ölçülmemiş beceri B1 sayılır');
 });
 
 test('scoring old texts again changes the level, not the day of the test', () => {

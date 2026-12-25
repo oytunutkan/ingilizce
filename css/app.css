@@ -314,6 +314,23 @@ ul.tools { display: grid; margin: 0; padding: 0; list-style: none; }
 .points { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; font-size: 21px; line-height: 1.25; }
 .points li { padding-left: 14px; border-left: 4px solid var(--tr); }
 
+/* --- Yazma */
+
+.written { font-size: 20px; line-height: 1.55; white-space: pre-line; }
+.written mark { scroll-margin-block: 20px 96px; background: none; color: inherit; cursor: pointer; text-decoration: underline 4px var(--coral); text-underline-offset: 5px; }
+.written mark[aria-pressed=true] { padding-block: 3px; background: var(--coral); color: var(--ink); text-decoration: none; }
+.paper .half .tag:first-child { font-size: inherit; line-height: inherit; letter-spacing: 0; }
+.tips { position: sticky; top: 0; z-index: 1; display: grid; gap: 8px; width: 100%; padding: 14px 18px 18px; background: var(--tr); scroll-margin-bottom: 96px; } /* uzun metinde de görünür, alttaki düğmenin altında kalmaz */
+.tips ~ label textarea { field-sizing: content; } /* sol yarıdaki metin gibi bütünüyle görünür */
+.tips header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 20px; min-height: 48px; }
+.tips h2 { font-size: 23px; }
+.tips p { font-size: 19px; }
+.tips .quote { color: var(--en); font-weight: 700; }
+.tips ul { display: grid; gap: 8px; margin: 0; padding: 0 0 0 20px; font-size: 19px; }
+.versions { display: grid; gap: 24px; width: 100%; }
+.versions div { display: grid; gap: 8px; align-content: start; }
+.versions p { font-size: 19px; line-height: 1.5; white-space: pre-line; }
+
 /* --- Kilit ve ilk açılış */
 
 .lock { justify-content: space-between; gap: 26px; padding: 26px var(--edge) 28px; background: var(--tr); }
@@ -543,6 +560,9 @@ input, select, :is(.sections, .steps, .page, dialog) textarea { width: 100%; min
   .study.official { grid-template: auto 1fr / 5fr 6fr; }
   .official > .page { grid-column: 2; padding: 40px; }
   .score:has(label) { grid-template-columns: 1fr auto; align-items: end; }
+
+  .written { font-size: 23px; }
+  .versions { grid-template-columns: 1fr 1fr; gap: 40px; }
 
   .capture .day { padding-block: 8px; }
   .capture form, .lists { grid-template-columns: 1fr 1fr; }

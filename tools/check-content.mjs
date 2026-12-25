@@ -33,6 +33,7 @@ const SPEED = [0.6, 1.2];
 /** Kaydın dakikadaki kelimesi. ODTÜ'nün örnek sınavlarında (yaklaşık B2) anlatım 132-159, karşılıklı konuşma 169-185. */
 const PACE = { A2: [110, 130], B1: [130, 150], B2: [145, 175], C1: [160, 180] };
 const TOPICS = [['anlatım', (x) => x.kind === 'talk', 60], ['canlandırma', (x) => x.kind === 'role', 40], ['bilgisayar', (x) => x.topic === 'cs', 20], ['B1', (x) => x.level === 'B1', 60]];
+const WRITINGS = [['kısa', (x) => x.kind === 'short', 26], ['sınav biçimi', (x) => x.kind === 'iys', 8], ['bilgisayar', (x) => x.topic === 'cs', 6]];
 const TOPIC_MAX = 70;
 const TOPIC_POINTS = 3;
 const EASY_PER_INTEREST = 4;
@@ -68,6 +69,9 @@ export function checkWord(row, forms) {
 }
 
 const tally = (list) => list.reduce((counts, x) => counts.set(x, (counts.get(x) ?? 0) + 1), new Map());
+/** Sayısı tutmayan kümeler. @param {any[]} list @param {[string, (x: any) => boolean, number][]} shares ad, koşul, olması gereken */
+const miscounted = (list, shares) => shares.map(([name, fits, wanted]) => [name, list.filter(fits).length, wanted])
+  .filter(([, count, wanted]) => count !== wanted).map(([name, count, wanted]) => `${name}: ${count}, ${wanted} olmalı`);
 const repeated = (ids) => [...tally(ids)].filter(([, n]) => n > 1).map(([id, n]) => `${id}: ${n} kez`);
 
 /** Dosyada olması gereken her kelime tam bir kez bulunur. @param {any[][]} rows @param {string[]} words @returns {string[]} */
@@ -265,6 +269,20 @@ function checkMeasured({ level, text }) {
   return told !== countWords(said) && `speaking ${level}: ${countWords(said)} kelime, satırda ${told}`;
 }
 
+/** Yazma yönergeleri. Kelime aralığını ekran yazar: haftalık süre kısalınca değişir, metindeki sayı onunla çelişirdi. @param {import('../js/core/write.js').Prompt[]} prompts @returns {string[]} */
+export function checkWritings(prompts) {
+  const problems = [...repeated(prompts.map((x) => x.id)), ...repeated(prompts.map((x) => x.text))];
+  for (const { id, kind, text, words, seconds } of prompts) {
+    const add = (problem) => problems.push(`${id}: ${problem}`);
+    if (text.split('\n').some(untidy)) add('fazla boşluk');
+    if (/\d\s+words\b/.test(text)) add('kelime sayısı metinde de yazıyor');
+    if (!(words.length === 2 && words[0] < words[1])) add(`kelime aralığı ${words.join('-')}`);
+    if (!(seconds > 0)) add(`süre ${seconds}`);
+    if (kind === 'iys' && !/\bTWO\b|\bONE\b.*\bONE\b/.test(text)) add('iki fikir istemiyor'); // ODTÜ'nün dört örneği de böyle sorar
+  }
+  return [...problems, ...miscounted(prompts, WRITINGS)];
+}
+
 /** ODTÜ örneğiyle yapılan oturum: içerik kopyalanmaz, yalnızca yönerge ve link. @param {{id: number, title: string, minutes: number, total: number|null, link: string, steps: string[]}} session @returns {string[]} */
 export function checkSession({ minutes, total, link, steps }) {
   const problems = [];
@@ -298,10 +316,7 @@ export function checkTopics(topics) {
     tags.filter((tag) => !INTERESTS[tag]).forEach((tag) => add(`etiket "${tag}"`));
     if ([en, tr, ...points].some(untidy)) add('fazla boşluk');
   }
-  for (const [name, fits, wanted] of TOPICS) {
-    const count = topics.filter(fits).length;
-    if (count !== wanted) problems.push(`${name}: ${count}, ${wanted} olmalı`);
-  }
+  problems.push(...miscounted(topics, TOPICS));
   const general = topics.filter((x) => x.topic === 'general');
   const easy = general.filter((x) => x.level === 'B1'); // B1'deki kullanıcının gördükleri; B2'deki hepsini görür
   for (const tag of Object.keys(INTERESTS)) {
@@ -375,9 +390,11 @@ async function check() {
   add('tips', checkTips(tips));
   const topics = await read('topics.json');
   add('topics', checkTopics(topics));
+  const writings = await read('write.json');
+  add('write', checkWritings(writings));
 
   if (problems.length) console.error(problems.join('\n'));
-  console.log(`${words} kelime, ${say.length} cümle, ${asked.length} kelime sınavı sorusu, ${texts.reading.length} okuma ve ${texts.listening.length} dinleme metni, ${questions.length} YÖKDİL sorusu, ${sessions.length} İYS oturumu, ${tips.length} ipucu, ${topics.length} konu. ${problems.length} sorun`);
+  console.log(`${words} kelime, ${say.length} cümle, ${asked.length} kelime sınavı sorusu, ${texts.reading.length} okuma ve ${texts.listening.length} dinleme metni, ${questions.length} YÖKDİL sorusu, ${sessions.length} İYS oturumu, ${tips.length} ipucu, ${topics.length} konu, ${writings.length} yazma yönergesi. ${problems.length} sorun`);
   if (problems.length) process.exit(1);
 }
 

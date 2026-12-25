@@ -71,10 +71,14 @@ export const seen = () => new Promise((resolve) => { setTimeout(resolve, SEEN_MS
 export const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 export const minuteText = (minutes) => plural(Math.max(1, Math.round(minutes)), 'minute');
 
-/** Biten iş İngilizce söylenir. @param {any} ctx @param {{text: string, actions?: HTMLElement[]}} options */
-export const finishView = (ctx, { text, actions = [] }) => h('div', { class: 'study over' },
-  h('section', { class: 'half en', lang: 'en' }, h('h1', { class: 'huge' }, 'Done.'), h('p', { class: 'lead' }, text)),
-  h('section', { class: 'half tr' }, ...actions, h('button', { class: 'solid', onclick: () => ctx.go('bugun') }, 'Bugün')));
+/** Biten iş İngilizce söylenir. @param {any} ctx @param {{title?: string, text: string, notes?: any[], actions?: any[], more?: any[]}} options `notes` Türkçe yarıda söylenenler, `more` alttaki bölümler */
+export function finishView(ctx, { title = 'Done.', text, notes = [], actions = [], more = [] }) {
+  const detailed = more.some(Boolean);
+  return h('div', { class: `study over${detailed ? ' result' : ''}` },
+    half('en', h('h1', { class: 'huge' }, title), h('p', { class: 'lead' }, text)),
+    half('tr', notes.filter(Boolean).map((note) => h('p', { class: 'lead' }, note)), actions, h('button', { class: 'solid', onclick: () => ctx.go('bugun') }, 'Bugün')),
+    detailed && h('div', { class: 'sections' }, more));
+}
 
 /** Bir dilin alanı: Türkçe turkuaz, İngilizce lacivert. @param {'tr'|'en'} lang */
 export const half = (lang, ...children) => h('section', { class: `half ${lang}`, lang }, ...children);

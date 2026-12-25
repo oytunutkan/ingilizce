@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ev } from './_helpers.mjs';
-import { newCode, capturePrompt, chatPrompt, levelPrompt, parseReport, waitingCaptures, translated, capturedItems, translateDue } from '../js/core/bridge.js';
+import { newCode, capturePrompt, chatPrompt, fixPrompt, hintPrompt, levelPrompt, parseReport, waitingCaptures, translated, capturedItems, translateDue } from '../js/core/bridge.js';
 
 const YAKALA = { task: 'yakala', code: 'K7P2' };
 const report = (more = {}) => JSON.stringify({ v: 1, ...YAKALA, items: [{ id: 'tel-4', en: 'I missed the bus.', alts: ['I missed my bus.'], note: 'kaçırmak = miss' }], ...more });
@@ -137,6 +137,78 @@ test('the chat request itself is never read as a report', () => {
   assert.deepEqual(readChat(text), { ok: false, reason: 'json' });
   const cut = '{"v":1,"task":"chat","code":"K7P2","turns":18,"errors":[{"said":"I am agree","fix":"I agree","type":"verb","tip_tr":""},{"said":"He don';
   assert.deepEqual(readChat(`Siz: ${text}\n\nClaude: ${cut}`).data.errors.map((x) => x.said), ['I am agree']);
+});
+
+const HINTS = { task: 'write-hints', code: 'K7P2' };
+const readHints = (more) => parseReport(typeof more === 'string' ? more : JSON.stringify({ v: 1, ...HINTS, ...more }), HINTS);
+const askHints = (text) => hintPrompt({ code: 'K7P2', question: 'Should exams be shorter?', text, level: 'B1+' });
+
+test('the first request about a text asks for hints only', () => {
+  const typed = askHints('I am agree with this idea.');
+  for (const part of ['Should exams be shorter?', 'I am agree with this idea.', 'about B1+', 'at most eight', 'anything the task asks for that is missing', 'Do not write the correct version', '"task":"write-hints","code":"K7P2"', 'hint_tr']) assert.ok(typed.includes(part), part);
+  for (const other of ['photo', '"text"', 'undefined', 'null']) assert.ok(!typed.includes(other), other);
+});
+
+test('a page written by hand is copied from the photo with its mistakes', () => {
+  const paper = askHints(null);
+  for (const part of ['by hand', 'photo', '"text":"..."', 'with every mistake', 'Do not write the correct version', '"task":"write-hints"']) assert.ok(paper.includes(part), part);
+  assert.ok(!paper.includes('null'));
+});
+
+test('hints show a place and make you think, at most eight', () => {
+  const hints = [{ quote: ' am agree ', hint_tr: ' agree zaten bir fiil. ' }, { quote: 'in Monday' }, { hint_tr: 'yeri yok' }, null, ...Array(9).fill({ quote: 'a', hint_tr: 'b' })];
+  const { data } = readHints({ hints });
+  assert.deepEqual([data.text, data.hints[0], data.hints.length], [null, { quote: 'am agree', tip: 'agree zaten bir fiil.' }, 8]);
+  assert.deepEqual(data.hints[1], { quote: 'a', tip: 'b' }, 'yeri ya da ipucu olmayan satır atılır');
+  assert.deepEqual(readHints({ hints: [] }), { ok: true, data: { ...HINTS, text: null, hints: [] } }, 'gösterilecek yer yoksa rapor yine iyidir');
+  assert.equal(readHints({}).reason, 'shape');
+  assert.deepEqual(readHints({ text: 'I am agree.' }), { ok: true, partial: true, data: { ...HINTS, text: 'I am agree.', hints: [] } }, 'fotoğraftan okunan yazı liste eksik diye atılmaz');
+});
+
+test('the text read from the photo keeps its paragraphs, even if the tool forgets to escape them', () => {
+  assert.equal(readHints({ text: ' I am agree.\n\nBut why? ', hints: [] }).data.text, 'I am agree.\n\nBut why?');
+  assert.equal(readHints('{"v":1,"task":"write-hints","code":"K7P2","text":"I am agree.\nBut why?","hints":[]}').data.text, 'I am agree. But why?');
+  assert.equal(readHints({ text: 'a'.repeat(6000), hints: [] }).data.text.length, 5000);
+});
+
+const CORRECTED = { task: 'write', code: 'K7P2' };
+const readFix = (more) => parseReport(typeof more === 'string' ? more : JSON.stringify({ v: 1, ...CORRECTED, ...more }), CORRECTED);
+const askFix = (more) => fixPrompt({ code: 'K7P2', question: 'Should exams be shorter?', text: 'I am agree with this.', revised: 'I agree with this idea.', level: 'B1+', ...more });
+
+test('the second request gives both versions and asks for the corrections', () => {
+  const text = askFix();
+  for (const part of ['Should exams be shorter?', 'I am agree with this.', 'I agree with this idea.', 'about B1+', 'at most five', 'same ideas', '"task":"write","code":"K7P2"', 'better', 'good_tr',
+    'article, preposition, verb, tense, word choice, word order, literal translation']) assert.ok(text.includes(part), part);
+  assert.ok(text.indexOf('I am agree with this.') < text.indexOf('I agree with this idea.'));
+});
+
+test('words misread from a photo are not the learner\'s mistakes', () => {
+  assert.ok(askFix({ paper: true }).includes('read from a photo'));
+  assert.ok(!askFix().includes('photo'));
+});
+
+test('the corrections, the better version and the praise are read', () => {
+  const { data } = readFix({ errors: [{ said: 'I am agree', fix: 'I agree', type: 'verb', tip_tr: '' }], better: ' I agree. ', good_tr: ' Açık yazdınız. ' });
+  assert.deepEqual(data, { ...CORRECTED, errors: [{ said: 'I am agree', fix: 'I agree', type: 'verb', tip: '' }], better: 'I agree.', good: 'Açık yazdınız.' });
+  assert.deepEqual(readFix({ errors: [], better: 'I agree.' }).data, { ...CORRECTED, errors: [], better: 'I agree.', good: null });
+  assert.equal(readFix({ errors: [], better: 'a'.repeat(6000) }).data.better.length, 5000);
+  assert.equal(readFix({ errors: [] }).reason, 'shape');
+});
+
+test('a cut answer about a text still gives what can be read', () => {
+  const hints = readHints('{"v":1,"task":"write-hints","code":"K7P2","text":"I am agree.","hints":[{"quote":"am agree","hint_tr":"Fiile bakın."},{"quote":"in Mon');
+  assert.deepEqual(hints, { ok: true, partial: true, data: { ...HINTS, text: 'I am agree.', hints: [{ quote: 'am agree', tip: 'Fiile bakın.' }] } });
+  const half = readFix('{"v":1,"task":"write","code":"K7P2","errors":[{"said":"I am agree","fix":"I agree"}],"better":"I agree with \\"this\\".","good_tr":"Açık ya');
+  assert.deepEqual([half.partial, half.data.errors.length, half.data.better, half.data.good], [true, 1, 'I agree with "this".', null]);
+  assert.equal(readFix('{"v":1,"task":"write","code":"K7P2","errors":[],"good_tr":"Açık yazdınız.","better":"I agr').data.good, 'Açık yazdınız.');
+  assert.equal(readFix('{"v":1,"task":"write","code":"K7P2","errors":[],"better":"I agr').reason, 'json');
+});
+
+test('a writing request pasted back by mistake is not a report, a cut answer after it is', () => {
+  for (const prompt of [askHints('I am agree.'), askHints(null)]) assert.equal(readHints(prompt).ok, false);
+  assert.equal(readFix(askFix()).ok, false);
+  const { data, partial } = readHints(`Siz: ${askHints('I am agree.')}\n\nClaude: {"v":1,"task":"write-hints","code":"K7P2","hints":[{"quote":"am agree","hint_tr":"Fiile bakın."},{"qu`);
+  assert.deepEqual([partial, data.hints.length], [true, 1]);
 });
 
 const WRITING = { task: 'level-writing', code: 'K7P2' };

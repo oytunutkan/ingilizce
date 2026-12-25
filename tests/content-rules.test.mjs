@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { orderFrom, formsFrom } from '../tools/import-lists.mjs';
 import { packsOf } from '../js/core/packs.js';
-import { checkWord, checkPack, checkSay, checkChoices, checkVocab, checkQuestion, checkSession, checkSounds, checkTips, checkTexts, checkPrompts, checkRubric, checkTopics } from '../tools/check-content.mjs';
+import { checkWord, checkPack, checkSay, checkChoices, checkVocab, checkQuestion, checkSession, checkSounds, checkTips, checkTexts, checkPrompts, checkRubric, checkTopics, checkWritings } from '../tools/check-content.mjs';
 import { INTERESTS } from '../js/core/topics.js';
 import { markOf } from '../tools/make-audio.mjs';
 
@@ -220,6 +220,36 @@ test('the topics keep their shares, every interest has easy ones, talks and role
   const swap = (a, b) => topicList((id) => ({ [a]: { kind: 'talk' }, [b]: { kind: 'role' } }[id] ?? {}));
   assert.deepEqual(checkTopics(swap('x6', 'x2')), ['art arda 4 anlatım']);
   assert.deepEqual(checkTopics(topicList().sort((a, b) => (a.level === b.level ? 0 : a.level < b.level ? -1 : 1))), []);
+});
+
+/** 26 kısa yönerge (altısı bilgisayar) ve sınav biçiminde sekiz. */
+const prompts = (change = () => ({})) => Array.from({ length: 34 }, (_, i) => {
+  const exam = i >= 26;
+  const id = exam ? `i${i - 25}` : `y${i + 1}`;
+  return { id, kind: exam ? 'iys' : 'short', topic: i < 6 ? 'cs' : 'general', level: exam ? 'B2' : 'B1', words: exam ? [200, 240] : [120, 150], seconds: exam ? 2100 : 1200,
+    text: `Villages lose people.\n\nWrite about ${exam ? 'TWO effects' : 'one effect'} of number ${i}.`, ...change(id) };
+});
+
+test('the writing prompts keep their number, and the length is told once', () => {
+  assert.deepEqual(checkWritings(prompts()), []);
+  const found = (id, more) => checkWritings(prompts((x) => (x === id ? more : {})));
+  assert.deepEqual(found('y1', { id: 'y2' }), ['y2: 2 kez']);
+  assert.deepEqual(found('y1', { text: 'Write 120-150 words about your room.' }), ['y1: kelime sayısı metinde de yazıyor']);
+  assert.deepEqual(found('y1', { text: 'Write about 150 words on your room.' }), ['y1: kelime sayısı metinde de yazıyor']);
+  assert.deepEqual(found('y1', { text: 'Say it in two words, then explain.' }), []);
+  assert.deepEqual(found('y1', { words: [150, 120] }), ['y1: kelime aralığı 150-120']);
+  assert.deepEqual(found('y1', { words: [120] }), ['y1: kelime aralığı 120']);
+  assert.deepEqual(found('y1', { seconds: 0 }), ['y1: süre 0']);
+  assert.deepEqual(found('y1', { text: ' Describe  a room.' }), ['y1: fazla boşluk']);
+  assert.deepEqual(checkWritings(prompts().slice(1)), ['kısa: 25, 26 olmalı', 'bilgisayar: 5, 6 olmalı']);
+});
+
+test('an exam prompt asks for two ideas, as the exam does', () => {
+  const found = (text) => checkWritings(prompts((x) => (x === 'i1' ? { text } : {})));
+  assert.deepEqual(found('Explain ONE advantage and ONE disadvantage of this.'), []);
+  assert.deepEqual(found('Give TWO reasons for your opinion.'), []);
+  assert.deepEqual(found('Discuss the advantages of this.'), ['i1: iki fikir istemiyor']);
+  assert.deepEqual(found('Explain ONE advantage of this.'), ['i1: iki fikir istemiyor']);
 });
 
 const ask = (n, turn = 0) => ({ q: `Question ${n}?`, options: ['aa', 'bb', 'cc', 'dd'], answer: ([0, 0, 1, 2, 3][n] + turn) % 4, why: 'Metinde yazıyor.' });

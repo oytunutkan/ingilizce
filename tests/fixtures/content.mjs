@@ -84,6 +84,12 @@ const topics = [
   topic('t5', 'talk', ['work'], 'What my generation wants from work', 'Benim kuşağım işten ne bekliyor?', { level: 'B2' }),
 ];
 
+const essay = (id, kind, text) => ({ id, kind, topic: 'general', level: 'B1', text, ...(kind === 'iys' ? { words: [200, 240], seconds: 2100 } : { words: [120, 150], seconds: 1200 }) });
+const write = [
+  essay('y1', 'short', 'Describe your street.\n\nSay what you like about it.'), essay('y2', 'short', 'Write to a friend about your week.'),
+  essay('i1', 'iys', 'Write about TWO good habits.'), essay('i2', 'iys', 'Write about TWO ways to save money.'),
+];
+
 /** Düz bir ses. @param {number} ms */
 export function tone(ms) {
   const RATE = 8000;
@@ -101,6 +107,7 @@ export const FIXTURES = Object.fromEntries(Object.entries({
   'content/words/n3-1.json': words,
   'content/say.json': say,
   'content/topics.json': topics,
+  'content/write.json': write,
   'content/practice/yokdil-1.json': yokdil,
   'content/level/reading.json': reading,
   'content/level/listening.json': listening,

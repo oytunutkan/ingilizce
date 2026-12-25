@@ -119,6 +119,9 @@ export function levelsFrom(events) {
   return levels;
 }
 
+/** Alıştırmanın ayarlanacağı seviye; ölçülmediyse B1. @param {import('./events.js').Ev[]} events @param {Part} part @returns {string} */
+export const levelOf = (events, part) => levelsFrom(events)[part]?.level ?? 'B1';
+
 /** Bir bölümün yapılmış sınavları, yeniden eskiye; her biri son puanıyla. @param {import('./events.js').Ev[]} events @param {Part} part @returns {{set: string, part: Part, level: string, detail: any, day: string}[]} */
 export function resultsFor(events, part) {
   const days = testDays(events);

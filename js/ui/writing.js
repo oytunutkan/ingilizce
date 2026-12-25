@@ -1,5 +1,5 @@
 // Seviye sınavının yazma bölümü: metinler sırayla yazılır, her birinin kendi süresi vardır. Yazılanlar anında saklanır.
-import { countWords } from '../core/bridge.js';
+import { countWords, TEXT_MAX } from '../core/bridge.js';
 import { MINUTES } from '../core/level.js';
 import { countdown, whileVisible } from './clock.js';
 import { h, whileBusy } from './dom.js';
@@ -8,7 +8,6 @@ import { ratings, score } from './scoring.js';
 import { plural } from './session.js';
 
 const KEY = stateKey('writing');
-const TEXT_MAX = 5000;
 
 /** @param {HTMLElement} el @param {any} ctx @param {{set: string, signal: AbortSignal, onDone: () => void}} options */
 export async function render(el, ctx, { set, signal, onDone }) {
