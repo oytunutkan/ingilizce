@@ -1,4 +1,5 @@
-// Tarayıcı testlerinin ortak kapısı: Edge'i ve sunucuyu bir kez açar, dosyanın testleri bitince kapatır.
+// Tarayıcı testlerinin ortak kapısı: tarayıcıyı ve sunucuyu bir kez açar, dosyanın testleri bitince kapatır.
+// Testler Edge'de çalışır; `CHANNEL=chrome` ile Chrome'da.
 import { after, afterEach } from 'node:test';
 import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
@@ -18,7 +19,7 @@ afterEach(async () => { for (const page of pages.splice(0)) await checkBackup(pa
 const once = (make) => { let made; return () => (made ??= make()); };
 
 const browser = once(async () => {
-  const b = await chromium.launch({ channel: 'msedge', args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
+  const b = await chromium.launch({ channel: process.env.CHANNEL ?? 'msedge', args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
   closers.push(() => b.close());
   return b;
 });

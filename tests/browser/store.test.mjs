@@ -6,7 +6,7 @@ import { startServer } from '../../tools/serve.mjs';
 let server, browser, context;
 before(async () => {
   server = await startServer({ root: '.', virtual: { 'bos.html': '<!doctype html><title>boş</title>' } });
-  browser = await chromium.launch({ channel: 'msedge' });
+  browser = await chromium.launch({ channel: process.env.CHANNEL ?? 'msedge' });
   context = await browser.newContext();
 });
 after(async () => { await browser?.close(); await server?.close(); });
