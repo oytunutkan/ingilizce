@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { orderFrom, formsFrom } from '../tools/import-lists.mjs';
 import { packsOf } from '../js/core/packs.js';
-import { checkWord, checkPack, checkSay, checkChoices, checkVocab, checkQuestion, checkSession, checkTips, checkTexts, checkPrompts, checkRubric } from '../tools/check-content.mjs';
+import { checkWord, checkPack, checkSay, checkChoices, checkVocab, checkQuestion, checkSession, checkSounds, checkTips, checkTexts, checkPrompts, checkRubric } from '../tools/check-content.mjs';
+import { markOf } from '../tools/make-audio.mjs';
 
 test('word order follows frequency and spreadsheet damage is repaired', () => {
   const general = 'Lemma,SFI Rank,SFI,Freq\r\nI,2,86,2\r\nthe,1,87,60910\r\nTRUE,3,50,1\r\nborrow,4,50,1\r\nlend,5,49,1\r\n';
@@ -251,6 +252,36 @@ test('a recording knows who speaks', () => {
   assert.deepEqual(talk('Can: Hello.', { Can: 'tr_ali' }), ['B1-1: ses "tr_ali"']);
   assert.deepEqual(checkTexts(recordings(only('B1-1', { voice: undefined })), 'listening'), ['B1-1: ses "undefined"']);
   assert.deepEqual(checkTexts(recordings(only('B1-1', { speed: 9 })), 'listening'), ['B1-1: hız 9']);
+});
+
+test('every recording is there and says the text as it stands now', () => {
+  const texts = recordings().slice(0, 2);
+  const files = { 'A2-0.mp3': 100, 'A2-1.mp3': 100 }; // saniye
+  const marks = { 'A2-0': markOf(texts[0]), 'A2-1': markOf(texts[1]) };
+  const changed = (more) => checkSounds([{ ...texts[0], ...more }, texts[1]], files, marks);
+  assert.deepEqual(changed({}), []);
+  assert.deepEqual(checkSounds(texts, { 'A2-1.mp3': 100 }, marks), ['A2-0: ses yok']);
+  assert.deepEqual(checkSounds(texts, { ...files, 'B9-0.mp3': 100 }, marks), ['B9-0.mp3: metni yok']);
+  for (const more of [{ text: 'New words.' }, { voice: 'bf_emma' }, { speed: 1 }, { voice: undefined, voices: { Can: 'am_michael' } }]) {
+    assert.deepEqual(changed(more), ['A2-0: ses eski metni okuyor'], JSON.stringify(more));
+  }
+  assert.deepEqual(changed({ title: 'New title', questions: [] }), [], 'başlık ve sorular okunmaz');
+});
+
+test('a recording is spoken at the pace of its level', () => {
+  const texts = recordings();
+  const marks = Object.fromEntries(texts.map((x) => [x.id, markOf(x)]));
+  /** 200 kelimelik metin dakikada bu kadar kelimeyle okunursa kaç saniye sürer. */
+  const at = (rate) => 200 / rate * 60;
+  const found = (level, rate) => checkSounds(texts.filter((x) => x.id === `${level}-0`), { [`${level}-0.mp3`]: at(rate) }, marks);
+  assert.deepEqual(found('A2', 173), ['A2-0: dakikada 173 kelime, A2 için 110-130']);
+  assert.deepEqual([found('A2', 109), found('A2', 110), found('A2', 130), found('A2', 131)].map((x) => x.length), [1, 0, 0, 1]);
+  assert.deepEqual([found('B1', 129), found('B1', 130), found('B1', 150), found('B1', 151)].map((x) => x.length), [1, 0, 0, 1]);
+  assert.deepEqual([found('B2', 144), found('B2', 145), found('B2', 175), found('B2', 176)].map((x) => x.length), [1, 0, 0, 1]);
+  assert.deepEqual([found('C1', 159), found('C1', 160), found('C1', 180), found('C1', 181)].map((x) => x.length), [1, 0, 0, 1]);
+  const talk = { ...texts[0], voice: undefined, voices: { Can: 'am_michael' }, text: `Can: ${Array(100).fill('word').join(' ')}\n\nCan: ${Array(20).fill('word').join(' ')}` };
+  assert.deepEqual(checkSounds([talk], { 'A2-0.mp3': 60 }, { 'A2-0': markOf(talk) }), [], 'okunmayan adlar sayılmaz');
+  assert.deepEqual(checkSounds([talk], { 'A2-0.mp3': 55 }, { 'A2-0': markOf(talk) }), ['A2-0: dakikada 131 kelime, A2 için 110-130']);
 });
 
 test('writing and speaking prompts fill the minutes of their section', () => {

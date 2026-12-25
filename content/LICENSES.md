@@ -24,6 +24,14 @@ ya da onaylamadı.
 Familjen Grotesk, © 2021 The Familjen Grotesk Project Authors. Lisans: SIL Open Font License 1.1
 (`fonts/OFL.txt`). Dosyalar Google Fonts'un değiştirilmemiş woff2 dosyalarıdır.
 
+## Dinleme kayıtları
+
+`content/audio/` klasöründeki kayıtları yapay bir ses okur. Metinler bu uygulama için yazıldı; sesler
+`tools/make-audio.mjs` ile şu modelden üretildi:
+
+Kokoro-82M (hexgrad), ONNX biçimi: <https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX>
+Lisans: Apache License 2.0
+
 ## Öbür içerik
 
 Çeviri cümleleri (`content/say.json`), seviye sınavı (`content/level/`) ve YÖKDİL biçimindeki sorular

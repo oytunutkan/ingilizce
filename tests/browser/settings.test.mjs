@@ -220,7 +220,9 @@ test('the sources and their licences are named', async () => {
   const p = await open();
   await p.getByText('Kaynaklar ve lisanslar').click();
   await expectText(p, 'New General Service List');
+  await expectText(p, 'Dinleme kayıtlarını yapay bir ses okuyor: Kokoro-82M, Apache License 2.0.');
   assert.match(await link(p, 'CC BY-SA 4.0').getAttribute('href'), /^https:\/\/creativecommons\.org\/licenses\/by-sa\/4\.0/);
   const file = await readFile('content/LICENSES.md', 'utf8');
   assert.ok(file.includes('creativecommons.org/licenses/by-sa/4.0'));
+  assert.match(file, /Kokoro-82M[^]*Apache/);
 });

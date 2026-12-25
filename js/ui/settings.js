@@ -145,5 +145,6 @@ async function versionSection() {
       h('p', null, 'Kelimelerin seçimi: ', out('https://www.newgeneralservicelist.com', 'New General Service List 1.2 ve New Academic Word List 1.2'),
         ' (Browne, Culligan ve Phillips), ', out('https://creativecommons.org/licenses/by-sa/4.0/deed.tr', 'CC BY-SA 4.0'),
         '. Kelimeler gruplara bölündü. Türkçe karşılıkları ve örnekleri bu uygulama için yapay zekâ yazdı, onlar da aynı lisansladır.'),
+      h('p', null, 'Dinleme kayıtlarını yapay bir ses okuyor: Kokoro-82M, Apache License 2.0.'),
       h('p', null, 'Yazı tipi: Familjen Grotesk, SIL Open Font License 1.1.')));
 }

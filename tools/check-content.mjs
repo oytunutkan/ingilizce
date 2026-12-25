@@ -1,5 +1,5 @@
 // İçerik dosyalarını denetler: `npm run check`. Kurallar saf işlevlerdir, dosyalar en altta okunur.
-import { readdir, readFile } from 'node:fs/promises';
+import { readdir, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { countWords, CRITERIA } from '../js/core/bridge.js';
@@ -7,7 +7,7 @@ import { withGap } from '../js/core/drill.js';
 import { LEVELS, MINUTES } from '../js/core/level.js';
 import { packsOf } from '../js/core/packs.js';
 import { readLists } from './import-lists.mjs';
-import { turnsOf } from './make-audio.mjs';
+import { KBPS, markOf, RECORDED, turnsOf } from './make-audio.mjs';
 
 const CONTENT = new URL('../content/', import.meta.url);
 const KINDS = ['n', 'v', 'adj', 'adv', 'prep', 'conj', 'pron', 'det', 'num', 'int', 'pref'];
@@ -28,7 +28,9 @@ const TEXTS = { A2: { count: 2, words: [120, 160] }, B1: { count: 3, words: [180
 const TEXT_QUESTIONS = 5;
 const SAME_LETTER_MAX = 3; // hep aynı harfi işaretleyen, bir metinde beşte dört alamasın
 const VOICES = ['af_heart', 'am_michael', 'bf_emma', 'bm_george'];
-const SPEED = [0.7, 1.2];
+const SPEED = [0.6, 1.2];
+/** Kaydın dakikadaki kelimesi. ODTÜ'nün örnek sınavlarında (yaklaşık B2) anlatım 132-159, karşılıklı konuşma 169-185. */
+const PACE = { A2: [110, 130], B1: [130, 150], B2: [145, 175], C1: [160, 180] };
 const PROMPTS = { writing: { full: 2, short1: 1 }, speaking: { full: 5, short1: 5 } };
 
 const untidy = (text) => /^\s|\s$|\s{2}/.test(text);
@@ -194,6 +196,23 @@ export function checkTexts(texts, part) {
   return [...problems, ...checkChoices(texts.flatMap(({ id, questions }) => questions.map((x, i) => ({ ...x, id: `${id} soru ${i + 1}` }))), 4), ...checkNeighbors(texts)];
 }
 
+/** Her dinleme metninin kendi sesi vardır; ses metnin şimdiki hâlini, düzeyine uyan hızda okur. @param {any[]} texts @param {Record<string, number>} sounds dosya adı → saniye @param {Record<string, string>} recorded @returns {string[]} */
+export function checkSounds(texts, sounds, recorded) {
+  const problemOf = (item) => {
+    const seconds = sounds[`${item.id}.mp3`];
+    if (!seconds) return 'ses yok';
+    if (recorded[item.id] !== markOf(item)) return 'ses eski metni okuyor';
+    const words = turnsOf({ text: item.text, voices: item.voices ?? {} }).reduce((sum, { said }) => sum + countWords(said), 0);
+    const rate = Math.round(words / seconds * 60);
+    const pace = PACE[item.level];
+    return pace && outside(rate, pace) && `dakikada ${rate} kelime, ${item.level} için ${pace.join('-')}`;
+  };
+  return [
+    ...texts.map((x) => [x.id, problemOf(x)]).filter(([, problem]) => problem).map(([id, problem]) => `${id}: ${problem}`),
+    ...Object.keys(sounds).filter((name) => !texts.some(({ id }) => `${id}.mp3` === name)).map((name) => `${name}: metni yok`),
+  ];
+}
+
 /** Elle karıştırılan yerlerde aynı harf hemen hiç yinelenmez, son soru elemeyle bulunur. */
 function checkNeighbors(texts) {
   const same = texts.flatMap(({ questions }) => questions.slice(1).map((x, i) => x.answer === questions[i].answer));
@@ -293,6 +312,10 @@ async function check() {
 
   const texts = { reading: await read('level/reading.json'), listening: await read('level/listening.json') };
   for (const [part, list] of Object.entries(texts)) add(part, checkTexts(list, part));
+  const SOUNDS = new URL('audio/level/', CONTENT);
+  const secondsOf = async (name) => (await stat(new URL(name, SOUNDS))).size * 8 / (KBPS * 1000);
+  const sounds = await Promise.all((await readdir(SOUNDS).catch(() => [])).map(async (name) => [name, await secondsOf(name)]));
+  add('listening', checkSounds(texts.listening, Object.fromEntries(sounds), JSON.parse(await readFile(RECORDED, 'utf8').catch(() => '{}'))));
   for (const part of Object.keys(PROMPTS)) add(part, checkPrompts(await read(`level/${part}.json`), part));
   add('rubric-r1', checkRubric(await read('level/rubric-r1.json')));
 
