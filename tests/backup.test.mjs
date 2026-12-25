@@ -44,6 +44,8 @@ const RECORDS = {
   capture_drop: [{ id: 'pc1-3' }, {}],
   captured: [{ code: null, items: [{ id: 'pc1-3', tr: 'Kaçırdım.', en: 'I missed it.', alts: ['I did miss it.'], note: '' }] }, { code: 'ABCD' }, { code: 'ABCD', items: [null] },
     { code: 'ABCD', items: [{ id: 'pc1-3', tr: 'Kaçırdım.', en: 'I missed it.', note: '' }] }],
+  mistakes: [{ from: 'chat', items: [{ said: 'I am agree', fix: 'I agree', type: null, tip: '' }] }, { items: [] }, { from: 'chat' }, { from: 'chat', items: [{ said: 'I am agree', type: null, tip: '' }] },
+    { from: 'chat', items: [{ said: 'I am agree', fix: 'I agree', type: 3, tip: '' }] }, { from: 'chat', items: [{ said: 'I am agree', fix: 'I agree', type: 'verb' }] }],
   outside: [{ kind: 'dizi', minutes: 45 }, { kind: 'dizi', minutes: '45' }, { minutes: 45 }],
   outside_drop: [{ id: 'pc1-3' }, { id: 3 }],
   practice: [{ exam: 'iys', set: null, from: 0, right: null, total: null, minutes: 24.6, wrong: [] }, { exam: 'iys', set: 1, from: 0, right: 3, total: 5, minutes: 20 }, { exam: 'iys', set: 1, from: 0, right: '3', total: 5, minutes: 20, wrong: [] },

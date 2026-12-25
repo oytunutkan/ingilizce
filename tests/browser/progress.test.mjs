@@ -114,6 +114,20 @@ test('a skill shows its level and when it was found', async () => {
   await p.getByRole('heading', { name: 'Seviye sınavı', level: 1 }).waitFor();
 });
 
+test('the most common mistakes stand with their last example', async () => {
+  const wrong = (type, said, fix) => ({ type, said, fix, tip: '' });
+  const p = await open([
+    ev('mistakes', { from: 'chat', items: [wrong('verb', 'I am agree.', 'I agree.'), wrong('preposition', 'in Monday', 'on Monday')] }, '2027-01-04'),
+    ev('mistakes', { from: 'write', items: [wrong('verb', 'He go home.', 'He goes home.'), wrong(null, 'a', 'b')] }, '2027-01-05'),
+  ]);
+  await expectText(p, 'En sık hatalarınız');
+  const rows = await p.locator('.mistakes li').evaluateAll((list) => list.map((li) => li.innerText.split(/\s*\n\s*/)));
+  assert.deepEqual(rows, [['Fiil', '2 kez', 'He go home.', 'He goes home.'], ['Edat', '1 kez', 'in Monday', 'on Monday']]);
+  assert.equal(await p.locator('.mistakes [lang=en]').count(), 4);
+  await arrive(p, ev('mistakes', { from: 'talk', items: [wrong('preposition', 'at home', 'home'), wrong('preposition', 'to there', 'there')] }, DAY, '09:00', 'pc2'));
+  await p.locator('.mistakes li').first().getByText('Edat').waitFor();
+});
+
 test('words and practice results are listed', async () => {
   const card = (w, day, data) => ev('card', { w, ...data }, day);
   const known = (w) => [card(w, '2026-12-20', { intro: true }), ...['2026-12-21', '2026-12-24', '2026-12-31'].map((day) => card(w, day, { ok: true }))];
@@ -156,5 +170,6 @@ test('before any work the screen shows only what can be done', async () => {
   await expectNoText(p, 'Haftalar');
   await expectNoText(p, 'Kelimeler');
   await expectNoText(p, 'Denemeler');
+  await expectNoText(p, 'En sık hatalarınız');
   assert.deepEqual(p.errors, []);
 });

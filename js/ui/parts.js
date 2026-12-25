@@ -1,4 +1,4 @@
-// Seviye sınavı bölümlerinin ortak yanları: adlar, ilk ekran, sonuç başlığı ve seviye çubukları.
+// Birden çok ekranın kullandığı parçalar: sınav bölümlerinin adları, ilk ekranı, sonuç başlığı, seviye çubukları ve hata listesi.
 import { LEVELS } from '../core/level.js';
 import { h } from './dom.js';
 import { fit, half, sessionHead } from './session.js';
@@ -13,6 +13,15 @@ export const SECTIONS = {
   speaking: { route: 'konusma', name: 'Konuşma', en: 'speaking', pcOnly: true },
 };
 export const APPROXIMATE = 'Bu bir tahmindir, resmî belge yerine geçmez.';
+
+const MISTAKES = { article: 'a/an/the', preposition: 'Edat', verb: 'Fiil', tense: 'Zaman', 'word choice': 'Kelime seçimi', 'word order': 'Söz dizimi', 'literal translation': 'Birebir çeviri' };
+
+/** Hatalar alt alta: önce kullanıcının sözü, sonra doğrusu. @param {(import('../core/mistakes.js').Mistake & {note?: string})[]} rows `note` türün yanında durur */
+export const mistakeList = (rows) => h('ul', { class: 'mistakes' }, rows.map(({ said, fix, type, tip, note }) => h('li', null,
+  h('header', null, h('h3', null, MISTAKES[type] ?? 'Hata'), note && h('small', null, note)),
+  h('p', { class: 'said', lang: 'en' }, said),
+  h('p', { class: 'fix', lang: 'en' }, fix),
+  tip && h('p', null, tip))));
 
 /** Yarım kalan bölümün cihazda durduğu yer. */
 export const stateKey = (part) => `level-${part}`;

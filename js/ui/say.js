@@ -2,6 +2,7 @@
 import { capturedItems } from '../core/bridge.js';
 import { dayOf } from '../core/dates.js';
 import { levelsFrom } from '../core/level.js';
+import { mistakeItems } from '../core/mistakes.js';
 import { pickSay, sayFrom } from '../core/say.js';
 import { h, onKeys, whileBusy } from './dom.js';
 import { finishView, half, listenButton, minuteText, openSession, plural, seen, sessionHead } from './session.js';
@@ -27,7 +28,7 @@ export async function render(el, ctx, { occ, signal }) {
   function begin(count) {
     const levels = levelsFrom(ctx.events);
     items = pickSay({
-      items: pool, captured: capturedItems(ctx.events), state: sayFrom(ctx.events), day, count,
+      items: pool, captured: capturedItems(ctx.events), mistakes: mistakeItems(ctx.events, day), state: sayFrom(ctx.events), day, count,
       level: (levels.speaking ?? levels.vocab)?.level ?? 'B1',
     });
     saidBefore = saidOn(ctx, day);
@@ -50,14 +51,14 @@ export async function render(el, ctx, { occ, signal }) {
     const ms = Math.min(ctx.now() - shownAt, ANSWER_MS);
     session.tap();
     draw({ typed, ms, pressed });
-    if (items[at].dir === 'tr-en') ctx.speak(items[at].a);
+    if (items[at].dir !== 'en-tr') ctx.speak(items[at].a);
     await seen();
   });
 
   const mark = (value, { typed, ms, pressed }) => whileBusy(el, async () => {
     const { id, dir } = items[at];
     // Süre dolup da cevap yanlışsa konuşulmamış sayılır; Türkçeye çevirmek İngilizce konuşma değildir.
-    const spoken = !typed && dir === 'tr-en' && (pressed || value !== 'wrong') ? ms : 0;
+    const spoken = !typed && dir !== 'en-tr' && (pressed || value !== 'wrong') ? ms : 0;
     session.tap({ spoken });
     await ctx.record('say', { s: id, mark: value, mode: typed ? 'text' : 'voice', sec: Math.round(ms / 1000) });
     at += 1;
@@ -69,6 +70,7 @@ export async function render(el, ctx, { occ, signal }) {
   function draw(answer) {
     const { dir, q, a, alts, note } = items[at];
     const [from, to] = dir.split('-');
+    const mistake = dir === 'en-en';
     const line = (name, text) => text && h('p', { class: name }, text);
     const ready = h('button', { class: 'main wide', onclick: () => show(true) }, 'Sesli söyledim');
     const typing = () => {
@@ -88,7 +90,7 @@ export async function render(el, ctx, { occ, signal }) {
     const enough = session.canEndShort() && saidBefore + at >= SHORT_COUNT;
     el.replaceChildren(h('div', { class: 'study' },
       sessionHead(ctx, `${items.length - at} cümle kaldı`),
-      half(from, h('h1', { class: 'sentence' }, q), from === 'en' && listenButton(ctx, q)),
+      half(mistake ? 'tr' : from, mistake && line('tag', 'Şöyle demiştiniz. Doğrusunu söyleyin.'), h('h1', { class: mistake ? 'sentence said' : 'sentence', lang: from }, q), dir === 'en-tr' && listenButton(ctx, q)),
       half(to, reply),
       h('div', { class: 'aside' },
         answer && line('note', note),

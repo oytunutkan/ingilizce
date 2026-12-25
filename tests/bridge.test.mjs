@@ -58,6 +58,58 @@ test('small slips of the tool are repaired', () => {
   assert.deepEqual(r, { ok: true, data: { task: 'yakala', code: 'K7P2', items: [{ id: 'tel-4', en: 'I missed the bus.', alts: ['bir', 'iki'], note: '' }] } });
 });
 
+const chat = (more) => ({ v: 1, task: 'chat', code: 'K7P2', turns: 18, errors: [], words: [], ...more });
+const readChat = (text) => parseReport(text, { task: 'chat', code: 'K7P2' });
+
+test('a chat report gives at most five usable errors and its words', () => {
+  const { data } = readChat(JSON.stringify(chat({
+    errors: [{ said: 'I am agree', fix: 'I agree', type: 'verb', tip_tr: 'agree zaten fiil' }, { said: 'He go', fix: '' }, { said: 'ok', fix: 'ok' },
+      { said: 'in Monday', fix: 'on Monday', type: 'edat' }, ...Array(6).fill({ said: 'a', fix: 'b' })],
+    words: [{ en: 'deadline', tr: 'son tarih', ex: 'The deadline is Friday.' }, { en: 'x' }],
+  })));
+  assert.deepEqual(data.errors.slice(0, 2), [{ said: 'I am agree', fix: 'I agree', type: 'verb', tip: 'agree zaten fiil' }, { said: 'in Monday', fix: 'on Monday', type: null, tip: '' }]);
+  assert.deepEqual([data.errors.length, data.turns, data.words], [5, 18, [{ w: 'deadline', tr: 'son tarih', ex: 'The deadline is Friday.' }]]);
+});
+
+test('a chat without errors is a good report, one without the lists is not', () => {
+  assert.deepEqual(readChat(JSON.stringify(chat())), { ok: true, data: { task: 'chat', code: 'K7P2', turns: 18, errors: [], words: [] } });
+  assert.equal(readChat(JSON.stringify(chat({ errors: undefined, words: undefined }))).reason, 'shape');
+  const { data } = readChat(JSON.stringify(chat({ turns: 'çok', words: undefined, errors: [null, 'I am agree', { said: 4, fix: 5 }, { said: ' He go ', fix: ' He goes ', type: ' Verb ' }] })));
+  assert.deepEqual([data.turns, data.errors, data.words], [null, [{ said: 'He go', fix: 'He goes', type: 'verb', tip: '' }], []]);
+  assert.deepEqual(['14', 0, null].map((turns) => readChat(JSON.stringify(chat({ turns }))).data.turns), [14, null, null]);
+});
+
+test('a report cut in the middle still gives its whole errors', () => {
+  const cut = '{"v":1,"task":"chat","code":"K7P2","turns":18,"errors":[{"said":"I am agree","fix":"I agree","type":"verb","tip_tr":""},{"said":"He don\'t","fi';
+  const { ok, partial, data } = readChat(cut);
+  assert.deepEqual([ok, partial, data.errors.length, data.turns], [true, true, 1, null]);
+  assert.equal(readChat(cut.replace('K7P2', 'ZZZZ')).reason, 'code');
+  const words = readChat('{"v":1,"task":"chat","code":"K7P2","turns":3,"errors":[],"words":[{"en":"deadline","tr":"son tarih"},{"en":"st');
+  assert.deepEqual([words.partial, words.data.errors.length, words.data.words.length], [true, 0, 1]);
+});
+
+test('a broken report with curly quotes and talk around it gives what can be read', () => {
+  const broken = 'İşte rapor:\n{“v”:1,“task”:“chat”,“code”:“k7p2”,“turns”:12,“errors”:[{“said”:“in Monday”,“fix”:“on Monday”,“type”:“preposition”,“tip_tr”:“gün için “on””}] “words”:[{“en”:“deadline”,“tr”:“son tarih”}]}\nBaşka bir şey?';
+  const { ok, partial, data } = readChat(broken);
+  assert.deepEqual([ok, partial, data.errors, data.words], [true, true, [{ said: 'in Monday', fix: 'on Monday', type: 'preposition', tip: 'gün için “on”' }], [{ w: 'deadline', tr: 'son tarih', ex: '' }]]);
+  assert.equal(readChat(broken.replace('k7p2', 'zzzz')).reason, 'code');
+  assert.equal(readChat('{"said":"in Monday","fix":"on Monday"}').data.errors.length, 1, 'kod yazmıyorsa kabul edilir');
+  assert.deepEqual([readChat('{"v":1,"task":"chat","code":"K7P2","errors":[{"sa').reason, readChat('Harika bir sohbetti!').reason], ['json', 'json']);
+});
+
+test('only the last report of the pasted chat is rescued', () => {
+  const old = '{"v":1,"task":"chat","code":"ZZZZ","errors":[{"said":"old","fix":"older"}] "words":[]}';
+  const cut = '{"v":1,"task":"chat","code":"K7P2","turns":9,"errors":[{"said":"new","fix":"newer"},{"said":"ne';
+  assert.deepEqual(readChat(`${old}\n${cut}`).data.errors.map((x) => x.said), ['new']);
+  assert.equal(readChat(`${cut}\n${old}`).reason, 'code');
+});
+
+test('the empty form of the request is not taken for a mistake or a word', () => {
+  const form = JSON.stringify(chat({ errors: [{ said: '...', fix: '...', type: '...', tip_tr: '...' }], words: [{ en: '...', tr: '...', ex: '...' }] }));
+  assert.deepEqual([readChat(form).data.errors, readChat(form).data.words], [[], []]);
+  assert.equal(readChat(form.slice(0, -2)).reason, 'json');
+});
+
 const WRITING = { task: 'level-writing', code: 'K7P2' };
 const CRITERIA = { task: 'B1', range: 'B1+', accuracy: 'B1', coherence: 'B2' };
 const rating = (more = {}) => JSON.stringify({ v: 1, ...WRITING, level: 'B1+', criteria: CRITERIA, focus_tr: ['"I am agree" yerine "I agree" deyin.'], ...more });

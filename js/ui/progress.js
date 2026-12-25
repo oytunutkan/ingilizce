@@ -2,10 +2,11 @@
 import { addDays, dayLabel, dayOf, mondayOf, rangeLabel } from '../core/dates.js';
 import { lengthText } from '../core/effort.js';
 import { levelsFrom, PARTS } from '../core/level.js';
+import { commonMistakes } from '../core/mistakes.js';
 import { lastWeeks, outsideEntries, practiceResults, weekSummary, wordSummary } from '../core/progress.js';
 import { cardsFrom } from '../core/srs.js';
 import { h, section, typedIn, whileBusy } from './dom.js';
-import { meters, SECTIONS } from './parts.js';
+import { meters, mistakeList, SECTIONS } from './parts.js';
 import { half, minuteText } from './session.js';
 
 const WEEKS = 8;
@@ -30,7 +31,7 @@ export async function render(el, ctx, { signal }) {
     range.textContent = rangeLabel(monday, addDays(monday, 6));
     week.replaceChildren(...spent(ctx, weekSummary(ctx.events, monday)));
     outside.list(outsideEntries(ctx.events, monday));
-    more.replaceChildren(...[weeks(ctx, day), skills(ctx), words(ctx), practices(ctx, sessions)].filter(Boolean));
+    more.replaceChildren(...[weeks(ctx, day), skills(ctx), mistakes(ctx, day), words(ctx), practices(ctx, sessions)].filter(Boolean));
   }
   draw();
   if (signal.aborted) return;
@@ -114,6 +115,13 @@ function skills(ctx) {
     })),
     missing.length > 0 && h('p', null, known.length ? `Ölçülmeyen: ${missing.join(', ')}.` : 'Seviyeniz henüz ölçülmedi.'),
     h('a', { class: 'plain', href: '#/sinav' }, 'Seviye sınavı'));
+}
+
+function mistakes(ctx, day) {
+  const common = commonMistakes(ctx.events, day);
+  return common.length > 0 && section('En sık hatalarınız',
+    mistakeList(common.map(({ count, last }) => ({ ...last, tip: '', note: `${count} kez` }))),
+    h('p', null, 'Son dört haftadan. Her türün son örneği yazılı.'));
 }
 
 function words(ctx) {

@@ -1,6 +1,7 @@
 // Yapay zekâ köprüsü: uygulama istemi üretir, kullanıcı onu istediği araçta çalıştırıp gelen raporu yapıştırır.
 import { dayOf, diffDays } from './dates.js';
 import { LEVELS } from './level.js';
+import { ERROR_TYPES } from './mistakes.js';
 
 const CODE_LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const ALTS_MAX = 2;
@@ -11,10 +12,12 @@ const ENDS_MAX = 60;
 
 export const CRITERIA = ['task', 'range', 'accuracy', 'coherence'];
 const FOCUS_MAX = 3;
+const ERRORS_MAX = 5;
+const WORDS_MAX = 5;
 const NEAREST = { A1: 'A2', 'A1+': 'A2', 'C1+': 'C1', C2: 'C1' }; // ölçeğin dışındaki seviyeler en yakın uca sayılır
 
 /**
- * @typedef {'yakala'|'level-writing'|'level-speaking'} ReportTask
+ * @typedef {'yakala'|'level-writing'|'level-speaking'|'chat'} ReportTask
  * @typedef {{id: string, tr: string}} Waiting
  * @typedef {{id: string, tr: string, en: string, alts: string[], note: string}} Translated
  * @typedef {{level: string, criteria: {task: string, range: string, accuracy: string, coherence: string}, focus: string[]}} Rating
@@ -123,6 +126,24 @@ function readRating({ level, criteria, focus_tr: focus }) {
   return rating.level && CRITERIA.every((name) => rating.criteria[name]) ? rating : null;
 }
 
+/** İstemdeki boş biçimin "..." yazısı söz sayılmaz. */
+const hasWords = (x) => isText(x) && /\p{L}/u.test(x);
+const plain = (x) => (hasWords(x) ? x.trim() : '');
+
+/** Sözü ya da doğrusu olmayan ve ikisi aynı olan satır atılır. @param {any} list @returns {import('./mistakes.js').Mistake[]} */
+function readErrors(list) {
+  return (Array.isArray(list) ? list : [])
+    .map((x) => ({ said: plain(x?.said), fix: plain(x?.fix), type: ERROR_TYPES.find((type) => type === plain(x?.type).toLowerCase()) ?? null, tip: plain(x?.tip_tr) }))
+    .filter(({ said, fix }) => said && fix && said !== fix)
+    .slice(0, ERRORS_MAX);
+}
+
+/** Kart olabilecek kelimeler. @param {any} list @returns {{w: string, tr: string, ex: string}[]} */
+const readWords = (list) => (Array.isArray(list) ? list : [])
+  .map((x) => ({ w: plain(x?.en), tr: plain(x?.tr), ex: plain(x?.ex) }))
+  .filter(({ w, tr }) => w && tr)
+  .slice(0, WORDS_MAX);
+
 /** Her görevin raporunu okuyan işlev; kullanılamayan rapor için null. */
 const READERS = {
   yakala({ items }) {
@@ -131,7 +152,13 @@ const READERS = {
   },
   'level-writing': readRating,
   'level-speaking': readRating,
+  chat({ turns, errors, words }) {
+    if (!Array.isArray(errors) && !Array.isArray(words)) return null;
+    const count = Math.round(Number(turns));
+    return { turns: count > 0 ? count : null, errors: readErrors(errors), words: readWords(words) };
+  },
 };
+const RESCUED = ['chat']; // satır satır da işe yarayan raporlar
 
 // Telefon klavyesi ve sohbet araçları tırnakları kıvırır, listelerin sonuna virgül koyar. Metnin içindeki kıvrık tırnaklar kalır.
 const repair = (text) => text
@@ -164,17 +191,30 @@ function* reportsIn(text) {
   }
 }
 
-/** @param {string} text @param {{task: ReportTask, code: string}} expected @returns {{ok: true, data: any}|{ok: false, reason: 'empty'|'json'|'task'|'code'|'shape'}} */
+const sameCode = (found, code) => String(found).trim().toUpperCase() === code;
+
+/** Kesilmiş ya da bozuk rapordan okunabilen satırlar. Geçerli kod en son yazandır; hiç yazmıyorsa rapor kabul edilir. */
+function rescue(text, { task, code }) {
+  const whole = repair(text);
+  const last = [...whole.matchAll(/"code"\s*:\s*"([^"]*)"/g)].at(-1);
+  if (last && !sameCode(last[1], code)) return { ok: false, reason: 'code' };
+  const rows = [...whole.slice(last?.index ?? 0).matchAll(/\{[^{}]*\}/g)].map(([row]) => parseObject(row));
+  const data = READERS[task]({ errors: rows, words: rows });
+  if (!data.errors.length && !data.words.length) return { ok: false, reason: 'json' };
+  return { ok: true, partial: true, data: { task, code, ...data } };
+}
+
+/** @param {string} text @param {{task: ReportTask, code: string}} expected @returns {{ok: true, data: any, partial?: true}|{ok: false, reason: 'empty'|'json'|'task'|'code'|'shape'}} `partial`: rapor bozuktu, okunabilen satırları alındı */
 export function parseReport(text, { task, code }) {
   if (!text.trim()) return { ok: false, reason: 'empty' };
   let reason = 'json';
   for (const found of reportsIn(text)) {
     const data = found.v === 1 && READERS[task](found);
-    const problem = found.task !== task ? 'task' : String(found.code).trim().toUpperCase() !== code ? 'code' : data ? null : 'shape';
+    const problem = found.task !== task ? 'task' : !sameCode(found.code, code) ? 'code' : data ? null : 'shape';
     if (!problem) return { ok: true, data: { task, code, ...data } };
     if (reason === 'json') reason = problem;
   }
-  return { ok: false, reason };
+  return reason === 'json' && RESCUED.includes(task) ? rescue(text, { task, code }) : { ok: false, reason };
 }
 
 const droppedIn = (events) => events.filter((e) => e.type === 'capture_drop').map((e) => e.data.id);

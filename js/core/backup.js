@@ -39,6 +39,7 @@ const RECORDS = {
   capture: has({ tr: text }),
   capture_drop: has({ id: text }),
   captured: has({ items: listOf(has({ id: text, tr: text, en: text, alts: listOf(text), note: text })) }),
+  mistakes: has({ from: text, items: listOf(has({ said: text, fix: text, type: orNull(text), tip: text })) }),
   outside: has({ kind: text, minutes: number }),
   outside_drop: has({ id: text }),
   practice: has({ exam: text, set: orNull(number), from: number, right: orNull(number), total: orNull(number), minutes: number, wrong: listOf(number) }),

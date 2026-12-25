@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { ev } from './_helpers.mjs';
 import { sayFrom, pickSay } from '../js/core/say.js';
 
-const item = (id, level = 'B1') => ({ id, dir: 'tr-en', q: 'S', a: 'A', alts: [], note: '', level, topic: 'general' });
+const item = (id, level = 'B1', dir = 'tr-en') => ({ id, dir, q: 'S', a: 'A', alts: [], note: '', level, topic: 'general' });
 const items = (...ids) => ids.map((id) => item(id));
 const ids = (list) => list.map((x) => x.id);
 
@@ -41,4 +41,45 @@ test('sentences answered today are not repeated when the pool runs out', () => {
 test('a returning sentence is listed once when the pool runs out', () => {
   const state = sayFrom([ev('say', { s: 's1', mark: 'wrong' }, '2027-01-04')]);
   assert.deepEqual(ids(pickSay({ items: items('s1'), captured: [], state, day: '2027-01-05', count: 5, level: 'B1' })), ['s1']);
+});
+
+const right = (s, day) => ev('say', { s, mark: 'same', mode: 'voice', sec: 5 }, day);
+const wrong = (s, day) => ev('say', { s, mark: 'wrong', mode: 'voice', sec: 5 }, day);
+const mistakes = ['m1', 'm2', 'm3', 'm4'].map((id) => item(id, null, 'en-en'));
+const pickWith = (events, day, more) => ids(pickSay({ items: items('s1', 's2', 's3', 's4', 's5', 's6'), captured: [], mistakes, state: sayFrom(events), day, count: 5, level: 'B1', ...more }));
+
+test('two mistakes a day, and a corrected one comes back once after a week', () => {
+  assert.deepEqual(pickWith([], '2027-01-05').slice(0, 3), ['m1', 'm2', 's1']);
+  assert.ok(!pickWith([right('m1', '2027-01-05'), right('m2', '2027-01-05')], '2027-01-05').includes('m3'));
+  assert.ok(!pickWith([right('m1', '2027-01-05')], '2027-01-11').includes('m1'));
+  assert.equal(pickWith([right('m1', '2027-01-05')], '2027-01-12')[0], 'm1');
+  assert.ok(!pickWith([right('m1', '2027-01-05'), right('m1', '2027-01-12')], '2027-02-20').includes('m1'));
+});
+
+test('a mistake made again returns the next day and starts its week over', () => {
+  const events = [right('m1', '2027-01-05'), wrong('m1', '2027-01-12')];
+  assert.deepEqual(pickWith(events, '2027-01-13').slice(0, 3), ['m1', 'm2', 's1'], 'dönen hata da günün iki hatasından biridir');
+  const again = [...events, right('m1', '2027-01-13')];
+  assert.ok(!pickWith(again, '2027-01-19').includes('m1'));
+  assert.equal(pickWith(again, '2027-01-20')[0], 'm1');
+});
+
+test('a mistake missed yesterday comes before those whose week is over', () => {
+  assert.deepEqual(pickWith([right('m1', '2027-01-05'), right('m2', '2027-01-05'), wrong('m3', '2027-01-11')], '2027-01-12').slice(0, 3), ['m3', 'm1', 's1']);
+});
+
+test('sentences answered wrong come before the mistakes, captured ones after them', () => {
+  assert.deepEqual(pickWith([wrong('s4', '2027-01-04')], '2027-01-05', { captured: items('c1') }), ['s4', 'm1', 'm2', 'c1', 's1']);
+});
+
+test('two devices apart still ask only two mistakes a day', () => {
+  const events = ['m1', 'm2', 'm3'].map((id) => wrong(id, '2027-01-05'));
+  assert.deepEqual(pickWith(events, '2027-01-05'), ['s1', 's2', 's3', 's4', 's5'], 'üçü de bugün sorulmuş');
+  assert.deepEqual(pickWith(events, '2027-01-06'), ['m1', 'm2', 's1', 's2', 's3']);
+  assert.equal(pickWith([...events, right('m1', '2027-01-06'), right('m2', '2027-01-06')], '2027-01-07')[0], 'm3');
+});
+
+test('mistakes are not used to fill up the day when the sentences run out', () => {
+  const events = ['m1', 'm2', 'm3', 'm4', 's1'].map((id) => right(id, '2027-01-04'));
+  assert.deepEqual(pickWith(events, '2027-01-05', { items: items('s1') }), ['s1']);
 });

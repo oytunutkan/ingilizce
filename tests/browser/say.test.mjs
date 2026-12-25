@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { ev } from '../_helpers.mjs';
 import { openApp, button, expectText, eventsOf, settled, tapTwice, STARTED } from './_app.mjs';
 
 const open = async (more = {}) => {
@@ -102,4 +103,28 @@ test('an interrupted day continues with the remaining sentences', async () => {
   await expectText(p, 'Done.');
   assert.equal((await eventsOf(p, 'task')).length, 1);
   assert.equal((await says(p)).length, 5);
+});
+
+test('a mistake is shown as it was said and answered aloud', async () => {
+  const items = [{ said: 'I am agree with you.', fix: 'I agree with you.', type: 'verb', tip: 'agree zaten fiildir.' }];
+  const report = ev('mistakes', { from: 'chat', items }, '2027-01-04');
+  const p = await openApp({ at: '2027-01-05T10:00', route: 'calis/say', events: [...STARTED, report] });
+  await expectText(p, 'Şöyle demiştiniz. Doğrusunu söyleyin.');
+  await expectText(p, 'I am agree with you.');
+  assert.equal(await p.getByText('I am agree with you.').getAttribute('lang'), 'en');
+  await p.clock.fastForward(12_000);
+  await button(p, 'Sesli söyledim').click();
+  await expectText(p, 'agree zaten fiildir.');
+  assert.deepEqual(await p.evaluate(() => window.spoken), ['I agree with you.']); // yanlış cümle seslendirilmez
+  assert.equal(await button(p, 'Dinle').count(), 1);
+  await button(p, 'Aynı').click();
+  await settled(p);
+  assert.deepEqual(await says(p), [{ s: `${report.id}/0`, mark: 'same', mode: 'voice', sec: 12 }]);
+  for (let i = 0; i < 4; i++) {
+    await button(p, 'Sesli söyledim').click();
+    await button(p, 'Aynı').click();
+  }
+  await expectText(p, 'Done.');
+  assert.equal((await eventsOf(p, 'task'))[0].data.voice, 0.2, 'doğrusunu söylemek İngilizce konuşmaktır');
+  assert.deepEqual(p.errors, []);
 });
