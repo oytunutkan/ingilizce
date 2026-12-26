@@ -233,6 +233,19 @@ test('every step survives a closed app', async () => {
   assert.equal(await p.evaluate(() => window.app.store.meta('write')) ?? null, null);
 });
 
+test('a page left while it was loading does not write over the next one', async () => {
+  const p = await openWrite({ route: 'bugun' });
+  await p.evaluate(() => { window.app.go('calis/write@2027-01-10'); window.app.go('bugun'); }); // ekran gelmeden geri dönülmüş
+  await p.evaluate(() => window.app.go('calis/write@2027-01-10'));
+  await write(p);
+  await expectText(p, 'Önce ipucu');
+  await p.clock.runFor(16_000);
+  await settled(p);
+  await p.reload();
+  await expectText(p, 'Önce ipucu');
+  await expectText(p, FIRST);
+});
+
 test('a marked place opens its hint, and every hint can be reached', async () => {
   const p = await openWrite();
   await write(p);

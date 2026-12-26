@@ -59,6 +59,7 @@ export function countdown(ctx, { left, since = null, past = false, signal, onTic
 
 /** Saat yalnızca ekran açıkken işler. Her duruşta ve arada bir `save` çağrılır: iPhone, kapanan sayfanın başlattığı kaydı beklemez. @param {ReturnType<typeof countdown>} clock @param {{signal: AbortSignal, save: () => void}} options */
 export function whileVisible(clock, { signal, save }) {
+  if (signal.aborted) return; // ekran gelmeden çıkılmış; saklayıcı kalsaydı eski hâli yenisinin üstüne yazardı
   const stop = () => {
     if (!clock.running) return;
     clock.stop();

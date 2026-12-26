@@ -359,6 +359,19 @@ test('a closed sitting goes on where it was left', async () => {
   await expectText(p, 'Metin 1 / 2');
 });
 
+test('a text left while it was loading does not write over the next one', async () => {
+  const p = await openRead();
+  await p.evaluate(() => { for (const route of ['bugun', 'calis/read', 'bugun', 'calis/read']) window.app.go(route); }); // ikincisi gelmeden geri dönülmüş
+  await chooseFirst(p, 'Town', 6);
+  await button(p, 'Cevapları göster').click();
+  await p.getByLabel('Kısa özet').fill(SUMMARY);
+  await until(() => kept(p), (state) => state?.summary === SUMMARY);
+  await p.clock.runFor(16_000);
+  await settled(p);
+  const { step, summary } = await kept(p);
+  assert.deepEqual([step, summary], ['answers', SUMMARY]);
+});
+
 test('a text finished on the other device is not offered half done', async () => {
   const p = await openRead();
   await choose(p, 'Town 1 first');
