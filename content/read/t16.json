@@ -1,0 +1,59 @@
+{
+  "id": "t16",
+  "kind": "normal",
+  "level": "B1+",
+  "topic": "general",
+  "title": "The statue's left foot",
+  "text": "I'm going to tell you about the only lie I have ever been proud of.\n\nEleven years ago, I was a tour guide in a small city, and it was the last hour of a long, hot day. I had shown my group the church, the market and the old wall. In front of the university there is a statue of a man on a chair. He was a famous judge, and there is really nothing to say about him. A boy of about nine looked at me and asked, \"What's special about this one?\"\n\nI was tired. I heard myself say, \"Students touch his left foot before an exam. It brings them luck.\"\n\nNobody had ever done that. I made it up while I was saying it. But the boy went up to the statue and put his hand on the bronze shoe, very seriously, and then his whole family did it, too. It was such a good moment that I told the story again the next day. After a month, I had added some details. When he was still a young lawyer, I said, the judge had lost a shoe on the way to an important trial and won the trial without it.\n\nThe next summer, I saw a student walk past the statue. She looked around to make sure that nobody was watching, and then she touched the foot. I had never seen her in my life.\n\nAfter that, the story spread quickly. A travel website wrote about \"the old student tradition.\" A bakery next door began to sell chocolate feet. Two years ago, I bought a new book about the city, by a professor of history, and there it was on page 88. The custom, he wrote, probably goes back to the 1870s.\n\nI felt a little sick. I went to see the professor in his office and told him everything: the hot day, the boy, the shoe. He listened politely. Then he smiled, as people smile at a child, and said that I must be mistaken. He had spoken to a woman of ninety-one, he said, and she clearly remembered that her grandmother had touched the foot as a student.\n\nI don't know what to think about that woman. Maybe she wanted to be friendly. Maybe she really remembers it, because she has heard the story so often that it has become her own. That is what stories do.\n\nThe rest of the judge is dark green now, almost black. But his left shoe shines like gold, because thousands of hands have touched it. Last June, my daughter had her first university exam. I drove her there early in the morning. She said that she wasn't nervous at all.\n\nThen she asked me to stop the car for a moment, in front of the statue. I waited. I didn't say anything. And when nobody was looking, I got out and touched it, too.",
+  "gloss": {
+    "bronze": "bronz",
+    "trial": "dava, mahkeme",
+    "made it up": "uydurmuştum"
+  },
+  "questions": [
+    {
+      "q": "Who was the first person to touch the foot?",
+      "options": [
+        "A student before an exam",
+        "A professor of history",
+        "The tired guide",
+        "A child on a tour"
+      ],
+      "answer": 3,
+      "why": "Rehber hikâyeyi o anda uydurmuş: \"The boy went up to the statue and put his hand on the bronze shoe.\""
+    },
+    {
+      "q": "What surprised the writer in the summer after that?",
+      "options": [
+        "The city had cleaned the statue.",
+        "A visitor told the same story in the park.",
+        "The bakery next door had been closed down.",
+        "A complete stranger touched the foot."
+      ],
+      "answer": 3,
+      "why": "\"I had never seen her in my life.\" Kız tura katılmamıştı; hikâye kendi başına yayılmış."
+    },
+    {
+      "q": "How did the professor react to the truth?",
+      "options": [
+        "He promised to change his book.",
+        "He was angry with the guide.",
+        "He didn't believe it.",
+        "He laughed and thanked him."
+      ],
+      "answer": 2,
+      "why": "\"He smiled, as people smile at a child, and said that I must be mistaken.\""
+    },
+    {
+      "q": "What had the old woman told the professor?",
+      "options": [
+        "Her grandfather had been the judge.",
+        "She had read about the custom in a book.",
+        "Her grandmother had touched the foot.",
+        "She had invented the story herself."
+      ],
+      "answer": 2,
+      "why": "\"She clearly remembered that her grandmother had touched the foot as a student.\" Oysa hikâyeyi rehber uydurmuştu."
+    }
+  ]
+}

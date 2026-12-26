@@ -1,0 +1,66 @@
+{
+  "id": "t21",
+  "kind": "normal",
+  "level": "B1+",
+  "topic": "general",
+  "title": "The library of everything else",
+  "text": "There are no books in Lena Fischer's library. There are eleven drills, four sewing machines, a tent for eight people, a wedding cake stand, two accordions and a machine that makes snow.\n\nIt began with an argument about a ladder. Lena lives on a street with thirty-one houses, and one Saturday she counted the ladders. There were twenty-six. \"Most of them were used once a year,\" she says. \"The other three hundred and sixty-four days, they just lay in the garage and made people angry.\" So she asked her neighbors a simple question: What do you own that you hardly ever need? The answers filled nine pages.\n\nThe city gave her an old bus station that nobody wanted. For five euros a month, members can now borrow anything on the shelves for a week. There are rules, but not many. You bring things back clean. If you break something, you don't have to pay for it, but you have to help repair it, on Thursday evenings, at the long table in the middle. \"That was the best idea we ever had,\" says Lena, \"and it was an accident. We just didn't have any money for repairs.\" Now some people come on Thursdays who haven't broken anything at all. There is soup.\n\nIt isn't always easy. Everybody wants the tent in July and nobody wants it in November. The drills come back with other people's paint on them. And at the beginning, there was the problem of the good stuff: people gave her what they wanted to get rid of, not what others needed. For a while, she owned seventeen bread machines. She found a solution that she is still proud of. New members have to bring one thing that they would be sad to lose.\n\n\"You could see it in their faces,\" she says. \"A man brought his father's fishing rod. He held it for ten minutes before he put it down. I told him that he could borrow it himself, whenever he liked.\" He does, every spring. But last year, a girl of twelve borrowed it first. When she brought it back, there was a note on it that said where the fish were.\n\nIs it good for the planet? Probably, but Lena doesn't like to talk about that. She has no numbers, she says, and she doesn't trust people who do. What she has is the book in which everybody writes their name. In five years, almost nine hundred people have borrowed something, and only three things have never come back. For two years, there was a fourth: the snow machine.\n\nThen, one morning in August, it was standing in front of the door again, two years late, with a ribbon around it. The card only said, \"We had two very good winters.\"",
+  "gloss": {
+    "Lena": null,
+    "Fischer": null,
+    "drills": "matkaplar",
+    "sewing machines": "dikiş makineleri",
+    "cake stand": "ayaklı pasta tabağı",
+    "accordions": "akordeonlar",
+    "ribbon": "kurdele",
+    "fishing rod": "olta",
+    "get rid of": "kurtulmak, başından atmak",
+    "lay": "(öylece) duruyordu"
+  },
+  "questions": [
+    {
+      "q": "Where did the idea for the library come from?",
+      "options": [
+        "A neighbor had refused to lend a drill.",
+        "There were too many ladders on one street.",
+        "An old bus station was for sale.",
+        "The city was looking for new ideas."
+      ],
+      "answer": 1,
+      "why": "\"She counted the ladders. There were twenty-six.\" Otuz bir evlik bir sokakta çoğu yılda bir kez kullanılıyormuş."
+    },
+    {
+      "q": "How did the rule about repairs begin?",
+      "options": [
+        "Too many things had been broken.",
+        "The members had asked for it.",
+        "There was no money for them.",
+        "Lena had seen it in another city."
+      ],
+      "answer": 2,
+      "why": "\"That was the best idea we ever had... and it was an accident. We just didn't have any money for repairs.\""
+    },
+    {
+      "q": "What did Lena get too many of at the beginning?",
+      "options": [
+        "Bread machines",
+        "Old ladders",
+        "Sewing machines",
+        "Books"
+      ],
+      "answer": 0,
+      "why": "\"For a while, she owned seventeen bread machines.\" İnsanlar gerekeni değil, kurtulmak istediklerini getiriyormuş."
+    },
+    {
+      "q": "When did the snow machine come back?",
+      "options": [
+        "On the first day of snow",
+        "Just before Christmas",
+        "On a summer morning",
+        "On a Thursday evening"
+      ],
+      "answer": 2,
+      "why": "\"One morning in August, it was standing in front of the door again, two years late.\""
+    }
+  ]
+}

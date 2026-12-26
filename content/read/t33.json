@@ -1,0 +1,68 @@
+{
+  "id": "t33",
+  "kind": "normal",
+  "level": "B2",
+  "topic": "cs",
+  "title": "Testing it on Aunt Rose",
+  "text": "Four of us built the app in our last year of college, and we were convinced that it was brilliant. It showed people in wheelchairs which streets in our city they could use. We had collected data for months: the height of every curb, the angle of every hill. The map was green where it was easy, red where it was impossible. We had won a small prize. There was a photograph of us with a large check.\n\nThen our professor asked a question that ruined the evening. \"Which of your users liked it best?\"\n\nWe looked at each other. We had shown it to our friends, to a jury and to the mayor. None of us had ever shown it to anybody in a wheelchair.\n\nAs it happened, I had an aunt. Aunt Rose has been in a wheelchair since a motorcycle accident in her twenties. She is now sixty-eight, she sells flowers, and she doesn't believe in being polite. We met her on a Saturday in front of her shop. I'd prepared a list of questions, and Leo had brought a camera. \"Give me the phone,\" she said, and she was gone before Leo had turned on his camera.\n\nWe ran after her. In the first ten minutes, she took three streets that were red on our map. One of them was too steep, according to our data. She went up it in a zigzag, faster than Leo could walk, talking the whole time. Then she refused to enter a street that was perfectly green. \"Never on a Saturday,\" she said. We looked around the corner. It was market day, and the entire sidewalk was covered with boxes of cabbages.\n\nBy lunchtime, our map was in pieces. It turned out that a hill was hardly ever the problem. Cobblestones were a problem. Café tables were a problem, and so were bicycles, trash cans on Thursdays, and doors that opened outward. A friendly baker with a wooden board could turn a red street into a green one. \"You measured the city,\" Aunt Rose said, over a large ice cream. \"You should have asked the people who live in it.\"\n\nI'd like to tell you that we took this well. In fact, Leo argued with her for half an hour. He showed her the numbers. She let him finish, and then she asked him to sit in her chair and go to the bathroom at the back of the café. It took him nineteen minutes. When he came back, he deleted something on his laptop without a word.\n\nThe second version has no colors. People leave notes for each other instead, with the day and the time on them, because a street is a different street at eight in the morning. It's much less beautiful than the first one, and it would never win a prize. Eleven thousand people use it. By far the most helpful notes are written by somebody who calls herself Rose and never says please.",
+  "gloss": {
+    "Rose": null,
+    "Leo": null,
+    "aunt Rose": "Rose hala",
+    "curb": "kaldırım kenarı",
+    "zigzag": "zikzak",
+    "cabbages": "lahanalar",
+    "cobblestones": "arnavut kaldırımı",
+    "trash cans": "çöp kutuları",
+    "jury": "jüri",
+    "wheelchairs": "tekerlekli sandalyeler",
+    "outward": "dışarı doğru",
+    "as it happened": "tesadüfen, meğer"
+  },
+  "questions": [
+    {
+      "q": "Who had seen the app before Aunt Rose?",
+      "options": [
+        "A doctor from a hospital",
+        "The owner of a bakery",
+        "The mayor of the city",
+        "A group of people in wheelchairs"
+      ],
+      "answer": 2,
+      "why": "\"We had shown it to our friends, to a jury and to the mayor.\" Tekerlekli sandalyedeki kimseye gösterilmemişti."
+    },
+    {
+      "q": "Why did Aunt Rose avoid the green street?",
+      "options": [
+        "It was much too steep for her.",
+        "There was a baker she didn't like.",
+        "The street was closed for repairs.",
+        "There was a market that day."
+      ],
+      "answer": 3,
+      "why": "\"Never on a Saturday,\" dedi: \"It was market day, and the entire sidewalk was covered with boxes of cabbages.\""
+    },
+    {
+      "q": "What was less of a problem than the students had thought?",
+      "options": [
+        "Hills",
+        "Cobblestones",
+        "Café tables",
+        "Doors"
+      ],
+      "answer": 0,
+      "why": "\"It turned out that a hill was hardly ever the problem.\" Taşlar, masalar ve dışarı açılan kapılar ise sorundu."
+    },
+    {
+      "q": "How is the second version different?",
+      "options": [
+        "It shows what people write to each other.",
+        "It uses more colors than the first one.",
+        "It measures the streets more exactly.",
+        "It only works in the morning."
+      ],
+      "answer": 0,
+      "why": "\"The second version has no colors. People leave notes for each other instead, with the day and the time on them.\""
+    }
+  ]
+}

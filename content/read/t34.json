@@ -1,0 +1,68 @@
+{
+  "id": "t34",
+  "kind": "normal",
+  "level": "B2",
+  "topic": "general",
+  "title": "The second first day",
+  "text": "On my first morning as a history student, a young man at the door of the lecture hall asked me whether I was looking for my son.\n\nI was sixty-one. I had spent thirty-four years in the tax office, and I had a pension, a garden and a wife who wanted me out of the kitchen. As a young man, I'd been accepted into a history program, and I'd turned it down because my father was sick and somebody had to earn money. I never complained about it. But every September, when the students came back to town with their boxes and their lamps, I took a different way to work.\n\nThe lectures were a joy. The rest made me feel small. I didn't know that you were supposed to bring your own opinion to a seminar. In the tax office, an opinion was something you kept in your coat. In the second week, we were asked to criticize an article by a very famous historian, and I wrote three pages politely repeating what he had said. It came back with two sentences at the bottom: \"I know what he thinks. What do you think?\" I carried that question around with me for days.\n\nMy classmates were kind to me, which was worse than if they had been rude. They spoke slowly. Then we were put into groups of four for a project on a local factory, and the others were discussing why its workers had not gone on strike in 1983. I listened for a while. \"Because it was the week of the big snow,\" I said. \"Nobody could get to the gate.\" They turned around. \"My brother-in-law was one of them,\" I explained.\n\nAfter that, I wasn't the old man anymore. I was a source.\n\nIt went both ways. I taught Priya how to read a balance sheet, and she taught me how to search an archive without leaving my chair. I had always thought that young people wrote badly because they didn't care. It turned out that Priya rewrote every paragraph six times and hated all of them, just as I did. The night before the deadline, the four of us sat in the library until it closed, and then in a kebab shop, and I got home at two in the morning, smelling of onions. My wife was waiting up for me. \"Where have you been?\" she asked. I was so happy that I could hardly speak. Nobody had asked me that since 1979.\n\nI graduated last July. My thesis is ninety pages long, and on page four it says, \"I disagree.\" I'm told that this isn't unusual in a thesis.\n\nPeople want to know what I'm going to do with the degree. Nobody ever asks what a vacation is for. But since they insist: in September, I'm going to stand at the door of the lecture hall, on the first morning, in case somebody turns up who looks as if they are lost.",
+  "gloss": {
+    "Priya": null,
+    "balance sheet": "bilanço",
+    "kebab shop": "kebapçı",
+    "lecture hall": "amfi, derslik",
+    "pension": "emekli maaşı",
+    "seminar": "seminer",
+    "gone on strike": "greve gitmiş",
+    "thesis": "tez",
+    "turns up": "çıkagelirse",
+    "brother-in-law": "kayınbirader",
+    "went both ways": "karşılıklıydı",
+    "carried that question around": "o soru aklımdan çıkmadı"
+  },
+  "questions": [
+    {
+      "q": "Who did the young man at the door take the writer for?",
+      "options": [
+        "A famous professor",
+        "A student's father",
+        "Somebody from the office",
+        "A man who had lost his way"
+      ],
+      "answer": 1,
+      "why": "\"A young man at the door of the lecture hall asked me whether I was looking for my son.\""
+    },
+    {
+      "q": "What had the writer learned about opinions in the tax office?",
+      "options": [
+        "It was better to write them down.",
+        "They needed numbers behind them.",
+        "It was better to hide them.",
+        "They changed with every boss."
+      ],
+      "answer": 2,
+      "why": "\"In the tax office, an opinion was something you kept in your coat.\" Seminerde ise herkesten bir görüş bekleniyordu."
+    },
+    {
+      "q": "Why hadn't the factory workers gone on strike in 1983?",
+      "options": [
+        "They couldn't get to the factory.",
+        "They had been promised more money.",
+        "They were afraid for their jobs.",
+        "They had just gotten a new boss."
+      ],
+      "answer": 0,
+      "why": "\"Because it was the week of the big snow... Nobody could get to the gate.\""
+    },
+    {
+      "q": "Why was the writer so happy at two in the morning?",
+      "options": [
+        "His wife had cooked for him.",
+        "He felt like a young student.",
+        "He had finished his whole thesis.",
+        "He had enjoyed the food."
+      ],
+      "answer": 1,
+      "why": "Karısı \"Where have you been?\" diye sorunca: \"Nobody had asked me that since 1979.\""
+    }
+  ]
+}

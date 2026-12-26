@@ -1,0 +1,66 @@
+{
+  "id": "t28",
+  "kind": "normal",
+  "level": "B2",
+  "topic": "general",
+  "title": "The worst soup in town",
+  "text": "The review appeared on a Sunday night, and it had one star. \"The soup tasted like the water in which somebody had washed a sad potato,\" it said. \"The waiter looked at me as if I had come to take his house. The chair was the best part of the evening, and it was not a good chair.\"\n\nTomas Reyes read it in bed, on his phone, and then he read it aloud to his wife. He had opened the restaurant nine months earlier with everything they had saved. There were eight tables, and most of the time six of them were empty. \"They're not wrong, you know,\" his wife said after a while. \"I've told you about that soup.\"\n\nWhat do you do with a review like that? Most owners write an answer, and most of the answers make things worse. Some ask their cousins to write something nicer. Tomas slept badly, got up at six and took the board in from the street. Where it usually said TODAY'S SPECIAL, he wrote, in his best handwriting: COME IN AND TRY THE WORST SOUP IN TOWN. Below that, he copied the sentence about the sad potato, word for word.\n\nBy one o'clock, people were taking photographs of it. By the end of the week, all eight tables were full, and every single guest ordered the soup. This was a problem, because Tomas had meant it as a joke, and the soup was still terrible. So he stood in the kitchen every night with his grandmother on the phone. He threw out the recipe he had been so proud of at cooking school and made hers, which had four ingredients and no name. On the tenth day, a man in a raincoat ate it in silence, put down his spoon and said, \"I want my money back. This is delicious.\"\n\nIt would be easy to end the story there, and the newspapers did. But a restaurant can't live on a joke for longer than a season, and Tomas knew that. When people had stopped laughing, he looked at the rest of the review. He talked to the waiter, who was nineteen and turned out to be exhausted and scared of customers; he now works in the kitchen, where he is excellent. Tomas sat on each of the chairs for an hour, one after another, with a notebook. Then he bought cushions.\n\nHe had one more thing to do. The review had been signed with a first name and a photo of a cat. It took him weeks to find out who she was: a retired teacher who lived two blocks away. He took her a pot of the new soup, still warm. She tried it at the door, standing up, while he waited.\n\n\"Better,\" she said. \"Too much salt.\"\n\nHer new review has three stars. It hangs in the kitchen, in a frame, and nobody is allowed to dust it but him.",
+  "gloss": {
+    "Tomas": null,
+    "Reyes": null,
+    "raincoat": "yağmurluk",
+    "cushions": "minderler",
+    "delicious": "çok lezzetli",
+    "ingredients": "malzemeler",
+    "dust": "tozunu almak",
+    "today's special": "günün yemeği",
+    "for longer than": "-den daha uzun süre",
+    "standing up": "ayakta"
+  },
+  "questions": [
+    {
+      "q": "What did the review say about the chair?",
+      "options": [
+        "It broke during the meal.",
+        "It was better than the soup.",
+        "It was too low for the table.",
+        "It had not been cleaned."
+      ],
+      "answer": 1,
+      "why": "\"The chair was the best part of the evening, and it was not a good chair.\""
+    },
+    {
+      "q": "Why did so many guests become a problem?",
+      "options": [
+        "There weren't enough tables.",
+        "They only wanted to take photos.",
+        "The soup was really bad.",
+        "The waiter was too young."
+      ],
+      "answer": 2,
+      "why": "\"Every single guest ordered the soup. This was a problem, because Tomas had meant it as a joke, and the soup was still terrible.\""
+    },
+    {
+      "q": "What happened to the waiter?",
+      "options": [
+        "He got a new job in the kitchen.",
+        "He left for another restaurant.",
+        "He learned to smile at the guests.",
+        "He wrote a better review."
+      ],
+      "answer": 0,
+      "why": "Müşterilerden korkuyormuş: \"He now works in the kitchen, where he is excellent.\""
+    },
+    {
+      "q": "What did Tomas find out about the writer of the review?",
+      "options": [
+        "She had been a cook.",
+        "She owned another restaurant.",
+        "She worked for a newspaper.",
+        "She had been a teacher."
+      ],
+      "answer": 3,
+      "why": "\"A retired teacher who lived two blocks away.\" Ona bir tencere yeni çorba götürdü."
+    }
+  ]
+}

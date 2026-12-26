@@ -1,0 +1,64 @@
+{
+  "id": "t17",
+  "kind": "normal",
+  "level": "B1+",
+  "topic": "cs",
+  "title": "Teaching a machine to lose",
+  "text": "My grandfather and my grandmother played checkers every Sunday for forty-six years. When she died, the board stayed on the kitchen table with the pieces on it, in the middle of a game. Nobody was allowed to move them.\n\nI was in my second year of computer science, and I thought I could help. In three weekends, I wrote a small program and put it on an old tablet. It played well. In fact, it played much too well, because a computer can look at thousands of moves every second and pick the best one. My grandfather lost the first game in four minutes. He lost eleven more. Then he put the tablet in the drawer with the old batteries. \"Very clever,\" he said. \"It's like playing against a door.\"\n\nSo I wrote a second version, and I made it weaker. Every fifth move, it did something silly. I thought that he would enjoy winning. He played one game, won it, and looked at me over his glasses. \"You told it to be stupid,\" he said. \"Your grandmother never let me win. Not once, not even on my birthday.\" This time, he didn't even use the drawer. He gave the tablet back to me.\n\nI didn't know what to do next. A machine that always won was no fun, and a machine that lost on purpose was an insult. What was left?\n\nThen my mother found the notebooks. My grandmother had been a secretary, and she had written down everything in her life: what the groceries cost, who had called, and every game of checkers since 1974. There were more than two thousand of them, in small blue numbers. It took me the whole summer to type them in.\n\nThe third version doesn't look for the best move anymore. It looks for the move that she would have made. She liked to attack on the left. She was careful at the beginning and careless when she was winning. When she was in trouble, she always moved the same piece in the corner, as if she hoped that nobody would notice her. The program has learned all of this. It isn't perfect. It wins a little more than half of the games, exactly as she did.\n\nI didn't tell my grandfather what I had changed. I just put the tablet next to his coffee. He played for a while without a word. Then the program moved the piece in the corner, and he stopped, his hand still in the air.\n\nHe looked at the screen for a long time. \"There you are,\" he said at last, but not to me.\n\nHe plays every evening now. He loses a lot, and he complains about it loudly. And the old board is still on the kitchen table. Last month, he finished the game.",
+  "gloss": {
+    "checkers": "dama",
+    "insult": "hakaret",
+    "There you are": "işte buradasın",
+    "type them in": "hepsini bilgisayara girmek",
+    "move": "hamle, oynatmak",
+    "piece": "(oyunda) taş",
+    "pieces": "(oyunda) taşlar",
+    "groceries": "market alışverişi"
+  },
+  "questions": [
+    {
+      "q": "What did the grandfather say about the first version?",
+      "options": [
+        "It was like playing against a door.",
+        "It was like playing against a child.",
+        "It was like playing against himself.",
+        "It was like playing against the clock."
+      ],
+      "answer": 0,
+      "why": "\"Very clever... It's like playing against a door.\" Program her seferinde en iyi hamleyi buluyordu."
+    },
+    {
+      "q": "What did the grandfather do with the tablet after the second version?",
+      "options": [
+        "He put it away in a drawer.",
+        "He gave it back to the writer.",
+        "He hid it behind the books.",
+        "He left it next to the old board."
+      ],
+      "answer": 1,
+      "why": "\"This time, he didn't even use the drawer. He gave the tablet back to me.\" Çekmece, birinci sürümden sonraydı."
+    },
+    {
+      "q": "What else had the grandmother written down in her notebooks?",
+      "options": [
+        "How much her groceries cost",
+        "What she cooked every day",
+        "What her husband said to her",
+        "How the weather was"
+      ],
+      "answer": 0,
+      "why": "\"She had written down everything in her life: what the groceries cost, who had called, and every game of checkers since 1974.\""
+    },
+    {
+      "q": "How did the grandfather recognize his wife's way of playing?",
+      "options": [
+        "By how fast she made her moves",
+        "By how she started each game",
+        "By the side that she attacked first",
+        "By what she did when she was losing"
+      ],
+      "answer": 3,
+      "why": "Köşedeki taşı oynatınca eli havada kalmış: \"When she was in trouble, she always moved the same piece in the corner.\""
+    }
+  ]
+}

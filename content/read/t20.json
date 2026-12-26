@@ -1,0 +1,67 @@
+{
+  "id": "t20",
+  "kind": "normal",
+  "level": "B1+",
+  "topic": "general",
+  "title": "Two hundred and eleven evenings",
+  "text": "In every big theater, there is somebody who knows every word of the play and never says one. On the evenings when I was that person, I sat in a small room under the stage, in full costume, and did crosswords.\n\nI was an understudy. If the leading actress got sick, I would play her part. I had learned it in two weeks: three hours of text, one dance and a very long scream. Then I waited. The leading actress was Vivian Grey. She was sixty-three years old, and in her whole career she had never missed a show.\n\nAt first, I hated her a little for that. I listened to her voice every night through the small speaker on the wall, and I hoped for a cough. I'm not proud of it. After fifty evenings, I stopped hoping. After a hundred, I began to listen properly. She never said a line in exactly the same way twice. On rainy days, when the audience was tired, she was a little faster. When somebody in the audience laughed in the wrong place, she waited, very calmly, and used the silence for something. I started to write these things down in the margins of my crosswords.\n\nSometimes she came by after the show, with cream on her face. \"Still healthy, I'm afraid,\" she used to say. Then she sat down and helped me with the last three words.\n\nOn the 211th evening, at ten past seven, the director came down the stairs. Vivian had fallen over a bicycle in front of her own house. It was only her ankle, but she couldn't stand. The show began at half past.\n\nPeople always ask me what it was like. The truth is that I don't remember much. I remember that the light was very warm. I remember that the scream went well. And I remember one moment in the second act, when a man in the third row laughed in the wrong place, and I heard myself wait.\n\nWhen it was over, there was a chair at the side of the stage, and Vivian was sitting in it, with her foot on a box. She had made the taxi driver carry her in. She had heard everything.\n\nI wanted her to say that I had been wonderful. She didn't. She said, \"You were too quick in the letter scene. But that silence in the second act, where did you get that?\"\n\n\"From you,\" I said.\n\n\"Nonsense,\" said Vivian. \"I've never done that in my life.\" But she was smiling, and she didn't stop for the rest of the night.\n\nShe was back a week later, with a cane, and I went back to my crosswords. I didn't mind. There were only nineteen evenings left. And from then on, whenever I listened to the speaker on the wall, I could hear that she was playing for two audiences.",
+  "gloss": {
+    "Vivian": null,
+    "Grey": null,
+    "understudy": "yedek oyuncu",
+    "crosswords": "bulmacalar",
+    "margins": "kenar boşlukları",
+    "second act": "ikinci perde",
+    "leading actress": "başrol oyuncusu",
+    "came by": "uğrardı",
+    "play her part": "onun rolünü oynamak",
+    "line": "replik",
+    "cane": "baston"
+  },
+  "questions": [
+    {
+      "q": "How did the writer spend most of the evenings under the stage?",
+      "options": [
+        "With her long text",
+        "With word puzzles",
+        "With the costumes",
+        "With letters to her family"
+      ],
+      "answer": 1,
+      "why": "\"I sat in a small room under the stage, in full costume, and did crosswords.\""
+    },
+    {
+      "q": "What did the writer learn by listening every evening?",
+      "options": [
+        "How to react to the audience",
+        "How to remember a long text",
+        "How to speak more loudly",
+        "How to dance without music"
+      ],
+      "answer": 0,
+      "why": "Vivian yağmurlu günlerde hızlanıyor, yanlış yerde gülen olunca bekliyormuş: \"used the silence for something.\""
+    },
+    {
+      "q": "How did Vivian get into the theater on the 211th evening?",
+      "options": [
+        "She arrived on her bicycle.",
+        "The director helped her in.",
+        "The taxi driver carried her in.",
+        "She walked in with a cane."
+      ],
+      "answer": 2,
+      "why": "\"She had made the taxi driver carry her in.\" Bileğini incitmişti, ayakta duramıyordu; baston bir hafta sonraydı."
+    },
+    {
+      "q": "What did Vivian criticize?",
+      "options": [
+        "The writer forgot an important line.",
+        "The scream was not loud enough.",
+        "The writer was too fast in one scene.",
+        "The silence was much too long."
+      ],
+      "answer": 2,
+      "why": "\"You were too quick in the letter scene.\" Sessizliği ise beğenmişti."
+    }
+  ]
+}

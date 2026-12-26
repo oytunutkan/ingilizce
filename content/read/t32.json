@@ -1,0 +1,72 @@
+{
+  "id": "t32",
+  "kind": "normal",
+  "level": "B2",
+  "topic": "general",
+  "title": "Winter on the island",
+  "text": "From October to April, the hotel on the island is closed, and somebody has to stay there to make sure that it still exists in May. For the last two winters, that somebody has been me.\n\nThe advertisement was short: \"Caretakers wanted. No neighbors. Must be able to repair a pump.\" There are two of us, my husband and I, plus forty-one empty rooms and a generator with moods. The mainland is only nine kilometers away, and on a clear night we can see the lights of the supermarket. But when the wind is wrong, no boat can land, and the wind can be wrong for three weeks.\n\nPeople imagine one of two things. Either they think of a romantic retreat, with a fireplace and a pile of novels, or they think of a certain horror movie, which I'd recommend not watching before you come. The reality is mostly buckets. We walk through all of the rooms every day, turn on the faucets so that the pipes don't freeze, and look for new holes in the roof. In January I spent more time with a broom than with a book.\n\nWhat nobody had warned me about was the talking. I'd assumed that we would run out of things to say. The opposite happened. By the second month, we'd stopped discussing anything useful, and the conversations became long, strange and wonderful. We argued for an entire evening about whether a fish knows that it is wet. We gave every one of the forty-one rooms a personality; number 17 is arrogant, and number 30 has been through a lot. I learned that my husband, whom I had married nine years earlier, had once wanted to become a priest. I asked him why he'd never told me. \"It never came up,\" he said. \"We were always about to go somewhere.\"\n\nIt isn't for everyone. The couple before us left in December and don't speak to each other now. There were days when the sound of my husband eating an apple made me want to swim home. We made one rule, which we took from an old lighthouse keeper: after a fight, you each clean a room, at opposite ends of the building, and you don't come back until it's spotless. The east wing has never looked better.\n\nThen comes a morning in April when the first boat arrives, with fresh lettuce, a cook, and nine people who all want something. They talk very fast. For a day or two I stand in the kitchen and feel like somebody who has been woken up in the middle of a sentence. My sister asked me on the phone what we'd done out there for six months, and I heard myself say, \"Not much.\" It was the truest and the least accurate answer I could have given.\n\nWe've signed the contract for a third winter. The pay is modest. Number 17 has already complained.",
+  "gloss": {
+    "caretakers": "bakıcılar, bekçiler",
+    "generator": "jeneratör",
+    "mainland": "anakara",
+    "retreat": "inziva yeri",
+    "lighthouse keeper": "deniz feneri bekçisi",
+    "spotless": "tertemiz",
+    "arrogant": "kibirli",
+    "lettuce": "marul",
+    "has been through a lot": "çok şey yaşamış",
+    "buckets": "kovalar",
+    "fireplace": "şömine",
+    "came up": "konusu açıldı",
+    "pump": "pompa",
+    "land": "kıyıya yanaşmak",
+    "faucets": "musluklar",
+    "horror movie": "korku filmi"
+  },
+  "questions": [
+    {
+      "q": "What did the advertisement ask for?",
+      "options": [
+        "Somebody who had a boat",
+        "Somebody who knew how to cook",
+        "Somebody who could repair a pump",
+        "Somebody who liked to read"
+      ],
+      "answer": 2,
+      "why": "\"Caretakers wanted. No neighbors. Must be able to repair a pump.\""
+    },
+    {
+      "q": "What did the writer's husband talk about for the first time?",
+      "options": [
+        "His marriage to another woman",
+        "His childhood on an island",
+        "His wish to become a priest",
+        "His fear of the long winter"
+      ],
+      "answer": 2,
+      "why": "\"Had once wanted to become a priest.\" Dokuz yıldır evlilermiş ama konusu hiç açılmamış."
+    },
+    {
+      "q": "What do they do after a fight?",
+      "options": [
+        "They write each other a letter.",
+        "They go for a long swim.",
+        "They ask the sister for advice.",
+        "They work in different places."
+      ],
+      "answer": 3,
+      "why": "\"After a fight, you each clean a room, at opposite ends of the building, and you don't come back until it's spotless.\""
+    },
+    {
+      "q": "What did the writer's sister hear about the six months?",
+      "options": [
+        "They had almost separated.",
+        "They hadn't done very much.",
+        "They would never do it again.",
+        "They had missed her a lot."
+      ],
+      "answer": 1,
+      "why": "Ne yaptıklarını sorunca: \"I heard myself say, \"Not much.\"\" En doğru ve en eksik cevap buymuş."
+    }
+  ]
+}

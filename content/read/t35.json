@@ -1,0 +1,66 @@
+{
+  "id": "t35",
+  "kind": "normal",
+  "level": "B2",
+  "topic": "general",
+  "title": "Birds before breakfast",
+  "text": "At ten to four in the morning, on the first Sunday in May, I was sitting in a forest, on a wet log, next to a stranger, and we weren't allowed to talk.\n\nI hadn't planned to become a person who does this. My daughter had signed me up. I'd been sleeping badly since the divorce, and she said that if I was going to be awake at that hour anyway, I might as well be useful. The organization needed volunteers to count birds. No experience was necessary, the website claimed. This turned out to be true in the same way that you don't need to know how to swim to fall into a lake.\n\nThe stranger's name was Mr. Abbott, and he was about eighty. For the first hour, he simply wrote. I heard a wall of noise. Somewhere inside it, apparently, there were nineteen different kinds of birds, and he put a small mark next to a name every few seconds, without once looking up. Every now and then, he touched my sleeve and pointed with his pencil. I nodded. I had no idea what I was nodding at.\n\nAt five, we were permitted to whisper. He gave me a piece of advice that I've found useful far beyond the forest. \"Don't try to hear all of them,\" he said. \"Choose one, and wait until it's finished.\" So I chose one. It had two notes, a high one and a low one, like a gate that needs oil. After a few minutes, something strange happened. The wall came apart. There was my gate, there was something that sounded like a small sewing machine, and behind them, far away, there was a single voice, and I could have sworn that it was a flute.\n\nI went back the following Sunday, and the one after that. By July, I could recognize eleven birds. That isn't many. But I noticed other things as well. I'd stopped looking at the clock at night. I knew which tree the morning came from. I even heard the tram differently. And I found out that Mr. Abbott had been coming to that same log for thirty-six years, and that in the beginning there had been thirty-one kinds, not nineteen.\n\nI asked him how he could bear it. He thought about it for so long that I assumed he hadn't heard me; his left ear isn't what it was. \"If nobody writes it down,\" he said, \"people will think that it was always this quiet.\"\n\nThis spring, the sewing machine was missing. We both noticed it at the same moment, and neither of us said a word, although it was after five. He held out the list to me, so that I could make the mark myself. It was a zero.\n\nMy daughter asks me if it cheers me up. That isn't the right word. But I sleep very well on Sunday nights, and somebody has to know what a gate sounds like in May.",
+  "gloss": {
+    "Mr. Abbott": null,
+    "log": "kütük",
+    "sleeve": "kol (giyside)",
+    "sewing machine": "dikiş makinesi",
+    "divorce": "boşanma",
+    "signed me up": "beni yazdırmıştı",
+    "might as well": "bari",
+    "cheers me up": "beni neşelendiriyor mu",
+    "nodded": "başımı salladım",
+    "nodding": "başımı sallıyordum"
+  },
+  "questions": [
+    {
+      "q": "What did Mr. Abbott do in the first hour, besides writing?",
+      "options": [
+        "He whispered the names of the birds.",
+        "He pointed at things with his pencil.",
+        "He showed the writer some pictures.",
+        "He listened to old recordings."
+      ],
+      "answer": 1,
+      "why": "\"Every now and then, he touched my sleeve and pointed with his pencil.\" Konuşmak yasaktı."
+    },
+    {
+      "q": "What helped the writer to tell the birds apart?",
+      "options": [
+        "Looking at Mr. Abbott's list",
+        "Closing both eyes for an hour",
+        "Listening to a single one",
+        "Comparing them with a recording"
+      ],
+      "answer": 2,
+      "why": "\"Don't try to hear all of them... Choose one, and wait until it's finished.\""
+    },
+    {
+      "q": "How many kinds of birds were there when Mr. Abbott began?",
+      "options": [
+        "Thirty-six",
+        "Nineteen",
+        "Eleven",
+        "Thirty-one"
+      ],
+      "answer": 3,
+      "why": "\"In the beginning there had been thirty-one kinds, not nineteen.\" Otuz altı, kaç yıldır saydığı; on bir, yazarın tanıdığı kuşlar."
+    },
+    {
+      "q": "Which sound was missing this spring?",
+      "options": [
+        "The gate without oil",
+        "The sewing machine",
+        "The flute",
+        "The tram"
+      ],
+      "answer": 1,
+      "why": "\"This spring, the sewing machine was missing... It was a zero.\" Dikiş makinesi, bir kuşun sesi."
+    }
+  ]
+}

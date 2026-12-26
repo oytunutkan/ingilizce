@@ -1,0 +1,59 @@
+{
+  "id": "t19",
+  "kind": "normal",
+  "level": "B1+",
+  "topic": "general",
+  "title": "An email I almost sent",
+  "text": "At 11:40 on a Thursday night, I wrote the best email of my life. It was to a man named Gerald, and it was about a door.\n\nI organize small concerts. For three months, I had been asking Gerald, who manages the building, to repair the door at the back of the hall. It didn't close properly, so people on the street could hear the music, and the musicians could hear the people on the street. That evening, in the quietest part of a piece for piano, a man outside had shouted, \"Has anybody seen my sandwich?\" Two hundred people had laughed. The pianist hadn't.\n\nSo I went home and wrote to Gerald. I used words like \"incredible\" and \"for the last time.\" I asked him if he had ever repaired anything in his life. I made a list of all my earlier emails, with dates. It was clear, it was cold, and there wasn't a single mistake in it. I read it aloud to my cat.\n\nThen I did what my first boss had taught me. She used to say, \"Write it at night. Send it in the morning. And never put the address in before you have slept.\" So I left the address line empty and went to bed.\n\nAt eight the next morning, I read it again. It was still a very good email. Every word in it was true. But now, for the first time, I read it as if I was Gerald, with a cup of coffee in my hand and forty other emails to answer. What did this angry woman want from me? I had to read down to the eleventh line to find the word \"door.\"\n\nSo I started again. The new one had four sentences. \"Dear Gerald, the door at the back of the hall still doesn't close. Last night we could hear the street during the concert. The next one is on the 20th. Could somebody look at it before then, or should I find somebody myself and send you the bill?\"\n\nIt wasn't half as beautiful. I sent it at 8:15.\n\nHe answered at 8:31. \"I'm so sorry,\" he wrote. \"I thought you meant the FRONT door. We repaired that one in March. I was wondering why you kept asking about it. Somebody will be there at noon.\"\n\nI looked at my list with the dates. In three months, I had written to him five times about \"the door.\" I had never once said which one.\n\nThe door closes now. I still have the first email, in a folder with about thirty others. There is one to my landlord in it, and two to my brother. I read them sometimes, when I want to know how clever I can be. I'm very glad that nobody else ever will.",
+  "gloss": {
+    "Gerald": null,
+    "landlord": "ev sahibi",
+    "pianist": "piyanist"
+  },
+  "questions": [
+    {
+      "q": "What had happened at the concert?",
+      "options": [
+        "The pianist left in the middle.",
+        "Everybody heard a man on the street.",
+        "The door fell on somebody's foot.",
+        "A guest was eating a sandwich."
+      ],
+      "answer": 1,
+      "why": "En sessiz yerde dışarıdaki biri bağırmış: \"Has anybody seen my sandwich?\" Sandviç salonda değildi."
+    },
+    {
+      "q": "What did the writer notice about the first email in the morning?",
+      "options": [
+        "Two of the dates in it were wrong.",
+        "It was shorter than she remembered.",
+        "It was written to the wrong person.",
+        "The word \"door\" came very late in it."
+      ],
+      "answer": 3,
+      "why": "\"I had to read down to the eleventh line to find the word \"door.\"\" İçindeki her söz doğruydu."
+    },
+    {
+      "q": "How long did Gerald take to answer the new email?",
+      "options": [
+        "About fifteen minutes",
+        "Almost four hours",
+        "About a whole day",
+        "Exactly three months"
+      ],
+      "answer": 0,
+      "why": "\"I sent it at 8:15... He answered at 8:31.\""
+    },
+    {
+      "q": "Why hadn't Gerald repaired the door?",
+      "options": [
+        "He didn't have enough money.",
+        "He had never opened any of her emails.",
+        "He was waiting for a new key from March.",
+        "He had been thinking of another one."
+      ],
+      "answer": 3,
+      "why": "\"I thought you meant the FRONT door. We repaired that one in March.\""
+    }
+  ]
+}

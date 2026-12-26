@@ -1,0 +1,60 @@
+{
+  "id": "t11",
+  "kind": "normal",
+  "level": "B1",
+  "topic": "general",
+  "title": "Dear neighbor",
+  "text": "In our building, people don't talk much. We say good morning on the stairs, and that's all. So I was surprised when I found a note on my door one evening in March.\n\n\"Dear neighbor from 3B,\" it said. \"Your alarm clock wakes me up at five every morning. You are probably already in the shower, because it goes on for ten minutes. Could you please put it in another room? Thank you. 4B.\"\n\nI felt terrible. I'm a cook in a school, so I start early. I wrote back: \"Dear 4B, I'm so sorry. I've bought a small one that goes under my pillow. Please tell me if you still hear it.\" I put the note on the door upstairs and left a piece of apple cake in front of it.\n\nThe next evening, there was a clean plate in front of my door, and another note. \"Dear 3B, I hear nothing now. The cake was excellent. Was that cinnamon? My wife used to make one like that. 4B.\"\n\nSo I wrote about the cinnamon. And 4B wrote about his wife, who had died two years before. He told me that he used to drive a train, and that he still couldn't sleep after five. \"So it wasn't really your clock,\" he wrote. \"I was awake anyway. I think I just wanted to complain to somebody.\"\n\nWe wrote to each other all spring. I learned that he hated onions and loved old westerns. He learned that I was afraid of the dentist. When I had an appointment in May, there was a note on my door in the morning: \"Be brave. It's only a tooth.\" I took it with me and held it in my hand the whole time.\n\nThe funny thing was that we had never met. I heard his steps above my kitchen, and he heard my radio. Once I thought about going up and ringing the bell. But I was a little afraid that it would spoil everything. On paper, we were both so much funnier.\n\nThen, in July, the elevator broke. I had just carried two heavy bags up to my door, and an old man was coming down the stairs, very slowly, with a garbage bag. He stopped. He looked at the 3B on my door, then at my bags, and then at me.\n\n\"No onions, I hope,\" he said.\n\nI started to laugh, and I couldn't stop. He sat down on the stairs, and I sat down next to him, and we stayed there for more than an hour. Three neighbors had to climb over us.\n\nWe talk almost every day now. But he still leaves me notes. The last one says, \"Dear 3B, your radio is too quiet. I can't hear the news. 4B.\"",
+  "gloss": {
+    "cinnamon": "tarçın",
+    "dentist": "dişçi",
+    "westerns": "kovboy filmleri",
+    "goes under": "altına konuyor"
+  },
+  "questions": [
+    {
+      "q": "What did the writer do after the first note?",
+      "options": [
+        "Moved the bed",
+        "Bought a different clock",
+        "Started work later",
+        "Apologized face to face"
+      ],
+      "answer": 1,
+      "why": "\"I've bought a small one that goes under my pillow.\" Özrünü kâğıda yazdı, keki kapıya bıraktı; yüz yüze konuşmadı."
+    },
+    {
+      "q": "What did 4B admit later?",
+      "options": [
+        "He had never tasted the cake.",
+        "He sometimes listened at the writer's door.",
+        "The noise was not the real problem.",
+        "His wife had written the first note."
+      ],
+      "answer": 2,
+      "why": "\"So it wasn't really your clock... I was awake anyway. I think I just wanted to complain to somebody.\""
+    },
+    {
+      "q": "Why didn't the writer ring 4B's bell?",
+      "options": [
+        "The right door was hard to find.",
+        "There was no time after work.",
+        "The complaint had been too rude.",
+        "The notes were more fun."
+      ],
+      "answer": 3,
+      "why": "\"I was a little afraid that it would spoil everything. On paper, we were both so much funnier.\""
+    },
+    {
+      "q": "What does 4B say about the writer's radio in the last note?",
+      "options": [
+        "It wakes him up too early.",
+        "It belongs in another room.",
+        "It plays only sad music.",
+        "It isn't loud enough for him."
+      ],
+      "answer": 3,
+      "why": "\"Dear 3B, your radio is too quiet. I can't hear the news.\""
+    }
+  ]
+}

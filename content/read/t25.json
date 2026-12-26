@@ -1,0 +1,65 @@
+{
+  "id": "t25",
+  "kind": "normal",
+  "level": "B2",
+  "topic": "general",
+  "title": "Page fourteen",
+  "text": "Every Monday for six years, I sent out a report. It was about twenty pages long, it had nine charts, and it went to thirty-four managers in four countries. It took me all of Friday and most of Thursday. I had inherited it from a colleague named Bernard, who had inherited it from somebody else, and nobody could tell me who had asked for it in the first place.\n\nAt the beginning, I was careful. I checked every number twice. Then, one winter, I noticed that I had swapped two of the charts by mistake, so that our sales in Spain appeared to have been measured in degrees. I waited for the phone to ring. It didn't. The following week, I left out page six. Nothing happened.\n\nI'd like to say that I went straight to my boss, but I was curious, and I was also a little offended. So I began an experiment. On page fourteen, in the middle of a paragraph about storage costs, I added a sentence: \"If you are reading this, come to my office and I will give you a slice of lemon cake.\" I baked the cake on Sunday evening. On Friday, I ate the last piece of it myself.\n\nI kept this up for eleven weeks. The offers grew. I promised wine, then a weekend at my sister's place in the mountains, then my car. Out of sheer boredom, I started to publish my grandmother's recipes, one per week, always on page fourteen, with precise amounts. I had just finished the section on soups when my door opened.\n\nIt wasn't a manager. It was Jonas, a young man from the mail room, whose job it was to print the report and put the copies into folders, because three of the thirty-four managers still preferred paper. He looked uncomfortable. \"I know the cake was only for managers,\" he said, \"and I don't want to cause any trouble, but there's a mistake in the onion soup. My mother and I have tried it twice. It can't be forty onions.\"\n\nHe was right, of course. It should have been four.\n\nThat afternoon I finally went to see my boss, with all six years in a cardboard box. I had expected her to be furious. She turned a few pages, read the recipe for potato soup with real interest, and asked me how many hours this had cost. When I told her, she closed her eyes for a moment. Then she picked up the phone and asked all thirty-four managers what they would miss if the report no longer came. Thirty-one of them admitted that they had been deleting it unread. The other three used one single number, on page two.\n\nThese days I send that number every Monday. It takes four minutes. I spend my Fridays on work that somebody has actually asked for, and Jonas now works in my department. He reads everything.",
+  "gloss": {
+    "Bernard": null,
+    "Jonas": null,
+    "sheer": "tam, katıksız",
+    "storage costs": "depolama giderleri",
+    "charts": "grafikler",
+    "swapped": "yerlerini karıştırdım",
+    "mail room": "evrak odası",
+    "cardboard box": "karton kutu",
+    "kept this up": "bunu sürdürdüm"
+  },
+  "questions": [
+    {
+      "q": "What did the writer offer first on page fourteen?",
+      "options": [
+        "Some wine",
+        "A weekend away",
+        "Some cake",
+        "The writer's car"
+      ],
+      "answer": 2,
+      "why": "\"Come to my office and I will give you a slice of lemon cake.\" Şarap, dağ evi ve araba sonra geldi."
+    },
+    {
+      "q": "Who finally reacted to page fourteen?",
+      "options": [
+        "One of the managers abroad",
+        "The person who printed it",
+        "The colleague who had written it before",
+        "The writer's own boss"
+      ],
+      "answer": 1,
+      "why": "\"It wasn't a manager. It was Jonas, a young man from the mail room, whose job it was to print the report.\""
+    },
+    {
+      "q": "Why did that person come to the writer's office?",
+      "options": [
+        "To warn the writer about the boss",
+        "To complain about the long reports",
+        "To correct a recipe",
+        "To ask for fewer copies"
+      ],
+      "answer": 2,
+      "why": "\"There's a mistake in the onion soup. My mother and I have tried it twice.\""
+    },
+    {
+      "q": "How many managers had really used something from the report?",
+      "options": [
+        "None",
+        "Three",
+        "Nine",
+        "Thirty-one"
+      ],
+      "answer": 1,
+      "why": "\"Thirty-one of them admitted that they had been deleting it unread. The other three used one single number, on page two.\""
+    }
+  ]
+}

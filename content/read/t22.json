@@ -1,0 +1,70 @@
+{
+  "id": "t22",
+  "kind": "normal",
+  "level": "B1+",
+  "topic": "cs",
+  "title": "Mr. O has a problem",
+  "text": "His family name is O. It isn't short for anything. It has one letter, it is as old as any other name, and in the country where his parents were born, nobody finds it strange. But Daniel O lives in a world of online forms.\n\n\"Your last name must have at least two letters,\" says the website of his bank. The airline is friendlier. It only puts the letter in red and writes, \"Please enter your real name.\" When he applied for a library card, the computer thought that O was a zero, and he got a letter that began with \"Dear Mr. 0.\"\n\nHe used to call people and complain. He doesn't have the time anymore. Instead, he has a system. With the bank, he is Mr. Oo. With the airline, he is Mr. O-O, because the program doesn't mind the hyphen in the middle. At the dentist's, he is Mr. Daniel Daniel. He keeps a list of all his names in his wallet, and once, at an airport, he had to explain it to a police officer. It took four hours.\n\nI heard his story at a meeting of programmers, where he had been invited to speak. There were two hundred of us in the room. He asked us to stand up. Then he said, \"Please sit down if you have ever written a program that doesn't allow a name with one letter.\" About twenty people sat down. \"Or a name with more than thirty letters,\" he said. More people sat down. \"Or a name with a space in it. Or a person with only one name. Or a person who gets a new last name.\" By then, only a few people were still standing, and the rest of us were looking at our shoes.\n\n\"I don't think you're bad people,\" said Mr. O. \"I think that you all have names like Miller.\"\n\nIt was quiet for a moment. I have written forms like that. I never decided to keep anybody out. I just thought that I knew what a name looked like, and I put it into the program, and then the program told the whole world. That is the strange thing about our job. A clerk with a wrong idea is a problem for the people in his line. A programmer with a wrong idea is a problem for everybody, day and night, and nobody can argue with a red letter.\n\nSomebody asked him what we should do. He said that it was very easy. \"Give me an empty box,\" he said, \"and believe what I write in it.\"\n\nWhen I got home, I looked at our own form and took out four rules. It took me six minutes. The next morning, a customer wrote to thank us. She had been trying to register since March. Her first name was the problem. It had an apostrophe in it, and so, by the way, does mine.",
+  "gloss": {
+    "Daniel O": null,
+    "Mr. O": null,
+    "Mr. Oo": null,
+    "Mr. O-O": null,
+    "Mr. Daniel Daniel": null,
+    "Dear Mr.": "Sayın Bay",
+    "Miller": null,
+    "dentist's": "diş hekimi",
+    "apostrophe": "kesme işareti",
+    "clerk": "memur",
+    "O": null,
+    "short for": "-in kısaltması",
+    "keep anybody out": "kimseyi dışarıda bırakmak",
+    "hyphen": "kısa çizgi"
+  },
+  "questions": [
+    {
+      "q": "How does Daniel O usually deal with the forms now?",
+      "options": [
+        "He writes different names in them.",
+        "He calls the companies and complains.",
+        "He asks a friend to fill them in.",
+        "He uses his parents' name."
+      ],
+      "answer": 0,
+      "why": "Artık şikâyet etmiyor: \"With the bank, he is Mr. Oo... At the dentist's, he is Mr. Daniel Daniel.\""
+    },
+    {
+      "q": "What happened at the airport?",
+      "options": [
+        "He missed his plane to a meeting.",
+        "He had to explain his list.",
+        "He got a ticket with a zero on it.",
+        "He met a man with the same name."
+      ],
+      "answer": 1,
+      "why": "\"He keeps a list of all his names in his wallet, and once, at an airport, he had to explain it to a police officer.\""
+    },
+    {
+      "q": "Why had the programmers made such mistakes, according to Mr. O?",
+      "options": [
+        "They had never used their own programs.",
+        "Nobody had ever complained to them.",
+        "Their own names had never been a problem.",
+        "They had never had enough time."
+      ],
+      "answer": 2,
+      "why": "\"I don't think you're bad people... I think that you all have names like Miller.\" Miller, sıradan bir soyadı."
+    },
+    {
+      "q": "Why had the customer not been able to register?",
+      "options": [
+        "There was only one letter in her name.",
+        "There was a punctuation mark in her name.",
+        "There was a space in her name.",
+        "There were too many letters in her name."
+      ],
+      "answer": 1,
+      "why": "\"Her first name was the problem. It had an apostrophe in it.\" Yazarın kendi adında da varmış."
+    }
+  ]
+}

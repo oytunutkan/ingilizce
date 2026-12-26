@@ -1,0 +1,60 @@
+{
+  "id": "t14",
+  "kind": "normal",
+  "level": "B1",
+  "topic": "general",
+  "title": "Ten seconds",
+  "text": "The number 14 bus starts at the hospital and ends at the lake. It takes forty-one minutes, and for the last six years, the driver on the early bus has been a woman named Rita Moss. People don't know much about her. She doesn't talk while she is driving. But she has a rule, and everybody on the number 14 knows it.\n\nThe rule is ten seconds. When the last passenger is on the bus, Rita doesn't close the doors yet. She looks in her mirror and counts to ten. If somebody is running, they have ten seconds to get to the door. Then she drives.\n\nIt started with a mistake. In her first winter, she drove away while an old man was still twenty meters from the bus. She saw him in the mirror. He didn't shout or wave. He just stopped and stood there in the snow, and he took off his hat, as if he was at a funeral. \"I thought about that hat all day,\" she says. \"He wasn't angry. That was the worst part.\"\n\nAt first, the bus company didn't like it. A manager came with a watch in his hand and rode with her for a week. There are thirty-two stops. Ten seconds at every stop is more than five minutes, he said, and a bus that is five minutes late is a bad bus. But when he looked at his numbers on Friday, he couldn't find the five minutes. The number 14 had been on time every day.\n\nHe rode with her for another week to find out why. The answer was the passengers. On other buses, people looked for their money when they were already standing in front of the driver. On Rita's bus, they had it in their hand. They moved to the back without being asked. Somebody always helped with the strollers. Nobody had told them to do that. \"They know what the ten seconds are for,\" says Rita. \"So they give me a few of theirs.\"\n\nNot everybody is happy. A man who takes the train to the city once told her that her ten seconds could cost him an hour. She said that he was right, and that he could sit behind her and watch the clock with her. He did that for two months. Then one morning, he was the one who was running, with one arm in his coat and a piece of toast in his mouth. She counted to ten, and then, she says, she counted to ten again. It is the only time she has ever broken her own rule.\n\nThe man still sits behind her. He doesn't watch the clock anymore. He watches the mirror.",
+  "gloss": {
+    "Rita": null,
+    "Moss": null,
+    "broken": "(kuralı) çiğnemiş, bozmuş",
+    "strollers": "bebek arabaları"
+  },
+  "questions": [
+    {
+      "q": "What did the old man in the snow do when the bus left?",
+      "options": [
+        "He waved his stick.",
+        "He took off his hat.",
+        "He ran after the bus.",
+        "He shouted at Rita."
+      ],
+      "answer": 1,
+      "why": "\"He didn't shout or wave. He just stopped and stood there in the snow, and he took off his hat.\""
+    },
+    {
+      "q": "Why did the manager ride with Rita for a second week?",
+      "options": [
+        "The bus had been late again.",
+        "He had started to like her rule.",
+        "He couldn't explain his numbers.",
+        "Some passengers had complained."
+      ],
+      "answer": 2,
+      "why": "\"He couldn't find the five minutes. The number 14 had been on time every day.\" İkinci hafta bunun nedenini aradı."
+    },
+    {
+      "q": "How did the bus save the time that it needed for waiting?",
+      "options": [
+        "The passengers got on faster.",
+        "Rita drove faster between the stops.",
+        "It left the hospital a little earlier.",
+        "It didn't stop when nobody was waiting."
+      ],
+      "answer": 0,
+      "why": "Parası elinde biniyor, arkaya ilerliyorlar: \"So they give me a few of theirs.\""
+    },
+    {
+      "q": "When did Rita break her own rule?",
+      "options": [
+        "When the manager was sitting behind her",
+        "When she saw the old man with the hat again",
+        "When a man who had complained was late",
+        "When it was snowing heavily"
+      ],
+      "answer": 2,
+      "why": "Saati izleyen adam bu kez kendisi koşuyordu: \"She counted to ten, and then, she says, she counted to ten again.\""
+    }
+  ]
+}

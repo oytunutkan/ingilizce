@@ -1,0 +1,60 @@
+{
+  "id": "t18",
+  "kind": "normal",
+  "level": "B1+",
+  "topic": "general",
+  "title": "Forty-two characters",
+  "text": "If you have ever watched a film in a language you don't speak, you have probably read my work. You just didn't notice it. That's how it should be. When people notice a subtitle, something has gone wrong.\n\nI write subtitles for films and series, mostly from English. People think that I translate what the actors say. I wish I could. A line on the screen has room for about forty-two characters (letters, spaces, and commas), and there are never more than two lines. An actor who is angry can say three times as much before you have finished reading. So most of my job is cutting. I listen to a sentence, and I ask about every word: what would happen if it wasn't there? If the answer is \"nothing,\" it goes.\n\nNames are the first to go. So are \"well,\" \"you know\" and \"listen to me.\" Swear words are a special problem, because they look much stronger on a screen than they sound in somebody's mouth. If a man in a film uses the same one nine times in a minute, I keep two of them. Nobody has ever complained about the other seven.\n\nThen there are the jokes. Last year, I worked on a comedy in which a waiter mixes up two words that sound almost the same in English. In my language, they don't sound alike at all. I sat in front of that scene for a day and a half. In the end, my waiter said something completely different, about a fish. The audience laughed in the right place, one second after the actor opened his mouth. I have never been so happy in my life.\n\nOne second is important, by the way. If my line comes too early, I have told you the end of the joke before the actor does. Imagine the last scene of a crime series. A woman takes a breath to whisper \"It was me,\" but you have already read it. You will hate me, and you will be right.\n\nMy mother doesn't understand why anybody pays me for this. She watches everything with the sound off, because of the neighbors, and she once told me that the actors in my films were wonderful, so clear and never boring. I didn't tell her that they talk twice as much as she thinks.\n\nAre subtitles good for people who want to learn a language? I'm asked that all the time. I can only tell you what I see. If you read subtitles in your own language, you'll enjoy the story, and you'll probably learn very little. If you read them in the language that the actors are speaking, you'll hear words that you would have missed. And one day, you'll come back to my lines and notice that I left something out.\n\nWhen that happens, please write to me. It means that you don't need me anymore.",
+  "gloss": {
+    "swear words": "küfürler",
+    "forty-two": "kırk iki",
+    "left something out": "bir şeyi atladığımı",
+    "takes a breath": "nefes alıyor"
+  },
+  "questions": [
+    {
+      "q": "What does the writer leave out first?",
+      "options": [
+        "The swear words",
+        "The jokes",
+        "The numbers",
+        "People's names"
+      ],
+      "answer": 3,
+      "why": "\"Names are the first to go.\" Ardından \"you know\" ve \"listen to me\" gibi sözler geliyor."
+    },
+    {
+      "q": "What does the writer say about swear words?",
+      "options": [
+        "They look stronger when you read them.",
+        "They are too long for the screen.",
+        "They are hard to find in a dictionary.",
+        "They make some viewers complain."
+      ],
+      "answer": 0,
+      "why": "\"They look much stronger on a screen than they sound in somebody's mouth.\""
+    },
+    {
+      "q": "Why does it matter exactly when a line appears?",
+      "options": [
+        "The audience reads very slowly.",
+        "It must not cover the picture.",
+        "Two people may speak at once.",
+        "It could spoil the surprise."
+      ],
+      "answer": 3,
+      "why": "\"If my line comes too early, I have told you the end of the joke before the actor does.\""
+    },
+    {
+      "q": "What does the writer's mother not know?",
+      "options": [
+        "Her neighbors can hear all of her films.",
+        "Her own child writes the lines she reads.",
+        "The actors say much more than she reads.",
+        "The films were made in English."
+      ],
+      "answer": 2,
+      "why": "\"I didn't tell her that they talk twice as much as she thinks.\""
+    }
+  ]
+}

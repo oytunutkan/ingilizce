@@ -1,0 +1,65 @@
+{
+  "id": "t30",
+  "kind": "normal",
+  "level": "B2",
+  "topic": "general",
+  "title": "What silence does",
+  "text": "Nadia Karim has taught people to give presentations for eighteen years, and she begins every course in the same way. She walks to the front, looks at the group, and says nothing for eleven seconds.\n\nIt feels like an hour. People put their pens down. Somebody coughs. A phone is turned over. Then she asks, \"How many of you thought that I had forgotten what to say?\" Nobody has ever raised a hand. \"Exactly,\" she says. \"You thought I was in control. Now tell me why you're all so afraid of a pause of two seconds.\"\n\nMost of her students are engineers and scientists, and many of them have to present in a language that isn't their own. They arrive with the same wish: to speak faster and without mistakes. Nadia thinks that this is the wrong wish. She records each of them on the first day, and then she plays the recording back twice, once to the speaker and once to somebody who has never heard the talk. The speakers notice every missing article. The listeners hardly ever mention the grammar. What they complain about is that they couldn't find the important part. It was in there somewhere, they say, between two slides, and it went past at the same speed as everything else.\n\nHer favorite exercise is a cruel one. Students are given a sentence that matters to them, and they have to say it, stop, and count to three before they go on. In the beginning, they cheat. They say \"um,\" or they reach for a glass of water, or they fill the gap with \"so, basically.\" One man, an expert on bridges, looked at the ceiling as if he was praying. It was only on the third day that he managed to say, \"This bridge will not last another winter,\" and then to stand there, quite still, and let the sentence do its work. One of the other students wrote later that it was the only thing she remembered from the entire week.\n\nNadia isn't naive about this. She knows that silence is not the same everywhere. In some countries, she tells her groups, a long pause shows that you respect the question; in others, somebody will fill it for you before you've breathed in. And there are situations in which it doesn't help at all. If the projector has died, she says, don't stand there looking mysterious. Tell people that the projector has died.\n\nShe was once a nervous speaker herself. At her first conference, she lost her place in the middle of a sentence, and she stood in front of two hundred people, unable to think of a single word. It must have lasted for ten or eleven seconds. She has never forgotten it. Afterward, an older colleague came up to her in the hallway, and Nadia was already preparing an excuse.\n\n\"That pause before the results,\" he said. \"Where did you find the courage?\"",
+  "gloss": {
+    "Nadia": null,
+    "Karim": null,
+    "projector": "projeksiyon aleti",
+    "article": "tanımlık (a, an, the)",
+    "mysterious": "gizemli",
+    "naive": "saf",
+    "basically": "aslında, özetle",
+    "breathed in": "nefes aldı",
+    "forgotten": "unutmuş"
+  },
+  "questions": [
+    {
+      "q": "Who listens to the recordings from the first day?",
+      "options": [
+        "Everybody in the whole group",
+        "The speaker and somebody new",
+        "Nobody except Nadia",
+        "The speaker and his boss"
+      ],
+      "answer": 1,
+      "why": "\"She plays the recording back twice, once to the speaker and once to somebody who has never heard the talk.\""
+    },
+    {
+      "q": "What did the expert on bridges do in the pauses at first?",
+      "options": [
+        "He drank a glass of water.",
+        "He said \"um.\"",
+        "He closed his eyes.",
+        "He looked up at the ceiling."
+      ],
+      "answer": 3,
+      "why": "\"One man, an expert on bridges, looked at the ceiling as if he was praying.\" Susup durmayı ancak üçüncü gün başarmış."
+    },
+    {
+      "q": "When does Nadia advise against silence?",
+      "options": [
+        "When somebody has asked a question",
+        "When the audience is very large",
+        "When the results are not good",
+        "When there is a technical problem"
+      ],
+      "answer": 3,
+      "why": "\"If the projector has died, she says, don't stand there looking mysterious. Tell people that the projector has died.\""
+    },
+    {
+      "q": "What did the older colleague think about Nadia's pause at her first conference?",
+      "options": [
+        "She had stopped on purpose.",
+        "She had needed some help.",
+        "She had doubted her results.",
+        "She had been much too tired."
+      ],
+      "answer": 0,
+      "why": "Oysa tek kelime bulamadığı için susmuştu: \"That pause before the results... Where did you find the courage?\""
+    }
+  ]
+}

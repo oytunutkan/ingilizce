@@ -1,0 +1,65 @@
+{
+  "id": "t36",
+  "kind": "normal",
+  "level": "B2",
+  "topic": "cs",
+  "title": "The password on the wall",
+  "text": "In my first week as a security consultant, I was sent to a hospital to find out why its computers were so easy to break into. It took me about four minutes. In the emergency room, next to the coffee machine, there was a sheet of paper with a password on it, in letters so large that you could read them from the parking lot.\n\nI took a photo of it and went looking for the guilty person. I was twenty-six, and I had a very good speech about responsibility. The head nurse, a tall man named Marcus, listened to it from beginning to end while he was washing his hands. Then he said, \"Come with me for an hour. You can hold this.\" It was somebody's coat.\n\nWhat I saw in that hour is the reason why I'm still in this job. For security, the computers in the emergency room locked themselves when they had been left alone for two minutes. To unlock one again, you needed a password with fourteen characters, including a number and a symbol, and you had to change it every month. Between nine and ten, Marcus used eleven different computers. He had gloves on. He was being shouted at. At one point, a man was bleeding on the keyboard. If everybody had followed our rules, I calculated later, each nurse would have spent fifty minutes per shift typing passwords.\n\nSo they had found a way around it. Somebody logged in at seven in the morning, and a paper cup was put over the little sensor that noticed when nobody was sitting there. For emergencies, there was the sheet on the wall. It wasn't laziness, and it wasn't stupidity. It was a team of intelligent people solving a problem, and the problem was us.\n\nI went back to the office and tore up my report. My boss wasn't pleased. \"They're breaking the rules,\" he said. I said that when one person breaks a rule, you have a problem with a person, but when four hundred do, you have a problem with a rule. I don't know where I got that from. I was mostly afraid of losing my job.\n\nIt took us a year. Today, every nurse just uses the ID card that hangs from their pocket anyway. You hold it up to the computer, and the screen unlocks; you walk away, and it locks again. Nobody has to remember anything. It is far more secure than fourteen characters ever were, precisely because it asks for less. The paper cups are gone. The coffee machine, once the real heart of the system, has been replaced as well, and that is the only change anybody has complained about.\n\nI still give talks about responsibility. But I begin them differently now. I show the photo of the sheet on the wall, and I ask the audience who made the mistake. They always say that it was the nurse. Then I tell them about the coat.",
+  "gloss": {
+    "Marcus": null,
+    "consultant": "danışman",
+    "emergency room": "acil servis",
+    "logged in": "oturum açardı",
+    "shift": "vardiya",
+    "symbol": "simge, işaret",
+    "tore up": "yırttım",
+    "cup": "bardak",
+    "ID card": "kimlik kartı"
+  },
+  "questions": [
+    {
+      "q": "What did the writer do after seeing the password?",
+      "options": [
+        "Looked for somebody to blame",
+        "Took the paper off the wall",
+        "Tried it on one of the computers",
+        "Told the boss about it at once"
+      ],
+      "answer": 0,
+      "why": "\"I took a photo of it and went looking for the guilty person. I was twenty-six, and I had a very good speech about responsibility.\""
+    },
+    {
+      "q": "What was Marcus doing while he listened to the speech?",
+      "options": [
+        "Drinking a coffee",
+        "Washing his hands",
+        "Typing a password",
+        "Putting on his coat"
+      ],
+      "answer": 1,
+      "why": "\"Listened to it from beginning to end while he was washing his hands.\""
+    },
+    {
+      "q": "What was the paper cup for?",
+      "options": [
+        "It covered the password on the wall.",
+        "It protected the keyboard from blood.",
+        "It showed which computer was broken.",
+        "It kept a computer from locking."
+      ],
+      "answer": 3,
+      "why": "\"A paper cup was put over the little sensor that noticed when nobody was sitting there.\""
+    },
+    {
+      "q": "Why is the new system more secure, according to the writer?",
+      "options": [
+        "It uses a much longer password.",
+        "It is checked every two minutes.",
+        "It is used by fewer people.",
+        "It demands less from people."
+      ],
+      "answer": 3,
+      "why": "\"It is far more secure than fourteen characters ever were, precisely because it asks for less.\""
+    }
+  ]
+}

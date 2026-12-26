@@ -1,0 +1,61 @@
+{
+  "id": "t12",
+  "kind": "normal",
+  "level": "B1",
+  "topic": "general",
+  "title": "The man who lost his umbrella",
+  "text": "I work for the city buses, but I don't drive. I sit in a room without windows, behind a long desk, and I wait for people who have lost something. Everything that is left on a bus comes to me. On a normal day, I get about sixty things: phones, gloves, school bags, one shoe. It is always one shoe. I have never understood how people get home.\n\nWe keep everything for three months. After that, the clothes go to charity, and the rest is sold. You would think that people come quickly when they have lost something important. But that isn't true. People come for a cheap plastic toy the same afternoon, with a crying child. An expensive camera can wait here for weeks. Once, somebody left a wedding dress on the number 8. Nobody ever called about it. I still think about that dress.\n\nMy favorite visitor was Mr. Pratt. He came for the first time in October, on a Wednesday, just before lunch. He was looking for an umbrella. \"It's black,\" he said, \"with a wooden handle.\" I showed him all the black umbrellas that we had, and there were forty-three of them. He looked at each one carefully, and then he shook his head. \"No,\" he said. \"But thank you. I'll come back.\"\n\nHe came back every Wednesday. By December, I knew that his umbrella had been a present from his brother. By January, I knew that the brother lived in Canada and never wrote. We always looked at the umbrellas first, and then we had a cup of tea. By that time, I had put a second chair behind the desk.\n\nIn February, a driver looked behind the back seat of his bus and found a black umbrella with a wooden handle. Inside, on a small piece of cloth, somebody had written \"Pratt.\" I was so happy! I put it under the desk and waited for Wednesday.\n\nWhen he came, I held it up with both hands. Mr. Pratt looked at it for a long time. He didn't look happy at all. \"Oh,\" he said. \"Yes. That's the one.\" And then he said, very quietly, \"So I suppose I won't have to come anymore.\"\n\nI thought about that for a moment. Then I opened the big book in which we write everything down. \"I'm sorry, sir,\" I said, \"but there's a problem. You need a passport for this, and two photographs. And the office that signs the papers is only open on Wednesdays.\"\n\n\"I see,\" said Mr. Pratt. He put his hat on the desk and sat down. \"And how long does that take?\"\n\n\"Years,\" I said, and I put the water on for the tea.",
+  "gloss": {
+    "Pratt": null,
+    "charity": "hayır kurumu",
+    "handle": "sap",
+    "put the water on": "suyu ocağa koydum",
+    "papers": "belgeler, evrak"
+  },
+  "questions": [
+    {
+      "q": "What do people usually come for very quickly?",
+      "options": [
+        "Things that belong to somebody else",
+        "Clothes that they need for work",
+        "Things that are not worth much",
+        "Cameras and phones"
+      ],
+      "answer": 2,
+      "why": "\"People come for a cheap plastic toy the same afternoon... An expensive camera can wait here for weeks.\""
+    },
+    {
+      "q": "What do we learn about Mr. Pratt's brother?",
+      "options": [
+        "He had died the year before.",
+        "He worked for the buses, too.",
+        "He wanted the umbrella back.",
+        "He lived in another country."
+      ],
+      "answer": 3,
+      "why": "\"The brother lived in Canada and never wrote.\" Şemsiye ondan bir hediyeymiş."
+    },
+    {
+      "q": "Why wasn't Mr. Pratt happy when he saw the umbrella?",
+      "options": [
+        "It reminded him of a quarrel.",
+        "He had already bought a new one.",
+        "It had been damaged on the bus.",
+        "He had no reason to visit now."
+      ],
+      "answer": 3,
+      "why": "\"So I suppose I won't have to come anymore.\" Çarşambaları onun için şemsiyeden önemliydi."
+    },
+    {
+      "q": "What did the writer do at the end?",
+      "options": [
+        "Invented some difficult rules",
+        "Sent Mr. Pratt to another office",
+        "Gave the umbrella back to him",
+        "Asked him to pay for the tea"
+      ],
+      "answer": 0,
+      "why": "Pasaport, iki fotoğraf, yalnız çarşamba açık bir ofis: hepsi, \"Years\" sürsün ve o gelmeye devam etsin diye."
+    }
+  ]
+}

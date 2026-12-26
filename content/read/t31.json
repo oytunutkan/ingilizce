@@ -1,0 +1,64 @@
+{
+  "id": "t31",
+  "kind": "normal",
+  "level": "B2",
+  "topic": "general",
+  "title": "The weather on June 9",
+  "text": "On June 9, 1926, in a small city on the coast, it rained from early morning until about four in the afternoon. I know this because of a letter. It was sent to me by a retired dentist, it was three pages long, and it began: \"Dear Madam, I greatly enjoyed your novel until page 212.\"\n\nOn page 212 of my novel, on the afternoon of June 9, 1926, two people fall in love under a chestnut tree in the park of that city. The sun shines through the leaves. She is wearing a white dress. According to my dentist, who had looked it up, she would have been soaked to the skin.\n\nWhen you write a story that is set in the past, you make a kind of promise. Nobody expects the people to be real, but everything around them should be. I had checked the price of bread. I had checked how long the train took, and which songs were popular, and that the word \"weekend\" would not have sounded odd. I had even spent a morning finding out when a certain kind of button was invented. It had never crossed my mind to check the sky.\n\nAt first, I was annoyed. Then I was embarrassed, and then, somewhere on the second page, I began to be fascinated. The dentist described how he worked. He collected mistakes in novels and films, purely for pleasure. He owned old timetables, calendars, and newspapers from eleven countries. He had caught a famous author with a full moon on the wrong night. \"Please don't think that I am a sad man,\" he wrote. \"I only do it with books that I love. Nobody checks the weather in a bad book.\"\n\nThat sentence has stayed with me. We usually think of criticism as the opposite of love, yet here was a man who had read my work with more attention than anyone else alive, my editor included. He had wanted that afternoon to be true. That was why the rain bothered him.\n\nI wrote back and thanked him. I also asked if he would like to read my next manuscript before it was printed, and he answered that he had been hoping for such a question for thirty years. He has since saved me from a bridge that hadn't been built yet, a tomato in the wrong century, and a dog that lived to be twenty-six.\n\nAs for page 212, the publisher offered to change the date in the second edition. June 11 was dry and sunny, the dentist said. I thought about it for a week. In the end, I kept June 9 and let it rain. They're still standing under the chestnut tree. But now they're there because of the weather, her dress is ruined, and they have to stay for three hours, with nothing to do but talk.\n\nIt's a much better scene. Several readers have told me that they fell in love with the young man there, too.",
+  "gloss": {
+    "chestnut tree": "kestane ağacı",
+    "manuscript": "el yazması, taslak",
+    "timetables": "tarifeler",
+    "soaked to the skin": "sırılsıklam",
+    "embarrassed": "utanmış",
+    "crossed my mind": "aklıma geldi",
+    "ruined": "mahvolmuş",
+    "is set": "(hikâye) geçiyor"
+  },
+  "questions": [
+    {
+      "q": "What was the mistake in the novel?",
+      "options": [
+        "The dress was not in fashion yet.",
+        "The tree did not grow in that city.",
+        "The sun shone on a rainy day.",
+        "The word \"weekend\" was too modern."
+      ],
+      "answer": 2,
+      "why": "\"It rained from early morning until about four in the afternoon.\" Romanda ise güneş parlıyordu."
+    },
+    {
+      "q": "Which books does the dentist check?",
+      "options": [
+        "The ones that he finds boring",
+        "The ones about his own city",
+        "The ones that he likes",
+        "The ones that were written long ago"
+      ],
+      "answer": 2,
+      "why": "\"I only do it with books that I love. Nobody checks the weather in a bad book.\""
+    },
+    {
+      "q": "What has the dentist done since then?",
+      "options": [
+        "He has read her new work before it was printed.",
+        "He has written a novel of his own.",
+        "He has found mistakes in her old books.",
+        "He has sent her a new letter every month."
+      ],
+      "answer": 0,
+      "why": "\"I also asked if he would like to read my next manuscript before it was printed.\" Bir köprüden, bir domatesten, bir köpekten kurtarmış."
+    },
+    {
+      "q": "What did the writer do about page 212?",
+      "options": [
+        "She changed what happened there.",
+        "She moved the scene to June 11.",
+        "She left everything as it was.",
+        "She took the whole scene out."
+      ],
+      "answer": 0,
+      "why": "\"In the end, I kept June 9 and let it rain.\" Ağacın altındalar ama bu kez yağmurdan."
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "id": "t15",
+  "kind": "normal",
+  "level": "B1+",
+  "topic": "general",
+  "title": "Things people say",
+  "text": "When Deniz moved to Dublin to study, she had already been learning English for eleven years. She knew the difference between \"I did\" and \"I have done.\" She could read a newspaper. On her second day, a man from her building passed her on the stairs and said, \"How are you?\" Deniz stopped, put down her shopping bags, and began to tell him. When she looked up, he was already outside.\n\n\"I thought he was the rudest person in Ireland,\" she says now. \"But he had only said hello.\"\n\nIt took her weeks to understand that some sentences are not what they look like. \"How are you?\" is not a question, or at least not one that wants an answer longer than two words. \"I'll let you go,\" on the phone, doesn't mean that the other person is thinking of you. It means that they want to go. And when her professor wrote \"interesting\" next to a paragraph in the first version of her essay, Deniz was proud for a whole evening. Then she got the final version back with a poor grade.\n\nThe hardest one was dinner. In October, a girl from her class, Aoife, said, \"You must come over for dinner sometime.\" Deniz was very happy. In Turkey, she would have asked, \"When?\" And that is exactly what she did. There was a short silence. Aoife looked at her shoes. Then she said, \"Um... Thursday?\"\n\nDeniz bought flowers and a box of baklava, and she arrived at six. Aoife opened the door in a panic, with flour in her hair. It was the first time in her life, she said later, that she had cooked for anybody. The fish was black on one side and cold on the other, and they ate the baklava as a main course. They laughed so much that a neighbor knocked on the wall.\n\n\"I had said it to about fifty people,\" Aoife admits. \"Everybody here says it. It's just a way of telling somebody that you like them. Nobody had ever asked me when.\"\n\nThe two have lived together since last year. On their fridge there is a list in two columns. On the left are the things people say, and on the right, what they mean. \"I might join you later\" means no. \"It's not the worst\" means that it is very good. \"I'm nearly there\" means that the person is still at home, looking for a shoe. Aoife has started a second list, for Turkish. She was proud to find out that \"I'll come, God willing\" doesn't always mean yes, either.\n\nAt the bottom of the first list, there is a line in different handwriting. \"You must come over for dinner sometime,\" it says on the left. And on the right: \"Thursday.\"",
+  "gloss": {
+    "Deniz": null,
+    "Aoife": null,
+    "baklava": "baklava",
+    "God willing": "inşallah",
+    "come over": "(eve) gelmek",
+    "main course": "ana yemek",
+    "Dublin": null
+  },
+  "questions": [
+    {
+      "q": "What did Deniz think of the man on the stairs at first?",
+      "options": [
+        "He was very shy.",
+        "He was very curious.",
+        "He was very rude.",
+        "He was very lonely."
+      ],
+      "answer": 2,
+      "why": "\"I thought he was the rudest person in Ireland.\" Oysa \"How are you?\" orada yalnızca bir selammış."
+    },
+    {
+      "q": "What did Aoife say later about that Thursday?",
+      "options": [
+        "She had never tasted Turkish food before.",
+        "She had never cooked for anybody before.",
+        "She had never had a guest before.",
+        "She had never been so late before."
+      ],
+      "answer": 1,
+      "why": "\"It was the first time in her life, she said later, that she had cooked for anybody.\""
+    },
+    {
+      "q": "What did they eat that evening in the end?",
+      "options": [
+        "The fish that Aoife had cooked",
+        "The baklava that Deniz had brought",
+        "A pizza from the next street",
+        "Some soup from a neighbor"
+      ],
+      "answer": 1,
+      "why": "Balığın bir yanı yanmış, öbür yanı soğuk kalmış: \"They ate the baklava as a main course.\""
+    },
+    {
+      "q": "What does \"It's not the worst\" mean, according to the list?",
+      "options": [
+        "Something is really good.",
+        "Something could be better.",
+        "Somebody doesn't want to come.",
+        "Somebody is going to be late."
+      ],
+      "answer": 0,
+      "why": "\"It's not the worst\" means that it is very good."
+    }
+  ]
+}

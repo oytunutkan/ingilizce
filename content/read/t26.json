@@ -1,0 +1,64 @@
+{
+  "id": "t26",
+  "kind": "normal",
+  "level": "B2",
+  "topic": "general",
+  "title": "Yesterday's paper",
+  "text": "On January 1 last year, I bought a newspaper, folded it without looking at it, and put it in a box. I did the same on January 2, and every day after that. This year, I'm reading them. Each morning, I take out the paper that is exactly one year old, make coffee, and find out what the world was worried about.\n\nIt started because I couldn't sleep. I used to look at the news on my phone about forty times a day, and each time I felt a small electric shock and learned almost nothing. My doctor suggested a vacation. My wife suggested throwing the phone into the river. The newspapers were a compromise.\n\nThe first thing you notice is how much of the news never happened. In February, a strike was going to shut down every airport in the country. I turned to the next day's paper with real excitement; the strike had been called off overnight, and there was only one line about it, on page nine, underneath a story about a pig. In April, experts disagreed for two weeks over a storm which then went somewhere else. If I add up all the disasters that were expected, the country should no longer exist.\n\nThe second thing is harder to explain. While I skip most of the big headlines now, I read the small stories to the end, because those are the ones in which something actually changed. A village got its train station back. A new kind of glass was invented by two students who had been trying to make a frying pan. Neither of these was ever on the front page, and I'm quite sure that I would have missed them both at the time.\n\nThere are drawbacks, of course. I'm hopeless at parties. Last month, a colleague asked me what I thought of the new prime minister, and I had to ask which one. I also know that I can afford this experiment because my life is comfortable. Somebody has to read today's paper: when a law is about to be changed, it's no use finding out twelve months later. My wife has therefore been given the job of telling me about anything that I could still do something about. In almost two years, this has happened four times.\n\nWhat I miss least is the feeling that I had to have an opinion by noon. It turns out that events look different once you know that the world has survived them. You stop worrying about what will happen, and you begin to notice who was calm, who was shouting, and who was right.\n\nI still buy a paper every morning, and I still put it in the box without looking. People ask me if I'm not curious. I'm terribly curious. But I've read last year's, and I know that most of it can wait.",
+  "gloss": {
+    "frying pan": "tava",
+    "prime minister": "başbakan",
+    "compromise": "orta yol, uzlaşma",
+    "drawbacks": "sakıncalar, eksi yanlar",
+    "called off": "iptal edilmiş",
+    "strike": "grev",
+    "at the time": "o sırada",
+    "hopeless at": "-de çok beceriksiz"
+  },
+  "questions": [
+    {
+      "q": "Why did the writer begin to read old papers?",
+      "options": [
+        "The news on the phone had become unpleasant.",
+        "There was a whole box of them in the house.",
+        "They were needed for a book about last year.",
+        "A doctor had strongly recommended it as a cure."
+      ],
+      "answer": 0,
+      "why": "\"I used to look at the news on my phone about forty times a day, and each time I felt a small electric shock.\" Doktor yalnızca tatil önermişti."
+    },
+    {
+      "q": "What does the writer say about the strike?",
+      "options": [
+        "It never took place.",
+        "It was reported too late.",
+        "It lasted for two weeks.",
+        "It closed only one airport."
+      ],
+      "answer": 0,
+      "why": "\"The strike had been called off overnight, and there was only one line about it, on page nine.\""
+    },
+    {
+      "q": "What is the job of the writer's wife in this experiment?",
+      "options": [
+        "Choosing the papers that will be read",
+        "Hiding the phone in the morning",
+        "Discussing the big headlines",
+        "Reporting what can still be influenced"
+      ],
+      "answer": 3,
+      "why": "\"Telling me about anything that I could still do something about. In almost two years, this has happened four times.\""
+    },
+    {
+      "q": "What is the writer happiest to have lost?",
+      "options": [
+        "The long talks at parties",
+        "The need for quick opinions",
+        "The noise of the phone",
+        "The stories about storms"
+      ],
+      "answer": 1,
+      "why": "\"What I miss least is the feeling that I had to have an opinion by noon.\""
+    }
+  ]
+}

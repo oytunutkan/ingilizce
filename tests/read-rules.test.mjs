@@ -49,11 +49,11 @@ test('numbers, letters, first words and irregular forms are not hard', () => {
   assert.deepEqual(['hundreds', 'dad’s', 'b', 'went', 'zorba'].map(found), [[], [], [], [], ['x1: listelerde olmayan kelime %6,3']]);
 });
 
-/** 18 metin: 8 sınav uzunluğunda, 10 normal; dördü bilgisayar. */
-const shelfOf = (change = () => ({})) => Array.from({ length: 18 }, (_, i) => {
+/** 44 metin: 8 sınav uzunluğunda, 36 normal; onu bilgisayar. */
+const shelfOf = (change = () => ({})) => Array.from({ length: 44 }, (_, i) => {
   const kind = i < 8 ? 'iys' : 'normal';
   return text(kind, { iys: 900, normal: 400 }[kind], {
-    id: `t${i}`, title: `Title ${i}`, topic: i % 5 ? 'general' : 'cs',
+    id: `t${i}`, title: `Title ${i}`, topic: i < 10 ? 'cs' : 'general',
     questions: Array.from({ length: QUESTIONS[kind] }, (_, n) => question(n, ([0, 0, 1, 2, 3, 1][n] + i) % 4)), ...change(`t${i}`),
   });
 });
@@ -63,8 +63,8 @@ test('the shelf of texts keeps its shares', () => {
   const only = (id, more) => (x) => (x === id ? more : {});
   assert.deepEqual(found(), []);
   assert.deepEqual(found(only('t17', { id: 't16', title: 'Title 16' })), ['t16: 2 kez', 'Title 16: 2 kez']);
-  assert.deepEqual(found(only('t0', { topic: 'general' })), ['bilgisayar: 3, 4 olmalı']);
-  assert.deepEqual(checkReadings(shelfOf().slice(1, 17), WORDS), ['İYS uzunluğunda: 7, 8 olmalı', 'normal: 9, 10 olmalı', 'bilgisayar: 3, 4 olmalı']);
+  assert.deepEqual(found(only('t0', { topic: 'general' })), ['bilgisayar: 9, 10 olmalı']);
+  assert.deepEqual(checkReadings(shelfOf().slice(1, 43), WORDS), ['İYS uzunluğunda: 7, 8 olmalı', 'normal: 35, 36 olmalı', 'bilgisayar: 9, 10 olmalı']);
   assert.deepEqual(found(only('t9', { text: 'Word.' })), ['t9: 1 kelime']);
 });
 

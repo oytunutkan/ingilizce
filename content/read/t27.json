@@ -1,0 +1,64 @@
+{
+  "id": "t27",
+  "kind": "normal",
+  "level": "B2",
+  "topic": "cs",
+  "title": "The printer in Lyon",
+  "text": "When I joined the night team, the first thing I was taught was how to ignore the alarms.\n\nWe looked after the computers of a company that sells train tickets. Four large screens hung on the wall, and whenever something was too hot, too slow or too full, a line turned red and an alarm rang. On an average night, that happened about three hundred times. My colleague Ada, who had been there for five years, knew every one of them by its sound. \"That one's nothing,\" she would say, without looking up from her noodles. \"That one's nothing. That one's the printer in Lyon.\" I was impressed. After a month I could do it, too, and I was impressed with myself.\n\nThen, one night in March, the system that takes the payments stopped. Its alarm rang at 2:14. Ada said, \"That one's nothing,\" and so did I. It rang again at 2:20, and at 2:31. By the time a customer had managed to reach a human being, it was almost five, and nobody in the entire country had been able to buy a ticket for two and a half hours.\n\nThere was a meeting, naturally. I went in with a prepared apology. The manager, a quiet woman named Mrs. Lindqvist, asked only one question: how many of our alarms really required anybody to do something? We went through the records of the previous week together. There had been about two thousand alarms, and the answer was eleven. \"Then you didn't miss an alarm,\" she said. \"You were given two thousand and asked to guess.\"\n\nWhat she did next made half the department nervous. Everyone expected new rules, or a third person on every shift, or louder alarms. Instead, she switched all of the alarms off. All of them. Anybody who wanted one back had to write down, in a single sentence, what a human was supposed to do when it rang. If the honest answer was \"keep an eye on it\" or \"nothing, but it's good to know,\" the alarm stayed off and went onto a list that could be read in the morning.\n\nPeople had fought hard for some of those alarms, and a few took it personally. It turned out that nobody could remember why we were being told about the printer in Lyon. It had been thrown away in 2019.\n\nNineteen alarms came back. An alarm now rings about twice a night, and when it does, the noodles go cold. Ada says that she actually finds it more stressful than before, because she can no longer sleep through it with her eyes open.\n\nI've changed jobs since then, but I've taken the rule with me, and not only to the office. My phone used to interrupt me about a hundred times a day. I asked each app the same question. Two of them had an answer.",
+  "gloss": {
+    "Ada": null,
+    "Lyon": null,
+    "Mrs. Lindqvist": null,
+    "noodles": "erişte",
+    "keep an eye on it": "gözün üstünde olsun",
+    "shift": "vardiya",
+    "hung on the wall": "duvarda asılıydı",
+    "switched all of the alarms off": "bütün uyarıları kapattı"
+  },
+  "questions": [
+    {
+      "q": "How long was it impossible to buy a ticket?",
+      "options": [
+        "For about seventeen minutes",
+        "Until the next evening",
+        "For a whole week",
+        "For two and a half hours"
+      ],
+      "answer": 3,
+      "why": "\"Nobody in the entire country had been able to buy a ticket for two and a half hours.\""
+    },
+    {
+      "q": "What did the manager conclude from the records?",
+      "options": [
+        "The team couldn't be blamed.",
+        "The team needed another person.",
+        "The alarms had not been loud enough.",
+        "The records had not been kept properly."
+      ],
+      "answer": 0,
+      "why": "Bir haftadaki iki bin uyarıdan yalnız on biri iş gerektiriyormuş: \"Then you didn't miss an alarm... You were given two thousand and asked to guess.\""
+    },
+    {
+      "q": "Why did nobody need the alarm about the printer in Lyon?",
+      "options": [
+        "The printer was never used at night.",
+        "Somebody in Lyon looked after it.",
+        "It rang only when the paper was low.",
+        "The printer had been thrown away."
+      ],
+      "answer": 3,
+      "why": "\"It had been thrown away in 2019.\" Neden haber verildiğini de kimse hatırlamıyordu."
+    },
+    {
+      "q": "What did the writer change about the phone?",
+      "options": [
+        "It stays in the office at night.",
+        "Only two apps may interrupt now.",
+        "It has a much louder bell.",
+        "All of the apps are gone."
+      ],
+      "answer": 1,
+      "why": "\"I asked each app the same question. Two of them had an answer.\" Öbürleri artık haber vermiyor."
+    }
+  ]
+}

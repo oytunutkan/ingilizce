@@ -1,0 +1,69 @@
+{
+  "id": "t29",
+  "kind": "normal",
+  "level": "B2",
+  "topic": "general",
+  "title": "The surgeon at the piano",
+  "text": "At work, Margaret Osei is the person whom other surgeons call when they don't know what to do next. On Tuesdays at six, she sits on a very low stool, next to a poster of a smiling frog, and fails to play a song about a train.\n\nShe took up the piano at fifty-three. Her teacher, a student named Felix, is twenty-two and normally teaches children, which explains the frog. In the first lesson, he asked her to play five notes with five fingers. \"I've held a beating heart in this hand,\" she told him, \"and it won't do what I say.\" He answered, not unkindly, that the piano didn't know that.\n\nShe had expected it to be difficult. What she hadn't expected was how much it would hurt to be bad at something. At her level in medicine, she explains, you forget what it feels like. You've arranged your whole life in such a way that you only do things you're good at. For the first two months she apologized after every wrong note. Felix finally put a jar on the piano and made her pay a dollar for each \"sorry.\" By Christmas, the jar had paid for a new lamp.\n\nThe change she talks about most happened somewhere else. Margaret also trains young surgeons, and she was known for being strict. If someone hesitated during an operation, she would take the instrument out of their hand and finish the job herself. It was faster, and she thought that they learned by watching. Then, one Tuesday, Felix leaned over and played a difficult passage for her, beautifully, in order to be helpful. She felt herself go cold. \"I learned absolutely nothing from it,\" she says, \"except that he could do it and I couldn't. And I drove home thinking: that's me. That's what I do to them, every day.\"\n\nShe now keeps her hands folded when a student gets stuck. It's harder than it sounds. She counts to twenty, and then she asks a question instead of giving an order. Operations take a few minutes longer than they used to, and she has had to defend that in front of the hospital's directors. She told them about the frog. \"They didn't laugh,\" she says, \"but they gave me the minutes.\"\n\nHas she gotten any better at the piano? Slightly. In June, all of Felix's students played in a concert, in a school gym that smelled of shoes. Margaret was on after a boy of seven who had played without a single mistake and hadn't even looked proud. Her hands were shaking. She got lost in the middle, stopped, said nothing, and began the line again.\n\nTwo of her students from the hospital were sitting in the back row. She had told them about the jar, but she hadn't invited them. When it was over, they didn't tell her that it had been wonderful. One of them just held up a one-dollar bill, and put it away again.",
+  "gloss": {
+    "Margaret": null,
+    "Osei": null,
+    "Felix": null,
+    "stool": "tabure",
+    "passage": "(müzikte) bölüm",
+    "strict": "sert, katı",
+    "took up": "başladı",
+    "notes": "notalar",
+    "at her level": "onun düzeyinde",
+    "beating heart": "atan kalp",
+    "go cold": "buz kesmek",
+    "bill": "banknot, kâğıt para",
+    "hands folded": "ellerini kavuşturmuş"
+  },
+  "questions": [
+    {
+      "q": "What did Felix say when she told him about the heart she had held?",
+      "options": [
+        "The piano didn't know about that.",
+        "A heart was easier than a piano.",
+        "Her hands were too strong for music.",
+        "He could never do that himself."
+      ],
+      "answer": 0,
+      "why": "\"He answered, not unkindly, that the piano didn't know that.\""
+    },
+    {
+      "q": "What did she learn when Felix played the passage for her?",
+      "options": [
+        "How the passage should sound",
+        "How her own students must feel",
+        "That she needed another teacher",
+        "That she had practiced it wrongly"
+      ],
+      "answer": 1,
+      "why": "\"And I drove home thinking: that's me. That's what I do to them, every day.\""
+    },
+    {
+      "q": "What did Margaret have to defend in front of the directors?",
+      "options": [
+        "The mistakes of a young surgeon",
+        "Her free hour on Tuesdays",
+        "The poster in her office",
+        "The extra time for operations"
+      ],
+      "answer": 3,
+      "why": "\"Operations take a few minutes longer than they used to, and she has had to defend that.\""
+    },
+    {
+      "q": "Why did one of the doctors she trains hold up a dollar bill at the concert?",
+      "options": [
+        "Margaret had to pay for each of her mistakes.",
+        "Margaret had not said sorry for her mistake.",
+        "The concert was not free for the hospital.",
+        "The students wanted to buy Felix a present."
+      ],
+      "answer": 1,
+      "why": "Her \"sorry\" bir dolar; bu kez \"stopped, said nothing, and began the line again.\" Öğrenci parayı bu yüzden geri koydu."
+    }
+  ]
+}

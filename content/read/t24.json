@@ -1,0 +1,67 @@
+{
+  "id": "t24",
+  "kind": "normal",
+  "level": "B1+",
+  "topic": "general",
+  "title": "Open in twenty years",
+  "text": "Last summer, when our school was being painted, the workers found a metal box behind the bookshelves in room 12. On the lid, somebody had written, \"Open in twenty years.\" It was twenty-three years old.\n\nI've taught at this school for a long time, and I remembered the box at once. It had been my idea. In my first year as a teacher, I had asked a class of ten-year-olds to write a letter to themselves. I was very young, and I thought that I would remember everything. I had forgotten it before the summer was over.\n\nThere were twenty-six letters in the box, and I decided to deliver them. It took me five months. Some of the children, who were now thirty-three, had moved only two streets away. One was a nurse in Norway. One had changed his name. Two of them were married to each other, and each of them had written that the other one was the most annoying person in the class.\n\nI had been afraid that the letters would make people sad. Children want to be astronauts, and most of them don't become astronauts. But when I looked over their shoulders, I saw that hardly anybody had written about a job. \"I hope you still have the red bicycle,\" wrote one boy. \"I hope you're nice to Mom.\" \"Please don't forget how to whistle.\" A girl named Ines had asked only one question, in very large letters: \"DID YOU GET THE DOG?\"\n\nInes is a judge now. She read it in my kitchen, in her dark suit, and she covered her mouth with one hand. She had never gotten the dog. First her parents had said no, then her landlord, and then she had been too busy. Three weeks later, she sent me a photo. The dog is brown, and it has one ear that stands up and one that doesn't.\n\nNot everybody wanted their letter. A man named Tom, who fixes roofs, shook his head when I held it out to him. \"That boy had a bad year,\" he said. \"I know what's in there. You can keep it for me.\" So I keep it, in my desk, with his name on it. I haven't opened it, and I told him that he can have it whenever he likes. He said, \"Maybe in twenty years.\"\n\nThere was one more letter at the bottom of the box. I had forgotten that, too. I had written one myself, on the same yellow paper as the children. I was twenty-four then. I had written that I was tired, that the children were loud, and that I probably wouldn't stay longer than a year.\n\nI've read it to my class. They thought that it was very funny. Then I gave them each a sheet of paper, and this time, I wrote the date in my calendar.",
+  "gloss": {
+    "Ines": null,
+    "Tom": null,
+    "Norway": null,
+    "lid": "kapak",
+    "bookshelves": "kitap rafları",
+    "astronauts": "astronotlar",
+    "whistle": "ıslık çalmak",
+    "landlord": "ev sahibi",
+    "ten-year-olds": "on yaşındaki çocuklar",
+    "looked over their shoulders": "omuzlarının üzerinden baktım",
+    "stands up": "dik duruyor"
+  },
+  "questions": [
+    {
+      "q": "Why was the box opened later than planned?",
+      "options": [
+        "The workers couldn't open the lid.",
+        "The teacher had forgotten about it.",
+        "The school had been closed for years.",
+        "Nobody knew who had written the letters."
+      ],
+      "answer": 1,
+      "why": "\"I thought that I would remember everything. I had forgotten it before the summer was over.\""
+    },
+    {
+      "q": "What does the girl who wanted a dog do today?",
+      "options": [
+        "She works as a nurse.",
+        "She works as a judge.",
+        "She works with animals.",
+        "She works in a school."
+      ],
+      "answer": 1,
+      "why": "\"Ines is a judge now.\" Köpeği ise mektubu okuduktan sonra almış."
+    },
+    {
+      "q": "What did Tom do with his letter?",
+      "options": [
+        "He threw it away without a look.",
+        "He read it and was sad.",
+        "He put it back in the box.",
+        "He left it with the teacher."
+      ],
+      "answer": 3,
+      "why": "\"You can keep it for me.\" Kötü bir yılıymış: \"I know what's in there.\""
+    },
+    {
+      "q": "What did the teacher's class think of the teacher's own letter?",
+      "options": [
+        "It was sad.",
+        "It was boring.",
+        "It was funny.",
+        "It was not real."
+      ],
+      "answer": 2,
+      "why": "Genç öğretmen bir yıldan fazla kalmayacağını yazmış: \"They thought that it was very funny.\""
+    }
+  ]
+}

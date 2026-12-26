@@ -1,0 +1,64 @@
+{
+  "id": "t23",
+  "kind": "normal",
+  "level": "B1+",
+  "topic": "general",
+  "title": "Table for one",
+  "text": "For most of my life, I preferred a cold sandwich in the rain to a table for one in a restaurant. I'm a shy person. I can give a talk to three hundred people if I'm allowed to prepare it. But ordering soup with nobody across the table made my ears turn red.\n\nOn my fortieth birthday, I decided to do something about it. I made a rule: every Friday for a year, I would go out for dinner by myself. No phone, no book. I would sit there and be seen.\n\nThe first Friday was terrible. The waiter asked, \"Are you waiting for somebody?\" and I said yes, because it was easier. Then I had to look at the door for an hour. I left a big tip and ran.\n\nOn the second Friday, I told the truth, and nothing happened. That was the first thing I learned. Nobody was looking at me. The couple at the next table were having a quiet fight about a sofa. A man near the window was trying to get spinach out of his teeth with a business card. Everybody in a restaurant is the main character of a different film.\n\nBy spring, I had started to enjoy it. If you don't talk, you taste more. I also discovered that people who eat alone are not left alone for long. Waiters tell you things. In April, one of them told me never to order the fish on a Monday. An old lady once sent me half of her dessert, with a note that said, \"I can't finish it, and you look like a person who can.\"\n\nNot every evening was a success. In June, I had the flu and went anyway, because I didn't want to break the rule, and I fell asleep in my rice. In August, I sat down at a table that was already taken, by a woman who had only gone to wash her hands. We both said sorry at the same time. Her name was Marta, and she was also by herself. We talked until they put the chairs on the tables.\n\nYou think you know how this story ends. You're almost right. We're good friends, and she got married last year, to a dentist. I gave a speech at the wedding. I had not prepared it.\n\nThe year was over in January. I was free to stay at home, and on the first Friday, I did. I made myself an omelet, sat down in the kitchen, and noticed that I was listening for other people's voices.\n\nSo I still go. The waiters know me now, and they have stopped asking if I'm waiting for somebody. Last week, though, there was a new one. He asked me the question, and I looked around at the full, noisy room.\n\n\"No,\" I said. \"They're all here already.\"",
+  "gloss": {
+    "Marta": null,
+    "tip": "bahşiş",
+    "spinach": "ıspanak",
+    "omelet": "omlet",
+    "dentist": "dişçi",
+    "having a quiet fight": "alçak sesle kavga ediyor",
+    "business card": "kartvizit",
+    "taken": "dolu, tutulmuş"
+  },
+  "questions": [
+    {
+      "q": "What was the writer not allowed to do on Fridays?",
+      "options": [
+        "Read at the table",
+        "Go to the same place twice",
+        "Talk to the waiters",
+        "Order the same dish again"
+      ],
+      "answer": 0,
+      "why": "Kendi koyduğu kural: \"No phone, no book. I would sit there and be seen.\""
+    },
+    {
+      "q": "What did a waiter tell the writer in April?",
+      "options": [
+        "What not to eat on Mondays",
+        "Where to sit on a busy evening",
+        "Why some people eat alone",
+        "How much to leave as a tip"
+      ],
+      "answer": 0,
+      "why": "\"In April, one of them told me never to order the fish on a Monday.\""
+    },
+    {
+      "q": "What happened in August?",
+      "options": [
+        "The writer fell asleep at dinner.",
+        "The writer got a dessert from a stranger.",
+        "The writer was too sick to go out.",
+        "The writer took somebody else's table."
+      ],
+      "answer": 3,
+      "why": "\"I sat down at a table that was already taken, by a woman who had only gone to wash her hands.\""
+    },
+    {
+      "q": "What do we learn about the writer's speech at the wedding?",
+      "options": [
+        "It was about the first dinner.",
+        "It had not been prepared.",
+        "It was too long for the guests.",
+        "It was never given."
+      ],
+      "answer": 1,
+      "why": "\"I gave a speech at the wedding. I had not prepared it.\" Başta, ancak hazırlanırsa konuşabildiğini söylemişti."
+    }
+  ]
+}

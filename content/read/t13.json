@@ -1,0 +1,59 @@
+{
+  "id": "t13",
+  "kind": "normal",
+  "level": "B1",
+  "topic": "cs",
+  "title": "My father and the cloud",
+  "text": "My father is seventy-four, and he grows tomatoes. Last July, he called me at my summer job. \"The telephone says that my cloud is full,\" he said. \"What does it want from me?\"\n\nI study computer engineering, so everybody in my family thinks that I can repair a washing machine. I said that I would visit him on Saturday.\n\nOn Saturday, we sat in the garden, and I tried to explain. \"When you take a photo,\" I said, \"your phone keeps one copy. But it also sends a copy to the cloud. That way, you don't lose your pictures if you lose your phone.\"\n\n\"And where is this cloud?\"\n\n\"It isn't really a cloud. It's a lot of computers in a very big building.\"\n\n\"Whose building?\"\n\nI told him the name of the company. My father put down his glass. \"So my photographs are in the house of some people that I don't know,\" he said, \"and now those people say that their house is full.\"\n\n\"Well,\" I said, \"yes.\"\n\nHe thought about it. Then he told me about the winter of 1971. In those days, nobody in the village had a refrigerator. But one farmer, Hasan, had a deep, cold cellar under his house, and everybody kept their food there. There were potatoes, apples, and cheese for about forty families, all in one cellar. It was very practical. Everybody had a shelf with their name on it. \"And then,\" said my father, \"Hasan had an argument with his son, and the son left and took the key with him. We ate bread and onions for nine days.\"\n\nI started to laugh, but he was serious. \"So now I ask you,\" he said. \"This company. Does it have a son?\"\n\nI have had three years of lectures about networks and storage. I have never heard a better question.\n\nSo we did two things that afternoon. First, we looked at his photos. There were six thousand of them, and about four thousand were tomatoes. He takes a picture of every plant every morning, because he likes to watch them grow. We kept the best ones and deleted the rest, and suddenly the cloud wasn't full anymore. Then we copied everything to a small hard drive, which now lies in a drawer, next to his passport. \"One in their cellar and one in mine,\" said my father. That is almost exactly what our professor says, only the professor needs a whole hour for it.\n\nWhen I left, he gave me a bag of tomatoes that weighed more than my computer. A week later, my phone made a noise. It was a picture from my father, of an open drawer, with his passport and the small hard drive in it. Under it, he had written: \"I check it every evening. It's still there.\"",
+  "gloss": {
+    "Hasan": null,
+    "cellar": "mahzen, kiler",
+    "hard drive": "taşınabilir disk"
+  },
+  "questions": [
+    {
+      "q": "Why did the father call?",
+      "options": [
+        "His phone had shown him a message.",
+        "He had lost all his photographs.",
+        "His computer didn't start anymore.",
+        "He wanted to buy a new phone."
+      ],
+      "answer": 0,
+      "why": "\"The telephone says that my cloud is full... What does it want from me?\""
+    },
+    {
+      "q": "Why did the villagers have nothing to eat but bread and onions?",
+      "options": [
+        "They couldn't get into the cellar.",
+        "The food in the cellar had gone bad.",
+        "Hasan had sold their potatoes.",
+        "There was too much snow that winter."
+      ],
+      "answer": 0,
+      "why": "Oğul giderken anahtarı da götürmüş: \"the son left and took the key with him.\""
+    },
+    {
+      "q": "What is the father worried about when he asks about the company's \"son\"?",
+      "options": [
+        "Somebody he doesn't know might look at his photos.",
+        "He might suddenly be unable to get his photos.",
+        "The company might sell his photos to other people.",
+        "The company might ask him for a lot of money."
+      ],
+      "answer": 1,
+      "why": "\"This company. Does it have a son?\" Köyde oğul anahtarı alıp gidince kimse kendi yiyeceğine ulaşamamıştı."
+    },
+    {
+      "q": "What were most of the photos of?",
+      "options": [
+        "His family",
+        "The village",
+        "His old house",
+        "His plants"
+      ],
+      "answer": 3,
+      "why": "\"There were six thousand of them, and about four thousand were tomatoes.\""
+    }
+  ]
+}
