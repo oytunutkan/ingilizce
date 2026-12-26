@@ -9,13 +9,23 @@ const TIMEOUT_MS = 60_000;
 /** `code`: 'offline', 'address' (cevap betikten gelmedi) ya da betiğin verdiği 'key' | 'busy' | 'setup' | 'bad' | 'ai-none'. Depodan gelen hatanınki 'store'dur. */
 export const failure = (code, cause) => Object.assign(new Error(`Eşitlenemedi: ${code}`, { cause }), { code });
 
+/** `URL.canParse` iOS 17'de geldi, telefon daha eski olabilir. @param {unknown} url @returns {URL|null} */
+function parsed(url) {
+  try {
+    return typeof url === 'string' ? new URL(url) : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Veriler yalnızca bir Google betiğine gider; yapıştırılan kod ya da adres başka yeri gösteremez.
  * @param {unknown} url @param {string} [host] uygulamanın kendi adresi; testlerde betik de yereldedir
  */
 export function isScriptUrl(url, host = globalThis.location?.hostname) {
-  if (typeof url !== 'string' || !URL.canParse(url)) return false;
-  const { origin, pathname, username, hostname } = new URL(url);
+  const address = parsed(url);
+  if (!address) return false;
+  const { origin, pathname, username, hostname } = address;
   if (host === 'localhost' && hostname === 'localhost') return true;
   return origin === 'https://script.google.com' && !username && /^\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]+\/exec$/.test(pathname);
 }

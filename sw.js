@@ -58,7 +58,7 @@ self.addEventListener('fetch', (event) => {
 async function answer(request) {
   const cache = await caches.open(CACHE);
   const name = new URL(request.url).pathname.slice(scope.pathname.length) || 'index.html';
-  if (name === 'surum.json') return Response.json({ version: VERSION, audio: await audioState(cache) });
+  if (name === 'surum.json') return new Response(JSON.stringify({ version: VERSION, audio: await audioState(cache) })); // Response.json iOS 17'de geldi
   const mark = FILES[name] ?? AUDIO[name];
   const stored = mark && (await cache.match(keyOf([name, mark])));
   if (!stored) return fetch(request);

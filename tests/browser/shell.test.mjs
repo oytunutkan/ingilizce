@@ -50,6 +50,12 @@ test('the sounds of the level test arrive by themselves, the others when asked f
   assert.deepEqual(await readySounds(page), [TEST, listen('k2'), listen('k3')]);
 });
 
+test('the worker tells the version and the sounds on iOS 16 too', async () => { // Response.json iOS 17'de geldi
+  const { page } = await openShell({ 'sw.js': `${await readFile('sw.js', 'utf8')}\ndelete Response.json;\n` });
+  await soundsArrived(page);
+  assert.deepEqual(await readySounds(page), [TEST]);
+});
+
 test('a new version keeps the sounds that did not change', async () => {
   const shell = await openShell(SOUNDS);
   const { page, dir } = shell;

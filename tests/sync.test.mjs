@@ -176,6 +176,16 @@ test('a local test address is accepted only while the app itself runs locally', 
   assert.equal(isScriptUrl('http://kotu.example/exec', 'localhost'), false);
 });
 
+test('the address check works on iOS 16 too', () => { // URL.canParse iOS 17'de geldi
+  const { canParse } = URL;
+  delete URL.canParse;
+  try {
+    assert.deepEqual([LINK.url, 'adres değil', ''].map((url) => isScriptUrl(url)), [true, false, false]);
+  } finally {
+    URL.canParse = canParse;
+  }
+});
+
 // --- Ne zaman eşitlenir
 
 function watcher() {
