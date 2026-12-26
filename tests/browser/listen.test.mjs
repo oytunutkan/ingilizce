@@ -300,7 +300,7 @@ test('with the text the sound can be stopped, taken back and slowed down', async
   assert.ok(await now('a.paused'));
   await p.evaluate(() => { window.sounds.at(-1).currentTime = 8; });
   await button(p, '5 saniye geri').click();
-  assert.equal(await now('a.currentTime'), 3);
+  assert.equal(Math.round(await now('a.currentTime')), 3); // WebKit yeri birkaç milisaniye kaydırabilir
   await button(p, '5 saniye geri').click();
   await button(p, 'Dinle').waitFor(); // başa döndü
   assert.equal(await now('a.currentTime'), 0);
