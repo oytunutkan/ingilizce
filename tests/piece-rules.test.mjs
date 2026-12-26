@@ -86,11 +86,11 @@ test('the voice cannot read "is used to make"', () => {
   assert.deepEqual(found('We used to swim.'), []);
 });
 
-/** 32 parça: 12 uzun (altısı konuşma, dördü zor), 8 not almalı, 12 kısa; altısı bilgisayar. */
-const shelfOf = (change = () => ({})) => Array.from({ length: 32 }, (_, i) => {
+/** 80 parça: 12 uzun (altısı konuşma, dördü zor), 8 not almalı, 60 kısa; on altısı bilgisayar. */
+const shelfOf = (change = () => ({})) => Array.from({ length: 80 }, (_, i) => {
   const kind = i < 12 ? 'long' : i < 20 ? 'notes' : 'short';
   return piece(kind, { long: 700, notes: 1100, short: 200 }[kind], {
-    id: `p${i}`, title: `Title ${i}`, topic: i % 6 ? 'general' : 'cs', level: i < 4 ? 'B2+' : 'B1', ...(i < 6 && inTalk(700)),
+    id: `p${i}`, title: `Title ${i}`, topic: i % 5 ? 'general' : 'cs', level: i < 4 ? 'B2+' : 'B1', ...(i < 6 && inTalk(700)),
     questions: Array.from({ length: QUESTIONS[kind] }, (_, n) => question(n, ([0, 0, 1, 2, 3, 1][n] + i) % 4)), ...change(`p${i}`),
   });
 });
@@ -101,16 +101,16 @@ test('the shelf of pieces keeps its shares', () => {
   assert.deepEqual(found(), []);
   assert.deepEqual(found(only('p31', { id: 'p30' })), ['p30: 2 kez']);
   assert.deepEqual(found(only('p31', { title: 'Title 30' })), ['Title 30: 2 kez']);
-  assert.deepEqual(found(only('p0', { topic: 'general', level: 'B1' })), ['bilgisayar: 5, 6 olmalı', 'zor uzun: 3, 4 olmalı']);
+  assert.deepEqual(found(only('p0', { topic: 'general', level: 'B1' })), ['bilgisayar: 15, 16 olmalı', 'zor uzun: 3, 4 olmalı']);
   assert.deepEqual(found(only('p13', { level: 'B2+' })), [], 'zor olması yalnızca uzunlarda sayılır');
   assert.deepEqual(found(only('p5', { voices: undefined, voice: 'bf_emma', text: `${SAID.join(' ')} ${fill(700)}` })), ['uzun konuşma: 5, 6 olmalı']);
-  assert.deepEqual(checkPieces(shelfOf().slice(0, 31), WORDS), ['kısa: 11, 12 olmalı']);
+  assert.deepEqual(checkPieces(shelfOf().slice(0, 79), WORDS), ['kısa: 59, 60 olmalı']);
   assert.deepEqual(found(only('p7', { text: 'Word.' })), ['p7: 1 kelime', `p7: metinde yok: ${SAID[0]}`, `p7: metinde yok: ${SAID[1]}`]);
 });
 
 test('the right answers of the pieces have no favourite place', () => {
   const taking = shelfOf().map((x) => ({ ...x, questions: x.questions.map((_, n) => question(n, n % 2)) }));
-  assert.deepEqual(checkPieces(taking, WORDS), ['cevap yeri 1: %60', 'cevap yeri 2: %40', 'cevap yeri 3: %0', 'cevap yeri 4: %0', 'art arda aynı cevap %0']);
+  assert.deepEqual(checkPieces(taking, WORDS), ['cevap yeri 1: %71', 'cevap yeri 3: %0', 'cevap yeri 4: %0', 'art arda aynı cevap %0']);
 });
 
 test('a piece has three recordings, a sentence is read by the one who says it', () => {

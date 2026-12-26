@@ -1,0 +1,41 @@
+{
+  "id": "k45",
+  "kind": "short",
+  "level": "B1",
+  "topic": "general",
+  "title": "Sorry about yesterday",
+  "voice": "bf_emma",
+  "speed": 0.73,
+  "text": "Good morning. It's ten past seven, and here's the weather. Yesterday I told you to bring an umbrella, and then the sun was out all day. I'm sorry. My own mother called me about it. So today I'll try to be careful.\n\nRight now it's gray and cool, eleven degrees, and it's going to stay that way until about noon. There may be a little rain along the coast, but nothing serious. In the afternoon, it'll slowly get brighter.\n\nNow, Thursday. Please listen, because this is the only nice thing I've got for you this week. On Thursday, it's going to be twenty-nine degrees. In April! It's warm air from the south, and it'll be here for exactly one day. Then, on Thursday night, there'll be a storm, and by Friday morning, we'll be back down to eleven degrees.\n\nSo if you've got a garden, or a bicycle, or a boss who likes you, you know what to do on Thursday. Have your lunch outside. Go home an hour early.\n\nBut don't put your winter coat away, and please don't plant your tomatoes yet. I know some of you will do it anyway. My mother has already bought hers. It could be very cold on Friday night, and you'd lose them all.\n\nThat's all from me. The news is next.",
+  "questions": [
+    {
+      "q": "What does the speaker want people to do?",
+      "options": [
+        "Get ready for a storm",
+        "Enjoy one warm day",
+        "Plant something this week",
+        "Take an umbrella on Thursday"
+      ],
+      "answer": 1,
+      "why": "Perşembe yirmi dokuz derece olacak, yalnızca bir gün: \"this is the only nice thing I've got for you this week.\""
+    },
+    {
+      "q": "Who complained about yesterday's report?",
+      "options": [
+        "Her boss",
+        "A farmer",
+        "A bicycle club",
+        "Her mother"
+      ],
+      "answer": 3,
+      "why": "Şemsiye alın demişti, bütün gün güneş açtı: \"My own mother called me about it.\""
+    }
+  ],
+  "dictate": [
+    "My own mother called me about it.",
+    "I know some of you will do it anyway."
+  ],
+  "gloss": {
+    "put your winter coat away": "kışlık paltonuzu kaldırmak"
+  }
+}

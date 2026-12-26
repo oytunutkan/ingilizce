@@ -1,0 +1,43 @@
+{
+  "id": "k50",
+  "kind": "short",
+  "level": "B2",
+  "topic": "general",
+  "title": "Which kind?",
+  "voice": "af_heart",
+  "speed": 0.75,
+  "text": "I'm a translator. I sit at a desk for nine hours, and by the evening I'm worn out. For years, I did what everybody does. I was tired, so I lay down on the sofa. And the strange thing was, it didn't help. I'd sleep all night and wake up tired.\n\nThen my neighbor asked me to help him with his apple trees. I said, \"I'm sorry, I'm exhausted.\" And he said, \"Which kind?\"\n\nI'd never thought about that. There are two kinds, he told me. His kind is in the legs. He carries wood all day, so for him, sitting down is a rest. But my legs had done nothing since breakfast. It was only my head that was tired, and a head doesn't get any rest on a sofa. It just goes on working.\n\nSo I went over and climbed a tree. I was up there for two hours with a saw, and I thought about nothing but the next branch, and how not to fall. I came home with dirty hands and a hole in my pants, and I felt better than I had in weeks.\n\nMy neighbor, by the way, has started to read novels. He says they do for him what the trees do for me.\n\nI'm not saying that sleep isn't important. But if you've rested all weekend and you're still tired on Monday, maybe you've been resting the wrong part.",
+  "questions": [
+    {
+      "q": "What did the speaker come home with?",
+      "options": [
+        "A bag of apples",
+        "A cut on her hand",
+        "A book from her neighbor",
+        "A hole in her pants"
+      ],
+      "answer": 3,
+      "why": "İki saat ağaçta çalışmış: \"I came home with dirty hands and a hole in my pants, and I felt better than I had in weeks.\""
+    },
+    {
+      "q": "What does the neighbor do to rest?",
+      "options": [
+        "He climbs trees.",
+        "He reads novels.",
+        "He sleeps all weekend.",
+        "He goes for walks."
+      ],
+      "answer": 1,
+      "why": "Bütün gün odun taşıdığı için ona kitap iyi geliyor: \"My neighbor, by the way, has started to read novels.\""
+    }
+  ],
+  "dictate": [
+    "And the strange thing was, it didn't help.",
+    "I was tired, so I lay down on the sofa."
+  ],
+  "gloss": {
+    "worn out": "bitkin, tükenmiş",
+    "went over": "yanına gittim",
+    "with a saw": "testereyle"
+  }
+}

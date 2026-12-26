@@ -1,0 +1,44 @@
+{
+  "id": "k60",
+  "kind": "short",
+  "level": "B2",
+  "topic": "general",
+  "title": "Don't set your watch",
+  "voice": "bm_george",
+  "speed": 0.84,
+  "text": "If you ever get to Halmar, don't set your watch there. There are two clocks in the main square, one on the church and one on the school, and they've been eleven minutes apart since 1886. Both of them work perfectly. It's on purpose.\n\nThe story goes like this. The priest and the teacher were brothers. One day, the teacher was going to get married, at noon, in his brother's church. But he was late, by five minutes. When he arrived, his brother had shut the doors and sent the guests home. \"It's past twelve,\" he said. \"Look at the clock.\"\n\nThe teacher looked at it. Then he went across the square, climbed up the tower of his school, and turned the hands back. He got married in the classroom a few minutes later. At noon.\n\nThey never spoke again. And the town had to choose. To this day, you can tell from people's watches which side of the square their family is from. The shops put both times on the door. The bus company, very wisely, just says \"in the morning.\"\n\nA few years ago, the mayor wanted to put an end to it, and he had both clocks set to the same time. It lasted for one night. Nobody had seen anything, of course.\n\nI asked an old woman there if it bothered her. \"Why should it?\" she said. \"If I'm late, I just cross the square.\"",
+  "questions": [
+    {
+      "q": "Where did the teacher get married?",
+      "options": [
+        "In a classroom",
+        "In his brother's church",
+        "In the main square",
+        "In another town"
+      ],
+      "answer": 0,
+      "why": "Kardeşi kilisenin kapılarını kapatınca okulun saatini geri almış: \"He got married in the classroom a few minutes later.\""
+    },
+    {
+      "q": "What happened when the mayor changed the clocks?",
+      "options": [
+        "The school had to close for a week.",
+        "People came to his house to complain.",
+        "The buses were late all day.",
+        "They were different again the next day."
+      ],
+      "answer": 3,
+      "why": "\"It lasted for one night. Nobody had seen anything, of course.\""
+    }
+  ],
+  "dictate": [
+    "Nobody had seen anything, of course.",
+    "He got married in the classroom a few minutes later."
+  ],
+  "gloss": {
+    "Halmar": null,
+    "The story goes like this": "hikâye şöyle",
+    "turned the hands back": "akrebi ve yelkovanı geri aldı",
+    "put an end to it": "buna son vermek"
+  }
+}

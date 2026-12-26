@@ -1,0 +1,44 @@
+{
+  "id": "k43",
+  "kind": "short",
+  "level": "B1",
+  "topic": "general",
+  "title": "Good news and bad news",
+  "voice": "am_michael",
+  "speed": 0.77,
+  "text": "Good morning, everybody. This is Phil from the front desk. I've got some good news and some bad news.\n\nThe bad news is that the big pool is closed today. You can use the small one, and the café is open.\n\nNow, the good news. We have ducks. A duck has made her nest right behind the big pool, and this morning, at about six, nine little ones came out. They're in the water right now, and they love it. We've tried everything. They won't leave.\n\nA woman from the animal center is on her way. She says we have to wait until the mother takes them away by herself. That could be in an hour, or it could be tomorrow. The little ones can't get out over the edge, so we're building them a small ramp. We're using the door from the men's locker room, so please don't be surprised if you go in there.\n\nHere's what we're asking you to do. If you want to look, please stay behind the yellow line and keep your voices down. If you came to swim, show your ticket at the desk, and you can come back any day this month for free.\n\nAnd one more thing. We need a name for the smallest one, the one who's always last. Write your idea on a piece of paper, and put it in the box next to the ice cream. The winner can swim here all summer for nothing. Thank you.",
+  "questions": [
+    {
+      "q": "What can people do if they came to swim?",
+      "options": [
+        "Wait in the café until the pool opens",
+        "Get their money back at the desk",
+        "Swim on the other side of the yellow line",
+        "Come back another day with the same ticket"
+      ],
+      "answer": 3,
+      "why": "\"Show your ticket at the desk, and you can come back any day this month for free.\""
+    },
+    {
+      "q": "What should people put in the box?",
+      "options": [
+        "Their old tickets",
+        "Some food for the birds",
+        "A little money",
+        "An idea for a name"
+      ],
+      "answer": 3,
+      "why": "En küçük yavruya ad arıyorlar: \"Write your idea on a piece of paper, and put it in the box next to the ice cream.\""
+    }
+  ],
+  "dictate": [
+    "The bad news is that the big pool is closed today.",
+    "That could be in an hour, or it could be tomorrow."
+  ],
+  "gloss": {
+    "Phil": null,
+    "keep your voices down": "sesinizi alçak tutun",
+    "locker room": "soyunma odası",
+    "ramp": "rampa"
+  }
+}

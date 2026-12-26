@@ -1,0 +1,48 @@
+{
+  "id": "k13",
+  "kind": "short",
+  "level": "B1",
+  "topic": "general",
+  "title": "Somebody else's dinner",
+  "voices": {
+    "Waiter": "bm_fable",
+    "Grace": "bf_emma"
+  },
+  "speed": 0.9,
+  "text": "Waiter: Good evening. Is everything all right here?\n\nGrace: Well, the food looks lovely, but it isn't ours. I ordered fish, and my husband ordered a salad. This is steak, and this is... what is this?\n\nWaiter: That's the children's pasta, with a little face on it. This is table nine, isn't it?\n\nGrace: No. Look, it says six.\n\nWaiter: Six? Oh no. From over here, it's a nine. Somebody has turned the number around. That's the second time this week.\n\nGrace: So who's got our fish?\n\nWaiter: The real table nine. The family by the window. And I think the boy has just started on it.\n\nGrace: Does he like it?\n\nWaiter: He's eating your potatoes, at least.\n\nGrace: Then I have to tell you something. We've already eaten the bread and the olives. We thought they came for free.\n\nWaiter: Those were for table nine, too, I'm afraid. But please don't worry about it. I'll bring you a new fish and a new salad. It'll take fifteen minutes.\n\nGrace: And the boy?\n\nWaiter: He can keep the fish. His mother looks very happy about it. She told me earlier that he never eats fish at home.\n\nGrace: Then why don't we leave everything as it is? I haven't had pasta with a face since I was six.\n\nWaiter: Are you sure? Then dessert is on the house. For both tables.\n\nGrace: Perfect. But please turn that number around before you go.",
+  "questions": [
+    {
+      "q": "Why did the waiter bring the wrong food?",
+      "options": [
+        "He had read a number upside down.",
+        "He had written down the wrong order.",
+        "He was new at the restaurant.",
+        "He had mixed up two plates."
+      ],
+      "answer": 0,
+      "why": "Masadaki altı, garsonun durduğu yerden dokuz gibi görünüyormuş: \"From over here, it's a nine.\""
+    },
+    {
+      "q": "What does Grace decide to do in the end?",
+      "options": [
+        "Eat the pasta herself",
+        "Wait for a new fish",
+        "Move to another table",
+        "Take the food home"
+      ],
+      "answer": 0,
+      "why": "Garson yeni balık önerdi ama Grace olduğu gibi kalsın istedi: \"I haven't had pasta with a face since I was six.\""
+    }
+  ],
+  "dictate": [
+    "That's the second time this week.",
+    "We thought they came for free."
+  ],
+  "gloss": {
+    "Grace": null,
+    "on the house": "ikram, işletmeden",
+    "has just started on it": "yemeye yeni başladı",
+    "turned the number around": "rakamı ters çevirmiş",
+    "turn that number around": "o rakamı çevirip düzeltmek"
+  }
+}

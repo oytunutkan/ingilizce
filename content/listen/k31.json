@@ -1,0 +1,45 @@
+{
+  "id": "k31",
+  "kind": "short",
+  "level": "B1",
+  "topic": "general",
+  "title": "If my wife comes in",
+  "voices": {
+    "Lily": "bf_emma",
+    "Henry": "bm_george"
+  },
+  "speed": 0.87,
+  "text": "Henry: Good morning. I'd like to return this sweater, please.\n\nLily: Of course. Is there something wrong with it?\n\nHenry: No, it's a lovely sweater. My wife gave it to me for my birthday. It's just very green.\n\nLily: It is very green. Have you got the receipt?\n\nHenry: No. And please, if my wife comes in, you've never seen me.\n\nLily: I understand. Would you like another color?\n\nHenry: Do you have it in gray?\n\nLily: I'm afraid the gray ones are all gone. But you can choose something else for the same price.\n\nHenry: What's that over there? That red scarf with the white birds?\n\nLily: That one? A lady brought it back an hour ago. It was a present from her husband. She said it was very nice, but it was a little too red.\n\nHenry: Too red.\n\nLily: She didn't want him to know, either.\n\nHenry: Did this lady have short white hair and a yellow coat?\n\nLily: Yes! Do you know her?\n\nHenry: I've been married to her for thirty-six years. I gave her that scarf on Sunday.\n\nLily: Oh dear.\n\nHenry: What did she take instead?\n\nLily: Let me think. A sweater. A gray one, the last one we had. She said it was for her husband, because the first one was perhaps a mistake.",
+  "questions": [
+    {
+      "q": "What does Henry learn about his wife?",
+      "options": [
+        "She had forgotten his birthday.",
+        "She had lost her red scarf.",
+        "She didn't like his present.",
+        "She wanted a yellow coat."
+      ],
+      "answer": 2,
+      "why": "Kırmızı atkıyı geri getiren hanım kendi karısıymış: \"it was a little too red.\""
+    },
+    {
+      "q": "What was wrong with the sweater?",
+      "options": [
+        "The size",
+        "The price",
+        "The color",
+        "The quality"
+      ],
+      "answer": 2,
+      "why": "\"It's a lovely sweater... It's just very green.\" Mağazadan da grisini istedi."
+    }
+  ],
+  "dictate": [
+    "Is there something wrong with it?",
+    "She didn't want him to know, either."
+  ],
+  "gloss": {
+    "Lily": null,
+    "Henry": null
+  }
+}

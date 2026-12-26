@@ -1,0 +1,46 @@
+{
+  "id": "k39",
+  "kind": "short",
+  "level": "B1+",
+  "topic": "general",
+  "title": "Nine kilos too heavy",
+  "voices": {
+    "Agent": "af_bella",
+    "Gordon": "bm_fable"
+  },
+  "speed": 0.99,
+  "text": "Agent: Could you put your suitcase up here, please? Oh. It's nine kilos too heavy, sir.\n\nGordon: Nine? What does that cost?\n\nAgent: A hundred and eight dollars.\n\nGordon: That's more than the ticket!\n\nAgent: You could take something out. What's in it, if I may ask?\n\nGordon: Stones.\n\nAgent: Stones?\n\nGordon: My daughter moved up here three years ago, and she collected them for me. One from every mountain she's climbed. She's written the names on them.\n\nAgent: That's very sweet. It's also very heavy.\n\nGordon: I can't throw them away. She'd ask me about every single one.\n\nAgent: No, of course not. Let me think. Do you have any other bags?\n\nGordon: No. I've only got this newspaper.\n\nAgent: And that coat.\n\nGordon: Yes. My wife says it's ugly, but it's got eight pockets.\n\nAgent: Eight. You know, sir, we weigh the suitcases here. We don't weigh the passengers.\n\nGordon: I see. So if I...\n\nAgent: I didn't say anything. I'm just going to look at my screen for a few minutes.\n\nGordon: Could you hold this for a moment? Thank you. And this one. How do I look?\n\nAgent: Very strong, sir.\n\nGordon: I can hardly walk.\n\nAgent: It's gate six. Please don't run.",
+  "questions": [
+    {
+      "q": "How does Gordon solve his problem?",
+      "options": [
+        "He pays for the extra weight.",
+        "He sends the stones by mail.",
+        "He carries the stones in his coat.",
+        "He leaves half of the stones behind."
+      ],
+      "answer": 2,
+      "why": "Tartılan bavul, yolcu değil: \"We don't weigh the passengers.\" Paltonun da sekiz cebi var."
+    },
+    {
+      "q": "Where are the stones from?",
+      "options": [
+        "From a beach near his house",
+        "From different mountains",
+        "From his daughter's garden",
+        "From a shop at the airport"
+      ],
+      "answer": 1,
+      "why": "\"One from every mountain she's climbed.\" Kızı üzerlerine adlarını yazmış."
+    }
+  ],
+  "dictate": [
+    "She's written the names on them.",
+    "She'd ask me about every single one."
+  ],
+  "gloss": {
+    "Gordon": null,
+    "Agent": "görevli",
+    "take something out": "içinden bir şey çıkarmak"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "id": "k29",
+  "kind": "short",
+  "level": "B1+",
+  "topic": "general",
+  "title": "Every night at eleven",
+  "voices": {
+    "Jane": "bf_isabella",
+    "Mark": "am_michael"
+  },
+  "speed": 0.93,
+  "text": "Jane: Hi. I'm Jane, from downstairs. I don't want to be difficult, but it's about the piano.\n\nMark: Oh no. You can hear it.\n\nJane: Every night at eleven. The same song, eight or nine times.\n\nMark: I'm so sorry. It's for my daughter. She's five months old, and she doesn't sleep. We've tried everything. That song is the only thing that works.\n\nJane: The poor thing. And poor you.\n\nMark: I try to play as softly as I can. I could put a blanket over the piano, if that helps. Or I'll stop.\n\nJane: No, don't stop! I've started to like it, to tell you the truth. I can't fall asleep without it anymore.\n\nMark: Really? So what's the problem?\n\nJane: The third line.\n\nMark: The third line?\n\nJane: You play a wrong note. Every time, in the same place. And I lie there in the dark and wait for it.\n\nMark: I didn't know anybody was listening!\n\nJane: I taught music for thirty years. I could come in and show you. It'll only take five minutes.\n\nMark: Now?\n\nJane: It's ten to eleven. We've got ten minutes before the concert.\n\nMark: Then come in. But please take your shoes off, and don't say her name out loud. She knows it already.\n\nJane: What is her name?\n\nMark: I'll write it down for you.",
+  "questions": [
+    {
+      "q": "What does Jane want Mark to do?",
+      "options": [
+        "Play an hour earlier",
+        "Play a lot more softly",
+        "Play one note differently",
+        "Play a different song"
+      ],
+      "answer": 2,
+      "why": "Gürültüden değil, hep aynı yerdeki yanlış notadan söz ediyor: \"You play a wrong note. Every time, in the same place.\""
+    },
+    {
+      "q": "What shouldn't Jane say out loud?",
+      "options": [
+        "The name of the song",
+        "The baby's name",
+        "The word \"sleep\"",
+        "The time"
+      ],
+      "answer": 1,
+      "why": "Bebek adını tanıyor, uyanmasın diye: \"don't say her name out loud. She knows it already.\""
+    }
+  ],
+  "dictate": [
+    "I try to play as softly as I can.",
+    "I can't fall asleep without it anymore."
+  ],
+  "gloss": {
+    "Jane": null,
+    "Mark": null,
+    "take your shoes off": "ayakkabılarınızı çıkarmak"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "id": "k52",
+  "kind": "short",
+  "level": "B1",
+  "topic": "general",
+  "title": "Not the blue gate",
+  "voice": "bm_fable",
+  "speed": 0.73,
+  "text": "Hey, it's Harry. I'm so happy you're coming tonight! Okay, the party isn't at my place. It's at my uncle's farm, and your phone won't find it, so please listen carefully.\n\nTake the bus to the lake, number twelve, and get off at the last stop. Don't get off at Lake Road. Everybody does that. At the last stop, you'll see a red phone box with books in it. Walk past it and go down the hill until you see a blue gate. That's not us. The people there are nice, but they've got a very big dog. We're the next gate. It's green, and it doesn't open, so you have to climb over it. I'm serious. My uncle lost the key years ago.\n\nThen just follow the music. If you can't hear any music, you're either too early or at the wrong farm.\n\nThe most important thing: bring a warm jacket. We'll be outside all evening, and it gets really cold out there when the sun goes down. Last year, Emma had to wear a blanket and two hats. You don't need to bring any food. There's enough soup for about a hundred people, because my aunt doesn't know how to make less.\n\nThe last bus back is at twenty to one. If you miss it, you can sleep at the farm, but the chickens start at five. See you later!",
+  "questions": [
+    {
+      "q": "What should the friend bring?",
+      "options": [
+        "Something to eat",
+        "A book for the uncle",
+        "Something warm to wear",
+        "A light for the way back"
+      ],
+      "answer": 2,
+      "why": "\"The most important thing: bring a warm jacket. We'll be outside all evening.\""
+    },
+    {
+      "q": "How do guests get onto the farm?",
+      "options": [
+        "They ring a bell.",
+        "They climb over a gate.",
+        "They ask the neighbors for a key.",
+        "They call Harry's uncle."
+      ],
+      "answer": 1,
+      "why": "Yeşil kapının anahtarı kayıp: \"it doesn't open, so you have to climb over it.\""
+    }
+  ],
+  "dictate": [
+    "Walk past it and go down the hill until you see a blue gate.",
+    "You don't need to bring any food."
+  ],
+  "gloss": {
+    "Harry": null,
+    "Emma": null,
+    "Lake Road": null,
+    "phone box": "telefon kulübesi"
+  }
+}

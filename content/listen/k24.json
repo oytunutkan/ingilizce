@@ -1,0 +1,53 @@
+{
+  "id": "k24",
+  "kind": "short",
+  "level": "B2",
+  "topic": "general",
+  "title": "Good night, Frank",
+  "voices": {
+    "Julia": "af_bella",
+    "Simon": "bm_fable"
+  },
+  "speed": 0.9,
+  "text": "Simon: He hasn't eaten for four days, and he's pulling out his own feathers. I don't know what to do. He was my uncle's bird, you see. I've only had him since March.\n\nJulia: Oh, I'm sorry. Did he pass away?\n\nSimon: No, no. He's in a nursing home. They don't take animals there. So I've got Captain, and my uncle's got a photo of him.\n\nJulia: Hello, Captain. He's a beautiful bird. How old is he?\n\nSimon: Forty-two. He's older than I am.\n\nJulia: Well, I can't find anything wrong with him. His eyes are clear, and his heart is fine. Does he talk?\n\nSimon: That's the thing. He used to talk all day. Now he says one thing, once a day, at nine in the evening. \"Good night, Frank.\"\n\nJulia: And Frank is your uncle.\n\nSimon: Yes. I've tried to answer him. I say, \"Good night, Captain.\" He just looks at me.\n\nJulia: Of course he does. You're not Frank. They said good night to each other for forty years. He's waiting for the answer.\n\nSimon: So he isn't ill?\n\nJulia: He's lonely. I can't give you any medicine for that. Is there a telephone in your uncle's room?\n\nSimon: There is, right next to his bed. Why?\n\nJulia: Then call him tonight at nine, and hold the phone up to the cage.\n\nSimon: You can't be serious.\n\nJulia: I'm completely serious. And do it every night. I've got a feeling it'll do your uncle some good, too.\n\nSimon: And if it doesn't work?\n\nJulia: Then you've had a nice talk with your uncle. When did you last call him?\n\nSimon: That's... a fair question.",
+  "questions": [
+    {
+      "q": "What does Julia tell Simon to do?",
+      "options": [
+        "Make a phone call every night",
+        "Give the bird some medicine",
+        "Bring the bird to his uncle",
+        "Leave the light on at night"
+      ],
+      "answer": 0,
+      "why": "\"Then call him tonight at nine, and hold the phone up to the cage... And do it every night.\" Kuş, amcanın cevabını bekliyor."
+    },
+    {
+      "q": "How often does the bird talk now?",
+      "options": [
+        "All day long",
+        "Twice a week",
+        "Once a day",
+        "Not at all"
+      ],
+      "answer": 2,
+      "why": "\"Now he says one thing, once a day, at nine in the evening.\" Bütün gün konuştuğu, eskidendi."
+    }
+  ],
+  "dictate": [
+    "I don't know what to do.",
+    "I've got a feeling it'll do your uncle some good, too."
+  ],
+  "gloss": {
+    "Frank": null,
+    "Julia": null,
+    "Simon": null,
+    "Captain": null,
+    "nursing home": "bakımevi, huzurevi",
+    "That's the thing": "mesele de bu",
+    "do your uncle some good": "amcana iyi gelecek",
+    "uncle's got": "amcamın … var",
+    "hold the phone up to": "telefonu … doğru tutmak",
+    "fair question": "haklı, yerinde bir soru"
+  }
+}

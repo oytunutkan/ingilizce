@@ -35,7 +35,7 @@ test('every recording of the level test plays for one to two minutes', async () 
   assert.deepEqual(outside(lengths, 60, 120), []);
 });
 
-for (const [kind, count, least, most] of [['short', 12, 60, 125], ['long', 12, 225, 315], ['notes', 8, 420, 510]]) {
+for (const [kind, count, least, most] of [['short', 60, 60, 125], ['long', 12, 225, 315], ['notes', 8, 420, 510]]) {
   test(`the ${kind} listening pieces last ${least} to ${most} seconds`, async () => {
     const lengths = await secondsOf(pieces.filter((x) => x.kind === kind).map((x) => `listen/${x.id}`));
     assert.equal(Object.keys(lengths).length, count);
@@ -45,6 +45,6 @@ for (const [kind, count, least, most] of [['short', 12, 60, 125], ['long', 12, 2
 
 test('the two sentences to write down are short recordings of their own', async () => {
   const lengths = await secondsOf(pieces.flatMap((x) => [`listen/${x.id}-1`, `listen/${x.id}-2`]));
-  assert.equal(Object.keys(lengths).length, 64);
+  assert.equal(Object.keys(lengths).length, 160);
   assert.deepEqual(outside(lengths, 1, 9), []);
 });

@@ -1,0 +1,46 @@
+{
+  "id": "k17",
+  "kind": "short",
+  "level": "B1",
+  "topic": "general",
+  "title": "Three in the morning",
+  "voices": {
+    "Beth": "bf_isabella",
+    "Adam": "am_michael"
+  },
+  "speed": 0.85,
+  "text": "Beth: Adam? Why is the fridge empty?\n\nAdam: It isn't empty. There's milk. There are eggs.\n\nBeth: There was a cake in there last night. A big one. With strawberries.\n\nAdam: Ah. Yes. I can explain that.\n\nBeth: I'm listening.\n\nAdam: I woke up at three, and I couldn't get back to sleep. So I had a small piece. A very small piece.\n\nBeth: And then?\n\nAdam: Then it didn't look right anymore. So I had to cut a little off the other side.\n\nBeth: And you fixed it until there was nothing left.\n\nAdam: No! Mr. Harris from upstairs knocked on the door. He can't sleep either, you know, and he'd seen the light. So we had some together, and he told me about his time on the ships.\n\nBeth: So you and Mr. Harris ate a cake for twelve people.\n\nAdam: It was a really good cake, Beth. He said so, too. Where did you get it?\n\nBeth: I made it. It took me five hours.\n\nAdam: You made it? What for?\n\nBeth: What's the date today, Adam?\n\nAdam: The ninth. Why? Is it... oh. Oh no. It's my birthday.\n\nBeth: Happy birthday. Your parents are coming at four.\n\nAdam: Is there really nothing left?\n\nBeth: There's one strawberry behind the milk. I'll put the candle in that.",
+  "questions": [
+    {
+      "q": "Why had Beth made the cake?",
+      "options": [
+        "For a neighbor",
+        "For her office",
+        "For a birthday",
+        "For a school party"
+      ],
+      "answer": 2,
+      "why": "Adam günün tarihini söyleyince hatırlıyor: \"Oh no. It's my birthday.\" Annesiyle babası da dörtte geliyor."
+    },
+    {
+      "q": "Why did Mr. Harris come to the door?",
+      "options": [
+        "He had seen the light.",
+        "He had smelled the cake.",
+        "He needed some milk.",
+        "He wanted to say goodbye."
+      ],
+      "answer": 0,
+      "why": "O da uyuyamamış, ışığı görmüş: \"He can't sleep either, you know, and he'd seen the light.\""
+    }
+  ],
+  "dictate": [
+    "Then it didn't look right anymore.",
+    "There's one strawberry behind the milk."
+  ],
+  "gloss": {
+    "Beth": null,
+    "Adam": null,
+    "Harris": null
+  }
+}

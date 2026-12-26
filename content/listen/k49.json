@@ -1,0 +1,45 @@
+{
+  "id": "k49",
+  "kind": "short",
+  "level": "B2",
+  "topic": "general",
+  "title": "Three hours in a bank",
+  "voice": "bm_fable",
+  "speed": 0.73,
+  "text": "I collect sounds. Not music. Sounds. And I only collect the ones that are about to disappear.\n\nWhen I tell people that, they think of birds, or old trains. And yes, I've got a few of those. But most of the things that disappear are so ordinary that nobody says goodbye to them. The sound of a phone when you put it down. An office full of typewriters. A coin dropping into a machine. One day you notice that you haven't heard it for years, and by then it's too late.\n\nLast month, I spent three hours in a small bank. The building is going to be turned into apartments. They offered to show me the old clock, and they were a little hurt when I said no. What I wanted was the door. It's from 1922, and it's as heavy as a car. When it shuts, there's a deep, soft sound, and then the whole room seems to hold its breath.\n\nA woman who had worked there for thirty years was standing next to me. I shut the door once, and she started to cry. She said, \"That's five o'clock. That's me going home.\"\n\nSo that's why I do it. A photo shows you what a place looked like. A sound can put you back in it.",
+  "questions": [
+    {
+      "q": "Why did the speaker go to the bank?",
+      "options": [
+        "To look at the old clock",
+        "To see one of the new apartments",
+        "To record a sound",
+        "To talk to a woman who worked there"
+      ],
+      "answer": 2,
+      "why": "Saati göstermek istemişler ama o kapının sesini almaya gelmiş: \"What I wanted was the door.\""
+    },
+    {
+      "q": "What is going to happen to the building?",
+      "options": [
+        "It is going to be pulled down.",
+        "It is going to be a museum.",
+        "It is going to get a new door.",
+        "People are going to live in it."
+      ],
+      "answer": 3,
+      "why": "\"The building is going to be turned into apartments.\" Kapının sesi de o zaman kaybolacak."
+    }
+  ],
+  "dictate": [
+    "And I only collect the ones that are about to disappear.",
+    "A photo shows you what a place looked like."
+  ],
+  "gloss": {
+    "hold its breath": "nefesini tutmak",
+    "That's me going home": "o benim eve gidişim",
+    "put it down": "telefonu kapattığınızda",
+    "a little hurt": "biraz kırgın, alınmış",
+    "put you back in it": "sizi yeniden oraya götürmek"
+  }
+}

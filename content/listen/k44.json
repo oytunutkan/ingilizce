@@ -1,0 +1,46 @@
+{
+  "id": "k44",
+  "kind": "short",
+  "level": "B1",
+  "topic": "general",
+  "title": "Every time you turn left",
+  "voice": "am_fenrir",
+  "speed": 0.73,
+  "text": "Hi, this is a message for Mrs. Dolan. It's Ray, from the garage. Your car's ready, and there's nothing wrong with it. The engine's fine, and so are the brakes.\n\nYou told me that it makes a noise every time you turn left. Well, I drove it around the block, and you're right. You turn left, and there's a \"bump.\" You turn right, and there's another one, but softer. So I took the wheels off. Nothing. I looked underneath for almost an hour. Nothing. I was starting to think that it was me.\n\nThen my daughter came by after school. She got in the back, because she likes to sit in the cars, and she said, \"Dad, why is there a coconut under the seat?\"\n\nSo that's your noise, Mrs. Dolan. It's a coconut. It rolls from one side to the other. I've put it in a bag for you, on the front seat. My daughter would really like to know how it got there, and so would I.\n\nI'm not going to charge you for the coconut. You only have to pay for the oil, that's twenty-six dollars. We're open until six tonight, and tomorrow from eight to twelve. The key's at the desk. And if it ever makes a noise again, look under the seat first. Bye now.",
+  "questions": [
+    {
+      "q": "What was making the noise?",
+      "options": [
+        "Something was rolling around in the car.",
+        "One of the wheels wasn't tight.",
+        "The brakes were getting old.",
+        "There was too little oil in the engine."
+      ],
+      "answer": 0,
+      "why": "Koltuğun altında bir hindistancevizi varmış: \"It rolls from one side to the other.\""
+    },
+    {
+      "q": "What does Mrs. Dolan have to pay for?",
+      "options": [
+        "The new brakes",
+        "An hour of work",
+        "Nothing at all",
+        "The oil"
+      ],
+      "answer": 3,
+      "why": "\"You only have to pay for the oil, that's twenty-six dollars.\""
+    }
+  ],
+  "dictate": [
+    "I looked underneath for almost an hour.",
+    "It rolls from one side to the other."
+  ],
+  "gloss": {
+    "Dolan": null,
+    "Ray": null,
+    "came by": "uğradı",
+    "drove it around the block": "arabayla mahallede bir tur attım",
+    "bump": "güm sesi",
+    "took the wheels off": "tekerlekleri söktüm"
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "id": "k47",
+  "kind": "short",
+  "level": "B1+",
+  "topic": "general",
+  "title": "Kilometer thirty-five",
+  "voice": "am_michael",
+  "speed": 0.77,
+  "text": "I'm not a fast runner. I want to say that first. When I ran my first marathon, I'd trained for eight months, and I had one goal. I didn't want to be last.\n\nI was last. After two hours, I couldn't see anybody in front of me anymore. After four hours, the people at the side of the road had gone home. They'd taken the music with them, and the bananas. And then I heard a car behind me. It was a small white truck with two men in it, and they were taking down the signs. Every time I passed a sign, they stopped, picked it up, and put it in the back.\n\nI thought, this is the worst moment of my life. But then one of them put his head out of the window and said, \"Take your time. They pay us by the hour.\" So we started talking. Their names were Stan and Lou. They told me about their mother's knee, and about a dog that could open doors. At kilometer thirty-five, I wanted to give up, and Lou got out and walked with me, in his heavy boots. He said he needed some air.\n\nWhen we got to the end, the finish line was already gone. But the last sign was still lying by the road, the one that says \"Finish,\" and Stan and Lou held it up in the street, one on each side.\n\nI've run faster since then. I've never had a better time.",
+  "questions": [
+    {
+      "q": "Who helped the speaker to finish?",
+      "options": [
+        "Two other slow runners",
+        "Some people from his club",
+        "Two men who were working there",
+        "His mother and his brother"
+      ],
+      "answer": 2,
+      "why": "Levhaları toplayan Stan ile Lou, son levhayı onun için yeniden kaldırdı: \"Stan and Lou held it up in the street.\""
+    },
+    {
+      "q": "What were Stan and Lou doing on the road?",
+      "options": [
+        "Giving out bananas",
+        "Looking for a lost dog",
+        "Taking down the signs",
+        "Driving tired runners home"
+      ],
+      "answer": 2,
+      "why": "\"It was a small white truck with two men in it, and they were taking down the signs.\" Muz dağıtanlar çoktan gitmişti."
+    }
+  ],
+  "dictate": [
+    "After two hours, I couldn't see anybody in front of me anymore.",
+    "He said he needed some air."
+  ],
+  "gloss": {
+    "Stan": null,
+    "Lou": null,
+    "Take your time": "acele etme",
+    "pay us by the hour": "bize saat başı ödüyorlar",
+    "trained": "antrenman yapmıştım"
+  }
+}

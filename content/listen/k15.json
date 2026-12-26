@@ -1,0 +1,46 @@
+{
+  "id": "k15",
+  "kind": "short",
+  "level": "B1",
+  "topic": "general",
+  "title": "Just a little",
+  "voices": {
+    "Tina": "af_bella",
+    "Peter": "bm_george"
+  },
+  "speed": 0.96,
+  "text": "Tina: So, what are we doing today?\n\nPeter: Just a little, please. My brother's getting married tomorrow, and I'd like to look like myself.\n\nTina: Just a little. No problem. Is that your phone?\n\nPeter: Oh, it's my mother. Do you mind? Hi, Mom. No, I haven't changed my mind. Short. Really short. No, even shorter than Dad's. You can take out everything from the past. Nobody needs that. Yes, two minutes, and then it's over. Okay, bye.\n\nTina: All done?\n\nPeter: Sorry about that. We were just talking about my... wait. Why is it so cold around my ears?\n\nTina: You said really short. Even shorter than your dad's.\n\nPeter: My speech! I was talking about my speech! For the wedding!\n\nTina: Oh. Oh dear.\n\nPeter: How bad is it?\n\nTina: Well, it's very fresh. Don't look yet.\n\nPeter: The wedding is tomorrow. There'll be photos. My mother has waited ten years for those photos.\n\nTina: Okay, listen. I can make it look like we planned it. Give me ten more minutes. You've got a very good head for it, you know. Not everybody can wear this.\n\nPeter: Really?\n\nTina: Really. And now you've got the first joke for your speech.\n\nPeter: That's true. Nobody will listen to the rest of it anyway.",
+  "questions": [
+    {
+      "q": "What went wrong at the hairdresser's?",
+      "options": [
+        "Tina misunderstood a phone call.",
+        "Peter fell asleep in the chair.",
+        "Tina was talking on her phone.",
+        "Peter showed her the wrong picture."
+      ],
+      "answer": 0,
+      "why": "Peter annesiyle düğün konuşmasını kısaltmaktan söz ediyordu, Tina saçından sandı: \"I was talking about my speech!\""
+    },
+    {
+      "q": "What is Peter going to do tomorrow?",
+      "options": [
+        "Give a speech",
+        "Get married",
+        "Take the photos",
+        "Visit his mother"
+      ],
+      "answer": 0,
+      "why": "Evlenen kardeşi; Peter düğünde konuşma yapacak: \"My speech! For the wedding!\""
+    }
+  ],
+  "dictate": [
+    "Why is it so cold around my ears?",
+    "Nobody will listen to the rest of it anyway."
+  ],
+  "gloss": {
+    "Tina": null,
+    "Peter": null,
+    "wear this": "bunu taşımak (yakıştırmak)"
+  }
+}

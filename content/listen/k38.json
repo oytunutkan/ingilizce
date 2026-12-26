@@ -1,0 +1,44 @@
+{
+  "id": "k38",
+  "kind": "short",
+  "level": "B2",
+  "topic": "general",
+  "title": "Behind the newspaper",
+  "voices": {
+    "Holly": "af_heart",
+    "Dad": "bm_george"
+  },
+  "speed": 1.01,
+  "text": "Dad: Mirror. Slowly, slowly. There's a car coming.\n\nHolly: I can see it, Dad. It's about a kilometer away.\n\nDad: You're very close to the edge.\n\nHolly: I'm in the middle of the road.\n\nDad: That's not good, either.\n\nHolly: Dad, you're doing that thing with your foot again.\n\nDad: I'm braking.\n\nHolly: There's no brake on your side.\n\nDad: I know that. It helps me.\n\nHolly: It doesn't help me. Every time you do it, I think I've hit something. Did Grandpa do this with you?\n\nDad: Your grandfather? No. He just sat there behind his newspaper. The whole time. He never said a word.\n\nHolly: Really? So he trusted you.\n\nDad: That's what I thought, for about thirty years. I was so proud of that. Then last summer I told him so, and he laughed. He said, \"I was scared to death. I was holding the paper up so that I wouldn't have to look.\"\n\nHolly: No!\n\nDad: He said it was upside down, too.\n\nHolly: And you never noticed?\n\nDad: I was watching the road, wasn't I?\n\nHolly: So here's an idea. There's a magazine in the back.\n\nDad: I'm not going to read a magazine while you're driving on the... that's a red light, Holly. That's a red light!\n\nHolly: I've already stopped, Dad. We've been sitting here for ten seconds.\n\nDad: Could you pass me that magazine?",
+  "questions": [
+    {
+      "q": "Why did the grandfather hold up a newspaper?",
+      "options": [
+        "He trusted his son.",
+        "He wanted to read the news.",
+        "The sun was in his eyes.",
+        "He was afraid to look."
+      ],
+      "answer": 3,
+      "why": "Babası otuz yıl boyunca güven sanmış: \"I was scared to death. I was holding the paper up so that I wouldn't have to look.\""
+    },
+    {
+      "q": "What does Holly complain about?",
+      "options": [
+        "Her father's voice",
+        "Her father's foot",
+        "The old car",
+        "The other drivers"
+      ],
+      "answer": 1,
+      "why": "Babası kendi tarafında fren varmış gibi yere basıyor: \"you're doing that thing with your foot again.\""
+    }
+  ],
+  "dictate": [
+    "He just sat there behind his newspaper.",
+    "I was watching the road, wasn't I?"
+  ],
+  "gloss": {
+    "Holly": null
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "id": "k40",
+  "kind": "short",
+  "level": "B1",
+  "topic": "general",
+  "title": "Two spoonfuls a day",
+  "voices": {
+    "Cole": "bf_isabella",
+    "Dennis": "am_michael"
+  },
+  "speed": 0.88,
+  "text": "Cole: Good evening. How can I help?\n\nDennis: Hello. I need something for a cough, please. Something strong.\n\nCole: Is it for you?\n\nDennis: No, for my son. He's nine.\n\nCole: And how long has he had it?\n\nDennis: Since Monday. He's fine during the day. But at night he coughs and coughs, and nobody sleeps.\n\nCole: Does he have a fever?\n\nDennis: No. He's hungry, he's happy, he's playing. It's the rest of us who are sick.\n\nCole: Then we'll try this one first. It's made from plants. Two spoonfuls a day, one in the morning and one before he goes to bed. And he should drink a lot, water or warm tea.\n\nDennis: Two spoonfuls. Warm tea. Okay.\n\nCole: If it isn't better by Friday, or if he gets a fever, please take him to the doctor.\n\nDennis: I will. What about school?\n\nCole: He can go to school. No swimming, though. Does he do any sports?\n\nDennis: No, but he plays the trumpet. He practices every evening from seven to eight.\n\nCole: Ah. No trumpet for a week, I'm afraid. It's bad for his throat.\n\nDennis: No trumpet? For a whole week?\n\nCole: I'm sorry. Will he be very sad?\n\nDennis: He will. Could you say that again, please? I'd like to record it for my wife.",
+  "questions": [
+    {
+      "q": "When does the boy have a problem?",
+      "options": [
+        "At night",
+        "At school",
+        "In the morning",
+        "After meals"
+      ],
+      "answer": 0,
+      "why": "\"He's fine during the day. But at night he coughs and coughs, and nobody sleeps.\""
+    },
+    {
+      "q": "What does Dennis want to record for his wife?",
+      "options": [
+        "The part about the tea",
+        "The name of the medicine",
+        "The part about the trumpet",
+        "The number of the doctor"
+      ],
+      "answer": 2,
+      "why": "Oğlu bir hafta trompet çalmayacak, babası da sevincini saklıyor: \"Could you say that again, please?\""
+    }
+  ],
+  "dictate": [
+    "It's the rest of us who are sick.",
+    "I'd like to record it for my wife."
+  ],
+  "gloss": {
+    "Cole": null,
+    "Dennis": null,
+    "spoonfuls": "kaşık dolusu"
+  }
+}

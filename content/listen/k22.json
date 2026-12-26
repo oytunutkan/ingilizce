@@ -1,0 +1,49 @@
+{
+  "id": "k22",
+  "kind": "short",
+  "level": "B2",
+  "topic": "cs",
+  "title": "Really final",
+  "voices": {
+    "Maya": "af_heart",
+    "Theo": "bm_fable"
+  },
+  "speed": 1.03,
+  "text": "Maya: Theo, it's ten to midnight. Which one do I hand in?\n\nTheo: The one called \"final.\"\n\nMaya: There are five files called \"final.\" There's \"final,\" \"final new,\" \"final two,\" \"really final,\" and \"final, this one.\" And one is just called \"please.\"\n\nTheo: \"Please\" is mine. That was at four in the morning.\n\nMaya: And which one has your conclusion in it?\n\nTheo: Um. \"Really final.\" No, wait. I wrote it in \"final two,\" but then you fixed the pictures in \"final new.\"\n\nMaya: So the text is in one file, and the pictures are in another one.\n\nTheo: And Lena's part is only in \"final, this one.\" She never opened the others.\n\nMaya: I'm going to cry.\n\nTheo: Hang on, don't touch anything. The folder keeps the older versions by itself. If you click here, you can see what the whole thing looked like at any time today.\n\nMaya: So?\n\nTheo: So at half past eight tonight, before we all started helping, everything was in one file. The text, the pictures, Lena's part.\n\nMaya: Are you sure?\n\nTheo: I'm looking at it right now. It's even got page numbers.\n\nMaya: And what's missing?\n\nTheo: My last two paragraphs. They're in \"final two.\" I can copy them over in no time.\n\nMaya: You've got seven minutes.\n\nTheo: Done. Check it.\n\nMaya: It's good. It's sent. Theo, next time we use one file. One. And nobody is allowed to call it \"final.\"\n\nTheo: Agreed. What do we call it, then?\n\nMaya: Bob.",
+  "questions": [
+    {
+      "q": "When was everything still in one file?",
+      "options": [
+        "At four in the morning",
+        "At ten to midnight",
+        "At half past eight",
+        "At noon"
+      ],
+      "answer": 2,
+      "why": "\"At half past eight tonight, before we all started helping, everything was in one file.\" O eski sürüme dönüp teslim etmişler."
+    },
+    {
+      "q": "What did Theo still have to add?",
+      "options": [
+        "The page numbers",
+        "His last paragraphs",
+        "Lena's part",
+        "The pictures"
+      ],
+      "answer": 1,
+      "why": "Eski sürümde yalnız onlar eksikti: \"My last two paragraphs.\""
+    }
+  ],
+  "dictate": [
+    "I'm looking at it right now.",
+    "I can copy them over in no time."
+  ],
+  "gloss": {
+    "Maya": null,
+    "Theo": null,
+    "Lena": null,
+    "Bob": null,
+    "hand in": "teslim etmek",
+    "It's even got": "… bile var"
+  }
+}

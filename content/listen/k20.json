@@ -1,0 +1,46 @@
+{
+  "id": "k20",
+  "kind": "short",
+  "level": "B1+",
+  "topic": "general",
+  "title": "That tree again",
+  "voices": {
+    "Owen": "bm_fable",
+    "Lucy": "bf_emma"
+  },
+  "speed": 0.95,
+  "text": "Lucy: Owen, I think we've seen this tree before.\n\nOwen: All trees look like that. We're fine. The village is two kilometers that way. The sign said so.\n\nLucy: The sign said two kilometers an hour ago.\n\nOwen: Maybe they're country kilometers.\n\nLucy: And what about the scarf?\n\nOwen: What scarf?\n\nLucy: That one, on the branch. The green one. It's been there every time we've walked past.\n\nOwen: That's funny. I've got one just like... hang on. That's mine. I put it there when I took off my jacket.\n\nLucy: When was that?\n\nOwen: At about two.\n\nLucy: It's half past four, Owen. We've been walking in a circle. And there's the sign again, look. \"Village, two kilometers.\"\n\nOwen: I don't understand it. We've done exactly what it says.\n\nLucy: Wait a minute. This morning, on the way up, you stopped here. You said you were helping somebody.\n\nOwen: I was. The sign was lying on the ground. People could get lost, you know. So I put it back up.\n\nLucy: And how did you know which way it should point?\n\nOwen: Well, I... it looked right.\n\nLucy: It looked right.\n\nOwen: So the village is...\n\nLucy: Behind us. It's been behind us all afternoon.\n\nOwen: Do you think anybody else has come this way today?\n\nLucy: I really hope not. Turn it around, and then let's go, before it gets dark.",
+  "questions": [
+    {
+      "q": "Why did they get lost?",
+      "options": [
+        "Owen had read the map the wrong way.",
+        "Lucy had wanted to try a shorter path.",
+        "Somebody had given them bad directions.",
+        "Owen had put a sign up the wrong way."
+      ],
+      "answer": 3,
+      "why": "Yerde duran levhayı sabah Owen dikmiş, ama yönünü bilmeden: \"it looked right.\" Köy bütün öğleden sonra arkalarındaymış."
+    },
+    {
+      "q": "What does Owen find on the tree?",
+      "options": [
+        "His jacket",
+        "His scarf",
+        "His hat",
+        "His bag"
+      ],
+      "answer": 1,
+      "why": "\"I've got one just like... hang on. That's mine.\" Ceketini çıkarırken oraya koymuş."
+    }
+  ],
+  "dictate": [
+    "We've done exactly what it says.",
+    "It's been behind us all afternoon."
+  ],
+  "gloss": {
+    "Owen": null,
+    "Lucy": null,
+    "which way it should point": "ne yöne bakması gerektiği"
+  }
+}

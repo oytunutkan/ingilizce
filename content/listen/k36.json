@@ -1,0 +1,47 @@
+{
+  "id": "k36",
+  "kind": "short",
+  "level": "B2",
+  "topic": "general",
+  "title": "Lights out",
+  "voices": {
+    "Host": "bf_isabella",
+    "Webb": "bm_george"
+  },
+  "speed": 0.99,
+  "text": "Host: Good morning. With me is Henry Webb, the mayor of a small town that turns off its street lights at eleven every night. Mr. Webb, why?\n\nWebb: Money, to begin with. Four years ago, we had to choose between the lights and the swimming pool. So we asked people, and they chose the pool.\n\nHost: Weren't they afraid?\n\nWebb: Some of them were. My own mother didn't speak to me for a week. People thought there would be more accidents and more thieves.\n\nHost: And were there?\n\nWebb: No. Thieves need light, too, it seems. And there were fewer car accidents, which surprised everybody, including me.\n\nHost: How do you explain that?\n\nWebb: People drive more slowly when they can't see very far. But we're a small town, and four years isn't very long. I wouldn't call it proof.\n\nHost: So what has changed the most?\n\nWebb: Something we hadn't thought of at all. The sky. On the first night, about half the town was standing in the middle of the main street and looking up. There were ten-year-olds who had never seen so many stars.\n\nHost: That sounds lovely.\n\nWebb: It was. An old man told me the names of the stars. I'd known him for thirty years, and I had no idea that he knew that. He was a sailor once. Now he does it every Friday, for anybody who comes.\n\nHost: And the pool?\n\nWebb: Still open. And very dark after eleven.",
+  "questions": [
+    {
+      "q": "What has changed the most, according to the mayor?",
+      "options": [
+        "How fast people drive",
+        "What people can see at night",
+        "How much money is left",
+        "How many thieves there are"
+      ],
+      "answer": 1,
+      "why": "\"Something we hadn't thought of at all. The sky.\" Kazaların azalması da şaşırtmış ama en büyük değişiklik o değil."
+    },
+    {
+      "q": "What did people want to keep?",
+      "options": [
+        "The old cinema",
+        "The night bus",
+        "The swimming pool",
+        "The summer festival"
+      ],
+      "answer": 2,
+      "why": "Işıklarla havuz arasında seçim yapmışlar: \"they chose the pool.\""
+    }
+  ],
+  "dictate": [
+    "My own mother didn't speak to me for a week.",
+    "People drive more slowly when they can't see very far."
+  ],
+  "gloss": {
+    "Henry": null,
+    "Webb": null,
+    "Host": "sunucu",
+    "ten-year-olds": "on yaşındaki çocuklar"
+  }
+}

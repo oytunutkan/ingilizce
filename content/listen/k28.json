@@ -1,0 +1,46 @@
+{
+  "id": "k28",
+  "kind": "short",
+  "level": "B1",
+  "topic": "cs",
+  "title": "More paper, please",
+  "voices": {
+    "Amy": "af_bella",
+    "Martin": "bm_george"
+  },
+  "speed": 0.93,
+  "text": "Amy: Help desk, this is Amy.\n\nMartin: Hello, this is Martin from the second floor. The printer wants more paper.\n\nAmy: Then give it some more paper.\n\nMartin: I have. Three times. I only want to print one page, and it's on page forty.\n\nAmy: Forty pages? What's on them?\n\nMartin: The first few are blank. Then there's something gray. I think page twelve is my thumb.\n\nAmy: Your thumb? What are you printing, Martin?\n\nMartin: My plane ticket. I'm flying tonight.\n\nAmy: Where did you get the file?\n\nMartin: I took a photo of the screen with my phone, and I sent it to the printer.\n\nAmy: Ah. Okay. Your photo is huge. The printer thinks you want a poster. It's printing your ticket as big as a wall, one piece at a time.\n\nMartin: Can you stop it?\n\nAmy: Press the red button.\n\nMartin: It's stopped. It's very quiet now.\n\nAmy: Good. Now open the email from the airline. Is there a small file at the bottom?\n\nMartin: Yes.\n\nAmy: Print that one.\n\nMartin: One page! Amy, you're wonderful.\n\nAmy: You know you can just show the ticket on your phone, right?\n\nMartin: Of course. But what if the battery dies?\n\nAmy: That's a good point. And what are you doing with the other forty pages?\n\nMartin: I'm putting them up in the hall. It's actually a very nice picture of my thumb.",
+  "questions": [
+    {
+      "q": "Why was the printer using so much paper?",
+      "options": [
+        "The ticket had forty pages.",
+        "The picture was much too big.",
+        "Somebody had pressed the red button.",
+        "Other people were printing, too."
+      ],
+      "answer": 1,
+      "why": "Martin ekranın fotoğrafını çekip yollamış; yazıcı onu duvar boyunda basıyormuş: \"The printer thinks you want a poster.\""
+    },
+    {
+      "q": "What is Martin doing with the other pages?",
+      "options": [
+        "Putting them on the wall",
+        "Giving them to Amy",
+        "Throwing them away",
+        "Printing on the other side"
+      ],
+      "answer": 0,
+      "why": "\"I'm putting them up in the hall.\" Yan yana gelince başparmağının dev bir resmi oluyor."
+    }
+  ],
+  "dictate": [
+    "The printer thinks you want a poster.",
+    "It's actually a very nice picture of my thumb."
+  ],
+  "gloss": {
+    "Amy": null,
+    "Martin": null,
+    "Help desk": "yardım masası"
+  }
+}

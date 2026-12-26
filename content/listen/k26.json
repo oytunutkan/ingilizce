@@ -1,0 +1,49 @@
+{
+  "id": "k26",
+  "kind": "short",
+  "level": "B2",
+  "topic": "general",
+  "title": "Eight percent",
+  "voices": {
+    "Vera": "bf_isabella",
+    "Carl": "am_fenrir"
+  },
+  "speed": 0.85,
+  "text": "Carl: Come in, Vera. You wanted to talk about your salary.\n\nVera: Yes. I've been here for four years, and I've taken over most of Martin's work since he left. I'd like a raise of eight percent.\n\nCarl: Eight. You've done great work, nobody's arguing with that. But I can't do eight. It's been a bad year. I could probably get you three.\n\nVera: My rent went up by more than that.\n\nCarl: I know. I'm being honest with you. If I had it, I'd give it to you.\n\nVera: Then let's talk about something else. What about time?\n\nCarl: Time?\n\nVera: I work from nine to five. My daughter's school ends at three. She sits in a classroom until half past five, with a teacher who looks at her watch. She's always the last one there. Every single day.\n\nCarl: I didn't know that.\n\nVera: I'd like to work from seven to three. Nobody needs me here after three. My first two hours would be completely quiet, so I'd get more done, not less.\n\nCarl: And the meetings on Thursday afternoon?\n\nVera: Move them to the morning. Everybody's half asleep by four anyway, including you.\n\nCarl: That's not completely wrong.\n\nVera: And it won't cost the company anything.\n\nCarl: Seven to three, and three percent.\n\nVera: And we look at the money again in the fall.\n\nCarl: You're good at this, you know. You should be in sales.\n\nVera: In sales, they work until eight.",
+  "questions": [
+    {
+      "q": "What does Vera get in the end?",
+      "options": [
+        "The raise she asked for",
+        "A new job in sales",
+        "An extra week off",
+        "Different working hours"
+      ],
+      "answer": 3,
+      "why": "Yüzde sekizi alamadı ama saatlerini değiştirdi: \"Seven to three, and three percent.\""
+    },
+    {
+      "q": "What does Vera's daughter do after school?",
+      "options": [
+        "She goes to a neighbor.",
+        "She sits in Vera's office.",
+        "She takes music lessons.",
+        "She waits in a classroom."
+      ],
+      "answer": 3,
+      "why": "Okul üçte bitiyor, Vera beşte çıkıyor: \"She sits in a classroom until half past five.\""
+    }
+  ],
+  "dictate": [
+    "Nobody needs me here after three.",
+    "If I had it, I'd give it to you."
+  ],
+  "gloss": {
+    "Vera": null,
+    "Carl": null,
+    "Martin": null,
+    "get you three": "sana yüzde üç ayarlayabilirim",
+    "I'd get more done": "daha çok iş çıkarırdım",
+    "a raise": "zam, maaş artışı"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "id": "k42",
+  "kind": "short",
+  "level": "B2",
+  "topic": "general",
+  "title": "Between six and seven",
+  "voices": {
+    "Rachel": "bf_emma",
+    "Tim": "bm_fable"
+  },
+  "speed": 0.95,
+  "text": "Tim: Did it just stop?\n\nRachel: It does that. Give it a minute.\n\nTim: I haven't got a minute. I've got a job interview on the eighth floor at ten.\n\nRachel: It's three minutes past ten already.\n\nTim: Oh, great. I was early, you know. I was forty minutes early. I walked around the building six times, so I wouldn't look nervous.\n\nRachel: And are you nervous?\n\nTim: Look at my hands. I've heard terrible things about the boss. She asked the last guy to draw a door, and then she said, \"Is that what you call a door?\"\n\nRachel: Who told you that?\n\nTim: The last guy.\n\nRachel: What kind of job is it?\n\nTim: I design playgrounds. You know, slides, things you can climb on.\n\nRachel: And what makes a good one?\n\nTim: It has to look a little dangerous. It can't be dangerous. It just has to look it. If it's too safe, children find their own way to make it exciting. They climb on the roof.\n\nRachel: That's interesting. What would you do with this lift?\n\nTim: This? I'd put a window in the floor.\n\nRachel: A window in the floor!\n\nTim: Nobody would ever take the stairs again. Oh, it's moving. Which floor are you going to?\n\nRachel: Eight.\n\nTim: You work there? Is she really that bad?\n\nRachel: You can decide that for yourself. This was the interview. And you should have seen that door.",
+  "questions": [
+    {
+      "q": "What makes a good playground, according to Tim?",
+      "options": [
+        "It has no hard edges.",
+        "It has a roof for rainy days.",
+        "It looks a little dangerous.",
+        "It is close to a school."
+      ],
+      "answer": 2,
+      "why": "Gerçekten tehlikeli olmamalı, yalnızca öyle görünmeli: \"If it's too safe, children find their own way to make it exciting.\""
+    },
+    {
+      "q": "Why did Tim walk around the building?",
+      "options": [
+        "He couldn't find the door.",
+        "He wanted some fresh air.",
+        "He was drawing the garden.",
+        "He had come too early."
+      ],
+      "answer": 3,
+      "why": "\"I was forty minutes early. I walked around the building six times.\""
+    }
+  ],
+  "dictate": [
+    "I've heard terrible things about the boss.",
+    "Nobody would ever take the stairs again."
+  ],
+  "gloss": {
+    "Rachel": null,
+    "Tim": null,
+    "look it": "öyle görünmek",
+    "the last guy": "benden önceki",
+    "this lift": "bu asansör"
+  }
+}

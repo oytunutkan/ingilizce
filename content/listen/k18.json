@@ -1,0 +1,46 @@
+{
+  "id": "k18",
+  "kind": "short",
+  "level": "B1+",
+  "topic": "general",
+  "title": "A gap of two years",
+  "voices": {
+    "Helen": "bf_emma",
+    "Paul": "am_michael"
+  },
+  "speed": 0.9,
+  "text": "Helen: So, Paul, I've got one more question. There's a gap of two years here. What did you do in that time?\n\nPaul: I was a cook. On a fishing boat.\n\nHelen: A cook? You didn't mention that.\n\nPaul: I wasn't sure it would help me. It's an office job, after all.\n\nHelen: Well, now I'm curious. What was it like?\n\nPaul: Cold. There were eleven of us, and we were out for six weeks at a time. If two people don't get along on a boat like that, you've got a real problem.\n\nHelen: And did that happen?\n\nPaul: All the time. Once there were two men who hadn't spoken to each other for nine days. It was getting dangerous.\n\nHelen: What did the captain do?\n\nPaul: Nothing. But I needed somebody to peel the potatoes. So I put those two at the same table, with one bucket and one knife.\n\nHelen: One knife?\n\nPaul: Yes. One of them had to wash while the other one peeled. After an hour, they were complaining about me instead of each other. After two hours, they were laughing.\n\nHelen: That's quite clever.\n\nPaul: Everybody talks when their hands are busy.\n\nHelen: You know, we've got two departments here that only send each other emails.\n\nPaul: Do you have a kitchen?\n\nHelen: We do. A very small one.\n\nPaul: Even better.",
+  "questions": [
+    {
+      "q": "What did Paul do about the two men?",
+      "options": [
+        "He told the captain about them.",
+        "He gave them a job to do together.",
+        "He cooked their favorite meal.",
+        "He put them in different rooms."
+      ],
+      "answer": 1,
+      "why": "İkisini bir kova ve bir bıçakla aynı masaya oturttu: \"I put those two at the same table.\""
+    },
+    {
+      "q": "Why hadn't Paul mentioned this job before?",
+      "options": [
+        "He thought it wouldn't help him.",
+        "He had been fired by the captain.",
+        "He had only worked there for a summer.",
+        "He had never been paid for it."
+      ],
+      "answer": 0,
+      "why": "\"I wasn't sure it would help me. It's an office job, after all.\""
+    }
+  ],
+  "dictate": [
+    "It's an office job, after all.",
+    "Everybody talks when their hands are busy."
+  ],
+  "gloss": {
+    "Helen": null,
+    "Paul": null,
+    "out for six weeks at a time": "her seferinde altı hafta denizde"
+  }
+}

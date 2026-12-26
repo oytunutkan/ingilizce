@@ -1,0 +1,47 @@
+{
+  "id": "k14",
+  "kind": "short",
+  "level": "B1",
+  "topic": "general",
+  "title": "Level three",
+  "voices": {
+    "Zoe": "af_heart",
+    "Ben": "am_fenrir"
+  },
+  "speed": 0.85,
+  "text": "Zoe: Are you sure it was level three?\n\nBen: Of course I'm sure. I remember the yellow wall.\n\nZoe: Ben, every level has a yellow wall. We've been walking around here for forty minutes. The ice cream is turning into soup.\n\nBen: Okay, let's think. There was a gray van next to us. And a man with a guitar.\n\nZoe: The man with the guitar was last Saturday.\n\nBen: No, that was today. He was playing that song you like.\n\nZoe: That was last Saturday. It was raining, and you gave him two dollars. Today we walked past a man with a dog.\n\nBen: A dog? I don't remember any dog.\n\nZoe: Where do you usually put the parking ticket?\n\nBen: In my jacket. Hang on. Here's something. No, that's a bus ticket.\n\nZoe: Show me that.\n\nBen: Why? It's just an old... oh.\n\nZoe: What does it say?\n\nBen: It says today. A quarter past ten in the morning.\n\nZoe: Ben. Where's the car?\n\nBen: The car is at home. In front of the house. We came by bus, because you wanted to save money on parking.\n\nZoe: We both wanted to save money. And now we've carried six bags up and down four levels.\n\nBen: Well, on the bright side, nobody has stolen it.\n\nZoe: Come on. The bus leaves in five minutes. And you're eating that ice cream.",
+  "questions": [
+    {
+      "q": "Why can't they find their car?",
+      "options": [
+        "It is still at home.",
+        "It is on another level.",
+        "Somebody has taken it away.",
+        "They are in the wrong building."
+      ],
+      "answer": 0,
+      "why": "Ben'in cebinden bugünün otobüs bileti çıktı: \"The car is at home.\" O gün otobüsle gelmişler."
+    },
+    {
+      "q": "Who did they see last Saturday?",
+      "options": [
+        "A man with a dog",
+        "A man with a gray van",
+        "A man with a guitar",
+        "A man with six bags"
+      ],
+      "answer": 2,
+      "why": "Zoe düzeltiyor: \"The man with the guitar was last Saturday.\" Bugün gördükleri, köpekli adam."
+    }
+  ],
+  "dictate": [
+    "The ice cream is turning into soup.",
+    "He was playing that song you like."
+  ],
+  "gloss": {
+    "Zoe": null,
+    "Ben": null,
+    "on the bright side": "iyi tarafından bakarsak",
+    "came by bus": "otobüsle geldik"
+  }
+}

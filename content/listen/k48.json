@@ -1,0 +1,45 @@
+{
+  "id": "k48",
+  "kind": "short",
+  "level": "B1+",
+  "topic": "general",
+  "title": "To table one",
+  "voice": "af_bella",
+  "speed": 0.81,
+  "text": "Good evening, everybody. I'm Ana's sister, so I've known her a bit longer than David has, and I think I should warn him.\n\nDavid, my sister will tell you that she isn't hungry. Don't believe her. She'll say, \"No, thank you, I don't want any fries,\" and then she'll eat yours. All of them. She's been doing that to me since we were little.\n\nSo when Ana told me about you, I only had one question. I didn't ask about your job. I didn't ask if you were good-looking. I asked, \"What does he do when you eat his fries?\" And she said, \"He doesn't say anything. But the second time we went out, he ordered two plates, and he put one of them in the middle of the table.\"\n\nThat's when I bought this dress.\n\nPeople say that love is about the big things. Flowers, music, a ring. I don't know. David, I've seen your list. It's on your phone, and you left it on my kitchen table, and I'm sorry, I looked. How she takes her coffee. What she's afraid of. Which songs make her cry. There are forty-one things on it. And number one is, \"Order two.\"\n\nSo please, everybody, raise your glasses. To Ana and David. And could somebody bring some more fries to table one? Thank you.",
+  "questions": [
+    {
+      "q": "What did David do the second time they went out?",
+      "options": [
+        "He gave Ana a ring.",
+        "He ordered two plates.",
+        "He forgot his money.",
+        "He told her about his job."
+      ],
+      "answer": 1,
+      "why": "Ana'nın onun patateslerini yediğini öğrenmiş: \"He ordered two plates, and he put one of them in the middle of the table.\""
+    },
+    {
+      "q": "What did she find on David's phone?",
+      "options": [
+        "A photo of a ring",
+        "His speech for the evening",
+        "A list about Ana",
+        "A message from Ana"
+      ],
+      "answer": 2,
+      "why": "\"How she takes her coffee. What she's afraid of... There are forty-one things on it.\""
+    }
+  ],
+  "dictate": [
+    "I didn't ask about your job.",
+    "That's when I bought this dress."
+  ],
+  "gloss": {
+    "Ana": null,
+    "David": null,
+    "raise your glasses": "kadehlerinizi kaldırın",
+    "went out": "birlikte yemeğe çıktığımızda",
+    "takes her coffee": "kahvesini nasıl içtiği"
+  }
+}

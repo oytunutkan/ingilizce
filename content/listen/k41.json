@@ -1,0 +1,47 @@
+{
+  "id": "k41",
+  "kind": "short",
+  "level": "B2",
+  "topic": "general",
+  "title": "Rain after four",
+  "voices": {
+    "June": "bf_isabella",
+    "Arthur": "bm_george"
+  },
+  "speed": 0.97,
+  "text": "June: Good morning, weather line, this is June.\n\nArthur: Good morning, June. It's Arthur. What have we got today?\n\nJune: Good morning, Arthur. Eleven degrees, a bit of wind from the west, and rain after four.\n\nArthur: After four. Then I'll do the roses this morning. Thank you, dear.\n\nJune: Arthur, before you go. I have to tell you something. We're closing the line at the end of the month. Hardly anybody calls anymore. People look at their phones.\n\nArthur: Oh. I see.\n\nJune: Have you got a phone with a screen? I could explain how it works. It even shows you the rain on a map.\n\nArthur: My grandson gave me one. It's very clever. It's in the drawer.\n\nJune: You don't like it?\n\nArthur: It's not that. My wife used to read me the weather, you know. At breakfast, out of the paper. Every morning for fifty-one years. I never really listened. I'd say, \"Yes, dear,\" and have some more toast.\n\nJune: And then?\n\nArthur: And then one morning, nobody told me the weather. So I found this number. I don't really need to know if it's going to rain, June. I've got a window.\n\nJune: I understand.\n\nArthur: Well. I won't keep you.\n\nJune: Arthur, what time do you have breakfast?\n\nArthur: Half past seven.\n\nJune: I'm usually on the bus then. There isn't much to do on the bus. Would you mind if I called you?\n\nArthur: That depends.\n\nJune: On what?\n\nArthur: On the weather.",
+  "questions": [
+    {
+      "q": "What does June offer to do at the end?",
+      "options": [
+        "Visit him at breakfast",
+        "Explain his new phone",
+        "Call him from the bus",
+        "Send him the paper"
+      ],
+      "answer": 2,
+      "why": "Hat kapanıyor ama June vazgeçmiyor: \"I'm usually on the bus then... Would you mind if I called you?\""
+    },
+    {
+      "q": "Where does Arthur keep his new phone?",
+      "options": [
+        "In his coat",
+        "On the breakfast table",
+        "In a drawer",
+        "At his grandson's house"
+      ],
+      "answer": 2,
+      "why": "\"My grandson gave me one. It's very clever. It's in the drawer.\" Hava durumunu yalnız bir ses duymak için soruyor."
+    }
+  ],
+  "dictate": [
+    "I could explain how it works.",
+    "There isn't much to do on the bus."
+  ],
+  "gloss": {
+    "June": null,
+    "Arthur": null,
+    "I won't keep you": "sizi tutmayayım",
+    "do the roses": "gülleri budamak"
+  }
+}

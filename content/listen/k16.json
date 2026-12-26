@@ -1,0 +1,47 @@
+{
+  "id": "k16",
+  "kind": "short",
+  "level": "B1",
+  "topic": "general",
+  "title": "Ten to four",
+  "voices": {
+    "Receptionist": "bf_isabella",
+    "Oscar": "am_michael"
+  },
+  "speed": 0.91,
+  "text": "Receptionist: Doctor Hill's office, good afternoon.\n\nOscar: Good afternoon. This is Oscar Lane. I've got an appointment at ten to four, but I'm still on the train.\n\nReceptionist: Is it running late?\n\nOscar: It isn't running at all. We've been stuck in the middle of a field for half an hour. There's a cow on the tracks.\n\nReceptionist: A cow?\n\nOscar: A big brown one. They've called the farmer, but he's at his sister's birthday party.\n\nReceptionist: I see. Well, I've heard a lot of excuses, but that's a new one.\n\nOscar: I can send you a photo.\n\nReceptionist: No, no, I believe you. Let me see. We could do Thursday at nine.\n\nOscar: I work in the mornings, unfortunately. Is there nothing left today? My back is really bad.\n\nReceptionist: Well, somebody has just canceled, so I've got twenty past five. Could you make that?\n\nOscar: That depends on the cow.\n\nReceptionist: Of course. Let's say twenty past five, and you call me again if she's still there at five.\n\nOscar: Thank you so much. Do I need to bring anything?\n\nReceptionist: Just your insurance card, please. It's a new year, so we have to see it again.\n\nOscar: No problem. Oh! Oh, she's moving!\n\nReceptionist: Is she?\n\nOscar: No. She's lying down.",
+  "questions": [
+    {
+      "q": "What do Oscar and the receptionist agree on?",
+      "options": [
+        "The first appointment on Thursday",
+        "A short visit next week",
+        "A phone call with the doctor",
+        "A later time on the same day"
+      ],
+      "answer": 3,
+      "why": "Perşembe Oscar'a uymadı; o gün boşalan saati aldılar: \"Let's say twenty past five.\""
+    },
+    {
+      "q": "Where is the farmer?",
+      "options": [
+        "On the train",
+        "In the field",
+        "At a party",
+        "At the doctor's"
+      ],
+      "answer": 2,
+      "why": "\"They've called the farmer, but he's at his sister's birthday party.\""
+    }
+  ],
+  "dictate": [
+    "There's a cow on the tracks.",
+    "Do I need to bring anything?"
+  ],
+  "gloss": {
+    "Oscar": null,
+    "Lane": null,
+    "Hill": null,
+    "Could you make that": "o saate yetişebilir misiniz"
+  }
+}

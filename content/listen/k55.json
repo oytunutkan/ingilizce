@@ -1,0 +1,43 @@
+{
+  "id": "k55",
+  "kind": "short",
+  "level": "B2",
+  "topic": "cs",
+  "title": "One line in the middle",
+  "voice": "bm_george",
+  "speed": 0.82,
+  "text": "When I started at the bank, they gave me a program that was older than I was. Every night, it decided who got their money and who had to wait. It was eleven thousand lines long. And somewhere in the middle, there was a strange line, with a note next to it. The note said, \"Don't touch this. Norman.\"\n\nThe line didn't seem to do anything. It added one, and then it took one away again. I asked my colleagues about it. Nobody knew what it was for, and nobody knew Norman. But nobody had ever touched it.\n\nI was twenty-five, and I knew everything. So one evening, I took it out. The program ran beautifully. I was very pleased with myself. The next morning, nine hundred people had been paid twice.\n\nWe put the line back. Then I went and looked for Norman. He was eighty, he had a little house by the sea, and he was very happy to have a visitor. I asked him about the line. He thought for a long time. \"There was a printer,\" he said at last. \"It was slow. It needed a moment to breathe.\"\n\nThe printer had been gone for thirty years. But by then, two other programs had become used to that little break, and they couldn't work without it.\n\nI went back to the bank and changed the note. It still says, \"Don't touch this.\" But now it also says why.",
+  "questions": [
+    {
+      "q": "What was the strange line for?",
+      "options": [
+        "To check that nobody was paid twice",
+        "To give a slow machine more time",
+        "To count the bank's customers",
+        "To show who had written the program"
+      ],
+      "answer": 1,
+      "why": "\"There was a printer... It was slow. It needed a moment to breathe.\""
+    },
+    {
+      "q": "What happened when the speaker took the line out?",
+      "options": [
+        "Some people got too much money.",
+        "The program stopped at once.",
+        "Nobody was paid that night.",
+        "The printer broke down."
+      ],
+      "answer": 0,
+      "why": "Program sorunsuz çalıştı ama ertesi sabah: \"nine hundred people had been paid twice.\""
+    }
+  ],
+  "dictate": [
+    "The line didn't seem to do anything.",
+    "But nobody had ever touched it."
+  ],
+  "gloss": {
+    "Norman": null,
+    "took it out": "çıkardım",
+    "pleased with myself": "kendimden memnun"
+  }
+}

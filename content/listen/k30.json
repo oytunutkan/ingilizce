@@ -1,0 +1,47 @@
+{
+  "id": "k30",
+  "kind": "short",
+  "level": "B2",
+  "topic": "general",
+  "title": "Something's missing",
+  "voices": {
+    "Elena": "af_heart",
+    "Nick": "am_fenrir"
+  },
+  "speed": 0.92,
+  "text": "Elena: Taste this, and be honest.\n\nNick: It's good. It's very good. But it isn't hers.\n\nElena: I know! And I've followed the recipe exactly. Her own handwriting. Two onions, one lemon, half a cup of rice. I even bought the same oil.\n\nNick: Maybe it's the pan.\n\nElena: It is her pan. I've made this soup eleven times, Nick. Something's missing, and it isn't on the paper.\n\nNick: Okay, let me think. What did Grandma do while she was cooking?\n\nElena: How should I know? She always sent me out of the kitchen.\n\nNick: She never sent me out. I was under the table with the dog. She forgot I was there.\n\nElena: So what did you see?\n\nNick: Feet, mostly. She put the onions in, and then the phone rang. It always rang. Aunt Carla called every day at five.\n\nElena: And then?\n\nNick: Then they talked and talked, and after a while there was that smell, and she said a word I'm not allowed to repeat.\n\nElena: The onions burned.\n\nNick: Every time. And then she said, \"Never mind, nobody will notice,\" and she poured the water on top.\n\nElena: So the secret is...\n\nNick: The secret is Aunt Carla.\n\nElena: Give me your phone.\n\nNick: What for?\n\nElena: I need somebody to talk to me for ten minutes while I'm not watching the onions.",
+  "questions": [
+    {
+      "q": "What was different about their grandmother's soup?",
+      "options": [
+        "She added a secret spice.",
+        "Some of it was burned.",
+        "It was made in an old pan.",
+        "She cooked it for hours."
+      ],
+      "answer": 1,
+      "why": "Telefon çalınca soğanlar yanıyormuş: \"Every time.\" Tava aynı, tarif de eksiksizdi."
+    },
+    {
+      "q": "How does Nick know what happened in the kitchen?",
+      "options": [
+        "He was under the table.",
+        "His aunt told him later.",
+        "He was helping to cook.",
+        "He watched from the window."
+      ],
+      "answer": 0,
+      "why": "\"I was under the table with the dog. She forgot I was there.\""
+    }
+  ],
+  "dictate": [
+    "She always sent me out of the kitchen.",
+    "I even bought the same oil."
+  ],
+  "gloss": {
+    "Elena": null,
+    "Nick": null,
+    "Carla": null,
+    "How should I know": "nereden bileyim"
+  }
+}

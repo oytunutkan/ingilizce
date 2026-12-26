@@ -1,0 +1,45 @@
+{
+  "id": "k32",
+  "kind": "short",
+  "level": "B2",
+  "topic": "cs",
+  "title": "Only on Wednesdays",
+  "voices": {
+    "Iris": "bf_emma",
+    "Nathan": "am_michael"
+  },
+  "speed": 0.89,
+  "text": "Iris: Nathan, have you got a minute? The ordering page was down again yesterday.\n\nNathan: The whole day?\n\nIris: The whole day. And this morning it's fine. Nobody has touched it.\n\nNathan: That's strange. When did it last happen?\n\nIris: A week ago. And the week before that. I've written it down. It breaks when Wednesday begins, and on Thursday it's back.\n\nNathan: So it only breaks on Wednesdays.\n\nIris: That's what it looks like. But why would a computer care what day it is?\n\nNathan: Is there anything that runs once a week? A backup?\n\nIris: I've checked. There's nothing.\n\nNathan: Okay, show me the code. What does it do with the date?\n\nIris: It writes down the name of the day for every order. Monday, Tuesday, and so on.\n\nNathan: And where does it put the name?\n\nIris: Here, in this field. There's room for eight letters.\n\nNathan: Count the letters in \"Wednesday.\"\n\nIris: One, two, three... oh, no. Nine. You're not telling me that's it.\n\nNathan: It's the longest day of the week. All the others fit.\n\nIris: We've been losing every Wednesday for five months because of one letter?\n\nNathan: And nobody told us?\n\nIris: Well, one customer wrote to us in September. She said, \"I suppose you're closed on Wednesdays.\" And somebody answered, \"Yes, sorry about that.\"",
+  "questions": [
+    {
+      "q": "What was causing the problem?",
+      "options": [
+        "A backup ran every week.",
+        "The date was wrong.",
+        "Too many people ordered.",
+        "A word was too long."
+      ],
+      "answer": 3,
+      "why": "Alanda sekiz harflik yer var, \"Wednesday\" ise dokuz harf: \"It's the longest day of the week.\""
+    },
+    {
+      "q": "What did one customer think?",
+      "options": [
+        "That the company was closed",
+        "That her computer was broken",
+        "That she had paid twice",
+        "That the page was too old"
+      ],
+      "answer": 0,
+      "why": "\"I suppose you're closed on Wednesdays.\" Biri de bunu onaylamış."
+    }
+  ],
+  "dictate": [
+    "Is there anything that runs once a week?",
+    "It's the longest day of the week."
+  ],
+  "gloss": {
+    "Iris": null,
+    "Nathan": null
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "id": "k56",
+  "kind": "short",
+  "level": "B1+",
+  "topic": "cs",
+  "title": "Boris",
+  "voice": "bf_emma",
+  "speed": 0.73,
+  "text": "We've got a robot that cleans the floor. The children call him Boris. I was against that, because I knew that once it had a name, we'd start talking to it. And we do.\n\nBoris makes a map while he works, and you can look at it on your phone. It shows the walls, the table, the legs of the chairs. The map hardly ever changes, because we never move anything.\n\nBut last week, there was a hole in it. It was in the living room, under the big window, about as large as a dinner plate. I went and looked. There was nothing there. The next day, the hole was in the hallway. And on Wednesday, it was in the kitchen, next to the fridge.\n\nMy husband said that Boris was broken. My son said that we had a ghost. So on Thursday, I took my coffee, sat down on the floor, and waited. Boris came around the corner, stopped, and turned. And in front of him, very slowly, something was walking along the wall.\n\nIt was a tortoise. It belonged to Mrs. Novak from across the street, and it had been missing for nine days. There were posters on every tree. It must have come in through the garden door.\n\nSo now we have a robot who finds lost animals. My son has made him a medal. And Boris still drives around that spot by the fridge, just in case.",
+  "questions": [
+    {
+      "q": "Where was the hole in the map on Wednesday?",
+      "options": [
+        "In the hallway",
+        "In the living room",
+        "In the garden",
+        "In the kitchen"
+      ],
+      "answer": 3,
+      "why": "Delik her gün yer değiştiriyor: önce oturma odası, sonra koridor, \"And on Wednesday, it was in the kitchen, next to the fridge.\""
+    },
+    {
+      "q": "What did the speaker do on Thursday?",
+      "options": [
+        "She sat down and waited.",
+        "She called the company.",
+        "She moved the fridge.",
+        "She put up posters."
+      ],
+      "answer": 0,
+      "why": "\"I took my coffee, sat down on the floor, and waited.\""
+    }
+  ],
+  "dictate": [
+    "It shows the walls, the table, the legs of the chairs.",
+    "There were posters on every tree."
+  ],
+  "gloss": {
+    "Boris": null,
+    "Novak": null,
+    "drives around": "çevresinden dolaşıyor",
+    "tortoise": "kara kaplumbağası"
+  }
+}

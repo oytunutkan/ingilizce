@@ -1,0 +1,44 @@
+{
+  "id": "k51",
+  "kind": "short",
+  "level": "B2",
+  "topic": "general",
+  "title": "Number nine",
+  "voice": "bf_isabella",
+  "speed": 0.73,
+  "text": "In January, our supermarket opened a slow checkout. Yes, you heard that right. A slow one. It's number nine, at the end, next to the flowers. If you stand in that queue, nobody will ever ask you to hurry. The woman there asks how your knee is. She looks at the photos of your grandchildren.\n\nI was the manager who had to decide about it, and I was against it. I thought it would cost us money. So I gave it one month.\n\nThen I met Mr. Lowe. He came in every morning and bought one onion. One. I thought, that man really likes onions. So after a week, I asked him what he was cooking. And he said, \"Oh, I don't even like them. They're just the cheapest thing you've got.\" He had a whole bowl of them at home. He only needed a reason to come in.\n\nNumber nine is still there. It doesn't make us rich, but the queue is often the longest in the shop, and some of the people in it aren't old at all. There's a student who comes on Thursdays. There's a man in a suit.\n\nAnd Mr. Lowe? He doesn't buy onions anymore. He comes at ten and helps people to find the rice. We gave him a shirt with his name on it. He isn't paid, and he's never late.",
+  "questions": [
+    {
+      "q": "Why was the speaker against the idea at first?",
+      "options": [
+        "Nobody had asked for it.",
+        "It seemed too expensive.",
+        "There wasn't enough room.",
+        "The workers didn't like it."
+      ],
+      "answer": 1,
+      "why": "\"I thought it would cost us money. So I gave it one month.\""
+    },
+    {
+      "q": "What does Mr. Lowe do in the shop now?",
+      "options": [
+        "He helps other customers.",
+        "He sells the flowers.",
+        "He sits at number nine.",
+        "He cooks for the workers."
+      ],
+      "answer": 0,
+      "why": "\"He comes at ten and helps people to find the rice.\" Para almıyor, soğan da almıyor artık."
+    }
+  ],
+  "dictate": [
+    "I thought it would cost us money.",
+    "He only needed a reason to come in."
+  ],
+  "gloss": {
+    "Lowe": null,
+    "you heard that right": "doğru duydunuz",
+    "comes on Thursdays": "perşembeleri gelen",
+    "queue": "kuyruk, sıra"
+  }
+}

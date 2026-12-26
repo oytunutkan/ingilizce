@@ -1,0 +1,47 @@
+{
+  "id": "k23",
+  "kind": "short",
+  "level": "B2",
+  "topic": "general",
+  "title": "The light upstairs",
+  "voices": {
+    "Shaw": "bf_emma",
+    "Bell": "bm_george"
+  },
+  "speed": 0.87,
+  "text": "Shaw: Thanks for coming in, Mr. Bell. It's just a few questions. You said you got home at around midnight last night.\n\nBell: That's right. I went straight to bed.\n\nShaw: And you didn't notice anything unusual at the house next door.\n\nBell: Nothing at all. It was completely dark over there.\n\nShaw: Completely dark. And how did you get home?\n\nBell: By taxi. I told your colleague that.\n\nShaw: You did. So I called the taxi company. They dropped you off at twenty past two.\n\nBell: Oh. Well, then it was later than I thought.\n\nShaw: That can happen. The driver remembers you, by the way. You asked him to wait, because you couldn't find your keys.\n\nBell: Yes. I'm always losing my keys.\n\nShaw: He says there was a light upstairs, in the house next door. He thought it was strange, at that time of night.\n\nBell: I didn't look up.\n\nShaw: No? He says you were standing there and looking at it when he drove off.\n\nBell: Maybe I was. I was tired.\n\nShaw: Another neighbor saw that light go off ten minutes later. And you've just told me it was completely dark.\n\nBell: Am I in trouble?\n\nShaw: I don't know yet, Mr. Bell. There are two things I'd like to understand. One is why you told us midnight. The other is how your keys got onto your neighbor's kitchen table.\n\nBell: I think I'd like to call somebody.\n\nShaw: That's a very good idea.",
+  "questions": [
+    {
+      "q": "What is wrong with Mr. Bell's story?",
+      "options": [
+        "He came home later than he said.",
+        "He was not alone in the taxi.",
+        "He never went to bed that night.",
+        "He knew the driver very well."
+      ],
+      "answer": 0,
+      "why": "Gece yarısı dedi, taksi şirketi ise \"at twenty past two\" diyor. Evin karanlık olduğu da doğru değildi."
+    },
+    {
+      "q": "Where were Mr. Bell's keys found?",
+      "options": [
+        "On the back seat of the taxi",
+        "On a table next door",
+        "In front of his own door",
+        "In the pocket of his coat"
+      ],
+      "answer": 1,
+      "why": "Dedektif bunu en sona saklıyor: \"how your keys got onto your neighbor's kitchen table.\""
+    }
+  ],
+  "dictate": [
+    "Well, then it was later than I thought.",
+    "He thought it was strange, at that time of night."
+  ],
+  "gloss": {
+    "Shaw": null,
+    "Bell": null,
+    "dropped you off": "sizi bıraktı",
+    "got onto": "üstüne gelmiş, çıkmış"
+  }
+}

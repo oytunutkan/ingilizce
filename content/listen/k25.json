@@ -1,0 +1,49 @@
+{
+  "id": "k25",
+  "kind": "short",
+  "level": "B2",
+  "topic": "general",
+  "title": "Gate fourteen",
+  "voices": {
+    "Dana": "af_heart",
+    "Hugo": "bm_george"
+  },
+  "speed": 0.97,
+  "text": "Dana: Excuse me, is this seat free?\n\nHugo: Yes, of course. Wait. Dana?\n\nDana: I'm sorry, do we... Hugo! It can't be. How long has it been?\n\nHugo: Twenty-nine years. You had short hair.\n\nDana: And you had hair.\n\nHugo: Thank you. What are you doing here?\n\nDana: Waiting, like everybody else. My flight to Oslo is four hours late. My daughter's getting married up there. And you?\n\nHugo: I'm going home. I've been living in Rome for a long time now.\n\nDana: In Rome? You're not serious. That's where we wanted to...\n\nHugo: To open the café. Yes.\n\nDana: With the blue chairs.\n\nHugo: They're green. Blue was too expensive.\n\nDana: You did it. You really did it. And I only heard that you'd left.\n\nHugo: I wrote to you. A long letter, eight pages. I told you about the building, and I asked you to come. You never answered.\n\nDana: Hugo, I never got a letter.\n\nHugo: I sent it to the house on Mill Road.\n\nDana: I'd moved out in May. I was living with my sister by then.\n\nHugo: Oh.\n\nDana: What did it say? At the end, I mean.\n\nHugo: It said there was a train every Sunday, and that I'd be standing at the station.\n\nDana: And were you?\n\nHugo: For a while. Most of that summer.\n\nDana: Oh, Hugo.\n\nHugo: It's all right. That's how I met my wife. She was selling the tickets.",
+  "questions": [
+    {
+      "q": "Where was Dana living when Hugo's letter came?",
+      "options": [
+        "With her daughter",
+        "On Mill Road",
+        "In Oslo",
+        "With her sister"
+      ],
+      "answer": 3,
+      "why": "Mektup Mill Road'daki eski evine gitmiş: \"I'd moved out in May. I was living with my sister by then.\""
+    },
+    {
+      "q": "Where did Hugo meet his wife?",
+      "options": [
+        "In his café",
+        "On a plane",
+        "At a wedding",
+        "At a station"
+      ],
+      "answer": 3,
+      "why": "Bütün yaz istasyonda Dana'yı bekledi: \"That's how I met my wife. She was selling the tickets.\""
+    }
+  ],
+  "dictate": [
+    "I've been living in Rome for a long time now.",
+    "I was living with my sister by then."
+  ],
+  "gloss": {
+    "Dana": null,
+    "Hugo": null,
+    "Rome": null,
+    "Oslo": null,
+    "Mill Road": null,
+    "moved out": "evden taşınmıştım"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "id": "k54",
+  "kind": "short",
+  "level": "B2",
+  "topic": "general",
+  "title": "It's your mother",
+  "voice": "am_fenrir",
+  "speed": 0.79,
+  "text": "My mother leaves me messages. And every one of them starts with, \"It's your mother,\" as if I might think it was somebody else's.\n\nThey're quite long, and they never come to the point. First there's the weather. Then she tells me who has died. Then there's a noise in the background, and she says, \"Oh, I have to go, the goat's in the kitchen again.\" And that's the end. No goodbye, nothing. For years, I used to delete them after ten seconds.\n\nLast winter, my phone broke, and I lost everything. My photos, my numbers, all of it. The man at the repair shop managed to save one folder. It was called \"Deleted,\" and there were three hundred and twelve messages from my mother in it.\n\nI listened to all of them. It took me two weekends. And when you hear them one after another, something funny happens. They aren't little messages anymore. They're one long story. You hear how my father slowly gets better after his operation. You hear the goat arrive, when it was so small that she kept it in a shoebox. You hear her get a little older.\n\nI don't delete them now. I still don't call her back as often as I should. But I always listen to the end, because I need to know about the goat.",
+  "questions": [
+    {
+      "q": "How did the speaker get the messages back?",
+      "options": [
+        "His mother had kept a copy.",
+        "He found them on an old computer.",
+        "His father had written them down.",
+        "A shop saved them from his phone."
+      ],
+      "answer": 3,
+      "why": "Telefonu bozulunca yalnız tek klasör kurtulmuş: \"The man at the repair shop managed to save one folder.\""
+    },
+    {
+      "q": "Why do the messages end so suddenly?",
+      "options": [
+        "The machine stops after a minute.",
+        "His mother starts to laugh.",
+        "His father needs some help.",
+        "An animal comes into the kitchen."
+      ],
+      "answer": 3,
+      "why": "\"Oh, I have to go, the goat's in the kitchen again.\""
+    }
+  ],
+  "dictate": [
+    "I still don't call her back as often as I should.",
+    "Then she tells me who has died."
+  ],
+  "gloss": {
+    "come to the point": "sadede gelmek"
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "id": "k34",
+  "kind": "short",
+  "level": "B1+",
+  "topic": "general",
+  "title": "No, my left",
+  "voices": {
+    "Laura": "af_heart",
+    "Greg": "am_michael"
+  },
+  "speed": 1,
+  "text": "Laura: Stop, stop, stop! It's stuck.\n\nGreg: It can't be stuck. I measured everything.\n\nLaura: The sofa's in the door, Greg. It isn't going in, and it isn't coming out.\n\nGreg: Turn it a bit. To the left. No, my left.\n\nLaura: My finger!\n\nGreg: Sorry. Are you all right?\n\nLaura: I'm fine. How wide is the sofa?\n\nGreg: Eighty-four centimeters.\n\nLaura: And the door?\n\nGreg: Eighty-one.\n\nLaura: Eighty-one. And you bought it anyway?\n\nGreg: I thought sofas were soft.\n\nLaura: On the outside! Not in the middle!\n\nGreg: Okay. Let's take off the legs. That's what people do.\n\nLaura: It hasn't got any legs. You said that's what you liked about it.\n\nGreg: Then we take off the door.\n\nLaura: We've already taken off the door. It's behind you.\n\nGreg: So what do we do?\n\nLaura: Well, I'm in the living room, and you're in the hallway. You've got the kitchen and the bathroom. I've got the TV.\n\nGreg: And who's got the sofa?\n\nLaura: Nobody. Both of us. Half of it's on my side.\n\nGreg: Can you sit on it?\n\nLaura: Actually, yes. It's quite comfortable.\n\nGreg: It's nice on this side, too. Do you want some coffee? I can pass it over the top.",
+  "questions": [
+    {
+      "q": "What do they do with the sofa in the end?",
+      "options": [
+        "They take it back to the store.",
+        "They ask a neighbor for help.",
+        "They cut it into two pieces.",
+        "They sit on it where it is."
+      ],
+      "answer": 3,
+      "why": "Koltuk kapıda sıkışmış; ikisi de kendi yanında oturuyor: \"It's nice on this side, too.\""
+    },
+    {
+      "q": "What have they already taken off?",
+      "options": [
+        "The legs",
+        "The door",
+        "The cushions",
+        "The back of the sofa"
+      ],
+      "answer": 1,
+      "why": "\"We've already taken off the door. It's behind you.\" Koltuğun ayağı zaten yok."
+    }
+  ],
+  "dictate": [
+    "Half of it's on my side.",
+    "I can pass it over the top."
+  ],
+  "gloss": {
+    "Laura": null,
+    "Greg": null
+  }
+}

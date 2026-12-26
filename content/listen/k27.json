@@ -1,0 +1,47 @@
+{
+  "id": "k27",
+  "kind": "short",
+  "level": "B1+",
+  "topic": "general",
+  "title": "The driver knew",
+  "voices": {
+    "Joe": "am_michael",
+    "Sophie": "bf_emma"
+  },
+  "speed": 0.87,
+  "text": "Joe: Okay, I have to talk about that ending. The driver knew the whole time!\n\nSophie: Of course he knew. I said so in the second episode.\n\nJoe: You did not.\n\nSophie: I did. I said, \"Why is he never surprised?\" And you said, \"Quiet!\"\n\nJoe: All right, maybe. But how did you know?\n\nSophie: The passport. The woman tells everybody she left it at home, remember? And then, at the gas station, he says, \"You'll need your passport in a minute.\" How would he know that she had it?\n\nJoe: I thought that was a mistake.\n\nSophie: In a series like that? Nothing's a mistake.\n\nJoe: I was on the edge of my seat. When she climbed out of the bathroom window, I stopped breathing.\n\nSophie: And I was shouting at the screen. \"Not the window! He's parked right under it!\"\n\nJoe: I know. My neighbor knocked on the wall.\n\nSophie: I'll bring him a cake.\n\nJoe: What I don't understand is the brother. What happened to the brother?\n\nSophie: Nobody knows. That's the next season.\n\nJoe: There's another season?\n\nSophie: In the fall.\n\nJoe: I can't wait until the fall! I've got to sleep at night.\n\nSophie: You could read the book.\n\nJoe: There's a book?\n\nSophie: Joe, it says so at the beginning of every episode. In big letters.\n\nJoe: I always go and get the popcorn during that part.",
+  "questions": [
+    {
+      "q": "What made Sophie think that the driver knew?",
+      "options": [
+        "Something in his car",
+        "Something he said",
+        "The clothes he wore",
+        "A scene in the book"
+      ],
+      "answer": 1,
+      "why": "Kadın pasaportunu evde bıraktığını söylemişti, şoför ise \"You'll need your passport in a minute\" dedi."
+    },
+    {
+      "q": "What does Joe do at the beginning of each episode?",
+      "options": [
+        "He turns off the lights.",
+        "He calls his neighbor.",
+        "He reads all the names.",
+        "He gets something to eat."
+      ],
+      "answer": 3,
+      "why": "\"I always go and get the popcorn during that part.\""
+    }
+  ],
+  "dictate": [
+    "How would he know that she had it?",
+    "I've got to sleep at night."
+  ],
+  "gloss": {
+    "Joe": null,
+    "Sophie": null,
+    "it says so": "öyle yazıyor",
+    "on the edge of my seat": "diken üstünde, heyecan içinde"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "id": "k59",
+  "kind": "short",
+  "level": "B2",
+  "topic": "cs",
+  "title": "On purpose",
+  "voice": "af_heart",
+  "speed": 0.79,
+  "text": "I design apps, and this is the strangest thing I've ever done at work. I made one slower. On purpose.\n\nIt was for an insurance company. You type in your age, your car, and your address, and the app tells you which insurance is right for you. We'd worked on it for a year, and we were incredibly proud, because it was fast. You touched the button, and the answer was there.\n\nAnd nobody believed it. People looked at the answer, and then they called the company and asked a human being. We wanted to know why, and they all said more or less the same thing. It couldn't have thought about it. It was too quick. One man said, \"I think it gives everybody the same answer.\"\n\nSo I added five seconds. Now you touch the button, and a little line goes from left to right, and it says, \"Comparing two hundred policies.\" That's true, by the way. It really does that. It just does it in no time at all, and then it sits there for five seconds and does nothing.\n\nAfter that, the calls stopped. People even wrote to us to say how carefully the new version worked.\n\nI still don't know how I feel about it. Is it a lie? The answer is exactly the same. But I've noticed that I do it, too. When my daughter asks me something difficult, I look out of the window for a moment. Even if I already know.",
+  "questions": [
+    {
+      "q": "Why didn't people trust the first version of the app?",
+      "options": [
+        "It was too quick.",
+        "It asked too much.",
+        "It was often wrong.",
+        "It was too expensive."
+      ],
+      "answer": 0,
+      "why": "\"It couldn't have thought about it. It was too quick.\" Beş saniye bekletince aynı cevaba güvendiler."
+    },
+    {
+      "q": "What did people do after they had used the first version?",
+      "options": [
+        "They tried another app.",
+        "They wrote to the designer.",
+        "They phoned the company.",
+        "They asked their families."
+      ],
+      "answer": 2,
+      "why": "\"They called the company and asked a human being.\""
+    }
+  ],
+  "dictate": [
+    "I still don't know how I feel about it.",
+    "The answer is exactly the same."
+  ],
+  "gloss": {
+    "in no time at all": "göz açıp kapayana kadar",
+    "type in": "yazıyorsunuz",
+    "policies": "poliçeler, sigorta sözleşmeleri"
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "id": "k19",
+  "kind": "short",
+  "level": "B1+",
+  "topic": "general",
+  "title": "A present for June",
+  "voices": {
+    "Kate": "af_bella",
+    "Max": "am_fenrir"
+  },
+  "speed": 0.9,
+  "text": "Kate: Max, it's Mom and Dad's thirtieth anniversary in June. We need a present, and no, not another blanket.\n\nMax: I've already had an idea. A weekend at the hotel on the lake. They go there every summer, so we can't go wrong.\n\nKate: That's what I thought, too. So I called Mom and asked her, very carefully, if she was looking forward to it this year.\n\nMax: And?\n\nKate: She said, \"To be honest, dear, I've never liked that hotel. The beds are awful. But your father loves it.\"\n\nMax: You're joking.\n\nKate: Wait. Then I called Dad.\n\nMax: Don't tell me.\n\nKate: He said, \"The food is terrible, and there's nothing to do. But it makes your mother so happy.\"\n\nMax: They've been going there for thirty years!\n\nKate: I know. I nearly dropped the phone.\n\nMax: So do we tell them?\n\nKate: I don't know. In a way, it's the nicest thing I've ever heard.\n\nMax: Okay, so no hotel. What do they really like?\n\nKate: I asked them that, too, and they both gave me the same answer. Dancing. When they were young, they went dancing every Friday, in the room above the old bakery.\n\nMax: Is that room still there?\n\nKate: It's full of boxes now. But the baker is a friend of Dad's, and he says we can have it for one evening if we clear it ourselves.\n\nMax: How many boxes?\n\nKate: Don't ask. Bring gloves.",
+  "questions": [
+    {
+      "q": "What did Kate find out about the hotel?",
+      "options": [
+        "Neither of her parents likes it.",
+        "Only her mother enjoys it.",
+        "It is full until the end of June.",
+        "It has become too expensive."
+      ],
+      "answer": 0,
+      "why": "Annesi yatakları, babası yemekleri beğenmiyor; ikisi de ötekinin hatırına gidiyormuş: \"But your father loves it.\""
+    },
+    {
+      "q": "What do Kate and Max have to do first?",
+      "options": [
+        "Learn to dance",
+        "Order a cake",
+        "Call the hotel",
+        "Clear out a room"
+      ],
+      "answer": 3,
+      "why": "Fırının üstündeki oda kutularla dolu: \"we can have it for one evening if we clear it ourselves.\""
+    }
+  ],
+  "dictate": [
+    "They go there every summer, so we can't go wrong.",
+    "In a way, it's the nicest thing I've ever heard."
+  ],
+  "gloss": {
+    "Kate": null,
+    "Max": null
+  }
+}

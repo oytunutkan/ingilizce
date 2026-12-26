@@ -1,0 +1,46 @@
+{
+  "id": "k33",
+  "kind": "short",
+  "level": "B2",
+  "topic": "cs",
+  "title": "Tell me about a mistake",
+  "voices": {
+    "Olivia": "af_bella",
+    "Ethan": "am_fenrir"
+  },
+  "speed": 0.92,
+  "text": "Olivia: Last question. Tell me about a mistake you made at work. A real one, please. Not \"I work too hard.\"\n\nEthan: Okay. In my second week at my last job, I deleted eleven thousand customers.\n\nOlivia: You... go on.\n\nEthan: I had two windows open. One was for testing, and the other one was the real system. They looked exactly the same. I wanted to clear out the test data, and I was in the wrong window.\n\nOlivia: What did you do then?\n\nEthan: For about ten seconds, nothing. I just stared at it. Nobody had seen it, and for a moment I thought about going home.\n\nOlivia: And?\n\nEthan: And then I stood up and said, quite loudly, \"I've just deleted all our customers.\"\n\nOlivia: To the whole office?\n\nEthan: It got very quiet. But then everybody came over. Somebody stopped the system, somebody else looked for the backup, and forty minutes later they were all back. Well, almost all. We lost three.\n\nOlivia: Three customers.\n\nEthan: I called them myself. One of them laughed so much that she ordered twice.\n\nOlivia: And what did you change after that?\n\nEthan: The color. The real system has a bright red background now. You can't miss it.\n\nOlivia: You know, I've asked that question about two hundred times. Most people tell me they're too careful.\n\nEthan: Is that a good sign or a bad sign?\n\nOlivia: Can you start on Monday?",
+  "questions": [
+    {
+      "q": "What did Ethan do right after his mistake?",
+      "options": [
+        "He looked for the backup.",
+        "He called the customers.",
+        "He told everybody about it.",
+        "He went home early."
+      ],
+      "answer": 2,
+      "why": "Bir an eve gitmeyi düşündü ama ayağa kalkıp bütün ofise söyledi: \"I've just deleted all our customers.\""
+    },
+    {
+      "q": "How is the real system different now?",
+      "options": [
+        "It has a longer password.",
+        "It's a different color.",
+        "It only opens on one computer.",
+        "It asks before it deletes."
+      ],
+      "answer": 1,
+      "why": "\"The real system has a bright red background now. You can't miss it.\""
+    }
+  ],
+  "dictate": [
+    "Nobody had seen it, and for a moment I thought about going home.",
+    "One of them laughed so much that she ordered twice."
+  ],
+  "gloss": {
+    "Olivia": null,
+    "Ethan": null,
+    "clear out": "temizlemek, boşaltmak"
+  }
+}

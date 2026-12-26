@@ -1,0 +1,39 @@
+{
+  "id": "k46",
+  "kind": "short",
+  "level": "B1+",
+  "topic": "general",
+  "title": "The smallest thing in the room",
+  "voice": "bf_isabella",
+  "speed": 0.73,
+  "text": "Please stop at the big glass case on your left and look for the smallest thing in it. It's a cup. It isn't beautiful, it's brown, and the farmer who found it in his field nearly threw it away. Now look at it more closely. Near the bottom, there's a small round hole.\n\nFor a long time, people thought that somebody had made a mistake. But then they found eleven more, all in the same old building, and every one of them had a hole in exactly the same place. But who needs a cup that can't hold water?\n\nThe building was the town hall. And here's what we believe. When somebody stood up to speak there, he was given one of these cups, full of water. He had to hold it up, with one finger on the hole. As long as he kept still, nothing happened. But if he spoke for too long, his hand got tired, and the water ran down his arm. Everybody laughed, and he had to sit down.\n\nIs that true? We can't be sure. But there's a line in an old letter from that town. It says, \"He spoke until his shirt was wet.\"\n\nWe've made a copy of the cup, by the way. Our director takes it to the meeting on Monday mornings. That meeting used to last two hours. Now we're usually finished in twenty minutes.",
+  "questions": [
+    {
+      "q": "What were these cups for, according to the museum?",
+      "options": [
+        "To give water to important guests",
+        "To stop people from talking too long",
+        "To measure water at the market",
+        "To play a game after the meeting"
+      ],
+      "answer": 1,
+      "why": "Eli yorulanın koluna su akıyormuş: \"Everybody laughed, and he had to sit down.\""
+    },
+    {
+      "q": "Who found the first cup?",
+      "options": [
+        "A teacher",
+        "The director",
+        "Some children",
+        "A farmer"
+      ],
+      "answer": 3,
+      "why": "\"The farmer who found it in his field nearly threw it away.\""
+    }
+  ],
+  "dictate": [
+    "Near the bottom, there's a small round hole.",
+    "Everybody laughed, and he had to sit down."
+  ],
+  "gloss": {}
+}

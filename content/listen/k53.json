@@ -1,0 +1,45 @@
+{
+  "id": "k53",
+  "kind": "short",
+  "level": "B1+",
+  "topic": "general",
+  "title": "One large with mushrooms",
+  "voice": "af_bella",
+  "speed": 0.83,
+  "text": "Welcome to the show about calls that went to the wrong person. Today's story is from a listener called Joan.\n\nEleven years ago, Joan wanted to order a pizza. She was tired, and she mixed up two numbers. A man answered. She said, \"One large with mushrooms, please.\" There was a long silence, and then he said, \"I've got eggs.\"\n\nShe laughed, she said sorry, and that was it. But a week later she wanted a pizza again, and without thinking, she called the same number. \"Eggs?\" said the man. That was Bill. This time they talked for half an hour. He was seventy, and she was thirty-four. He told her how to fix her window, and she told him what was happening at her office.\n\nAfter that, Joan called every Thursday. They never met, because his town was six hundred kilometers away. But he knew the names of all her bosses. When she was thinking about a new job, he was the first person she told. And when he was in the hospital, she called there every day and said she was his sister.\n\nLast spring, Bill turned eighty-one, and Joan finally took the train. She knocked on his door with a big flat box in her hands. The door opened, and there was Bill, and he was holding an egg. He'd been waiting for eleven years, he said, to finish that joke.\n\nWe'll be right back.",
+  "questions": [
+    {
+      "q": "What was special about this friendship?",
+      "options": [
+        "They worked for the same boss.",
+        "They wrote letters to each other.",
+        "They were neighbors without knowing it.",
+        "They only talked on the phone for years."
+      ],
+      "answer": 3,
+      "why": "On bir yıl boyunca hiç buluşmamışlar: \"They never met, because his town was six hundred kilometers away.\""
+    },
+    {
+      "q": "Who did Joan say she was when she called the hospital?",
+      "options": [
+        "His sister",
+        "His wife",
+        "His doctor",
+        "His neighbor"
+      ],
+      "answer": 0,
+      "why": "\"She called there every day and said she was his sister.\""
+    }
+  ],
+  "dictate": [
+    "But he knew the names of all her bosses.",
+    "This time they talked for half an hour."
+  ],
+  "gloss": {
+    "Joan": null,
+    "Bill": null,
+    "turned eighty-one": "seksen bir yaşına girdi",
+    "that was it": "hepsi bu kadardı",
+    "mixed up": "karıştırdı"
+  }
+}

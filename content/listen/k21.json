@@ -1,0 +1,46 @@
+{
+  "id": "k21",
+  "kind": "short",
+  "level": "B1+",
+  "topic": "cs",
+  "title": "A man in the computer",
+  "voices": {
+    "Eric": "am_michael",
+    "Ruth": "bf_isabella"
+  },
+  "speed": 0.85,
+  "text": "Ruth: Eric, thank you for coming over. There's a man in my computer.\n\nEric: A man? What do you mean?\n\nRuth: He talks. Whatever I do, he says it out loud. This morning I opened a letter to my sister, and he started to read it to me!\n\nEric: Okay, let me have a look. Did you change anything yesterday?\n\nRuth: I didn't touch a thing. I was asleep. It started at about three in the morning.\n\nEric: Was anybody else in the room?\n\nRuth: Only Coco.\n\nEric: Your cat? Where does she sleep?\n\nRuth: On the keyboard. It's nice and warm there.\n\nEric: Ah. Now I understand. That's a program for people who can't see the screen. It reads everything aloud. You turn it on by pressing four keys at the same time.\n\nRuth: Four keys at the same time? Who can do that?\n\nEric: Somebody with four feet.\n\nRuth: Coco! Bad girl.\n\nEric: Look, if I press the same keys again, he'll be gone.\n\nRuth: Oh, wait. Before you do that, could he do one more letter for me? This one is to the bank.\n\nEric: Sure. Why?\n\nRuth: Well, when he was reading the one to my sister, I noticed three mistakes. I'd checked it twice, and I hadn't seen them. But I could hear them.\n\nEric: That's actually a very good trick. I do that with my own work.\n\nRuth: Then leave him on. But can you make him speak a little more slowly? And not at night.",
+  "questions": [
+    {
+      "q": "Where did the voice come from?",
+      "options": [
+        "Her sister had sent her a message.",
+        "The radio was behind the screen.",
+        "A visitor had left his phone there.",
+        "The cat had started a program."
+      ],
+      "answer": 3,
+      "why": "Kedi klavyede uyurken dört tuşa birden basmış: \"Somebody with four feet.\" Program, ekranı göremeyenler için yazılanı okuyor."
+    },
+    {
+      "q": "Why does Ruth want to keep the voice?",
+      "options": [
+        "It keeps her company at night.",
+        "It helps her to find mistakes.",
+        "It wakes her up in time.",
+        "It makes her sister laugh."
+      ],
+      "answer": 1,
+      "why": "Gözden kaçırdığı üç yanlışı duyunca fark etmiş: \"I hadn't seen them. But I could hear them.\""
+    }
+  ],
+  "dictate": [
+    "Whatever I do, he says it out loud.",
+    "I'd checked it twice, and I hadn't seen them."
+  ],
+  "gloss": {
+    "Eric": null,
+    "Ruth": null,
+    "Coco": null
+  }
+}

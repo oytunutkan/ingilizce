@@ -32,8 +32,8 @@ const DICTATION_WORDS = [6, 14];
 const HARD_SHARE = 0.06;
 const isLong = (x) => x.kind === 'long';
 const READING_SHELF = [['İYS uzunluğunda', (x) => x.kind === 'iys', 8], ['normal', (x) => x.kind === 'normal', 36], ['bilgisayar', (x) => x.topic === 'cs', 10]];
-const PIECE_SHELF = [['uzun', isLong, 12], ['not alma', (x) => x.kind === 'notes', 8], ['kısa', (x) => x.kind === 'short', 12],
-  ['bilgisayar', (x) => x.topic === 'cs', 6], ['uzun konuşma', (x) => isLong(x) && Boolean(x.voices), 6], ['zor uzun', (x) => isLong(x) && x.level === 'B2+', 4]];
+const PIECE_SHELF = [['uzun', isLong, 12], ['not alma', (x) => x.kind === 'notes', 8], ['kısa', (x) => x.kind === 'short', 60],
+  ['bilgisayar', (x) => x.topic === 'cs', 16], ['uzun konuşma', (x) => isLong(x) && Boolean(x.voices), 6], ['zor uzun', (x) => isLong(x) && x.level === 'B2+', 4]];
 /** Kelime listelerinde olmayan, ama ilk derslerde öğrenilenler. */
 const BASICS = new Set(`zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty
   thirty forty fifty sixty seventy eighty ninety hundred thousand million billion first second third fourth fifth sixth seventh eighth ninth tenth

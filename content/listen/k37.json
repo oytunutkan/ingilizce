@@ -1,0 +1,48 @@
+{
+  "id": "k37",
+  "kind": "short",
+  "level": "B1+",
+  "topic": "general",
+  "title": "As big as a postcard",
+  "voices": {
+    "Dunn": "bf_emma",
+    "Alex": "am_fenrir"
+  },
+  "speed": 0.79,
+  "text": "Alex: Hello, is this the front desk? I'm in room twelve. I paid for a room with a view of the sea.\n\nDunn: Yes, sir. Is something wrong with it?\n\nAlex: Well, I'm looking out of the window, and I can see a wall. And a cat on the wall.\n\nDunn: Oh, that's Duke.\n\nAlex: Nice to meet him. But where's the sea?\n\nDunn: Have you tried the bathroom, sir?\n\nAlex: The bathroom?\n\nDunn: If you stand on the edge of the bath and open the small window, you can see it on the left, between the bakery and the church.\n\nAlex: You want me to stand on the bath.\n\nDunn: Only if you'd like to see the sea. Please hold on to something.\n\nAlex: Okay. I'm in the bathroom. I'm standing on the bath. I can see the bakery. I can see... oh. There's something blue.\n\nDunn: There you are!\n\nAlex: It's about as big as a postcard.\n\nDunn: It's a lovely view in the evening, when the sun goes down. Our guests love it.\n\nAlex: Do you have any other rooms?\n\nDunn: I'm afraid we're full this week. But we can send something up to you. Most guests ask for it on the first day.\n\nAlex: A free dinner?\n\nDunn: A small ladder. It's much safer than the bath.",
+  "questions": [
+    {
+      "q": "Where can Alex see the sea from?",
+      "options": [
+        "The stairs",
+        "The breakfast room",
+        "The bathroom",
+        "The roof"
+      ],
+      "answer": 2,
+      "why": "\"If you stand on the edge of the bath and open the small window, you can see it.\" Odanın penceresinden yalnız duvar görünüyor."
+    },
+    {
+      "q": "What do most guests ask for on the first day?",
+      "options": [
+        "A small ladder",
+        "Another room",
+        "Extra towels",
+        "A map of the town"
+      ],
+      "answer": 0,
+      "why": "\"Most guests ask for it on the first day... A small ladder. It's much safer than the bath.\""
+    }
+  ],
+  "dictate": [
+    "I paid for a room with a view of the sea.",
+    "It's about as big as a postcard."
+  ],
+  "gloss": {
+    "Dunn": null,
+    "Alex": null,
+    "Duke": null,
+    "There you are": "işte, gördünüz mü",
+    "up to you": "yukarıya, size"
+  }
+}

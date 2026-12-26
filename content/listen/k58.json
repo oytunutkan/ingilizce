@@ -1,0 +1,42 @@
+{
+  "id": "k58",
+  "kind": "short",
+  "level": "B2",
+  "topic": "cs",
+  "title": "Twelve words",
+  "voice": "bf_isabella",
+  "speed": 0.74,
+  "text": "Last month, I sent an email to everybody in our company, four hundred people. It was twelve words long. It said, \"Hi, are you at your desk? I need a quick favor. Martin.\" Martin is our boss. But it wasn't from Martin. It was from me, and one letter in the address was wrong.\n\nA hundred and ninety people answered in the first hour. And they aren't stupid. One of them is the man who teaches our course on computer security. He told me, \"I thought it was strange that Martin said hi.\" But he answered anyway, because it was his boss.\n\nYou see, that's how it works. Nobody breaks into your computer. They just knock. And they don't knock when you're sitting there with a cup of tea. They knock at five to five on a Friday, and they're in a hurry, and they need your help.\n\nSo I'm not going to show you forty slides about passwords today. I've only got one rule for you. If a message wants something from you, and you feel that you have to be quick, stop. Pick up the phone and call the person. Not the number in the message, please. The one you already have.\n\nAnd if it really was Martin, and he's angry because you called? Then send him to me. He got my email, too, you know. He was number sixty-one.",
+  "questions": [
+    {
+      "q": "What does the speaker want people to do?",
+      "options": [
+        "Look at the address twice",
+        "Ask a colleague to read the message",
+        "Wait until the next morning",
+        "Phone the sender before they answer"
+      ],
+      "answer": 3,
+      "why": "\"Pick up the phone and call the person.\" Mesajdaki numarayı değil, kendilerinde olanı."
+    },
+    {
+      "q": "When do such messages often come?",
+      "options": [
+        "Early in the morning",
+        "During the lunch break",
+        "At the end of the week",
+        "In the middle of the night"
+      ],
+      "answer": 2,
+      "why": "İnsanın acelesi olduğu bir anı seçiyorlar: \"They knock at five to five on a Friday.\""
+    }
+  ],
+  "dictate": [
+    "I've only got one rule for you.",
+    "But he answered anyway, because it was his boss."
+  ],
+  "gloss": {
+    "Martin": null,
+    "Pick up the phone": "telefonu elinize alın"
+  }
+}

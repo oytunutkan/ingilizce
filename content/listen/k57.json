@@ -1,0 +1,42 @@
+{
+  "id": "k57",
+  "kind": "short",
+  "level": "B1",
+  "topic": "cs",
+  "title": "Page two",
+  "voice": "am_michael",
+  "speed": 0.79,
+  "text": "Okay, before you all run off to lunch, a few words about your project. Most of you have started, and some of you have come to my office looking very unhappy. So let me say this to everybody. Your program doesn't have to work.\n\nI'm serious. This is a course for beginners, and you've only had three weeks. If it works, wonderful. But that's not what I'm going to look at first. I'm going to look at page two. On page two, I want you to tell me what didn't work. What did you try? Why did you think it was a good idea? And what did you do next?\n\nLast year, a student handed in a program that did nothing. Really nothing. You started it, and the screen stayed black. But she had four pages about why, and by the end of the fourth page, she'd found the mistake herself. It was a missing dot. She got the best grade in the class.\n\nSo, the project is due on Monday at noon. Not at five past twelve. You can work with a partner, but each of you writes your own page two. If you're stuck, come and see me on Wednesday, between two and four. Bring your questions, and bring a chair, because there's only one.\n\nAll right. Enjoy your lunch.",
+  "questions": [
+    {
+      "q": "What will the professor look at first?",
+      "options": [
+        "How well the program works",
+        "What students say about their problems",
+        "How much each partner has done",
+        "What the program looks like"
+      ],
+      "answer": 1,
+      "why": "Programın çalışması şart değil: \"I'm going to look at page two. On page two, I want you to tell me what didn't work.\""
+    },
+    {
+      "q": "What should students bring to his office, besides their questions?",
+      "options": [
+        "Their partner",
+        "Their lunch",
+        "A chair",
+        "The first page"
+      ],
+      "answer": 2,
+      "why": "\"Bring your questions, and bring a chair, because there's only one.\""
+    }
+  ],
+  "dictate": [
+    "Your program doesn't have to work.",
+    "Bring your questions, and bring a chair, because there's only one."
+  ],
+  "gloss": {
+    "run off": "koşup gitmeden",
+    "due on Monday": "pazartesi teslim edilecek"
+  }
+}

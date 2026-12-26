@@ -1,0 +1,45 @@
+{
+  "id": "k35",
+  "kind": "short",
+  "level": "B1",
+  "topic": "general",
+  "title": "No dogs this time",
+  "voices": {
+    "Molly": "af_bella",
+    "Reed": "bm_george"
+  },
+  "speed": 0.91,
+  "text": "Reed: Molly, I've got twenty-three essays here, and yours isn't one of them.\n\nMolly: I know, Mr. Reed. I'm sorry.\n\nReed: What happened? And please, no dogs this time.\n\nMolly: No dogs. It was the bees.\n\nReed: The bees?\n\nMolly: You wanted us to write about an animal on our street. So I chose bees, because there are some in the wall behind our house. I wanted to watch them for ten minutes and then write about them.\n\nReed: And?\n\nMolly: And then it was dark. The next day I went back. They dance, Mr. Reed. When one of them finds flowers, she comes home and dances, and then the others know where to go.\n\nReed: I've heard about that.\n\nMolly: I've got four pages of drawings. I know what time they get up. I know which one is always late. But I haven't written a single sentence. That's the truth.\n\nReed: So you've worked on it all week.\n\nMolly: Every day after school.\n\nReed: Well, it's the strangest excuse I've heard this year, and I think I believe it. Here's my offer. You don't have to write anything. On Friday, you stand up and tell the class about your bees. Ten minutes.\n\nMolly: In front of everybody? I'd rather write it!\n\nReed: I thought so. Then I'll see your essay on Friday morning.",
+  "questions": [
+    {
+      "q": "What has Molly found out about her animals?",
+      "options": [
+        "They are afraid of dogs.",
+        "They sleep most of the day.",
+        "One of them is always late.",
+        "They never leave the street."
+      ],
+      "answer": 2,
+      "why": "Bütün hafta arıları izlemiş, tek cümle yazmamış: \"I know what time they get up. I know which one is always late.\""
+    },
+    {
+      "q": "What will Molly do for Friday?",
+      "options": [
+        "Talk to the class",
+        "Finish her drawings",
+        "Write her essay",
+        "Choose another animal"
+      ],
+      "answer": 2,
+      "why": "Sınıfın önünde konuşmaktansa yazmayı seçti: \"I'd rather write it!\""
+    }
+  ],
+  "dictate": [
+    "I know which one is always late.",
+    "But I haven't written a single sentence."
+  ],
+  "gloss": {
+    "Molly": null,
+    "Reed": null
+  }
+}
