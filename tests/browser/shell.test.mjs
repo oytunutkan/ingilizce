@@ -114,6 +114,7 @@ test('tabs open their screens and an unknown address falls back to today', async
     assert.equal(await current(), name);
   }
   await page.goBack();
+  await page.getByRole('heading', { name: 'Gelişim', level: 1 }).waitFor();
   assert.equal(await current(), 'Gelişim');
   await page.evaluate(() => { location.hash = '#/yok'; });
   await page.waitForFunction(() => document.querySelector('nav [aria-current=page]').textContent === 'Bugün');
@@ -144,8 +145,8 @@ test('work done in a second window opens the lock in the first', async () => { /
   await today.waitFor();
 });
 
-test('the settings show the installed version and how many sounds have arrived', async () => {
-  const { page } = await openShell();
+test('the settings show the installed version and how many of the test sounds have arrived', async () => {
+  const { page } = await openShell(SOUNDS);
   await button(page, 'Telefon').click();
   await soundsArrived(page);
   await link(page, 'Ayarlar').click();

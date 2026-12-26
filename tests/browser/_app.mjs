@@ -15,7 +15,14 @@ import { FIXTURES } from '../fixtures/content.mjs';
 const closers = [];
 after(async () => { for (const close of closers.reverse()) await close(); });
 const pages = [];
-afterEach(async () => { for (const page of pages.splice(0)) await checkBackup(page); });
+const files = { ...FIXTURES, 'bos.html': '<!doctype html><title>boş</title>' }; // sunucu diskten önce bunlara bakar
+afterEach(async () => {
+  Object.assign(files, FIXTURES);
+  for (const page of pages.splice(0)) await checkBackup(page);
+});
+
+/** Bu testte bütün sesler aynıdır. Sunucuda değişir, çünkü WebKit'te ses isteği sayfadan kesilemez. @param {Buffer} file */
+export const allSounds = (file) => { for (const name of Object.keys(files)) if (name.startsWith('content/audio/')) files[name] = file; };
 const once = (make) => { let made; return () => (made ??= make()); };
 
 const CHANNEL = process.env.CHANNEL ?? 'msedge';
@@ -35,7 +42,7 @@ const browser = once(async () => {
   return b;
 });
 const appServer = once(async () => {
-  const s = await startServer({ root: '.', virtual: { ...FIXTURES, 'bos.html': '<!doctype html><title>boş</title>' } });
+  const s = await startServer({ root: '.', virtual: files });
   closers.push(() => s.close());
   return s;
 });
@@ -160,16 +167,25 @@ export async function openShell(files = {}) {
 /** Bu cihaza inmiş seslerin adları. @returns {Promise<string[]>} */
 export const readySounds = (page) => page.evaluate(async () => [...await (await import('./js/io/sounds.js')).readySounds()]);
 
-/** Sesler arka planda iner. `waitForFunction` burada işe yaramaz: eşzamansız koşulun verdiği söz, içi "hayır" olsa da doğru sayılır. @param {string[]} [names] */
-export async function soundsArrived(page, names = ['content/audio/level/test.mp3']) {
+/** Çalınan ses gelmez: istek ya düşer ya da hiç cevap almaz. Sesin var olup olmadığını soran istek geçer. WebKit'te kesilemez. @param {'fails'|'hangs'} how */
+export const cutSounds = (page, how) => page.route('**/content/audio/**', (route) => {
+  if (route.request().resourceType() !== 'media') return route.fallback();
+  return how === 'fails' ? route.abort() : undefined;
+});
+export const UNCUT = { skip: WEBKIT && 'bu motorda ses isteği testten kesilemiyor' };
+
+/** Okunan değer uygun olana kadar bekler. `waitForFunction` burada işe yaramaz: eşzamansız koşulun verdiği söz, içi "hayır" olsa da doğru sayılır. @template T @param {() => Promise<T>} read @param {(value: T) => boolean} good */
+export async function until(read, good) {
   const end = Date.now() + WAIT;
   for (;;) {
-    const ready = await readySounds(page);
-    if (names.every((name) => ready.includes(name))) return;
-    if (Date.now() > end) throw new Error(`Sesler inmedi: ${ready.join()}`);
-    await page.waitForTimeout(50);
+    const value = await read();
+    if (good(value)) return;
+    if (Date.now() > end) throw new Error(`Beklenen gelmedi: ${JSON.stringify(value)}`);
+    await new Promise((resolve) => { setTimeout(resolve, 50); });
   }
 }
+/** Sesler arka planda iner. @param {string[]} [names] */
+export const soundsArrived = (page, names = ['content/audio/level/test.mp3']) => until(() => readySounds(page), (ready) => names.every((name) => ready.includes(name)));
 
 export const button = (page, name) => page.getByRole('button', { name, exact: true });
 export const link = (page, name) => page.getByRole('link', { name, exact: true });

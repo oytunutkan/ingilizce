@@ -27,6 +27,23 @@ test('says how long each file is: a browser needs that to know the length of a r
   }
 });
 
+test('a part of a file can be asked for, as browsers do with sounds', async () => {
+  const s = await startServer({ root: 'css', virtual: { 'x.mp3': Buffer.from('ID3456789') } });
+  try {
+    const part = async (range) => {
+      const answer = await fetch(`${s.url}/x.mp3`, { headers: { range } });
+      return [answer.status, answer.headers.get('content-range'), await answer.text()];
+    };
+    assert.deepEqual(await part('bytes=2-4'), [206, 'bytes 2-4/9', '345']);
+    assert.deepEqual(await part('bytes=7-'), [206, 'bytes 7-8/9', '89']);
+    assert.deepEqual(await part('bytes=9-'), [416, 'bytes */9', '']);
+    const whole = await fetch(`${s.url}/x.mp3`);
+    assert.deepEqual([whole.status, whole.headers.get('accept-ranges'), await whole.text()], [200, 'bytes', 'ID3456789']);
+  } finally {
+    await s.close();
+  }
+});
+
 test('a folder address opens its index page, an unknown path is 404', async () => {
   const s = await startServer({ root: '.', virtual: { 'a/index.html': '<p>a</p>' } });
   try {

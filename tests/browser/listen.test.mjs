@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { sliceRange } from '../../js/io/sw-rules.js';
+import { soundsOf } from '../../js/core/listen.js';
 import { ev } from '../_helpers.mjs';
 import { recordings, tone } from '../fixtures/content.mjs';
-import { openApp, openShell, breakStore, button, expectText, expectNoText, eventsOf, readySounds, settled, soundsArrived, HOURS, STARTED } from './_app.mjs';
+import { openApp, openShell, breakStore, button, expectText, expectNoText, eventsOf, allSounds, cutSounds, readySounds, settled, soundsArrived, turn, until, HOURS, STARTED, UNCUT, WEBKIT } from './_app.mjs';
 
 const MONDAY = '2027-01-11T09:00';
 const EVENING = '2027-01-11T20:30';
@@ -11,37 +11,33 @@ const OFFLINE = 'Bu telefonda hazır parça yok. İnternete bağlanınca sırada
 const SHORT = 'Kısa sürüm (1 dakikalık parça)';
 const heard = (...ids) => ids.map((id) => ev('listen', { id, right: 1, total: 1, words: null }, '2027-01-08'));
 
-/** Dinleme sesleri bu uzunlukta olur. Sunucudaki gibi parça parça da verilir, yoksa tarayıcı sesi ileri geri alamaz. @param {number} ms */
-const sound = (p, ms) => p.route('**/content/audio/listen/**', (route) => {
-  const body = tone(ms);
-  const range = sliceRange(route.request().headers().range, body.length);
-  return route.fulfill({ contentType: 'audio/wav', ...(range
-    ? { status: 206, headers: { 'accept-ranges': 'bytes', 'content-range': `bytes ${range.start}-${range.end}/${body.length}` }, body: body.subarray(range.start, range.end + 1) }
-    : { body }) });
-});
+/** Yarım kalmış bir oturum. @param {string} id @param {'text'|'write'} step */
+const halfway = (id, step, answers = [0]) => ({ listen: { ids: [id], at: 0, step, heard: true, answers, notes: '', typed: ['', ''], began: 0 } });
+
 /**
- * Dinleme ekranı. `piece`: listede yalnızca bu parça vardır. `offline`: sesler inemez, yalnızca `ready` parçaları bu cihazdadır.
+ * Dinleme ekranı. `piece`: listede yalnızca bu parça vardır. `offline`: sesler inemez, yalnızca `ready` parçaları ya da sesleri bu cihazdadır.
  * @param {{piece?: string, offline?: boolean, ready?: string[], length?: number} & Parameters<typeof openApp>[0]} options `length` sesin uzunluğu, milisaniye
  */
 async function openListen({ piece, offline, ready = [], length, events = [], ...more } = {}) {
   const p = await openApp({ at: MONDAY, daily: ['cards', 'say', 'listen'], events: [...STARTED, ...events], ...more });
   if (piece) await p.route('**/content/listen/index.json', (route) => route.fulfill({ json: recordings.filter(({ id }) => id === piece) }));
   if (offline) {
-    const names = ready.flatMap((id) => ['', '-1', '-2'].map((part) => `content/audio/listen/${id}${part}.mp3`));
+    const names = ready.flatMap((one) => (one.endsWith('.mp3') ? one : soundsOf(one)));
     await p.route('**/surum.json', (route) => route.fulfill({ json: { version: 'deneme', audio: { total: 0, missing: 0, ready: names } } }));
     await p.route('**/content/audio/listen/**', (route) => (names.some((name) => route.request().url().endsWith(name)) ? route.fallback() : route.abort()));
   }
-  if (length) await sound(p, length);
+  if (length) allSounds(tone(length));
   await p.evaluate(() => window.app.go('calis/listen'));
   return p;
 }
 const dataOf = async (p, type) => (await eventsOf(p, type)).map((e) => e.data);
 const choose = (p, name) => p.getByRole('radio', { name, exact: true }).check();
-/** Baştaki çaları başlatır, ses bitene kadar bekler. */
-async function playToEnd(p) {
+/** Baştaki çaları başlatır, sesin bu kadarı çalınana kadar bekler. @param {number} share */
+async function play(p, share) {
   await button(p, 'Dinle').first().click();
-  await p.waitForFunction(() => Number(document.querySelector('.heard').style.getPropertyValue('--at')) >= 0.99);
+  await p.waitForFunction((share) => Number(document.querySelector('.heard').style.getPropertyValue('--at')) >= share, share);
 }
+const playToEnd = (p) => play(p, 0.99);
 async function dictate(p, ...sentences) {
   for (const [i, sentence] of sentences.entries()) await p.getByLabel(`${i + 1}. cümle`).fill(sentence);
   await button(p, 'Karşılaştır').click();
@@ -74,6 +70,7 @@ test('a short piece: listen, main idea, with the text, again, two sentences', as
   await playToEnd(p);
   await dictate(p, 'My bus was late', 'I walked to work');
   await expectText(p, '8 kelimeden 8 doğru');
+  assert.equal(await button(p, '5 saniye geri').count(), 1, 'tek cümlede geri almak gerekmez');
   assert.deepEqual(await dataOf(p, 'listen'), [{ id: 'k1', right: 1, total: 1, words: { right: 8, total: 8 } }]);
   const [task] = await dataOf(p, 'task');
   assert.deepEqual([task.occ, task.kind], ['listen@2027-01-11', 'full']);
@@ -88,9 +85,17 @@ test('a long piece plays once, its questions are there from the beginning', asyn
   await expectText(p, 'Library question 1');
   await expectText(p, 'Bir kez dinleyebilirsiniz.');
   assert.equal(await button(p, '5 saniye geri').count(), 0, 'sınavdaki gibi geri alınmaz');
+  await p.evaluate(() => {
+    const status = document.querySelector('.half [role=status]');
+    window.said = [];
+    new MutationObserver(() => window.said.push(status.textContent)).observe(status, { childList: true });
+  });
+  await button(p, 'Dinle').click();
   await choose(p, 'Library 1 first');
-  await playToEnd(p);
+  await p.getByRole('radio', { name: 'Library 1 first' }).focus(); // Safari'de dokunmak odağı taşımaz
   await expectText(p, 'Bir kez dinlediniz.');
+  assert.deepEqual(await p.evaluate(() => window.said), ['Ses açılıyor', 'Çalıyor', 'Bir kez dinlediniz.']);
+  assert.ok(await p.getByRole('radio', { name: 'Library 1 first' }).evaluate((x) => x === document.activeElement), 'ses bitince odak soruda kalır');
   assert.ok(await button(p, 'Dinle').isDisabled());
   await choose(p, 'Library 2 second');
   await button(p, 'Cevapları göster').click();
@@ -132,6 +137,8 @@ test('two short pieces make one sitting', async () => {
   await button(p, 'Yeniden metinsiz').click();
   await dictate(p, 'My bus was late', 'I walked to work');
   await button(p, 'Sonraki parça').waitFor();
+  await expectNoText(p, 'Done.');
+  assert.equal(await button(p, 'Kısa sürümü bitir').count(), 0, 'saat sekizden önce kısa sürüm yok');
   assert.deepEqual(await dataOf(p, 'task'), [], 'görev ikinci parçayla biter');
   await button(p, 'Sonraki parça').click();
   await expectText(p, 'Parça 2 / 2');
@@ -193,6 +200,25 @@ test('a piece finished on the other device is not offered half done', async () =
   await p.evaluate((e) => window.app.store.addRemote([e]), { ...heard('k1')[0], dev: 'tel1', ts: Date.parse(`${MONDAY}:00+03:00`) + 3_600_000 });
   await reopen(p);
   await p.getByRole('heading', { name: 'Volcanoes' }).waitFor();
+});
+
+test('a piece heard long ago and begun again goes on where it was left', async () => {
+  const p = await openListen({ piece: 'u1', events: heard('u1') });
+  await choose(p, 'Library 2 first');
+  await settled(p);
+  await button(p, 'Kapat').click();
+  await p.evaluate(() => window.app.go('calis/listen'));
+  await expectText(p, 'Library question 2');
+  assert.ok(await p.getByRole('radio', { name: 'Library 2 first' }).isChecked());
+});
+
+test('the short version is one piece and nothing else', async () => {
+  const p = await openListen({ at: EVENING, events: heard('n1') });
+  await expectText(p, 'Dinledikleriniz');
+  await button(p, SHORT).click();
+  await p.getByRole('heading', { name: 'Monday' }).waitFor();
+  await expectNoText(p, 'Parça 1');
+  await expectNoText(p, 'Dinledikleriniz');
 });
 
 test('late in the evening one minute is enough, the long piece waits', async () => {
@@ -264,18 +290,16 @@ test('before eight there is no short version', async () => {
 });
 
 test('with the text the sound can be stopped, taken back and slowed down', async () => {
-  const p = await openListen({ piece: 'k1', length: 20_000, meta: { listen: { ids: ['k1'], at: 0, step: 'text', heard: true, answers: [0], notes: '', typed: ['', ''], began: 0 } } });
+  const p = await openListen({ piece: 'k1', length: 20_000, meta: halfway('k1', 'text') });
   await p.evaluate(() => { window.sounds = []; const { play } = HTMLMediaElement.prototype; HTMLMediaElement.prototype.play = function start() { window.sounds.push(this); return play.call(this); }; });
   const now = (read) => p.evaluate(`(() => { const a = window.sounds.at(-1); return ${read}; })()`);
-  await button(p, 'Dinle').click();
-  await button(p, 'Durdur').waitFor();
-  await p.evaluate(() => { window.sounds.at(-1).currentTime = 12; });
-  await button(p, '5 saniye geri').click();
-  await p.waitForFunction(() => { const { currentTime } = window.sounds.at(-1); return currentTime > 6.9 && currentTime < 9; });
+  await play(p, 0.001);
   await button(p, 'Durdur').click();
   await button(p, 'Sürdür').waitFor();
   assert.ok(await now('a.paused'));
+  await p.evaluate(() => { window.sounds.at(-1).currentTime = 8; });
   await button(p, '5 saniye geri').click();
+  assert.equal(await now('a.currentTime'), 3);
   await button(p, '5 saniye geri').click();
   await button(p, 'Dinle').waitFor(); // başa döndü
   assert.equal(await now('a.currentTime'), 0);
@@ -301,8 +325,45 @@ test('a sound cut off by the network goes on from where it stopped', async () =>
   await p.waitForFunction(() => window.sound.currentTime > 11.9);
 });
 
+test('a sound stopped before it could start did not fail', async () => { // WebKit'in Windows yapımında ses zaten geç başlar
+  const p = await openListen({ piece: 'u1' });
+  await cutSounds(p, 'hangs');
+  await reopen(p);
+  await button(p, 'Dinle').click();
+  await expectText(p, 'Ses açılıyor');
+  await turn(p, 'hidden');
+  await expectText(p, 'Bir kez dinleyebilirsiniz.');
+  assert.ok(await button(p, 'Dinle').isEnabled());
+
+  const free = await openListen({ piece: 'k1', meta: halfway('k1', 'text') });
+  await cutSounds(free, 'hangs');
+  await reopen(free);
+  await button(free, 'Dinle').click();
+  await button(free, 'Durdur').click();
+  await button(free, 'Dinle').waitFor();
+  await expectNoText(free, 'Ses açılamadı');
+});
+
+test('with the text, a sound that cannot be opened says so', async () => {
+  allSounds(Buffer.from('ses değil'));
+  const p = await openListen({ piece: 'k1', meta: halfway('k1', 'text') });
+  await button(p, 'Dinle').click();
+  await expectText(p, 'Ses açılamadı. İnternete bağlıyken yeniden deneyin.');
+});
+
+test('with the text, a sound that the network cut off can be tried again', UNCUT, async () => {
+  const p = await openListen({ piece: 'k1', meta: halfway('k1', 'text') });
+  await cutSounds(p, 'fails');
+  await reopen(p);
+  await button(p, 'Dinle').click();
+  await expectText(p, 'Ses açılamadı');
+  await p.unrouteAll();
+  await playToEnd(p);
+  await expectNoText(p, 'Ses açılamadı');
+});
+
 test('a sentence to write plays three times, one sound at a time', async () => {
-  const p = await openListen({ piece: 'k1', meta: { listen: { ids: ['k1'], at: 0, step: 'write', heard: true, answers: [0], notes: '', typed: ['', ''], began: 0 } } });
+  const p = await openListen({ piece: 'k1', meta: halfway('k1', 'write'), length: WEBKIT ? 3000 : 400 }); // o motorun Windows yapımı çok kısa sesin ikinci başlayışını bildirmez
   await expectText(p, 'En çok üç kez dinleyebilirsiniz.');
   const first = button(p, 'Dinle').nth(1);
   for (const left of ['İki kez daha dinleyebilirsiniz.', 'Bir kez daha dinleyebilirsiniz.', 'Üç kez dinlediniz.']) {
@@ -310,18 +371,17 @@ test('a sentence to write plays three times, one sound at a time', async () => {
     await expectText(p, left);
   }
   assert.ok(await first.isDisabled());
-  await p.unrouteAll();
-  await sound(p, 20_000);
+  allSounds(tone(20_000));
   await reopen(p);
-  await button(p, 'Dinle').first().click();
-  await button(p, 'Durdur').waitFor();
+  await play(p, 0.001);
   await button(p, 'Dinle').last().click();
   await expectText(p, 'Çalıyor');
+  assert.ok(await button(p, 'Dinle').last().isDisabled(), 'çalarken hak harcanmaz');
   await button(p, 'Sürdür').waitFor(); // bütünü duran ses
 });
 
 test('the sentences are corrected in place', async () => {
-  const p = await openListen({ piece: 'k1', meta: { listen: { ids: ['k1'], at: 0, step: 'write', heard: true, answers: [0], notes: '', typed: ['', ''], began: 0 } } });
+  const p = await openListen({ piece: 'k1', meta: halfway('k1', 'write') });
   await dictate(p, 'my bus is late', 'I walked to the work');
   await expectText(p, '8 kelimeden 7 doğru');
   const lines = await p.locator('.solved').evaluateAll((list) => list.map((line) => [...line.querySelectorAll('del, mark')].map((x) => `${x.tagName} ${x.textContent}`)));
@@ -330,7 +390,7 @@ test('the sentences are corrected in place', async () => {
 });
 
 test('Enter goes to the second sentence, then compares', async () => {
-  const p = await openListen({ piece: 'k1', meta: { listen: { ids: ['k1'], at: 0, step: 'write', heard: true, answers: [0], notes: '', typed: ['', ''], began: 0 } } });
+  const p = await openListen({ piece: 'k1', meta: halfway('k1', 'write') });
   await p.getByLabel('1. cümle').fill('My bus was late');
   await p.keyboard.press('Enter');
   await p.keyboard.type('I walked to work');
@@ -347,34 +407,41 @@ test('offline, a piece that is on the phone is opened; with none it says so', as
   await expectText(pc, OFFLINE.replace('telefonda', 'bilgisayarda'));
 });
 
-test('a half-done piece whose sound cannot be reached makes way for one that is here', async () => {
-  const state = { ids: ['u1'], at: 0, step: 'text', heard: true, answers: [0, 0, 0, 0, 0], notes: '', typed: ['', ''], began: 0 };
-  const p = await openListen({ device: 'phone', offline: true, ready: ['k2'], meta: { listen: state } });
+test('offline, a piece whose two sentences are not here is not opened', async () => {
+  const p = await openListen({ device: 'phone', offline: true, ready: [soundsOf('u1')[0], 'k2'] });
   await p.getByRole('heading', { name: 'Gym' }).waitFor();
 });
 
+test('a half-done piece whose sound cannot be reached makes way for one that is here, and is kept', async () => {
+  const p = await openListen({ device: 'phone', offline: true, ready: ['k2'], meta: halfway('u1', 'text', [0, 0, 0, 0, 0]) });
+  await p.getByRole('heading', { name: 'Gym' }).waitFor();
+  assert.deepEqual((await kept(p)).ids, ['u1']);
+});
+
 test('what was heard can be opened again with its text', async () => {
-  const p = await openListen({ events: heard('u1', 'k1', 'u1') });
+  const p = await openListen({ events: heard('u1', 'k1', 'k2', 'u1') });
   await p.getByText('Dinledikleriniz').click();
-  assert.deepEqual(await p.locator('details.own li').allInnerTexts(), ['The library', 'Monday']);
+  assert.deepEqual(await p.locator('details.own li').allInnerTexts(), ['The library', 'Gym', 'Monday']);
   await button(p, 'Monday').click();
   await expectText(p, 'My bus was late');
   await playToEnd(p);
   await button(p, 'Geri').click();
-  await p.getByRole('heading', { name: 'Gym' }).waitFor();
+  await p.getByRole('heading', { name: 'Volcanoes' }).waitFor();
   const none = await openListen({});
   await expectText(none, 'Library question 1');
   assert.equal(await none.getByText('Dinledikleriniz').count(), 0);
 });
 
 test('time spent listening counts, although nothing is touched', async () => {
-  const p = await openListen({ piece: 'u1', length: 2500 });
+  const p = await openListen({ piece: 'u1', length: 20_000 });
+  await p.evaluate(() => { const { play } = HTMLMediaElement.prototype; HTMLMediaElement.prototype.play = function start() { window.sound = this; return play.call(this); }; });
   await button(p, 'Dinle').click();
   await expectText(p, 'Çalıyor');
-  for (let i = 0; i < 4; i++) {
+  for (let i = 1; i <= 4; i++) {
     await p.clock.fastForward('00:50');
-    await p.waitForTimeout(400);
+    await until(() => p.evaluate(() => window.app.store.meta('unfinished')), (all) => all?.listen?.ms >= i * 50_000);
   }
+  await p.evaluate(() => { window.sound.currentTime = 19.5; });
   await expectText(p, 'Bir kez dinlediniz.');
   await button(p, 'Cevapları göster').click();
   await button(p, 'Devam et').click();
@@ -383,6 +450,16 @@ test('time spent listening counts, although nothing is touched', async () => {
   await expectText(p, '10 kelimeden 0 doğru');
   const [{ minutes }] = await dataOf(p, 'task');
   assert.ok(minutes >= 3.2 && minutes <= 3.8, `${minutes} dakika`);
+});
+
+test('the time spent on reading the sentences over counts', async () => {
+  const p = await openListen({ piece: 'k1', meta: halfway('k1', 'write') });
+  await p.getByLabel('2. cümle').fill('I walked to work');
+  await p.clock.fastForward('00:50');
+  await button(p, 'Karşılaştır').click();
+  await expectText(p, '8 kelimeden 4 doğru');
+  const [{ minutes }] = await dataOf(p, 'task');
+  assert.ok(minutes >= 0.8 && minutes <= 1, `${minutes} dakika`);
 });
 
 test('the screen stays on while a sound plays', async () => {
@@ -412,7 +489,7 @@ test('on other days listening is extra work', async () => {
 });
 
 test('an answer that could not be written stays on the screen', async () => {
-  const p = await openListen({ piece: 'k1', meta: { listen: { ids: ['k1'], at: 0, step: 'write', heard: true, answers: [0], notes: '', typed: ['', ''], began: 0 } } });
+  const p = await openListen({ piece: 'k1', meta: halfway('k1', 'write') });
   await button(p, 'Karşılaştır').waitFor();
   await breakStore(p);
   await dictate(p, 'My bus was late', 'I walked to work');
@@ -425,7 +502,7 @@ test('an answer that could not be written stays on the screen', async () => {
 });
 
 test('a long sentence is seen whole while it is written', async () => {
-  const p = await openListen({ device: 'phone', piece: 'k1', meta: { listen: { ids: ['k1'], at: 0, step: 'write', heard: true, answers: [0], notes: '', typed: ['', ''], began: 0 } } });
+  const p = await openListen({ device: 'phone', piece: 'k1', meta: halfway('k1', 'write') });
   const box = p.getByLabel('1. cümle');
   await box.fill('The kitchen is really sunny, and I have breakfast there every morning.');
   assert.ok(await box.evaluate((x) => x.scrollWidth <= x.clientWidth && x.scrollHeight <= x.clientHeight));
@@ -456,7 +533,7 @@ test('Settings say how many sittings are ready without internet', async () => {
 
 test('the text scrolls under the player on the phone, nothing sticks out', async () => {
   const text = Array(30).fill('My bus was late. I walked to work because the next one was full.').join('\n\n');
-  const p = await openApp({ device: 'phone', at: MONDAY, events: STARTED, meta: { listen: { ids: ['k1'], at: 0, step: 'text', heard: true, answers: [0], notes: '', typed: ['', ''], began: 0 } } });
+  const p = await openApp({ device: 'phone', at: MONDAY, events: STARTED, meta: halfway('k1', 'text') });
   await p.route('**/content/listen/k1.json', (route) => route.fulfill({ json: { ...recordings.find(({ id }) => id === 'k1'), text } }));
   await p.evaluate(() => window.app.go('calis/listen'));
   await button(p, 'Yeniden metinsiz').waitFor();
@@ -468,7 +545,7 @@ test('the text scrolls under the player on the phone, nothing sticks out', async
 });
 
 test('right and wrong stand at the end of their rows, also on a wide screen', async () => {
-  const p = await openListen({ piece: 'u1', viewport: { width: 1920, height: 1080 }, meta: { listen: { ids: ['u1'], at: 0, step: 'text', heard: true, answers: [0, 1, 0, 1, 0], notes: '', typed: ['', ''], began: 0 } } });
+  const p = await openListen({ piece: 'u1', viewport: { width: 1920, height: 1080 }, meta: halfway('u1', 'text', [0, 1, 0, 1, 0]) });
   await button(p, 'Cümleleri yaz').waitFor();
   const gaps = await p.locator('.solutions summary:has(.mark)').evaluateAll((rows) => rows.map((row) => Math.round(row.getBoundingClientRect().right - row.querySelector('.mark').getBoundingClientRect().right)));
   assert.equal(gaps.length, 5);
@@ -492,6 +569,8 @@ test('the sounds of the coming sittings arrive while there is internet', async (
   await button(p, 'Telefon').click();
   await soundsArrived(p, ['content/audio/listen/k12-2.mp3']);
   assert.deepEqual([...await has()].length, 12, 'altı oturum, ikişer parça');
+  const [earliest] = await p.evaluate(async () => (await (await caches.open('dosyalar')).keys()).map(({ url }) => url).filter((url) => url.includes('/audio/')));
+  assert.match(earliest, /audio\/level\//, 'önce seviye testinin sesleri iner');
   await p.evaluate(() => window.app.go('ayarlar'));
   await expectText(p, 'Sıradaki 6 dinleme bu cihazda hazır.');
 

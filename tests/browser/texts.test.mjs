@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { openApp, button, expectText, expectNoText, settled, turn, STARTED, WEBKIT } from './_app.mjs';
+import { allSounds, cutSounds, openApp, button, expectText, expectNoText, settled, turn, STARTED, UNCUT } from './_app.mjs';
 import { tone } from '../fixtures/content.mjs';
 import { done, FULL, levels, metaOf } from './_level.mjs';
 
@@ -180,8 +180,8 @@ test('listening stops in the background and goes on without costing a turn', asy
 });
 
 test('the recording stops when its text is left', async () => {
+  allSounds(tone(20_000));
   const p = await open('sinav/dinleme');
-  await p.route('**/content/audio/**', (route) => route.fulfill({ contentType: 'audio/wav', body: tone(20_000) }));
   await p.evaluate(() => {
     window.sounds = [];
     const { play } = HTMLMediaElement.prototype;
@@ -221,15 +221,22 @@ test('without its recordings the listening test neither begins nor goes on', asy
   }
 });
 
-test('a sound that does not open costs no turn', { skip: WEBKIT && 'bu motorda ses isteği testten kesilemiyor' }, async () => {
+test('a sound that does not open costs no turn', async () => {
+  allSounds(Buffer.from('ses değil'));
   const p = await open('sinav/dinleme');
-  await button(p, 'Başla').waitFor();
-  await p.route('**/content/audio/**', (route) => route.abort());
   await button(p, 'Başla').click();
   await button(p, 'Dinle').click();
   await expectText(p, 'Ses açılamadı. İnternete bağlıyken yeniden deneyin.');
   assert.equal((await metaOf(p, 'level-listening')).plays, 0);
-  await p.unroute('**/content/audio/**');
+});
+
+test('a sound that the network cut off can be tried again', UNCUT, async () => {
+  const p = await open('sinav/dinleme');
+  await cutSounds(p, 'fails');
+  await button(p, 'Başla').click();
+  await button(p, 'Dinle').click();
+  await expectText(p, 'Ses açılamadı');
+  await p.unrouteAll();
   await heardOnce(p, 'Bir kez daha dinleyebilirsiniz.');
 });
 
