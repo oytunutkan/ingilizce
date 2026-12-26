@@ -41,6 +41,24 @@ test('five sentences said aloud finish the task and count as speaking', async ()
   assert.deepEqual(p.errors, []);
 });
 
+test('the keyboard is enough for a sentence too, and five more follow', async () => {
+  const p = await open();
+  for (const key of ['1', '2', '3', '3', '3']) {
+    await button(p, 'Sesli söyledim').waitFor();
+    await settled(p);
+    await p.evaluate(() => document.activeElement.blur()); // sayfanın boş yerine tıklanmış gibi
+    await p.keyboard.press(' ');
+    await button(p, 'Anlam aynı').waitFor();
+    await settled(p);
+    await p.keyboard.press(key);
+  }
+  await expectText(p, 'Done.');
+  assert.deepEqual((await says(p)).map((x) => x.mark), ['wrong', 'meaning', 'same', 'same', 'same']);
+  await button(p, 'Biraz daha (5 cümle)').click();
+  await expectText(p, '5 cümle kaldı');
+  assert.deepEqual(p.errors, []);
+});
+
 test('a hurried second tap neither marks an unseen answer nor opens the next one', async () => {
   const p = await open({ device: 'phone' });
   await tapTwice(p, 'Sesli söyledim');

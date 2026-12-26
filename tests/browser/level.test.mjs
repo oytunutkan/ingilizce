@@ -34,6 +34,17 @@ test('the sections wait side by side with what is left to do', async () => {
   await expectText(p, '2 texts, 27 minutes.');
 });
 
+test('a half done vocabulary test shows the minutes that are left', async () => {
+  const p = await open('sinav', { events: [] });
+  await button(p, 'Kelime').click();
+  await p.locator('.options button').first().click();
+  await expectText(p, 'Soru 2 / 48');
+  await button(p, 'Kapat').click();
+  const section = p.locator('section', { has: button(p, 'Kelime') });
+  await section.getByText('Yarım kaldı, 8 dakikanız var.').waitFor();
+  await section.getByText('Devam et').waitFor();
+});
+
 test('writing and speaking wait for the computer', async () => {
   const p = await open('sinav', { device: 'phone' });
   await expectText(p, '27 dakika. Bilgisayarda yapılır.');

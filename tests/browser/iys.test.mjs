@@ -32,6 +32,20 @@ test('an official session is timed and its score typed in', async () => {
   assert.deepEqual(p.errors, []);
 });
 
+test('work from an own source needs both numbers or none', async () => {
+  const p = await open('pc', FRIDAY, { route: 'calis/iys' });
+  await p.getByText('Kendi kaynağımdan çalıştım').click();
+  await p.getByLabel('Doğru sayısı').fill('8');
+  await p.getByLabel('Dakika').fill('30');
+  await button(p, 'Kaydet').click();
+  await expectText(p, 'Doğru sayısıyla soru sayısını birlikte yazın.');
+  assert.deepEqual(await dataOf(p, 'practice'), []);
+  await p.getByLabel('Doğru sayısı').fill('');
+  await button(p, 'Kaydet').click();
+  await expectText(p, '30 minutes.');
+  assert.deepEqual(await dataOf(p, 'practice'), [{ exam: 'iys', set: null, from: 0, right: null, total: null, minutes: 30, wrong: [] }]);
+});
+
 test('the clock of an official session goes on while the app is closed, unless it is stopped', async () => {
   const p = await open('pc', FRIDAY, { route: 'calis/iys' });
   await button(p, 'Süreyi başlat').click();
