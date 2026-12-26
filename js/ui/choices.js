@@ -19,14 +19,20 @@ export const questionList = ({ questions, answers, onChoose }) => questions.map(
     onChoose();
   } }), h('span', { lang: 'en' }, option)))));
 
-/** Boş soru varsa önce onu söyler. @param {HTMLElement} el soruların durduğu ekran @param {{answers: (number|null)[], why: string, onGo: () => void}} options `why` boş bırakmanın iyi mi kötü mü olduğu */
-export function askBlanks(el, { answers, why, onGo }) {
+const QUESTIONS = { name: 'soru', back: 'Sorulara dön', show: (first, el) => el.querySelectorAll('fieldset.answers')[first].scrollIntoView({ block: 'center' }) };
+
+/**
+ * Boş bırakılan varsa önce onu söyler. Odak geri dönendedir, aceleyle yeniden basılan Enter bitirmez.
+ * @param {HTMLElement} el cevapların durduğu ekran
+ * @param {{answers: any[], why: string, onGo: () => void, kind?: typeof QUESTIONS}} options boş cevap null'dır; `why` boş bırakmanın iyi mi kötü mü olduğu, `kind.show` ilk boşu gösterir
+ */
+export function askBlanks(el, { answers, why, onGo, kind = QUESTIONS }) {
   const blank = answers.filter((given) => given === null).length;
   if (!blank) return onGo();
-  popup(el, `${blank} soru boş`, (close) => h('div', { class: 'ask' },
+  popup(el, `${blank} ${kind.name} boş`, (close) => h('div', { class: 'ask' },
     h('p', null, why),
     h('button', { class: 'solid', onclick: () => { close(); onGo(); } }, 'Devam et'),
-    h('button', { class: 'outline', onclick: () => { close(); el.querySelectorAll('fieldset.answers')[answers.indexOf(null)].scrollIntoView({ block: 'center' }); } }, 'Sorulara dön')));
+    h('button', { class: 'outline', autofocus: true, onclick: () => { close(); kind.show(answers.indexOf(null), el); } }, kind.back)));
 }
 
 /** Telefonda metin ve sorular sırayla görünür; ikisi de kaldığı yerden açılır. @param {() => HTMLElement} box `data-view` taşıyan ekran @param {{view?: 'text'|'questions', toWork?: string}} [options] `view` ilk görünen */

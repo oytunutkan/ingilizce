@@ -176,6 +176,11 @@ export async function render(el, ctx, { occ, signal }) {
     }
 
     function write() {
+      const compare = () => askBlanks(el, {
+        answers: state.typed.map((text) => text.trim() || null), why: 'Duyduğunuz kadarını yazın, bir sözcük bile sayılır.',
+        kind: { name: 'cümle', back: 'Cümlelere dön', show: (first) => boxes[first].focus() },
+        onGo: () => close(dictate.map((sentence, i) => compareWords(sentence, state.typed[i]))),
+      });
       const boxes = sentences.map((_, i) => h('textarea', {
         rows: 2, lang: 'en', autocomplete: 'off', autocapitalize: 'none', autocorrect: 'off', spellcheck: 'false', enterkeyhint: i ? 'done' : 'next',
         oninput: () => change({ typed: boxes.map((box) => box.value) }),
@@ -193,7 +198,6 @@ export async function render(el, ctx, { occ, signal }) {
         acts(h('button', { class: 'main', onclick: compare }, 'Karşılaştır')));
     }
 
-    const compare = () => close(dictate.map((sentence, i) => compareWords(sentence, state.typed[i])));
 
     /** Parçayı yazar; oturumun son parçasıysa görev biter. @param {ReturnType<typeof compareWords>[]|null} written null ise kısa sürüm, cümleler yazılmadı */
     const close = (written) => whileBusy(el, async () => {

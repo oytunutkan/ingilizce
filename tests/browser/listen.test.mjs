@@ -41,6 +41,7 @@ const playToEnd = (p) => play(p, 0.99);
 async function dictate(p, ...sentences) {
   for (const [i, sentence] of sentences.entries()) await p.getByLabel(`${i + 1}. cümle`).fill(sentence);
   await button(p, 'Karşılaştır').click();
+  if (sentences.includes('')) await button(p, 'Devam et').click();
 }
 /** Dinleme sorularının hepsinde ilk şıkkı seçer. */
 const chooseFirst = async (p, name, count) => { for (let n = 1; n <= count; n++) await choose(p, `${name} ${n} first`); };
@@ -398,6 +399,23 @@ test('Enter goes to the second sentence, then compares', async () => {
   await expectText(p, '8 kelimeden 8 doğru');
 });
 
+test('an empty sentence is asked about before the end, a hurried Enter does not end it', async () => {
+  const p = await openListen({ piece: 'k1', meta: halfway('k1', 'write') });
+  const focused = () => p.evaluate(() => document.activeElement.closest('label')?.textContent);
+  await button(p, 'Karşılaştır').click();
+  await p.getByRole('dialog', { name: '2 cümle boş' }).waitFor();
+  await button(p, 'Cümlelere dön').click();
+  assert.equal(await focused(), '1. cümle');
+  await p.keyboard.type('My bus was late');
+  for (let i = 0; i < 3; i++) await p.keyboard.press('Enter'); // ikinci cümleye, uyarıya, geri
+  assert.deepEqual([await p.getByRole('dialog').count(), await focused(), await dataOf(p, 'listen')], [0, '2. cümle', []]);
+  await p.getByLabel('2. cümle').fill('  ');
+  await button(p, 'Karşılaştır').click();
+  await p.getByRole('dialog', { name: '1 cümle boş' }).waitFor();
+  await button(p, 'Devam et').click();
+  await expectText(p, '8 kelimeden 4 doğru');
+});
+
 test('offline, a piece that is on the phone is opened; with none it says so', async () => {
   const p = await openListen({ device: 'phone', offline: true, ready: ['k2'] });
   await p.getByRole('heading', { name: 'Gym' }).waitFor();
@@ -457,6 +475,7 @@ test('the time spent on reading the sentences over counts', async () => {
   await p.getByLabel('2. cümle').fill('I walked to work');
   await p.clock.fastForward('00:50');
   await button(p, 'Karşılaştır').click();
+  await button(p, 'Devam et').click();
   await expectText(p, '8 kelimeden 4 doğru');
   const [{ minutes }] = await dataOf(p, 'task');
   assert.ok(minutes >= 0.8 && minutes <= 1, `${minutes} dakika`);
