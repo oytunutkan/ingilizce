@@ -31,7 +31,7 @@ const outside = (lengths, least, most) => Object.entries(lengths).filter(([, sec
 
 test('every recording of the level test plays for one to two minutes', async () => {
   const lengths = await secondsOf(listening.map((x) => `level/${x.id}`));
-  assert.equal(Object.keys(lengths).length, 10);
+  assert.equal(Object.keys(lengths).length, 16);
   assert.deepEqual(outside(lengths, 60, 120), []);
 });
 

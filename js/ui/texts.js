@@ -1,5 +1,5 @@
 // Seviye sınavının okuma ve dinleme bölümleri. Metinler cevaplara göre zorlaşır ya da kolaylaşır; açıklamalar en sonda gelir.
-import { firstLevel, MINUTES, nextStep, pickText, placeTestlets, seenTexts } from '../core/level.js';
+import { firstLevel, MINUTES, nextStep, perSet, pickText, placeTestlets, seenTexts } from '../core/level.js';
 import { playable } from '../io/sounds.js';
 import { addWordButton } from './addword.js';
 import { askBlanks, explainedList, flipButton, questionList, rightCount } from './choices.js';
@@ -9,7 +9,7 @@ import { paragraphs, startView, stateKey } from './parts.js';
 import { player, stopSound } from './player.js';
 import { half, sessionHead } from './session.js';
 
-const COUNT = { full: 3, short1: 2 };
+const COUNT = perSet(3, 2);
 const LEAVE_BLANK = 'Bilmediğiniz soruyu boş bırakın, tahmin sonucu bozar.';
 const KINDS = {
   reading: { one: 'Metin', next: 'Sonraki metin', en: 'texts', how: ['Metinler cevaplarınıza göre zorlaşır ya da kolaylaşır.', LEAVE_BLANK] },

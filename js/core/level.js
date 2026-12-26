@@ -7,16 +7,20 @@ export const LEVELS = ['A2', 'A2+', 'B1', 'B1+', 'B2', 'B2+', 'C1'];
 /** @type {Part[]} */
 export const PARTS = ['vocab', 'reading', 'listening', 'writing', 'speaking'];
 
+const SETS = ['full', 'short1', 'short2', 'short3']; // kısa sınavlar bu sırayla kullanılır
+
+/** Tam sınavın değeri ile kısa sınavların ortak değeri, takım takım. @param {number} full @param {number} short @returns {{[set: string]: number}} */
+export const perSet = (full, short) => Object.fromEntries(SETS.map((set) => [set, set === SETS[0] ? full : short]));
+
 /** Bölümlerin dakikası; yönergeler içinde. */
 export const MINUTES = {
-  vocab: { full: 8, short1: 5 },
-  reading: { full: 15, short1: 10 },
-  listening: { full: 15, short1: 10 },
-  writing: { full: 27, short1: 10 },
-  speaking: { full: 20, short1: 15 },
+  vocab: perSet(8, 5),
+  reading: perSet(15, 10),
+  listening: perSet(15, 10),
+  writing: perSet(27, 10),
+  speaking: perSet(20, 15),
 };
 
-const SETS = ['full', 'short1']; // kısa sınavlar bu sırayla kullanılır
 const TEXT_LEVELS = ['A2', 'B1', 'B2', 'C1']; // okuma ve dinleme metinlerinin düzeyleri
 const TIE_ORDER = ['speaking', 'listening', 'writing', 'reading', 'vocab'];
 const RETEST_DAYS = 56;

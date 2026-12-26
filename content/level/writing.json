@@ -5,5 +5,11 @@
   ],
   "short1": [
     {"id":"w3","seconds":600,"text":"Some people feel that cell phones have made it harder to have real conversations. Do you agree?\n\nGive reasons and examples.\n\nWrite about 130 words."}
+  ],
+  "short2": [
+    {"id":"w4","seconds":600,"text":"In some countries, many young people work for a year after high school before they continue their education. Is this a good idea?\n\nGive reasons and examples.\n\nWrite about 130 words."}
+  ],
+  "short3": [
+    {"id":"w5","seconds":600,"text":"Many children today have lessons and activities every day after school. Some people think that these children need more free time. Do you agree?\n\nGive reasons and examples.\n\nWrite about 130 words."}
   ]
 }

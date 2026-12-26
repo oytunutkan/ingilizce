@@ -5,7 +5,7 @@ import { checkChoices, checkMeaning, miscounted, outside, repeated, tally, untid
 import { markOf, sentencesOf, turnsOf } from './make-audio.mjs';
 
 /** Okuma ve dinlemede her düzeyin metin sayısı ve okuma metninin uzunluğu. */
-export const TEXTS = { A2: { count: 2, words: [120, 160] }, B1: { count: 3, words: [180, 240] }, B2: { count: 3, words: [260, 340] }, C1: { count: 2, words: [350, 450] } };
+export const TEXTS = { A2: { count: 3, words: [120, 160] }, B1: { count: 5, words: [180, 240] }, B2: { count: 5, words: [260, 340] }, C1: { count: 3, words: [350, 450] } };
 const TEXT_QUESTIONS = 5;
 const SAME_LETTER_MAX = 3; // hep aynı harfi işaretleyen, bir metinde beşte dört alamasın
 /** Art arda iki sorunun cevabı aynı harfte olabilir: rastgele yerlerde bu, dörtte bir olur. */

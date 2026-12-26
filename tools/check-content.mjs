@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { countWords, CRITERIA } from '../js/core/bridge.js';
 import { withGap } from '../js/core/drill.js';
-import { LEVELS, MINUTES } from '../js/core/level.js';
+import { LEVELS, MINUTES, perSet } from '../js/core/level.js';
 import { packsOf } from '../js/core/packs.js';
 import { INTERESTS } from '../js/core/topics.js';
 import { checkChoices, checkMeaning, miscounted, repeated, tally, TR_MAX, untidy, WHY_MAX } from './check-common.mjs';
@@ -29,7 +29,9 @@ const SAME_KIND = 3;
 const ORAL_SETS = 8;
 /** İYS konuşmasının her takımdaki süreleri, saniye; hazırlık ayraç içinde. */
 const ORAL_TIMES = '60, 60, 90, 90, 120 (60)';
-const PROMPTS = { writing: { full: 2, short1: 1 }, speaking: { full: 5, short1: 5 } };
+const PROMPTS = { writing: perSet(2, 1), speaking: perSet(5, 5) };
+/** Kelime sınavının her kelime listesinden sorduğu. */
+const VOCAB = perSet(12, 8);
 
 const tokens = (text) => text.toLowerCase().match(/\p{L}+/gu) ?? [];
 const uses = (text, forms) => tokens(text).some((t) => forms.has(t));
@@ -299,11 +301,10 @@ async function check() {
   const say = await read('say.json');
   add('say', checkSay(say));
 
-  const tests = { 'vocab-full': 12, 'vocab-short1': 8 };
   const asked = [];
-  for (const [name, perBand] of Object.entries(tests)) {
-    const items = await read(`level/${name}.json`);
-    add(name, checkVocab(items, perBand, order));
+  for (const [set, perBand] of Object.entries(VOCAB)) {
+    const items = await read(`level/vocab-${set}.json`);
+    add(`vocab-${set}`, checkVocab(items, perBand, order));
     asked.push(...items.map((x) => x.w));
   }
   add('vocab', [...tally(asked)].filter(([, n]) => n > 1).map(([w]) => `${w}: iki takımda da var`));

@@ -12,5 +12,19 @@
     {"id":"s8","seconds":90,"text":"Would you rather learn something new from a person or from videos? Explain why."},
     {"id":"s9","seconds":90,"text":"In many cities, small shops are closing and large malls are opening. Is this a good change?"},
     {"id":"s10","seconds":120,"prepare":60,"text":"Talk about a skill that you would like to learn.\n\nSay:\n– what the skill is\n– why you want to learn it\n– how you would start, and what might be difficult"}
+  ],
+  "short2": [
+    {"id":"s11","seconds":60,"text":"How do you usually get to work, to school or to the store, and what do you do on the way?"},
+    {"id":"s12","seconds":60,"text":"Tell me about the last time you were late for something."},
+    {"id":"s13","seconds":90,"text":"Would you rather live in an old house or in a modern apartment? Explain why."},
+    {"id":"s14","seconds":90,"text":"More and more people pay for everything with a card or a phone. Is this a good change?"},
+    {"id":"s15","seconds":120,"prepare":60,"text":"Talk about a place that you would like to show to a visitor.\n\nSay:\n– where it is and what it is like\n– what you would do there together\n– why you would choose this place and not another one"}
+  ],
+  "short3": [
+    {"id":"s16","seconds":60,"text":"How do you usually find new music or new TV shows, and what have you enjoyed recently?"},
+    {"id":"s17","seconds":60,"text":"Tell me about a day when everything went well."},
+    {"id":"s18","seconds":90,"text":"Would you rather cook for twenty people or give a speech to them? Explain why."},
+    {"id":"s19","seconds":90,"text":"In many families, people no longer eat dinner together. Is this a problem?"},
+    {"id":"s20","seconds":120,"prepare":60,"text":"Talk about something that you would like to change in your city or town.\n\nSay:\n– what it is and why it is a problem\n– what you would do about it\n– what might be difficult, and why"}
   ]
 }

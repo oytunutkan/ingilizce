@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ev } from './_helpers.mjs';
-import { LEVELS, PARTS, scoreVocab, cardStart, nextStep, placeTestlets, mergeLevels, levelsFrom, levelOf, weakest, retestDue, openTest, nextTestDay, startFrom, pickText, firstLevel, seenTexts, resultsFor, nearestFirst } from '../js/core/level.js';
+import { LEVELS, MINUTES, PARTS, scoreVocab, cardStart, nextStep, placeTestlets, mergeLevels, levelsFrom, levelOf, weakest, retestDue, openTest, nextTestDay, startFrom, pickText, firstLevel, seenTexts, resultsFor, nearestFirst } from '../js/core/level.js';
 
 const BANDS = ['N1', 'N2', 'N3', 'A'];
 const answers = (band, counts) => Object.entries(counts).flatMap(([result, n]) => Array(n).fill({ band, result }));
@@ -126,14 +126,28 @@ test('the open test lists its unfinished parts', () => {
   assert.deepEqual(openTest(FULL, '2027-03-06'), { set: 'short1', left: PARTS });
   const short = PARTS.map((part) => scored(part, 'B2', '2027-03-07', 'short1'));
   assert.deepEqual(openTest([...FULL, ...short.slice(0, 4)], '2027-03-07'), { set: 'short1', left: ['speaking'] });
-  assert.equal(openTest([...FULL, ...short], '2027-12-01'), null, 'hazır takım kalmadı');
+});
+
+test('four tests follow one another, eight weeks apart, and the fourth is the last', () => {
+  const events = [...FULL];
+  for (const [set, before, day] of [['short1', '2027-03-05', '2027-03-06'], ['short2', '2027-04-30', '2027-05-01'], ['short3', '2027-06-25', '2027-06-26']]) {
+    assert.equal(openTest(events, before), null, `${set} erken`);
+    assert.equal(nextTestDay(events), day);
+    assert.deepEqual(openTest(events, day), { set, left: PARTS });
+    events.push(...PARTS.map((part) => scored(part, 'B2', day, set)));
+  }
+  assert.equal(openTest(events, '2028-12-01'), null, 'hazır takım kalmadı');
+  assert.equal(nextTestDay(events), null);
+});
+
+test('the short tests are equally long', () => {
+  assert.deepEqual(PARTS.map((part) => ['short1', 'short2', 'short3'].map((set) => MINUTES[part][set])), [[5, 5, 5], [10, 10, 10], [10, 10, 10], [10, 10, 10], [15, 15, 15]]);
 });
 
 test('the day of the next short test is known once the last one is complete', () => {
   assert.equal(nextTestDay([]), null);
   assert.equal(nextTestDay(FULL.slice(0, 4)), null, 'yarım sınav bitmeden sıradaki belli olmaz');
   assert.equal(nextTestDay([...FULL, scored('writing', 'B2', '2027-02-01')]), '2027-03-06', 'yeniden puanlama günü değiştirmez');
-  assert.equal(nextTestDay([...FULL, ...PARTS.map((part) => scored(part, 'B2', '2027-03-07', 'short1'))]), null, 'hazır takım kalmadı');
 });
 
 const TEXTS = [['a1', 'A2'], ['a2', 'A2'], ['b1', 'B1'], ['b2', 'B1'], ['c1', 'B2'], ['d1', 'C1']].map(([id, level]) => ({ id, level }));

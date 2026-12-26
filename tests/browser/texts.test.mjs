@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { allSounds, cutSounds, openApp, button, expectText, expectNoText, settled, turn, STARTED, UNCUT } from './_app.mjs';
 import { tone } from '../fixtures/content.mjs';
 import { done, FULL, levels, metaOf } from './_level.mjs';
+import { PARTS } from '../../js/core/level.js';
 
 const PLACES = ['first', 'second', 'third', 'fourth'];
 const RIGHT = [0, 1, 2, 3, 0];
@@ -140,6 +141,14 @@ test('the short test brings two new texts, beginning at the last level', async (
   await expectText(p, 'Okuma seviyeniz yaklaşık B2+.');
   assert.deepEqual((await levels(p)).at(-1).detail.texts.map((t) => t.id), ['r6', 'r3']);
   assert.equal((await levels(p)).at(-1).set, 'short1');
+});
+
+test('every later short test has two texts too', async () => {
+  const taken = (set, day) => PARTS.map((part) => done(part, 'B1', { texts: [] }, set, day));
+  const p = await open('sinav/okuma', { at: '2027-07-01T10:00', events: [...FULL, ...taken('short1', '2027-03-08'), ...taken('short2', '2027-05-03')] });
+  await expectText(p, '2 texts, 10 minutes.');
+  await button(p, 'Başla').click();
+  await expectText(p, 'Metin 1 / 2');
 });
 
 const heardOnce = async (p, after) => { await button(p, 'Dinle').click(); await expectText(p, after); };

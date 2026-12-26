@@ -30,6 +30,21 @@
     ]
   },
   {
+    "id": "l-a2-3",
+    "level": "A2",
+    "title": "Two bikes, please",
+    "voices": {"Frank":"am_michael","Elena":"af_bella"},
+    "speed": 0.66,
+    "text": "Frank: Good morning! Can I help you?\n\nElena: Hi! We'd like to rent two bikes, please. One for me and one for my daughter. She's nine.\n\nFrank: OK. This small red one is good for her. And you can take the green one next to it.\n\nElena: How much is it?\n\nFrank: It's twenty dollars for the whole day, or twelve for half a day. Children pay half.\n\nElena: Half a day is enough. Our train leaves at three.\n\nFrank: Then please be back by two. Where do you want to go?\n\nElena: We want to see the old bridge.\n\nFrank: Oh, I'm sorry. The road to the bridge is closed this week. But you can ride along the river to the farm. It's only half an hour, and there aren't any cars.\n\nElena: What can we do there?\n\nFrank: They make their own ice cream. It's really good.\n\nElena: She'll love that! Do you need my passport?\n\nFrank: No, just your phone number, please. And take two helmets from the wall over there. They're free.\n\nElena: Thank you!\n\nFrank: Oh, one more thing. The light on the green bike doesn't work. But you'll be back before dark, so that's no problem.",
+    "questions": [
+      {"q":"What color is the daughter's bike?","options":["Red","Green","Blue","Yellow"],"answer":0,"why":"\"This small red one is good for her.\" Yeşil olan Elena'nın."},
+      {"q":"How long are they going to have the bikes?","options":["One hour","Half a day","A whole day","Two days"],"answer":1,"why":"\"Half a day is enough\": trenleri üçte kalkıyor, bisikletleri ikiye kadar geri getirecekler."},
+      {"q":"Why can't they go to the bridge?","options":["It is too far.","There are too many cars.","The weather is bad.","The road is closed."],"answer":3,"why":"\"The road to the bridge is closed this week.\" Araba olmaması, çiftliğe giden yol için söyleniyor."},
+      {"q":"What can they do at the farm?","options":["Eat ice cream","See animals","Have lunch","Pick fruit"],"answer":0,"why":"\"They make their own ice cream. It's really good.\" Çiftliğin kendi dondurması var. Öbür seçeneklerden söz edilmiyor."},
+      {"q":"What is the problem with the green bike?","options":["The light doesn't work.","It is too heavy to ride.","The seat is broken.","It is very old."],"answer":0,"why":"\"The light on the green bike doesn't work.\" Karanlıktan önce dönecekleri için bu sorun olmayacak."}
+    ]
+  },
+  {
     "id": "l-b1-1",
     "level": "B1",
     "title": "Learning to swim at sixty-two",
@@ -72,6 +87,36 @@
       {"q":"What will passengers find out the evening before?","options":["How far they will walk","What they will eat","Who will drive the bus","What to wear"],"answer":3,"why":"\"A message that tells you which shoes and jacket to wear, but not why.\""},
       {"q":"Why did one woman like the trip?","options":["She did not have to drive.","She made new friends.","She did not need her phone.","She had never seen the sea."],"answer":2,"why":"\"She'd spent the whole day without looking at her phone, because there was nothing to check.\""},
       {"q":"When can people still get a seat?","options":["On a Sunday","On a weekday","Next Saturday","This Saturday"],"answer":0,"why":"\"The next three Saturdays are already sold out, but there are still some seats on Sundays.\" Otobüs hafta içi çalışmıyor."}
+    ]
+  },
+  {
+    "id": "l-b1-4",
+    "level": "B1",
+    "title": "Thirty years in May",
+    "voices": {"Zoe":"af_heart","Daniel":"am_michael"},
+    "speed": 0.77,
+    "text": "Zoe: So, thirty years in May. What are we going to give Mom and Dad? And please don't say a photo album.\n\nDaniel: No, listen. We give them their first date again. The same evening, the same places.\n\nZoe: Oh, I like that! The movie, the chicken, and the rain. Dad tells that story every New Year's Eve.\n\nDaniel: I've already found the movie. It's about a submarine, and it's terrible.\n\nZoe: What about the old movie theater?\n\nDaniel: It's a gym now. I went to look. But Mike says we can show the movie in his café after he closes.\n\nZoe: And the restaurant?\n\nDaniel: It's still there! The owner's daughter runs it now. She knows all about the young man who set fire to the menu. She'll cook the same chicken.\n\nZoe: Then it started to rain, and they stood in a phone booth for an hour. That's my favorite part.\n\nDaniel: But where can we find a phone booth?\n\nZoe: My neighbor has one in his yard. He keeps his plants in it.\n\nDaniel: You're kidding! Would he lend it to us?\n\nZoe: Yes, if we water everything while he's on vacation. And for the rain, he has a very long hose.\n\nDaniel: Zoe, we are not going to get Mom wet.\n\nZoe: Fine. Just Dad, then. So who's going to tell them?\n\nDaniel: Nobody. We'll send them two tickets in an envelope, without our names. I'll make the tickets, and you write the address. Nobody can read my handwriting.",
+    "questions": [
+      {"q":"What is in the old movie theater now?","options":["A café","A supermarket","A restaurant","A gym"],"answer":3,"why":"\"It's a gym now.\" Film, Mike'ın kafesinde gösterilecek."},
+      {"q":"What did their father do in the restaurant?","options":["He forgot his money.","He dropped his glass.","He burned the menu.","He ordered the wrong food."],"answer":2,"why":"Lokantayı artık sahibinin kızı işletiyor ve \"the young man who set fire to the menu\" hikâyesini biliyor: o genç adam Zoe ile Daniel'in babası."},
+      {"q":"Where did their parents wait for the rain to stop?","options":["In a phone booth","Under a tree","In a taxi","At a bus stop"],"answer":0,"why":"\"They stood in a phone booth for an hour.\" Zoe'nin en sevdiği bölüm bu."},
+      {"q":"What is the old movie about?","options":["A wedding","A submarine","A ghost","A circus"],"answer":1,"why":"\"It's about a submarine, and it's terrible.\" Film kötü, ama anne babalarının ilk buluşmasında izlediği film bu."},
+      {"q":"What is Zoe going to do?","options":["Make the tickets","Call the restaurant","Write the address","Find the movie"],"answer":2,"why":"\"I'll make the tickets, and you write the address\": Daniel kendi yazısını kimsenin okuyamadığını söylüyor."}
+    ]
+  },
+  {
+    "id": "l-b1-5",
+    "level": "B1",
+    "title": "The next station",
+    "voice": "af_bella",
+    "speed": 0.77,
+    "text": "If you've ever taken the subway in this city, you know me. You just don't know my face. \"Please stand away from the doors.\" That's me. \"The next station is Central Park.\" Me again.\n\nI'm not an actress. Eleven years ago, I was selling tickets at Harbor Station. The company was waiting for a real actress, and my boss needed somebody to record the names of the stations, just for one week. We did it in the cleaning closet, because it was the quietest place. I stood between two buckets. The real actress never came. I think they just forgot about her.\n\nThey paid me for one afternoon. I only wish I hadn't had a cold that day. That's why my voice was so low. When people met me, they were always a little disappointed.\n\nMy son used to tell everybody at school, \"That's my mom!\" Nobody believed him. Then, when he was six, he got lost downtown. The police looked for him for two hours. They found him on a platform, sitting on a bench with his sandwich, completely calm. \"I wasn't lost,\" he said. \"Mom was there the whole time.\"\n\nLast year the company tried a computer voice. It was younger than mine, and it never had a cold. After a month they had four hundred letters, and they asked me to come back. This time I got a real studio, and a cup of tea.\n\nI still take the subway to work. But I always wear headphones.",
+    "questions": [
+      {"q":"Where did the speaker first say the names of the stations?","options":["In a real studio","In a cleaning closet","In a ticket office","On an empty train"],"answer":1,"why":"\"We did it in the cleaning closet, because it was the quietest place.\" Gerçek stüdyoya ancak yıllar sonra girdi."},
+      {"q":"Why did her voice sound so low on the subway?","options":["She was nervous.","She had a cold.","She was very tired.","A computer changed it."],"answer":1,"why":"\"I only wish I hadn't had a cold that day. That's why my voice was so low.\" O gün nezleydi, sesi bu yüzden kalın çıktı."},
+      {"q":"Where did the police find her son?","options":["On a platform","On a train","At his school","In a park"],"answer":0,"why":"\"They found him on a platform, sitting on a bench.\" Annesinin sesini duyduğu için kendini kaybolmuş saymıyordu."},
+      {"q":"What does the speaker say about the computer voice?","options":["It was younger than hers.","It was louder than hers.","It was slower than hers.","It was lower than hers."],"answer":0,"why":"\"It was younger than mine, and it never had a cold.\" Bir ayda dört yüz mektup gelince şirket onu geri çağırdı."},
+      {"q":"What does the speaker do when she takes the subway?","options":["She reads the letters.","She talks to people.","She wears headphones.","She stands near the doors."],"answer":2,"why":"\"I still take the subway to work. But I always wear headphones\": kendi sesini duymak istemiyor."}
     ]
   },
   {
@@ -120,6 +165,36 @@
     ]
   },
   {
+    "id": "l-b2-4",
+    "level": "B2",
+    "title": "Eleven minutes",
+    "voices": {"Sam":"bm_fable","Amy":"bf_isabella"},
+    "speed": 0.85,
+    "text": "Sam: OK, be honest. \"Good evening. For those of you who don't know me, I'm Sam, and I've known Rob for nineteen years.\" And then the goat.\n\nAmy: Stop. Not the goat.\n\nSam: But it ate his passport! On the way to Spain. It's the best story I have.\n\nAmy: And who was in the car?\n\nSam: Me, Rob, and... oh.\n\nAmy: Exactly. His ex-girlfriend. At his wedding, in front of two grandmothers.\n\nSam: I could leave her out.\n\nAmy: She was driving, Sam. Who's driving in your version? The goat?\n\nSam: All right. No goat.\n\nAmy: How long is the whole thing at the moment?\n\nSam: Eleven minutes.\n\nAmy: Three. After three minutes, people start looking at the cake.\n\nSam: In three minutes I won't even get as far as university!\n\nAmy: Then don't start so far back. Start with something small that you've seen lately. When did you last look at Rob and Julia and think, \"Yes, that works\"?\n\nSam: Well, when they were putting up their shelves. He stood there and explained the instructions to her, every single step. And she'd already finished. She just hadn't told him.\n\nAmy: What did she say?\n\nSam: She waited till the end, and then she said, \"That was very clear. Thank you.\"\n\nAmy: There you are. That's your speech.\n\nSam: That's forty seconds.\n\nAmy: It's worth more than the goat. Then say one nice thing about him that Julia doesn't know, and raise your glass.\n\nSam: He's been taking dance lessons. Every Thursday since March. She thinks he plays chess.\n\nAmy: Oh, lovely. But you can't say that before they dance.\n\nSam: And the speeches come first.\n\nAmy: So call the hotel and ask them to change the order. And Sam? Write it on one card. One.\n\nSam: What about the goat?\n\nAmy: Keep the goat for their tenth anniversary.",
+    "questions": [
+      {"q":"Why shouldn't Sam tell the story about Spain?","options":["Most of the guests know it already.","Rob has asked him not to tell it.","Some of it is not really true.","Rob's former girlfriend is in it."],"answer":3,"why":"Arabada Rob'un eski sevgilisi de vardı, üstelik o sürüyordu. Amy bunun düğünde anlatılmasını istemiyor."},
+      {"q":"What does Amy want Sam to begin with?","options":["The day when he first met Rob","A question for all the guests","Something that he saw recently","A funny story about himself"],"answer":2,"why":"\"Start with something small that you've seen lately.\" Eski günlerden başlamasını istemiyor."},
+      {"q":"What had Julia already done when Rob explained the instructions?","options":["She had left the room.","She had written everything down.","She had finished the work.","She had found a mistake in them."],"answer":2,"why":"\"And she'd already finished. She just hadn't told him\": raflar çoktan kurulmuştu."},
+      {"q":"What does Julia not know about Rob?","options":["He is a good chess player.","He is learning to dance.","He has lost his passport.","He has booked a trip to Spain."],"answer":1,"why":"Marttan beri her perşembe dans dersine gidiyor. Julia onun satranç oynadığını sanıyor."},
+      {"q":"What should Sam ask the hotel to do?","options":["Bring the cake a little earlier","Give him three more minutes","Change the order of the evening","Print his speech on a card"],"answer":2,"why":"Dans sürprizi bozulmasın diye konuşma danstan sonraya kalmalı: \"ask them to change the order\"."}
+    ]
+  },
+  {
+    "id": "l-b2-5",
+    "level": "B2",
+    "title": "What we did about the bell",
+    "voice": "am_fenrir",
+    "speed": 0.82,
+    "text": "When I tell other principals that we've turned off the school bell, they usually ask what we replaced it with. Nothing. There's a clock in every classroom.\n\nI'd love to say that it was my idea. In fact, the bell broke. One morning in October it started to ring, and it didn't stop for forty minutes. When the electrician finally cut the wire, the whole school applauded. He said it would take him three weeks to find the right part. By the time he came back, the teachers had asked me to send him home.\n\nI'd expected students to be late. They weren't, or not more than before. What I hadn't expected was the hallways. With a bell, five hundred people come out of their rooms at the same second. Without it, one class finishes a minute early and another two minutes late, and nobody gets pushed down the stairs. Our nurse came to see me. She was worried about her job. She had nothing to do.\n\nIt isn't perfect. Our cook hates it, because he never knows when everybody's coming, and the soup gets cold. And some teachers simply can't stop. I won't say who, but one of our history classes only ended when the janitor walked in.\n\nSo in the spring we let the students vote, and I was sure I knew the result. They wanted the bell back. Not by much, but still. I asked a girl in the front row why. \"When it rang, it was over,\" she said. \"Now it's over when the teacher says so.\"\n\nI thought about that for a whole weekend. We didn't bring back the bell. But in every class there's now one student who stands up when it's time to stop. Just stands up. They take turns. And in all these months, nobody has ever forgotten.",
+    "questions": [
+      {"q":"Why was the bell turned off in October?","options":["It would not stop ringing.","The students had asked for it.","The neighbors had complained.","It used too much electricity."],"answer":0,"why":"\"It started to ring, and it didn't stop for forty minutes\": elektrikçi sonunda teli kesti. Müdür bunun kendi fikri olmadığını söylüyor."},
+      {"q":"Who at the school has less work now?","options":["The cook","The janitor","The electrician","The nurse"],"answer":3,"why":"Merdivenlerde kimse itilip düşmüyor, hemşireye de iş kalmıyor: \"She had nothing to do.\""},
+      {"q":"What is the cook's problem?","options":["The students eat much less.","The kitchen has become noisy.","The day starts too early for him.","The food does not stay hot."],"answer":3,"why":"Kimin ne zaman geleceği belli değil, \"and the soup gets cold\"."},
+      {"q":"What was the result of the vote?","options":["The students wanted the bell back.","The students wanted shorter classes.","The students liked the new system.","The students asked for a new clock."],"answer":0,"why":"Müdür sonucu bildiğinden emindi, ama yanıldı: \"They wanted the bell back. Not by much, but still.\""},
+      {"q":"What does one student in every class have to do now?","options":["Ring a small bell in the hallway","Write down when the class ends","Open the door for the others","Stand up at the end of the class"],"answer":3,"why":"\"One student who stands up when it's time to stop.\" Bunu sırayla yapıyorlar."}
+    ]
+  },
+  {
     "id": "l-c1-1",
     "level": "C1",
     "title": "A staircase I got wrong",
@@ -147,6 +222,21 @@
       {"q":"How did the meeting continue?","options":["The two men talked about business.","The two men asked for a short break.","The younger man left the room.","The older man repeated his remark."],"answer":0,"why":"\"The older man nodded, and they turned to the delivery dates\": teslim tarihlerine geçtiler. Sözleşme o cuma imzalandı."},
       {"q":"What did the teacher think?","options":["He had saved the two companies.","He had needed too much time.","It had been a very lucky moment.","It had not been his job to do that."],"answer":3,"why":"\"You did a diplomat's work. Who hired you as a diplomat?\" Hakaret, söyleyenindi: \"it belonged to him\"."},
       {"q":"What does the speaker think about it today?","options":["He is sorry for what he did.","He has not made up his mind.","He thinks that the rule is wrong.","He is proud of what he did."],"answer":1,"why":"\"On Mondays I would\": bir gün evet, bir gün hayır. Hiç kuşkusu olmayan çevirmene de güvenmiyor."}
+    ]
+  },
+  {
+    "id": "l-c1-3",
+    "level": "C1",
+    "title": "Going once",
+    "voice": "bm_fable",
+    "speed": 0.81,
+    "text": "It's often assumed that an auctioneer talks fast because there's a lot to get through. There usually isn't. I talk fast so that you won't hear yourself think, because the moment you do, you'll remember what's in your bank account. The most expensive sound in my room is silence, and I'm the only one who's allowed to make it.\n\nI learned the trade from a Mrs. Abbott, who had two rules. Never watch the man with his hand in the air; watch his wife. And whenever somebody shakes their head, count. A quick no is a no. A no that takes three seconds is another hundred pounds.\n\nThe sale I'm asked about most was hardly worth holding: a kitchen table, pine, with one leg shorter than the others. But there were two people after it, both on the telephone, and neither would let go. By four hundred the room had gone quiet, and by nine hundred somebody was laughing. It went for two thousand one hundred, and when we came to write the bill, there was the same surname twice on our list of telephone bidders. They were sisters. The table had stood in their mother's kitchen, and neither had the faintest idea that the other was on the line.\n\nWhen people ask at what point I realized, I say, \"With the bill, like everybody else.\" That isn't quite true. My two colleagues on the phones had both written the same name on their pads, and I've always been able to read upside down, so I'd known since about three hundred. I could have stopped. What kept me going, I'm afraid, was that it was all going so beautifully.\n\nThe winner rang me a month later. I was prepared for tears, or a lawyer. What she wanted to know was whether I could recommend anybody to saw a table in half. I could, as it happens, but I took my time finding the number. About three seconds. \"No,\" she said. \"Leave it. I'll just ask her to dinner.\"",
+    "questions": [
+      {"q":"Why does the speaker talk so fast?","options":["To sell more things in a day","To make people feel at ease","To hide his own feelings","To keep people from thinking"],"answer":3,"why":"\"I talk fast so that you won't hear yourself think.\" Satılacak çok şey olduğu için hızlı konuştuğunu sananlar yanılıyor."},
+      {"q":"Who did Mrs. Abbott tell the speaker to watch?","options":["The quietest bidder","The bidder's wife","The bidder's hands","The first bidder"],"answer":1,"why":"\"Never watch the man with his hand in the air; watch his wife\": elini kaldıran adam, kararı veren ise karısı."},
+      {"q":"What was special about the two people on the telephone?","options":["They had once been married.","They were both bidding for a museum.","They belonged to the same family.","They had never seen the table."],"answer":2,"why":"Faturayı yazarken aynı soyadı iki kez çıktı: \"They were sisters.\" Masa annelerinin mutfağındandı."},
+      {"q":"How did the speaker find out who the two people were?","options":["He recognized a voice.","He saw the name on the bill.","He read his colleagues' notes.","He asked for their names."],"answer":2,"why":"Soranlara \"with the bill\" diyor, ama doğrusu başka: satış sürerken, telefondaki iki çalışma arkadaşının defterlerinde aynı adı görmüştü; ters duran yazıyı okuyabiliyor."},
+      {"q":"What is the winner going to do in the end?","options":["Cut the table in two","Invite the other bidder","Return the table","Talk to a lawyer"],"answer":1,"why":"Masayı kestirmek için aramıştı, üç saniyede vazgeçti: \"I'll just ask her to dinner.\""}
     ]
   }
 ]
