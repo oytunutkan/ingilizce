@@ -1,11 +1,12 @@
 // Dinleme: sırada hangi parçalar var, hangi sesler önceden inmeli, yazılan cümlenin hangi kelimeleri doğru.
 import { isBrief, mixTopics } from './balance.js';
+import { nearestFirst } from './level.js';
 import { TASKS } from './schedule.js';
 
 /**
  * @typedef {{id: string, kind: 'long'|'short'|'notes', level: string, topic: 'cs'|'general', title: string}} Piece
- * @typedef {{index: Piece[], events: import('./events.js').Ev[], day: string, minutes: number, csShare: number, ready?: Set<string>|null}} Choice
- *   `ready`: internet yokken bu cihazda duran parçalar
+ * @typedef {{index: Piece[], events: import('./events.js').Ev[], day: string, minutes: number, csShare: number, level: string, ready?: Set<string>|null}} Choice
+ *   `level`: dinleme seviyesi; `ready`: internet yokken bu cihazda duran parçalar
  */
 
 const { exam: EXAM } = TASKS.find((t) => t.id === 'iys');
@@ -19,8 +20,8 @@ export const soundsOf = (id) => ['', '-1', '-2'].map((part) => `content/audio/li
 /** Dinlenmiş parçalar, eskiden yeniye; yeniden dinlenen bir kez daha geçer. @param {Piece[]} index @param {import('./events.js').Ev[]} events @returns {Piece[]} */
 export const heardPieces = (index, events) => events.filter((e) => e.type === 'listen').flatMap((e) => index.find(({ id }) => id === e.data.id) ?? []);
 
-/** Bir oturumun parçaları. Sınava kadar türler sırayla gelir, sonra listenin sırası izlenir; hepsi dinlendiyse en eskisi döner. @param {Choice} choice @returns {string[]} */
-export function nextPieces({ index, events, day, minutes, csShare, ready = null }) {
+/** Bir oturumun parçaları. Sınava kadar türler sırayla gelir, sonra listenin sırası izlenir; bir türün seviyeye en yakını öndedir. Hepsi dinlendiyse en eskisi döner. @param {Choice} choice @returns {string[]} */
+export function nextPieces({ index, events, day, minutes, csShare, level, ready = null }) {
   const heard = heardPieces(index, events);
   const lastTime = (piece) => heard.lastIndexOf(piece);
   const here = index.filter(({ id }) => !ready || ready.has(id));
@@ -31,7 +32,7 @@ export function nextPieces({ index, events, day, minutes, csShare, ready = null 
   const place = TURNS.indexOf(heard.at(-1)?.kind) + 1;
   const kinds = day < EXAM ? [...TURNS.slice(place), ...TURNS.slice(0, place)] : [...new Set(fresh.map(({ kind }) => kind))];
   const list = fresh.length
-    ? kinds.flatMap((kind) => mixTopics(fresh.filter((piece) => piece.kind === kind), heard, csShare))
+    ? kinds.flatMap((kind) => mixTopics(nearestFirst(fresh.filter((piece) => piece.kind === kind), level), heard, csShare))
     : [...pool].sort((a, b) => lastTime(a) - lastTime(b));
 
   let left = minutes;

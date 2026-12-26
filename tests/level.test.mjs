@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ev } from './_helpers.mjs';
-import { LEVELS, PARTS, scoreVocab, cardStart, nextStep, placeTestlets, mergeLevels, levelsFrom, levelOf, weakest, retestDue, openTest, nextTestDay, startFrom, pickText, firstLevel, seenTexts, resultsFor } from '../js/core/level.js';
+import { LEVELS, PARTS, scoreVocab, cardStart, nextStep, placeTestlets, mergeLevels, levelsFrom, levelOf, weakest, retestDue, openTest, nextTestDay, startFrom, pickText, firstLevel, seenTexts, resultsFor, nearestFirst } from '../js/core/level.js';
 
 const BANDS = ['N1', 'N2', 'N3', 'A'];
 const answers = (band, counts) => Object.entries(counts).flatMap(([result, n]) => Array(n).fill({ band, result }));
@@ -71,6 +71,17 @@ test('the newest result of each skill counts, by hand or by test', () => {
   assert.deepEqual(levels.reading, { level: 'C1', day: '2027-01-20', manual: true });
   assert.deepEqual(levelsFrom([]), {});
   assert.deepEqual([levelOf(FULL, 'writing'), levelOf([], 'writing')], ['B1+', 'B1'], 'ölçülmemiş beceri B1 sayılır');
+});
+
+test('what is nearest to the level comes first, the harder one when two are equally near', () => {
+  const list = ['B1', 'B1+', 'B2', 'B2+', 'B1'].map((level, id) => ({ id, level }));
+  const order = (level) => nearestFirst(list, level).map(({ id }) => id).join(' ');
+  assert.equal(order('B1'), '0 4 1 2 3');
+  assert.equal(order('B1+'), '1 2 0 4 3');
+  assert.equal(order('B2'), '2 3 1 0 4');
+  assert.equal(order('A2'), '0 4 1 2 3');
+  assert.equal(order('C1'), '3 2 1 0 4');
+  assert.equal(list.map(({ id }) => id).join(' '), '0 1 2 3 4', 'verilen liste değişmez');
 });
 
 test('scoring old texts again changes the level, not the day of the test', () => {

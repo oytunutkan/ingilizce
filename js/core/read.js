@@ -1,5 +1,6 @@
 // Okuma: sırada hangi metinler var.
 import { mixTopics } from './balance.js';
+import { nearestFirst } from './level.js';
 import { TASKS } from './schedule.js';
 
 /** @typedef {{id: string, kind: 'iys'|'normal', level: string, topic: 'cs'|'general', title: string}} Text */
@@ -11,10 +12,10 @@ const MINUTES = 15; // metin başına
 export const readTexts = (index, events) => events.filter((e) => e.type === 'read').flatMap((e) => index.find(({ id }) => id === e.data.id) ?? []);
 
 /**
- * Bir oturumun metinleri. Sınava kadar biri sınavdaki uzunluktadır, tek metinlik oturum dışında; o türden yenisi kalmadıysa öbürü, o da yoksa en eskisi gelir.
- * @param {{index: Text[], events: import('./events.js').Ev[], day: string, minutes: number, csShare: number}} choice @returns {string[]}
+ * Bir oturumun metinleri, okuma seviyesine en yakınından. Sınava kadar biri sınavdaki uzunluktadır, tek metinlik oturum dışında; o türden yenisi kalmadıysa öbürü, o da yoksa en eskisi gelir.
+ * @param {{index: Text[], events: import('./events.js').Ev[], day: string, minutes: number, csShare: number, level: string}} choice @returns {string[]}
  */
-export function nextTexts({ index, events, day, minutes, csShare }) {
+export function nextTexts({ index, events, day, minutes, csShare, level }) {
   const before = readTexts(index, events);
   const lastTime = (text) => before.lastIndexOf(text);
   const count = Math.max(1, Math.floor(minutes / MINUTES));
@@ -25,7 +26,7 @@ export function nextTexts({ index, events, day, minutes, csShare }) {
     const fresh = left().filter((text) => lastTime(text) < 0);
     const wanted = fresh.filter((text) => text.kind === kind);
     const [next] = fresh.length
-      ? mixTopics(wanted.length ? wanted : fresh, [...before, ...chosen], csShare)
+      ? mixTopics(nearestFirst(wanted.length ? wanted : fresh, level), [...before, ...chosen], csShare)
       : left().sort((a, b) => lastTime(a) - lastTime(b));
     chosen.push(next);
   }

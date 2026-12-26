@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ev } from '../_helpers.mjs';
-import { openApp, arrive, breakStore, button, expectText, expectNoText, eventsOf, linesOf, settled, until, DUE, STARTED } from './_app.mjs';
+import { openApp, arrive, breakStore, button, expectText, expectNoText, eventsOf, linesOf, settled, until, DUE, LEVELS, STARTED } from './_app.mjs';
 
 const TUESDAY = '2027-01-12T09:00';
 const SUNDAY = '2027-01-17T10:00';
@@ -329,6 +329,11 @@ test('two texts make one sitting', async () => {
   assert.deepEqual((await dataOf(p, 'task')).map((x) => [x.occ, x.kind]), [['read@2027-01-17', 'full']]);
   assert.equal(await kept(p) ?? null, null);
   await button(p, 'Bir metin daha').click();
+  await expectText(p, 'Bread question 1');
+});
+
+test('the text nearest to the reading level comes first', async () => {
+  const p = await openRead({ events: [...readOn('i1'), ...LEVELS({ reading: 'B2' })] });
   await expectText(p, 'Bread question 1');
 });
 

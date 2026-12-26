@@ -98,8 +98,8 @@ const write = [
 ];
 
 /** Dinleme parçası; doğru şık hep ilkidir. */
-const recording = (id, kind, title, text, asks, dictate) => ({
-  id, kind, level: 'B1', topic: 'general', title, voice: 'af_heart', speed: 0.8, text, gloss: {}, dictate,
+const recording = (id, kind, title, text, asks, dictate, level = 'B1') => ({
+  id, kind, level, topic: 'general', title, voice: 'af_heart', speed: 0.8, text, gloss: {}, dictate,
   questions: asks.map(([q, ...options], i) => ({ q, options, answer: 0, why: `${title} için ${i + 1}. açıklama.` })),
 });
 const ask = (name, count) => Array.from({ length: count }, (_, i) => [`${name} question ${i + 1}`, ...['first', 'second', 'third', 'fourth'].map((place) => `${name} ${i + 1} ${place}`)]);
@@ -107,20 +107,20 @@ const ask = (name, count) => Array.from({ length: count }, (_, i) => [`${name} q
 export const recordings = [
   recording('u1', 'long', 'The library', 'This is the text of the library talk.\n\nThe library opens at nine.', ask('Library', 5), ['The library opens at nine.', 'You can stay all day.']),
   recording('k1', 'short', 'Monday', 'My bus was late. I walked to work.\n\nIt was a cold morning.', [['What happened?', 'A late bus', 'A lost key', 'A broken phone', 'A long meeting']], ['My bus was late.', 'I walked to work.']),
-  recording('k2', 'short', 'Gym', 'The gym was full. We went home.', [['What did they do?', 'They went home', 'They waited', 'They ran', 'They called']], ['The gym was full.', 'We went home.']),
+  recording('k2', 'short', 'Gym', 'The gym was full. We went home.', [['What did they do?', 'They went home', 'They waited', 'They ran', 'They called']], ['The gym was full.', 'We went home.'], 'B2'),
   recording('n1', 'notes', 'Volcanoes', 'This is the lecture text.\n\nSome volcanoes sleep for years.', ask('Lecture', 6), ['Some volcanoes sleep for years.', 'This is the lecture text.']),
 ];
 
 /** Okuma metni; doğru şık hep ilkidir. */
-const reader = (id, kind, title, text, asks) => ({
-  id, kind, level: 'B1', topic: 'general', title, text, gloss: { Emma: null, riverbank: 'ırmak kıyısı', 'abandon ship': 'gemiyi terk etmek' },
+const reader = (id, kind, title, text, asks, level = 'B1') => ({
+  id, kind, level, topic: 'general', title, text, gloss: { Emma: null, riverbank: 'ırmak kıyısı', 'abandon ship': 'gemiyi terk etmek' },
   questions: asks.map(([q, ...options], i) => ({ q, options, answer: 0, why: `${title} için ${i + 1}. açıklama.` })),
 });
 /** 30 dakikalık oturumda önce i1, sonra t1 gelir. */
 export const readers = [
   reader('i1', 'iys', 'The moving town', 'They abandoned the town in spring. Emma was hungry on the riverbank, but she did not give up.\n\n"Nobody blamed us," she said. The crew left.', ask('Town', 6)),
   reader('t1', 'normal', 'Old trains', 'Emma counted the grains.\n\nThe trains were old.', ask('Trains', 4)),
-  reader('t2', 'normal', 'Cheap bread', 'Bread was cheap. Nobody was eager to pay more, so they abandoned ship.', ask('Bread', 4)),
+  reader('t2', 'normal', 'Cheap bread', 'Bread was cheap. Nobody was eager to pay more, so they abandoned ship.', ask('Bread', 4), 'B2'),
 ];
 
 /** Düz bir ses. @param {number} ms */

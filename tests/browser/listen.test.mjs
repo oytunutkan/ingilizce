@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { soundsOf } from '../../js/core/listen.js';
 import { ev } from '../_helpers.mjs';
 import { FIXTURES, recordings, tone } from '../fixtures/content.mjs';
-import { openApp, openShell, breakStore, button, expectText, expectNoText, eventsOf, allSounds, cutSounds, readySounds, settled, soundsArrived, turn, until, HOURS, STARTED, UNCUT, WEBKIT } from './_app.mjs';
+import { openApp, openShell, breakStore, button, expectText, expectNoText, eventsOf, allSounds, cutSounds, readySounds, settled, soundsArrived, turn, until, HOURS, LEVELS, STARTED, UNCUT, WEBKIT } from './_app.mjs';
 
 const MONDAY = '2027-01-11T09:00';
 const EVENING = '2027-01-11T20:30';
@@ -556,6 +556,11 @@ test('a short week brings a single short piece', async () => {
   const p = await openListen({ events: [HOURS(3)] });
   await p.getByRole('heading', { name: 'Monday' }).waitFor();
   assert.equal(await p.getByText('Parça 1').count(), 0);
+});
+
+test('the piece nearest to the listening level comes first', async () => {
+  const p = await openListen({ events: [...heard('u1'), ...LEVELS({ listening: 'B2' })] });
+  await p.getByRole('heading', { name: 'Gym' }).waitFor();
 });
 
 test('the words of the text have their meaning', async () => {

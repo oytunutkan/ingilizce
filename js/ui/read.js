@@ -1,5 +1,6 @@
 // Okuma: metin ve soruları, açıklamalar, sonunda iki cümlelik özet. Sınavdaki uzunlukta olan metinde saat de işler, dolunca engellemez.
 import { dayOf } from '../core/dates.js';
+import { levelOf } from '../core/level.js';
 import { nextTexts, readTexts } from '../core/read.js';
 import { countSentences } from '../core/schedule.js';
 import { addWordButton } from './addword.js';
@@ -30,7 +31,7 @@ export async function render(el, ctx, { occ, signal }) {
   const session = await openSession(ctx, { task: 'read', occ, signal });
   const show = screenOf(el, signal);
   const keep = (state) => ctx.keep(STATE, state);
-  const choose = (list, minutes) => nextTexts({ index: list, events: ctx.events, day: dayOf(ctx.now()), minutes, csShare: ctx.settings.csShare });
+  const choose = (list, minutes) => nextTexts({ index: list, events: ctx.events, day: dayOf(ctx.now()), minutes, csShare: ctx.settings.csShare, level: levelOf(ctx.events, 'reading') });
 
   let touched = 0;
   function tap() {

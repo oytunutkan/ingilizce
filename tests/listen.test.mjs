@@ -6,7 +6,7 @@ import { compareWords, heardPieces, nextPieces, piecesAhead, soundsOf } from '..
 const piece = (id, kind, topic = 'general') => ({ id, kind, topic, level: 'B1', title: id });
 const index = [piece('u1', 'long'), piece('u2', 'long'), piece('n1', 'notes'), ...['k1', 'k2', 'k3', 'k4'].map((id) => piece(id, 'short'))];
 const heard = (...ids) => ids.map((id) => ev('listen', { id, right: 1, total: 1, words: null }, '2027-01-08'));
-const next = (events, day, more) => nextPieces({ index, events, day, minutes: 20, csShare: 20, ...more });
+const next = (events, day, more) => nextPieces({ index, events, day, minutes: 20, csShare: 20, level: 'B1', ...more });
 
 test('until the exam: a long piece, two short ones, a lecture with notes, in turn', () => {
   assert.deepEqual(next([], '2027-01-11'), ['u1']);
@@ -56,14 +56,26 @@ test('only pieces that are still on the list count as heard', () => {
 
 test('one piece in five is about computer engineering', () => {
   const mixed = [...index, piece('c1', 'short', 'cs'), piece('c2', 'short', 'cs')];
-  const pick = (events, csShare) => nextPieces({ index: mixed, events, day: '2027-01-13', minutes: 20, csShare });
+  const pick = (events, csShare) => nextPieces({ index: mixed, events, day: '2027-01-13', minutes: 20, csShare, level: 'B1' });
   assert.deepEqual(pick(heard('u1'), 20), ['c1', 'k1']);
   assert.deepEqual(pick(heard('u1', 'c1', 'k1', 'n1', 'u2'), 20), ['k2', 'k3'], 'beşte bir: payını doldurdu');
   assert.deepEqual(pick(heard('u1'), 0), ['k1', 'k2']);
 });
 
+test('pieces near the level come first, the kinds still take turns', () => {
+  const shelf = [['u1', 'long', 'B1'], ['u2', 'long', 'B2'], ['n1', 'notes', 'B1+'], ['k1', 'short', 'B1'], ['k2', 'short', 'B1+'], ['k3', 'short', 'B2'], ['k4', 'short', 'B2']]
+    .map(([id, kind, level]) => ({ ...piece(id, kind), level }));
+  const pick = (level, events, day = '2027-01-11') => next(events, day, { index: shelf, level });
+  assert.deepEqual(pick('B2', []), ['u2']);
+  assert.deepEqual(pick('B2', heard('u2')), ['k3', 'k4']);
+  assert.deepEqual(pick('B1', heard('u2')), ['k1', 'k2']);
+  assert.deepEqual(pick('B2', heard('k3'), '2027-03-01'), ['u2'], 'sınavdan sonra da');
+  assert.deepEqual(pick('B1+', [], '2027-03-01'), ['u2'], 'türü yine listenin sırası belirler');
+  assert.deepEqual(piecesAhead({ index: shelf, events: [], day: '2027-01-11', minutes: 20, csShare: 20, level: 'B2' }), [['u2'], ['k3', 'k4'], ['n1'], ['u1'], ['k2', 'k1'], ['u2']]);
+});
+
 test('the sounds of the coming sittings are known in advance', () => {
-  const ahead = (events, more) => piecesAhead({ index, events, day: '2027-01-11', minutes: 20, csShare: 20, ...more });
+  const ahead = (events, more) => piecesAhead({ index, events, day: '2027-01-11', minutes: 20, csShare: 20, level: 'B1', ...more });
   assert.deepEqual(ahead([]), [['u1'], ['k1', 'k2'], ['n1'], ['u2'], ['k3', 'k4'], ['u1']]);
   assert.deepEqual(ahead(heard('u1')).slice(0, 2), [['k1', 'k2'], ['n1']]);
   assert.deepEqual(ahead([], { index: [] }), []);

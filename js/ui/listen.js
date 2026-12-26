@@ -1,6 +1,7 @@
 // Dinleme: önce yalnızca ses, sonra sorular, metinle yeniden dinleme ve duyulduğu gibi yazılan iki cümle.
 // Kısa parçada ana fikir sorulur, uzun parça sınavdaki gibi bir kez çalar, derste sorular not alındıktan sonra gelir.
 import { dayOf } from '../core/dates.js';
+import { levelOf } from '../core/level.js';
 import { compareWords, heardPieces, nextPieces, piecesAhead, soundsOf } from '../core/listen.js';
 import { fetchSounds, playable, readySounds } from '../io/sounds.js';
 import { addWordButton } from './addword.js';
@@ -28,7 +29,9 @@ const NEW_PIECE = { step: 'listen', heard: false, answers: null, notes: '', type
  */
 
 const loadIndex = (ctx) => ctx.content.loadJson('listen/index.json');
-const choiceOf = (ctx, index) => ({ index, events: ctx.events, day: dayOf(ctx.now()), minutes: ctx.amounts.minutes.listen, csShare: ctx.settings.csShare });
+const choiceOf = (ctx, index) => ({
+  index, events: ctx.events, day: dayOf(ctx.now()), minutes: ctx.amounts.minutes.listen, csShare: ctx.settings.csShare, level: levelOf(ctx.events, 'listening'),
+});
 
 /** Sıradaki oturumların sesleri. @param {any} ctx @returns {Promise<string[][]>} */
 export const soundsAhead = async (ctx) => piecesAhead(choiceOf(ctx, await loadIndex(ctx))).map((ids) => ids.flatMap(soundsOf));

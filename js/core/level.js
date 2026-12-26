@@ -122,6 +122,15 @@ export function levelsFrom(events) {
 /** Alıştırmanın ayarlanacağı seviye; ölçülmediyse B1. @param {import('./events.js').Ev[]} events @param {Part} part @returns {string} */
 export const levelOf = (events, part) => levelsFrom(events)[part]?.level ?? 'B1';
 
+/** Seviyeye en yakın olan önce gelir; eşit uzaklıkta zoru, aynı düzeyde listede önce duran. @template {{level: string}} T @param {T[]} list @param {string} level @returns {T[]} */
+export function nearestFirst(list, level) {
+  const far = (x) => {
+    const gap = LEVELS.indexOf(x.level) - LEVELS.indexOf(level);
+    return gap < 0 ? -2 * gap : 2 * gap - 1;
+  };
+  return [...list].sort((a, b) => far(a) - far(b));
+}
+
 /** Bir bölümün yapılmış sınavları, yeniden eskiye; her biri son puanıyla. @param {import('./events.js').Ev[]} events @param {Part} part @returns {{set: string, part: Part, level: string, detail: any, day: string}[]} */
 export function resultsFor(events, part) {
   const days = testDays(events);
