@@ -79,6 +79,7 @@ test('on the phone the question gives way, so the whole answer is above the butt
 test('after 20:00 two sentences are enough, the rest waits', async () => {
   const p = await open({ at: '2027-01-05T20:30' });
   for (let i = 0; i < 2; i++) {
+    await button(p, 'Sesli söyledim').waitFor();
     assert.equal(await button(p, 'Kısa sürümü bitir').count(), 0);
     await button(p, 'Sesli söyledim').click();
     await button(p, 'Aynı').click();

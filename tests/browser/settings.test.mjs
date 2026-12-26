@@ -85,6 +85,7 @@ test('fewer hours shorten the days, a number picked by hand stays until the app 
   const p = await open();
   const [hours, words, sentences] = ['Haftalık süre', 'Günde yeni kelime', 'Günde cümle'].map((label) => p.getByLabel(label));
   const chosen = (list) => list.locator('option:checked').innerText();
+  await hours.waitFor();
   assert.deepEqual(await hours.locator('option').allInnerTexts(), ['6 saat', '5 saat', '4 saat', '3 saat']);
   assert.deepEqual([await chosen(hours), await chosen(words), await chosen(sentences)], ['6 saat', 'Uygulama ayarlasın (10)', 'Uygulama ayarlasın (5)']);
   await hours.selectOption('3');

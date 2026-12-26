@@ -129,6 +129,6 @@ test('any other failure is not silent either', async () => {
     await p.evaluate(fail);
     await p.getByRole('alert').getByText('Son işlem yarıda kaldı').waitFor();
     await link(p, next).click();
-    await expectNoText(p, 'Son işlem yarıda kaldı');
+    await p.getByText('Son işlem yarıda kaldı').waitFor({ state: 'hidden' });
   }
 });
