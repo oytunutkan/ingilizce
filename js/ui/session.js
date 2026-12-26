@@ -6,6 +6,7 @@ import { h } from './dom.js';
 
 const UNFINISHED = 'unfinished'; // cihazda duran {[görev]: {ms, voiceMs}}
 const SEEN_MS = 300;
+const LONG_MS = 500; // bundan uzun süren iş söylenir
 
 /**
  * @typedef {Awaited<ReturnType<typeof openSession>>} Session
@@ -82,6 +83,15 @@ export const screenOf = (el, signal) => (...body) => {
 /** @param {any} ctx @param {string} left kalan iş @param {...HTMLElement} more */
 export const sessionHead = (ctx, left, ...more) => h('header', { class: 'bar' },
   h('button', { class: 'plain', onclick: ctx.leave }, 'Kapat'), h('p', { role: 'status' }, left), ...more);
+
+/**
+ * İş uzarsa ne beklendiği söylenir, ekran boş ya da cevapsız kalmaz; kısa süren işte hiç görünmez.
+ * @template T @param {any} ctx @param {(...body: HTMLElement[]) => void} show @param {{place: string, text: string, hint?: string}} sign @param {Promise<T>} work @returns {Promise<T>}
+ */
+export function tellWait(ctx, show, { place, text, hint }, work) {
+  const timer = setTimeout(() => show(sessionHead(ctx, place), h('div', { class: 'page' }, h('p', { class: 'lead', role: 'status' }, text), hint && h('p', { class: 'hint' }, hint))), LONG_MS);
+  return work.finally(() => clearTimeout(timer));
+}
 
 /** Yeni gelen soru ya da cevap görünene kadar dokunuş sayılmaz; aceleyle yapılan ikinci dokunuş görülmemiş cevabı puanlardı. */
 export const seen = () => new Promise((resolve) => { setTimeout(resolve, SEEN_MS); });

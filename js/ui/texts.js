@@ -7,7 +7,7 @@ import { countdown, whileVisible } from './clock.js';
 import { h, whileBusy } from './dom.js';
 import { paragraphs, startView, stateKey } from './parts.js';
 import { player, stopSound } from './player.js';
-import { half, sessionHead } from './session.js';
+import { half, screenOf, sessionHead, tellWait } from './session.js';
 
 const COUNT = perSet(3, 2);
 const LEAVE_BLANK = 'Bilmediğiniz soruyu boş bırakın, tahmin sonucu bozar.';
@@ -28,7 +28,7 @@ const needSounds = (texts) => Promise.all(texts.map(async ({ id }) => {
 export async function render(el, ctx, { part, set, signal, onDone }) {
   const kind = KINDS[part];
   const [texts, kept] = await Promise.all([loadTexts(ctx, part), ctx.store.meta(stateKey(part))]);
-  if (part === 'listening') await needSounds(texts);
+  if (part === 'listening') await tellWait(ctx, screenOf(el, signal), { place: 'Dinleme', text: 'Sesler bekleniyor' }, needSounds(texts));
   if (signal.aborted) return;
   const seen = seenTexts(ctx.events, part);
   const open = (level, done) => {

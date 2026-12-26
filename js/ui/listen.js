@@ -3,14 +3,14 @@
 import { dayOf } from '../core/dates.js';
 import { levelOf } from '../core/level.js';
 import { compareWords, heardPieces, nextPieces, piecesAhead, soundsOf } from '../core/listen.js';
-import { fetchSounds, playable, readySounds } from '../io/sounds.js';
+import { fetchSounds, patience, playable, readySounds } from '../io/sounds.js';
 import { addWordButton } from './addword.js';
 import { askBlanks, explainedList, GUESS, questionList, rightCount } from './choices.js';
 import { h, whileBusy } from './dom.js';
 import { loadWords, tappable } from './gloss.js';
 import { END_SHORT } from './parts.js';
 import { freePlayer, player, stopSound } from './player.js';
-import { finishedSince, finishView, half, minuteText, openSession, screenOf, sessionHead } from './session.js';
+import { finishedSince, finishView, half, minuteText, openSession, screenOf, sessionHead, tellWait } from './session.js';
 
 const STATE = 'listen';
 const TAP_MS = 15_000; // ses çalarken geçen süre dokunulmadan da sayılır
@@ -21,6 +21,7 @@ const HOW = {
   notes: ['Sorular ders bitince gelir. Not alın.', 'Kâğıda da yazabilirsiniz.'],
 };
 const WRITE = 'İki cümleyi duyduğunuz gibi yazın.';
+const WAITING = { place: 'Dinleme', text: 'Ses bekleniyor', hint: 'Birkaç saniyede gelmezse bu cihaza inmiş bir parça açılır.' };
 const NEW_PIECE = { step: 'listen', heard: false, answers: null, notes: '', typed: ['', ''] };
 
 /**
@@ -41,8 +42,6 @@ export async function fetchAhead(ctx) {
   fetchSounds((await soundsAhead(ctx).catch(() => [])).flat());
 }
 
-const opens = async (ids) => (await Promise.all(ids.flatMap(soundsOf).map(playable))).every(Boolean);
-
 /** @param {HTMLElement} el @param {any} ctx @param {{occ: string|null, signal: AbortSignal}} options */
 export async function render(el, ctx, { occ, signal }) {
   const index = await loadIndex(ctx);
@@ -53,7 +52,11 @@ export async function render(el, ctx, { occ, signal }) {
     return { ...piece, words: await loadWords(ctx, piece.gloss) };
   }
   const keep = (state) => ctx.keep(STATE, state);
-  const draw = (...body) => { stopSound(); show(...body); };
+  function draw(...body) {
+    if (signal.aborted) return; // çalan ses yeni ekranındır
+    stopSound();
+    show(...body);
+  }
 
   let touched = 0;
   function tap() {
@@ -63,22 +66,27 @@ export async function render(el, ctx, { occ, signal }) {
   const onTick = () => { if (ctx.now() - touched >= TAP_MS) tap(); };
   const listenFreely = (src, more) => freePlayer({ src, onTick, signal, ...more });
 
-  /** Sıradaki parçalar; sesleri açılmıyorsa bu cihaza inmiş olanlardan. @param {Partial<import('../core/listen.js').Choice>} [more] */
-  async function choose(more) {
+  /** @param {string[]} ids @param {AbortSignal} until */
+  const opens = (ids, until) => tellWait(ctx, draw, WAITING, Promise.all(ids.flatMap(soundsOf).map((name) => playable(name, until))).then((all) => all.every(Boolean)));
+
+  /** Sıradaki parçalar; sesleri açılmıyorsa bu cihaza inmiş olanlardan. @param {AbortSignal} until @param {Partial<import('../core/listen.js').Choice>} [more] */
+  async function choose(until, more) {
     const choice = { ...choiceOf(ctx, index), ...more };
     const ids = nextPieces(choice);
-    if (await opens(ids)) return ids;
+    if (await opens(ids, until)) return ids;
     const stored = await readySounds();
     const ready = index.map(({ id }) => id).filter((id) => soundsOf(id).every((name) => stored.has(name)));
     return nextPieces({ ...choice, ready: new Set(ready) });
   }
 
   async function start() {
+    const until = patience();
     const kept = await ctx.store.meta(STATE);
     const id = kept?.ids[kept.at];
     const over = !index.some((piece) => piece.id === id) || finishedSince(ctx, 'listen', id, kept.began);
-    if (!over && await opens([id])) return open(kept, keep);
-    const ids = await choose();
+    if (!over && await opens([id], until)) return open(kept, keep);
+    const ids = await choose(until);
+    if (signal.aborted) return; // beklerken çıkıldı, bu arada açılan yeni ekranın yeri ezilmez
     if (!ids.length) return nothing();
     const state = { ids, at: 0, began: ctx.now(), ...NEW_PIECE };
     if (over) keep(state); // sesi şimdi açılamayan yarım parça, yenisine başlanana kadar durur
@@ -89,7 +97,7 @@ export async function render(el, ctx, { occ, signal }) {
 
   /** Kısa sürüm ayrı bir parçadır; yarım kalan uzun parça yerinde durur. */
   const startShort = () => whileBusy(el, async () => {
-    const ids = await choose({ index: index.filter(({ kind }) => kind === 'short'), minutes: SHORT_MINUTES });
+    const ids = await choose(patience(), { index: index.filter(({ kind }) => kind === 'short'), minutes: SHORT_MINUTES });
     if (!ids.length) return nothing();
     await open({ ids, at: 0, began: ctx.now(), ...NEW_PIECE }, () => {}, true);
   });

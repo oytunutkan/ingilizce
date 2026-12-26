@@ -15,8 +15,8 @@ const heard = (...ids) => ids.map((id) => ev('listen', { id, right: 1, total: 1,
 const halfway = (id, step, answers = [0]) => ({ listen: { ids: [id], at: 0, step, heard: true, answers, notes: '', typed: ['', ''], began: 0 } });
 
 /**
- * Dinleme ekranı. `piece`: listede yalnızca bu parça vardır. `offline`: sesler inemez, yalnızca `ready` parçaları ya da sesleri bu cihazdadır.
- * @param {{piece?: string, offline?: boolean, ready?: string[], length?: number} & Parameters<typeof openApp>[0]} options `length` sesin uzunluğu, milisaniye
+ * Dinleme ekranı. `piece`: listede yalnızca bu parça vardır. `offline`: sesler inemez ('hangs': ağ cevap vermez), yalnızca `ready` parçaları ya da sesleri bu cihazdadır.
+ * @param {{piece?: string, offline?: boolean|'hangs', ready?: string[], length?: number} & Parameters<typeof openApp>[0]} options `length` sesin uzunluğu, milisaniye
  */
 async function openListen({ piece, offline, ready = [], length, events = [], ...more } = {}) {
   const p = await openApp({ at: MONDAY, daily: ['cards', 'say', 'listen'], events: [...STARTED, ...events], ...more });
@@ -24,7 +24,7 @@ async function openListen({ piece, offline, ready = [], length, events = [], ...
   if (offline) {
     const names = ready.flatMap((one) => (one.endsWith('.mp3') ? one : soundsOf(one)));
     await p.route('**/surum.json', (route) => route.fulfill({ json: { version: 'deneme', audio: { total: 0, missing: 0, ready: names } } }));
-    await p.route('**/content/audio/listen/**', (route) => (names.some((name) => route.request().url().endsWith(name)) ? route.fallback() : route.abort()));
+    await p.route('**/content/audio/listen/**', (route) => (names.some((name) => route.request().url().endsWith(name)) ? route.fallback() : offline !== 'hangs' && route.abort()));
   }
   if (length) allSounds(tone(length));
   await p.evaluate(() => window.app.go('calis/listen'));
@@ -423,6 +423,50 @@ test('offline, a piece that is on the phone is opened; with none it says so', as
   await expectText(q, OFFLINE);
   const pc = await openListen({ offline: true });
   await expectText(pc, OFFLINE.replace('telefonda', 'bilgisayarda'));
+});
+
+test('while the network hangs the screen says so, then a piece that is on the phone is opened', async () => {
+  const p = await openListen({ device: 'phone', offline: 'hangs', ready: ['k2'], meta: halfway('k1', 'text') });
+  await expectText(p, 'Ses bekleniyor');
+  await p.clock.runFor(5000);
+  await p.getByRole('heading', { name: 'Gym' }).waitFor();
+});
+
+test('a screen left while it waits does not disturb the one opened after it', async () => {
+  allSounds(tone(20_000));
+  const p = await openListen({ device: 'phone', offline: 'hangs', ready: ['k2'] });
+  await expectText(p, 'Ses bekleniyor');
+  await p.evaluate(() => window.app.go('bugun'));
+  await p.unroute('**/content/audio/listen/**');
+  await p.evaluate(() => window.app.go('calis/listen'));
+  await button(p, 'Dinle').click();
+  await expectText(p, 'Çalıyor');
+  const before = await kept(p);
+  const looked = p.waitForResponse('**/surum.json');
+  await p.clock.runFor(5000);
+  await looked;
+  await p.waitForTimeout(200);
+  assert.deepEqual(await kept(p), before);
+  assert.ok(await p.getByText('Çalıyor').isVisible(), 'ses sürer');
+});
+
+test('an answer that comes after the screen was left does not stop the sound of the next one', async () => {
+  allSounds(tone(20_000));
+  const p = await openApp({ device: 'phone', at: MONDAY, daily: ['cards', 'say', 'listen'], events: STARTED, meta: halfway('k1', 'text') });
+  const waiting = [];
+  let hangs = true;
+  await p.route('**/content/audio/listen/**', (route) => (hangs ? waiting.push(route) : route.fallback()));
+  await p.evaluate(() => window.app.go('calis/listen'));
+  await expectText(p, 'Ses bekleniyor');
+  await p.evaluate(() => window.app.go('bugun'));
+  hangs = false;
+  await p.evaluate(() => window.app.go('calis/listen'));
+  await button(p, 'Dinle').click();
+  await button(p, 'Durdur').waitFor();
+  assert.equal(waiting.length, 3);
+  await Promise.all(waiting.map((route) => route.fulfill({ status: 206, body: 'ID' })));
+  await p.waitForTimeout(200);
+  assert.ok(await button(p, 'Durdur').isVisible());
 });
 
 test('offline, a piece whose two sentences are not here is not opened', async () => {

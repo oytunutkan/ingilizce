@@ -230,6 +230,15 @@ test('without its recordings the listening test neither begins nor goes on', asy
   }
 });
 
+test('while the network hangs the listening test says that it waits for its recordings', async () => {
+  const p = await open('sinav');
+  await p.route('**/content/audio/level/**', () => {});
+  await p.evaluate(() => { location.hash = '#/sinav/dinleme'; });
+  await expectText(p, 'Sesler bekleniyor');
+  await p.clock.runFor(5000);
+  await expectText(p, 'Bu ekran açılamadı');
+});
+
 test('a sound that does not open costs no turn', async () => {
   allSounds(Buffer.from('ses değil'));
   const p = await open('sinav/dinleme');
