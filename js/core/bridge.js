@@ -374,17 +374,20 @@ const FIELDS = ['text', 'better', 'good_tr']; // satırların dışında kalan m
 /** Raporda işe yarar bir şey var mı? */
 const holds = (data) => Object.values(data).some((x) => (Array.isArray(x) ? x.length > 0 : Boolean(x)));
 
-// Telefon klavyesi ve sohbet araçları tırnakları kıvırır, listelerin sonuna virgül koyar, metnin içinde satır açar. Metnin içindeki kıvrık tırnaklar kalır.
-const repair = (text) => text
+/** Sohbet araçları araya görünmez karakter karıştırır, metnin içinde satır açar, listelerin sonuna virgül koyar. */
+const tidy = (text) => text
   .replace(/[\u200B\u200C\u200D\uFEFF]/g, '')
   .replace(/[\u00A0\r\n\t]+/g, ' ')
-  .replace(/([{[,:]\s*)[“”„]/g, '$1"')
-  .replace(/[“”](?=\s*[:,}\]])/g, '"')
   .replace(/,(?=\s*[}\]])/g, '');
 
+/** Telefon klavyesi tırnakları kıvırır. Düzeltmek metnin içindeki bir tırnağı da bozabilir, o yüzden önce olduğu gibi okunmaya çalışılır. */
+const straighten = (text) => text
+  .replace(/([{[,:]\s*)[“”„]/g, '$1"')
+  .replace(/[“”](?=\s*[:,}\]])/g, '"');
+
 function parseObject(text) {
-  for (const candidate of [text, repair(text)]) {
-    try { return JSON.parse(candidate); } catch { /* öbür aday denenir */ }
+  for (const repair of [(x) => x, tidy, (x) => straighten(tidy(x))]) {
+    try { return JSON.parse(repair(text)); } catch { /* öbür aday denenir */ }
   }
   return null;
 }
@@ -407,16 +410,18 @@ function* reportsIn(text) {
 
 const sameCode = (found, code) => String(found).trim().toUpperCase() === code;
 
-/** Kesilmiş raporda tamamlanmış bir metin alanı. */
-const fieldIn = (text, name) => parseObject(new RegExp(`"${name}"\\s*:\\s*("(?:[^"\\\\]|\\\\.)*")`).exec(text)?.[1] ?? 'null');
+const partIn = (text, pattern) => (pattern.exec(text) ?? pattern.exec(straighten(text)))?.[1];
+
+/** Kesilmiş raporda tamamlanmış bir metin alanı. Kapanan tırnaktan sonra alan bitmiyorsa o tırnak metnin içindendir, gerisi okunamaz. */
+const fieldIn = (text, name) => parseObject(partIn(text, new RegExp(`"${name}"\\s*:\\s*("(?:[^"\\\\]|\\\\.)*")\\s*(?:[,}\\]]|$)`)) ?? 'null');
 
 /** Kesilmiş raporda bir listenin tamamlanmış metinleri. */
-const listIn = (text, name) => [...(new RegExp(`"${name}"\\s*:\\s*\\[([^\\]]*)`).exec(text)?.[1] ?? '').matchAll(/"(?:[^"\\]|\\.)*"/g)].map(([x]) => parseObject(x));
+const listIn = (text, name) => [...(partIn(text, new RegExp(`"${name}"\\s*:\\s*\\[([^\\]]*)`)) ?? '').matchAll(/(?:^|,)\s*("(?:[^"\\]|\\.)*")(?=\s*(?:,|$))/g)].map(([, x]) => parseObject(x));
 
 /** Kesilmiş ya da bozuk rapordan okunabilen satırlar. Geçerli kod en son yazandır; hiç yazmıyorsa rapor kabul edilir. */
 function rescue(text, { task, code }) {
-  const whole = repair(text);
-  const last = [...whole.matchAll(/"code"\s*:\s*"([^"]*)"/g)].at(-1);
+  const whole = tidy(text);
+  const last = [...whole.matchAll(/["“”„]code["“”„]\s*:\s*["“”„]([^"“”„]*)["“”„]/g)].at(-1);
   if (last && !sameCode(last[1], code)) return { ok: false, reason: 'code' };
   const rest = whole.slice(last?.index ?? 0);
   const rows = [...rest.matchAll(/\{[^{}]*\}/g)].map(([row]) => parseObject(row));

@@ -20,6 +20,8 @@ test('reads a report wrapped in text, fences and curly quotes', () => {
 test('invisible characters that chats add between the parts do no harm', () => {
   const chat = report().replaceAll('","', '",\u00A0\u200B"');
   assert.equal(parseReport(`\uFEFF${chat}`, YAKALA).data.items[0].en, 'I missed the bus.');
+  const cut = '{"v":1,"task":"write","code":"K7P2","better":"I agree.","good_tr":"Güz'.replaceAll(':', '\u200B:\u200B');
+  assert.equal(parseReport(cut, { task: 'write', code: 'K7P2' }).data.better, 'I agree.');
 });
 
 test('curly quotes inside a note stay as they are', () => {
@@ -95,6 +97,20 @@ test('a broken report with curly quotes and talk around it gives what can be rea
   assert.equal(readChat(broken.replace('k7p2', 'zzzz')).reason, 'code');
   assert.equal(readChat('{"said":"in Monday","fix":"on Monday"}').data.errors.length, 1, 'kod yazmıyorsa kabul edilir');
   assert.deepEqual([readChat('{"v":1,"task":"chat","code":"K7P2","errors":[{"sa').reason, readChat('Harika bir sohbetti!').reason], ['json', 'json']);
+});
+
+test('curly quotes in the notes of a broken report take no row away', () => {
+  const errors = [['in Monday', 'on Monday', 'Günlerde: “on Monday” denir.'], ['an advice', 'some advice', '“some advice” ya da “a piece of advice”, “an” olmaz.'], ['He go', 'He goes', 's gelir']]
+    .map(([said, fix, tip_tr]) => ({ said, fix, type: null, tip_tr }));
+  const whole = JSON.stringify(chat({ errors, words: [{ en: 'reliable', tr: 'güvenilir', ex: 'She is reliable.' }] }));
+  const tips = errors.map((x) => x.tip_tr);
+  const cut = readChat(whole.slice(0, -20));
+  assert.deepEqual([cut.partial, cut.data.errors.map((x) => x.tip)], [true, tips]);
+  assert.equal(readChat(whole.slice(0, -20).replace('K7P2', 'ZZZZ')).reason, 'code');
+  for (const slip of [whole.replace(']}', ',]}'), whole.replace('is reliable', 'is\nreliable')]) { // sonda virgül, metinde satır sonu
+    const { ok, partial, data } = readChat(slip);
+    assert.deepEqual([ok, partial, data.errors.map((x) => x.tip), data.words[0].ex], [true, undefined, tips, 'She is reliable.']);
+  }
 });
 
 test('only the last report of the pasted chat is rescued', () => {
@@ -270,6 +286,18 @@ test('a cut answer about a text still gives what can be read', () => {
   assert.deepEqual([half.partial, half.data.errors.length, half.data.better, half.data.good], [true, 1, 'I agree with "this".', null]);
   assert.equal(readFix('{"v":1,"task":"write","code":"K7P2","errors":[],"good_tr":"Açık yazdınız.","better":"I agr').data.good, 'Açık yazdınız.');
   assert.equal(readFix('{"v":1,"task":"write","code":"K7P2","errors":[],"better":"I agr').reason, 'json');
+});
+
+test('a text with quotes in it is read to its end or not at all', () => {
+  const better = 'My friend said, “Come home, please,” and I laughed.';
+  const cut = (text) => `{"v":1,"task":"write","code":"K7P2","errors":[{"said":"He go","fix":"He goes"}],"better":"${text}","good_tr":"Güz`;
+  assert.equal(readFix(cut(better)).data.better, better);
+  assert.equal(readFix(cut(better.replace(/[“”]/g, '\\"'))).data.better, better.replace(/[“”]/g, '"'));
+  const { data } = readFix(cut(better.replace(/[“”]/g, '"')));
+  assert.deepEqual([data.better, data.errors.length], [null, 1], 'ilk tırnakta kesilmiş metin doğrusu diye gösterilmez');
+  assert.equal(readFix(cut(better).split(',"good_tr"')[0]).data.better, better, 'tam bittiği yerde kesilen metin alınır');
+  assert.deepEqual(readOral('{"v":1,"task":"oral","code":"K7P2","focus_tr":["Günlerde "on" deyin.","Örnek verin."],"errors":[{"sa').data.focus, ['Örnek verin.']);
+  assert.deepEqual(readOral('{“v”:1,“task”:“oral”,“code”:“K7P2”,“focus_tr”:[“Nedenini söyleyin.”,“Örnek verin.”],“errors”:[{“sa').data.focus, ['Nedenini söyleyin.', 'Örnek verin.']);
 });
 
 test('a writing request pasted back by mistake is not a report, a cut answer after it is', () => {
