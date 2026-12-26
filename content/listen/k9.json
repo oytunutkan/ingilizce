@@ -1,0 +1,45 @@
+{
+  "id": "k9",
+  "kind": "short",
+  "level": "B1",
+  "topic": "general",
+  "title": "Before the second half",
+  "voice": "am_fenrir",
+  "speed": 0.8,
+  "text": "OK, everybody, sit down and drink something. Two to nothing. I know. I can see it on your faces. So let me tell you what I saw from the sideline.\n\nI didn't see eleven tired players. You're running more than they are. Leo, you've run so much that I'm tired. And I didn't see bad passes, either. What I saw was eleven people playing alone. It was so quiet out there! In forty-five minutes I heard three words from you, and two of them were \"Sorry, coach.\"\n\nBoth of their goals came the same way. A man came from behind, two of you saw him, and nobody said anything. Two of you! So that's the only thing I want in the second half. I don't want you to run more. I don't want anything clever. I want noise. If you see something, shout it. \"Behind you!\" \"I've got him!\" \"I'm free!\" I want to lose my voice just from listening to you.\n\nAnd don't look at the clock. Two goals take two minutes. We've done it before.\n\nWhatever happens, there's pizza after the game, and I'm paying. OK? On your feet. Let me hear you!",
+  "questions": [
+    {
+      "q": "What does the coach want the players to do?",
+      "options": [
+        "Run faster",
+        "Stay closer together",
+        "Keep the ball longer",
+        "Talk to each other"
+      ],
+      "answer": 3,
+      "why": "\"I want noise. If you see something, shout it.\" Daha çok koşmalarını istemiyor."
+    },
+    {
+      "q": "What will the players get after the game?",
+      "options": [
+        "A day off",
+        "New shirts",
+        "Pizza",
+        "A shorter practice"
+      ],
+      "answer": 2,
+      "why": "\"Whatever happens, there's pizza after the game, and I'm paying.\""
+    }
+  ],
+  "dictate": [
+    "You're running more than they are.",
+    "I don't want you to run more."
+  ],
+  "gloss": {
+    "Leo": null,
+    "pizza": "pizza",
+    "sideline": "saha kenarı",
+    "on your feet": "haydi, ayağa kalkın",
+    "came the same way": "aynı şekilde geldi"
+  }
+}

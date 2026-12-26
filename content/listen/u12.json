@@ -1,0 +1,89 @@
+{
+  "id": "u12",
+  "kind": "long",
+  "level": "B2+",
+  "topic": "general",
+  "title": "An unknown photograph",
+  "voice": "am_michael",
+  "speed": 0.8,
+  "text": "I'd like to show you a photograph, but since you can't see it, I'll describe it to you. Two men are standing in front of a brick wall. They're both about thirty. They're wearing identical dark coats, and the one on the left has his hand on the other one's shoulder. Neither of them is smiling. That's all.\n\nThe picture came to our museum in a slightly unusual way. A family was getting rid of an old piano, and the man who'd bought it opened it up to clean it. Behind the keys there was an envelope, and in the envelope was the photograph. No names, no date, nothing on the back. The family had never seen it. But an old aunt looked at it and said right away, \"Those are the two brothers. The ones who went to sea.\" There was a story in that family, you see, about two brothers who'd left one night and never come back.\n\nSo we put it in the museum, with a small card. \"The two brothers, about 1890.\" And visitors loved it. They stood in front of it and told one another what they could see. Look, the older one's protecting the younger one. Look how sad they are. They know they'll never come home. One woman wrote a poem about it.\n\nI was new at the museum then, and I had a boring job. I had to make better copies of all the pictures. And when you make a copy, you have to look at everything, not just the faces. I was looking at the wall. Behind the man on the right, there was a corner of a poster. You could read three letters and a piece of a number, and you could see half an elephant.\n\nNow, a circus doesn't come to a small town very often, and when it does, the newspaper writes about it. It took me four evenings in the library. The circus with the elephant had come to our town exactly once, in May 1907. And by 1907, the two brothers had already been gone for about seventeen years.\n\nSo who were they? I'll be honest with you, I nearly stopped there. People liked the story, and my boss liked the visitors. But then I noticed the coats. Why would two men wear exactly the same coat? And why did one of them seem so stiff, as if somebody had told him not to breathe?\n\nIn those days there was only one photographer in town, a man called Albert Frey. His account books are in the town archive, and he wrote down everything, every picture and who'd paid for it. And there it was. \"May 14. New camera. Tried it on myself and on Josef, in the yard, almost dark. He can't stand still. No charge.\" Josef was his assistant. The coats belonged to the studio. Customers could borrow them if they didn't have a good one.\n\nThat's the whole secret. The hand on the shoulder isn't love, and it isn't protection. Frey is holding his assistant still, because in that light the camera needed four seconds. And they aren't sad. Try not to move your face for four seconds. You'll look like a man who's leaving home forever, too.\n\nWe changed the card. I was a little worried that nobody would look at the picture anymore. And it's true, nobody has written a poem since then. But what people do now is much more interesting. They read the new card, they laugh, and then they go back and look at the faces again. And many of them say the same thing: \"That's strange. A minute ago, they looked so sad.\"\n\nThe photograph hasn't changed, of course. I think about that every time I look at an old picture, or at a picture in the news, for that matter. We don't see what's in front of us and then make a story out of it. It's usually the other way around. Somebody gives us a story first, an old aunt or a card on the wall, and then we look, and we find exactly what we were told to find.\n\nSo when somebody shows you a picture and tells you what it means, do me a favor. Look at the wall.",
+  "questions": [
+    {
+      "q": "Where was the photograph found?",
+      "options": [
+        "In an old piano",
+        "In a broken clock",
+        "Behind a mirror",
+        "Inside a thick book"
+      ],
+      "answer": 0,
+      "why": "Eski bir piyanoyu alan adam temizlemek için açınca tuşların arkasında bir zarf buldu."
+    },
+    {
+      "q": "Who did the family think the two men were?",
+      "options": [
+        "Two soldiers",
+        "A father and his son",
+        "Two brothers",
+        "Two friends from school"
+      ],
+      "answer": 2,
+      "why": "\"Those are the two brothers. The ones who went to sea.\" Müzenin ilk kartında da öyle yazıyordu."
+    },
+    {
+      "q": "What was on the poster behind the men?",
+      "options": [
+        "An elephant",
+        "A ship",
+        "A king",
+        "A dancer"
+      ],
+      "answer": 0,
+      "why": "\"You could see half an elephant.\" Sirk afişinin bu parçası sayesinde fotoğrafın 1907'de çekildiği anlaşıldı."
+    },
+    {
+      "q": "Who took the photograph?",
+      "options": [
+        "The aunt of the two men",
+        "A man from the circus",
+        "A traveler with a new camera",
+        "One of the two men in it"
+      ],
+      "answer": 3,
+      "why": "Fotoğrafçı Albert Frey yeni makinesini denemiş: \"Tried it on myself and on Josef, in the yard.\""
+    },
+    {
+      "q": "What do visitors do now that the card is different?",
+      "options": [
+        "They spend less time in front of it.",
+        "They write poems about it.",
+        "They laugh and then look again.",
+        "They ask for the old card."
+      ],
+      "answer": 2,
+      "why": "\"They read the new card, they laugh, and then they go back and look at the faces again.\" Şiir, eski kartın zamanındandı."
+    }
+  ],
+  "dictate": [
+    "The photograph hasn't changed, of course.",
+    "It took me four evenings in the library."
+  ],
+  "gloss": {
+    "Albert": null,
+    "Frey": null,
+    "Josef": null,
+    "brick": "tuğla",
+    "identical": "birebir aynı",
+    "getting rid of": "elden çıkarmak",
+    "went to sea": "denizci oldu, denize açıldı",
+    "aunt": "hala ya da teyze",
+    "elephant": "fil",
+    "circus": "sirk",
+    "stiff": "kaskatı",
+    "photographer": "fotoğrafçı",
+    "archive": "arşiv",
+    "no charge": "ücretsiz",
+    "for that matter": "hatta",
+    "the other way around": "tam tersi"
+  }
+}

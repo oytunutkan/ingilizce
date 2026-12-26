@@ -1,0 +1,92 @@
+{
+  "id": "u6",
+  "kind": "long",
+  "level": "B2",
+  "topic": "general",
+  "title": "After the last episode",
+  "voices": {
+    "Priya": "bf_emma",
+    "Jack": "am_fenrir"
+  },
+  "speed": 0.87,
+  "text": "Jack: OK. That's it. I've just finished it.\n\nPriya: And? You don't look very happy.\n\nJack: Happy? Priya, I've given that series forty hours of my life. Four seasons! I've burned three dinners because of it. And then Nina finds out that her own brother set the fire, and what does she do? She makes him a cup of tea!\n\nPriya: She forgives him.\n\nJack: In two minutes! She's been looking for this person for four years. She's lost her job, she's lost her house. And then it's, \"Oh, it was you? Do you take sugar?\" Nobody forgives that fast.\n\nPriya: So you don't mind that it was him. You mind that she let him off.\n\nJack: Exactly. If she'd shouted, or walked out, or just sat there and said nothing for a whole minute, fine. But tea?\n\nPriya: I saw an interview with one of the writers. Do you want to know why it feels like that?\n\nJack: Go on.\n\nPriya: They had nine days to write the last episode. Nine. There was going to be a fifth season, and they'd planned everything for that. And then the channel called and said, \"Sorry, this is the last one.\" So they had to squeeze ten episodes into one.\n\nJack: Nine days. OK, that explains a lot. That's why the journalist just disappeared, too.\n\nPriya: Poor man. He went out to buy a newspaper in episode six, and nobody ever mentioned him again.\n\nJack: So how would you have ended it?\n\nPriya: Me? I'd have let Nina find out in the third episode, not in the last one. And then she'd have to live with it. Every morning she'd sit at breakfast with him. We'd know, she'd know, and he'd have no idea that she knew.\n\nJack: That's horrible. I'd watch that.\n\nPriya: See? But for that you need time, and they didn't have any.\n\nJack: And you're not even angry.\n\nPriya: A bit. But to be honest, I never watched it for Nina. I watched it for Marta.\n\nJack: The harbor master's daughter? She's hardly in it!\n\nPriya: That's why I like her. She's got maybe five sentences in every episode, and all of them are true. Everybody else is running around with a gun or a secret, and she's sitting in that little office, writing down the names of ships. And in the end she's the only one who saw everything.\n\nJack: I've never thought about it like that. My grandmother would agree with you. She loved it, too.\n\nPriya: Your grandmother watched Harbor Street? She's ninety!\n\nJack: She was better at it than we are. She sat there with a notebook, and she wrote down every clue. Who had the key, who was lying, what time the boat left. And after every episode she called me and told me who did it.\n\nPriya: Was she right?\n\nJack: Back in the second season, she said it was the brother. I laughed at her.\n\nPriya: You're joking.\n\nJack: I called her on the way here to apologize. She said, \"It was the shoes, dear. His shoes were wet.\" I've seen that scene twice, and I didn't notice any shoes.\n\nPriya: I want to watch television with your grandmother.\n\nJack: Everybody does. So what do we do now? I feel a bit empty. What are we going to do with our Thursdays?\n\nPriya: I've got an idea, but you have to promise not to laugh.\n\nJack: I'm not promising anything.\n\nPriya: It's about a doctor in a mountain village. There are only two hundred people, and in the first episode, every one of them has a different reason to want her to leave. Most of the people in it aren't even actors. The man who plays the baker really is the baker.\n\nJack: Does anybody get killed?\n\nPriya: I don't know. That's the point. My sister's watching it, and she says it takes three episodes before you even know what the question is.\n\nJack: Three episodes? I'm not sure I can wait that long.\n\nPriya: You waited four years for a cup of tea.\n\nJack: That's true. All right. Thursday at eight, your place or mine?\n\nPriya: Mine. And ask your grandmother if she wants to come. Tell her to bring the notebook.\n\nJack: She'll want to know how many seasons there are.\n\nPriya: Two. And they've finished writing it. I checked.",
+  "questions": [
+    {
+      "q": "What does Jack dislike about the last episode?",
+      "options": [
+        "Nina forgives her brother at once.",
+        "Nina leaves the town without a word.",
+        "Nina blames the wrong person.",
+        "Nina never learns who did it."
+      ],
+      "answer": 0,
+      "why": "\"Nobody forgives that fast.\" Yangını kardeşinin çıkardığını öğrenen Nina ona çay yapıyor."
+    },
+    {
+      "q": "Why did the last episode turn out like that, according to Priya?",
+      "options": [
+        "Two of the writers had had a fight.",
+        "The main actor had wanted to leave.",
+        "The channel had asked for a happy ending.",
+        "It had to be written very quickly."
+      ],
+      "answer": 3,
+      "why": "Beşinci sezon planlanmıştı, ama kanal diziyi birden bitirdi: \"They had nine days to write the last episode.\""
+    },
+    {
+      "q": "What does Priya say about Marta?",
+      "options": [
+        "She is in almost every scene.",
+        "She should have had more lines.",
+        "She is the only funny one.",
+        "She speaks very little."
+      ],
+      "answer": 3,
+      "why": "\"She's got maybe five sentences in every episode, and all of them are true.\" Onu zaten bunun için seviyor."
+    },
+    {
+      "q": "What did Jack's grandmother notice that he did not?",
+      "options": [
+        "A light in a window",
+        "A missing key",
+        "Wet shoes",
+        "A torn letter"
+      ],
+      "answer": 2,
+      "why": "\"It was the shoes, dear. His shoes were wet.\" Jack o sahneyi iki kez izlemiş, fark etmemiş."
+    },
+    {
+      "q": "What should Jack's grandmother bring on Thursday?",
+      "options": [
+        "Something to eat",
+        "Her notebook",
+        "A photograph",
+        "The first season"
+      ],
+      "answer": 1,
+      "why": "\"Tell her to bring the notebook.\" İpuçlarını hep oraya yazıyordu."
+    }
+  ],
+  "dictate": [
+    "I've never thought about it like that.",
+    "There was going to be a fifth season, and they'd planned everything for that."
+  ],
+  "gloss": {
+    "Priya": null,
+    "Nina": null,
+    "Marta": null,
+    "Harbor Street": null,
+    "episode": "bölüm",
+    "finds out": "öğreniyor",
+    "set the fire": "yangını çıkardı",
+    "forgives": "affediyor",
+    "let him off": "onu cezasız bıraktı",
+    "walked out": "çekip gitmek",
+    "squeeze": "sıkıştırmak",
+    "harbor master": "liman başkanı",
+    "notebook": "defter",
+    "clue": "ipucu",
+    "apologize": "özür dilemek",
+    "baker": "fırıncı"
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "id": "n7",
+  "kind": "notes",
+  "level": "B2",
+  "topic": "cs",
+  "title": "The shortcut",
+  "voice": "am_fenrir",
+  "speed": 0.75,
+  "text": "Hi, everybody. Let me start with a man called Walter. Walter's eighty-one, and he lives in a village called Elmsfold. For almost all of those years, he could cross the street in front of his house without looking. Then, one Monday in October, he couldn't cross it at all. There were cars, hundreds of them, one after another, and none of the drivers were from there. They were all looking at their phones. Walter's daughter asked one of them through the window, \"What are you doing here?\" And the driver said, \"I don't know. It told me to turn right.\"\n\nSo this is a lecture about an app that finds the fastest way. I'd like to do three things. First, I'll explain how such an app works, because it's simpler than you think. Then I'll tell you what happened to Walter's village. And at the end, I'll show you a little piece of math that surprised me so much when I was a student that I've never forgotten it.\n\nSo, how does it work? Imagine a map as a lot of points with lines between them. Every crossing is a point, and every piece of road is a line. On each line there's a number, and that number isn't the distance. It's the time you need. Then the computer looks for the way with the smallest sum. That part is old. It's from the fifties, and you'll write that program yourselves next week. The new part is where the numbers come from. How does the app know that this road takes four minutes today, and took two minutes yesterday? There's no camera on it, and nobody's standing there with a watch. The answer is in your pocket. Every phone that uses the app tells it how fast it's moving. If thirty phones on the same piece of road suddenly move at walking speed, then that's either a traffic jam or a very strange party. So the drivers aren't just asking the question. They're also the answer.\n\nNow, the village. That October, the big road into the city was being repaired, and everything was slow. The app looked for another way, and it found one, a small road through Elmsfold. It saved every driver about two minutes. As a programmer, I'd be proud of that. But until that week, two hundred cars a day had used that road, and most of them belonged to people who lived there. A month later, it was two thousand four hundred. In a village with one shop, one school, and a street that's just wide enough for two cars.\n\nWhat would you do? The people of Elmsfold first wrote to the company, and they got a very friendly answer from a computer. Then they had an idea, and I have to admit that I like it. You see, you can also tell the app about things that happen on the road, an accident, for example, or a tree that has fallen down. So they started to report accidents. Every morning at seven, a dozen people stood in their kitchens and told the app about a terrible accident that had never happened. And it worked! The cars disappeared, for three days. And then they came back. Can you guess why? The app asks other drivers. \"Is the accident still there?\" And the first driver who comes along and sees nothing but a cat says no. After a week, the app didn't believe anything that came from Elmsfold.\n\nSo what solved the problem in the end? It wasn't a trick, and it wasn't a fight. It was Walter's daughter, who used to be a math teacher. She said, \"This thing is looking for the smallest number. So let's give it a bigger one.\" She went to the town council and asked for a lower speed limit. Thirty kilometers an hour instead of fifty, on almost four kilometers of road, with some big flower boxes on both sides, so that people really have to slow down. It cost almost nothing. But for the app, the way through Elmsfold was now three minutes longer than before. And suddenly it wasn't the best way anymore. Within a week, the cars were gone. And please note this. They hadn't asked the app to be nice. They'd changed the number.\n\nOK, now for the piece of math. We've seen that a clever app can make things worse for a village. But can it also make things worse for the drivers themselves? Imagine a town where four thousand people drive to work every morning. There are two ways. Each of them has one part that's wide and slow, and one part that's narrow and fast. The wide part always takes forty-five minutes. The narrow part gets slower with every car. On a normal morning, half of the people take the first way, half of them take the second, and everybody needs sixty-five minutes.\n\nNow the town gives them a present. It builds a new road between the two ways, short and very fast. So now you can take the narrow part of the first way, drive across, and take the narrow part of the second way. No wide, slow part at all. That looks better for every single driver, so every single driver does it. And now all four thousand cars are on both of the narrow parts, and everybody needs eighty minutes. Let me say that again. They've got one more road, and they're all fifteen minutes slower. And nobody can change it alone, because if you go back to your old way while all the others stay, you need eighty-five.\n\nA German mathematician described this in 1968, and it isn't only an idea on paper. There have been cities that closed a busy road, and to everybody's surprise, the traffic got better. So when somebody tells you that more is always faster, please think of those four thousand people.\n\nSo what do we learn from all this? The app isn't a bad person. It isn't a person at all. It does exactly what it's been told to do. Find the fastest way, for this driver, right now. It doesn't know that there's a school, or that Walter's eighty-one. Nobody has told it that these things matter. When you write a program like that, you'll be looking at points and lines and numbers, and that's how it has to be. But before you press the button, please remember one thing. Somebody always lives on the line you draw.\n\nI once asked Walter whether he was angry at the people who'd made the app. He thought about it for a while, and then he said, \"No. I just wish that one of them had come by for a cup of coffee.\"\n\nFor next week, please bring your laptops. We'll build our own little map, and I want you to put your own street on it. Thank you.",
+  "questions": [
+    {
+      "q": "How much time did the way through Elmsfold save each driver at first?",
+      "options": [
+        "About thirty seconds",
+        "About two minutes",
+        "About ten minutes",
+        "About a quarter of an hour"
+      ],
+      "answer": 1,
+      "why": "\"It saved every driver about two minutes.\" Hız sınırı inince aynı yol üç dakika uzadı."
+    },
+    {
+      "q": "How many cars a day drove through the village after a month?",
+      "options": [
+        "200",
+        "1,200",
+        "2,400",
+        "4,000"
+      ],
+      "answer": 2,
+      "why": "\"A month later, it was two thousand four hundred.\" Önceden iki yüzdü; dört bin, sonraki örnekteki sürücülerin sayısı."
+    },
+    {
+      "q": "What did the villagers do after they had written to the company?",
+      "options": [
+        "They reported accidents that had not happened.",
+        "They blocked the road with tractors.",
+        "They put up signs of their own.",
+        "They made a map of the village."
+      ],
+      "answer": 0,
+      "why": "Her sabah uygulamaya olmamış bir kazayı bildirdiler. Üç gün işe yaradı, sonra uygulama onlara inanmaz oldu."
+    },
+    {
+      "q": "What solved the problem in the end?",
+      "options": [
+        "A new road around the village",
+        "An article in a newspaper",
+        "A lower speed limit",
+        "The end of the repairs"
+      ],
+      "answer": 2,
+      "why": "Hız sınırı elliden otuza inince köyden geçmek üç dakika uzadı: \"suddenly it wasn't the best way anymore.\""
+    },
+    {
+      "q": "How long does everybody need after the new road is built in the example?",
+      "options": [
+        "80 minutes",
+        "45 minutes",
+        "55 minutes",
+        "65 minutes"
+      ],
+      "answer": 0,
+      "why": "\"They've got one more road, and they're all fifteen minutes slower.\" Yeni yoldan önce 65 dakikaydı; 45, geniş ve yavaş bölümün süresi."
+    },
+    {
+      "q": "What does Walter wish?",
+      "options": [
+        "That the company would pay for the road",
+        "That the app had never been made",
+        "That his daughter still worked as a teacher",
+        "That one of its makers had visited him"
+      ],
+      "answer": 3,
+      "why": "\"I just wish that one of them had come by for a cup of coffee.\""
+    }
+  ],
+  "dictate": [
+    "Within a week, the cars were gone.",
+    "They've got one more road, and they're all fifteen minutes slower."
+  ],
+  "gloss": {
+    "Walter": null,
+    "Elmsfold": null,
+    "one after another": "art arda",
+    "app": "uygulama",
+    "fifties": "ellili yıllar",
+    "traffic jam": "trafik sıkışıklığı",
+    "programmer": "programcı",
+    "speed limit": "hız sınırı",
+    "slow down": "yavaşlamak",
+    "German": "Alman",
+    "mathematician": "matematikçi",
+    "come by": "uğramak",
+    "laptops": "dizüstü bilgisayarlar"
+  }
+}

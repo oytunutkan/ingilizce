@@ -1,0 +1,42 @@
+{
+  "id": "k4",
+  "kind": "short",
+  "level": "B1+",
+  "topic": "general",
+  "title": "A box by the door",
+  "voice": "bf_isabella",
+  "speed": 0.75,
+  "text": "I've been teaching history for nineteen years, and for the last ten I've been fighting with phones. First I told my students to turn them off. They didn't. Then I took phones away for a day, and I got angry calls from parents. So last September I tried something else. I put a wooden box by the door, and I asked everybody to leave their phone in it before they sat down.\n\nThe first week, there were three phones in the box. I have twenty-eight students. The second week, there were two. I was ready to give up.\n\nThen one of the girls said, \"Miss, where's yours?\" And of course mine was on my desk, next to my coffee. I'd looked at it twice that morning. So I got up, walked to the door and put it in the box, and I've done the same thing every day since.\n\nBy the end of that month the box was full. Nobody has complained, and I haven't made a single rule. The funny thing is what happens in the breaks. They've started playing cards again. I hadn't seen that in years.",
+  "questions": [
+    {
+      "q": "What made the students use the box in the end?",
+      "options": [
+        "They got something in return.",
+        "The teacher used it, too.",
+        "Their parents asked them to.",
+        "They had made the rule themselves."
+      ],
+      "answer": 1,
+      "why": "Bir öğrenci \"Miss, where's yours?\" deyince öğretmen kendi telefonunu da kutuya koydu; ay sonunda kutu doldu."
+    },
+    {
+      "q": "What do the students do in the breaks now?",
+      "options": [
+        "They read magazines.",
+        "They run around outside.",
+        "They sleep.",
+        "They play cards."
+      ],
+      "answer": 3,
+      "why": "\"They've started playing cards again. I hadn't seen that in years.\""
+    }
+  ],
+  "dictate": [
+    "First I told my students to turn them off.",
+    "I hadn't seen that in years."
+  ],
+  "gloss": {
+    "turn them off": "kapatmak",
+    "give up": "vazgeçmek"
+  }
+}

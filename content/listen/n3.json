@@ -1,0 +1,101 @@
+{
+  "id": "n3",
+  "kind": "notes",
+  "level": "B2",
+  "topic": "general",
+  "title": "Working at night",
+  "voice": "af_heart",
+  "speed": 0.75,
+  "text": "Hello, everyone. Please put your hand up if you were awake at four o'clock this morning. One, two, three. OK. And how many of you were being paid for it?\n\nIn Europe, almost one worker in five works at night, at least sometimes. Nurses, drivers, police officers, the people who clean this room before you come in. Today I want to talk about what that does to us, and what we can do about it. I'll start with a little background. Then I'll describe a study that some colleagues and I have done, and I'll finish with some advice, because a study is only useful if somebody changes something.\n\nSo, the background. Each of us has a clock inside. I mean that quite literally. There's a small group of cells in your brain, behind your eyes, that keeps the time. It tells your body when to be warm, when to be hungry, and when to be tired. But this clock isn't perfect. It has to be set every day, like an old watch, and what sets it is light. Above all, the light of the morning. When that light reaches your eyes, the clock says, \"Good. The day begins.\"\n\nNow think of somebody who has worked all night. At half past six he walks out of the door, into a beautiful sunny morning. And his clock says, \"Good. The day begins.\" And then he goes home and tries to sleep. You see the problem. He's tired, but his body has just been told to wake up. People who work at night usually sleep one to three hours less than the rest of us, and they don't sleep well.\n\nThat was our starting point. Let me move on to the study. We were looking for people who work at night all year, and who do the same kind of work every night. We thought about nurses first, but their nights are too different. One night nothing happens, and the next night everything happens. So in the end we asked bakers. Ninety-six of them, from one large company, and they were wonderful. They also brought us a lot of cake.\n\nWe divided them into three groups. The first group changed nothing. They worked and lived just as they always had. They're the ones we compared the others with. The second group got brighter lamps at work, and they also got something for the way home: a pair of dark glasses. They had to put them on before they left the building, and they weren't allowed to take them off until they were in the bedroom. I should add that many of them walked home, through the middle of town, at sunrise, with big black glasses on. One man was stopped by the police. Twice.\n\nThe third group got different working hours. They didn't have the same hours every week, but one week of nights, then one week of afternoons, then one week of early mornings. A lot of companies work like that, because it seems fair. Everybody gets a bit of everything.\n\nWe watched them for six months. So what did we find?\n\nLet's take the second group first, the ones with the glasses. After three weeks, they were sleeping about fifty minutes longer than the first group. Fifty minutes doesn't sound like much. But that's almost six hours a week. That's nearly a whole extra night, and it cost us eleven dollars per person. They also made fewer mistakes at work, and, this was my favorite result, their families said that they'd become easier to live with.\n\nAnd the third group? Here we were really surprised. We'd expected that they'd have a hard time at the beginning, and then slowly get used to it. That's what they told us, too. \"You get used to it,\" they said. But their bodies said something else. We measured their temperature, which goes up and down with that inner clock. And after six months, it was just as confused as on the first day. They never got used to it. They'd only forgotten what it feels like to be properly awake. And if you think about it, it makes sense. The clock needs about a day for every hour that you move it. So after a week, it's nearly there, and that's exactly when the hours change again. It's like flying to another continent every Sunday, and never seeing the beach.\n\nThere's one more thing that we looked at, and that's the time of the mistakes. When do things go wrong at night? Most people guess midnight, or the very end, when everybody wants to go home. But it's neither. You can look at accidents on the road, at mistakes in hospitals, or, in our case, at burned bread, and it's often the same picture. It gets worse after three, and the worst moment is at about half past four. That's when your body is at its coldest. So if you can, don't drive at half past four. Don't sign anything. And please, don't write to your boss.\n\nSo let me come to the advice. What should a company do if its people have to work at night? And many of them have to. We can't close the hospitals.\n\nFirst, light. Bright light during the first half of the night, and dark glasses on the way home, as long as somebody else is driving. It's cheap, and it works. Second, don't change the hours every week. If you have to change them, always move them forward, from mornings to afternoons to nights, because it's easier for us to stay up late than to get up early. Third, let people sleep a little. Twenty minutes at about three o'clock, just before the worst part of the night, will help them as much as a strong cup of coffee.\n\nAnd now the last point, which is the one I care about most. When we asked the bakers what they'd like to change, hardly anybody talked about money. They didn't even complain about the night. What they hated was that they could never plan anything. They were told on Friday whether they'd have to work on Monday. So they couldn't promise to come to a birthday party, or to a game, or to dinner with friends, and after a while, nobody invited them anymore.\n\nSo my most important advice has nothing to do with lamps or glasses. Tell people a month ahead when they're going to work. It costs nothing at all. Somebody who works at night has already given up the evening. Don't take away the calendar, too. Thank you.",
+  "questions": [
+    {
+      "q": "Who took part in the study?",
+      "options": [
+        "Hospital cleaners",
+        "Bakers",
+        "Newspaper printers",
+        "Truck drivers"
+      ],
+      "answer": 1,
+      "why": "Önce hemşireleri düşünmüşler, ama hemşirelerin bir gecesi öbürüne benzemiyormuş: \"So in the end we asked bakers.\""
+    },
+    {
+      "q": "What did the second group have to do?",
+      "options": [
+        "Take a short sleep at work",
+        "Wear dark glasses on the way home",
+        "Eat a warm meal at midnight",
+        "Turn off their phones before bed"
+      ],
+      "answer": 1,
+      "why": "İş yerinde parlak lamba, eve dönerken koyu gözlük. Yirmi dakikalık uyku, konuşmacının sonda şirketlere önerdiği şey."
+    },
+    {
+      "q": "How much longer did the second group sleep each day?",
+      "options": [
+        "About 50 minutes",
+        "About 20 minutes",
+        "About two hours",
+        "About three hours"
+      ],
+      "answer": 0,
+      "why": "\"They were sleeping about fifty minutes longer than the first group.\""
+    },
+    {
+      "q": "What did the third group say about their changing hours?",
+      "options": [
+        "They could not sleep at all.",
+        "They missed their families.",
+        "They wanted more money for it.",
+        "They had gotten used to them."
+      ],
+      "answer": 3,
+      "why": "\"You get used to it\" diyorlardı, ama altı ay sonra vücut ısılarının düzeni ilk günkü kadar bozuktu."
+    },
+    {
+      "q": "At what time do most of the mistakes happen?",
+      "options": [
+        "At about midnight",
+        "At about half past one",
+        "At about half past four",
+        "At about six o'clock"
+      ],
+      "answer": 2,
+      "why": "\"It gets worse after three, and the worst moment is at about half past four.\" Çoğu kişinin tahmini gece yarısı ya da işin sonu."
+    },
+    {
+      "q": "What did the bakers hate most?",
+      "options": [
+        "Never seeing the sun in winter",
+        "Earning less than other workers",
+        "Eating alone at night",
+        "Being told too late when to work"
+      ],
+      "answer": 3,
+      "why": "\"They were told on Friday whether they'd have to work on Monday.\" Bu yüzden hiçbir şey planlayamıyorlardı."
+    }
+  ],
+  "dictate": [
+    "They worked and lived just as they always had.",
+    "They also brought us a lot of cake."
+  ],
+  "gloss": {
+    "awake": "uyanık",
+    "Europe": "Avrupa",
+    "quite literally": "kelimenin tam anlamıyla",
+    "hungry": "aç",
+    "above all": "her şeyden önce",
+    "sunny": "güneşli",
+    "starting point": "çıkış noktası",
+    "bakers": "fırıncılar",
+    "lamps": "lambalar",
+    "sunrise": "gün doğumu",
+    "get used to": "alışmak",
+    "continent": "kıta",
+    "midnight": "gece yarısı",
+    "stay up late": "geç saate kadar oturmak",
+    "birthday": "doğum günü",
+    "given up": "vazgeçmiş",
+    "calendar": "takvim"
+  }
+}

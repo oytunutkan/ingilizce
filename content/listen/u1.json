@@ -1,0 +1,98 @@
+{
+  "id": "u1",
+  "kind": "long",
+  "level": "B1",
+  "topic": "general",
+  "title": "Coats in the kitchen",
+  "voices": {
+    "Ryan": "am_michael",
+    "Emma": "bf_emma"
+  },
+  "speed": 0.84,
+  "text": "Ryan: Emma? Why are you wearing your coat in the kitchen?\n\nEmma: Put your hand on the radiator.\n\nRyan: Oh. It's completely cold.\n\nEmma: It's been like that since Saturday evening. You were at your brother's all weekend, so you missed the fun.\n\nRyan: Since Saturday? I just thought it was a cold day. How did you find out?\n\nEmma: I was in the shower. I had soap in my hair, and suddenly the water was like ice. I actually screamed. The man next door knocked to ask if I was all right.\n\nRyan: Poor you. Did you call Mr. Dalton?\n\nEmma: Of course. Three times. He finally picked up yesterday, around noon.\n\nRyan: And? Is he sending somebody today?\n\nEmma: That's what I asked. He said the company he uses is very busy, because half the city has the same problem. Wednesday at the earliest.\n\nRyan: Wednesday! That's two more nights.\n\nEmma: I know. And the best part is, he said, \"Just put on a warm sweater.\"\n\nRyan: He didn't.\n\nEmma: He did. He said it like it was really good advice.\n\nRyan: So how did you sleep last night?\n\nEmma: Not too badly, actually. Do you know Mrs. Okafor, from downstairs?\n\nRyan: The one with the little dog?\n\nEmma: That's her. I met her on the stairs, I told her the whole story, and ten minutes later she was at our door with an electric heater. It's old, and it makes a noise like a small plane, but it works.\n\nRyan: Doesn't she need it herself?\n\nEmma: I asked her that. She said she grew up in a house without any heating at all, and that young people are made of sugar.\n\nRyan: That's so kind. We should do something nice for her.\n\nEmma: I've already promised to walk the dog on Sunday. Well, I promised that you would.\n\nRyan: Thanks a lot. Where is the heater now?\n\nEmma: In my room, but we can put it in here while we eat. One thing, though. We can't use it and the oven at the same time. I tried that last night, and all the lights went out.\n\nRyan: OK. So no pizza.\n\nEmma: No pizza. Soup.\n\nRyan: You know, we could just go to my sister's until Wednesday. She's got two spare beds.\n\nEmma: That's nice. But you don't sound very happy about it.\n\nRyan: Well, she lives out by the airport. I have to be at the restaurant at six tomorrow morning, and there's no bus that early. I'd have to walk for an hour and a half.\n\nEmma: Then don't. I'm not going either. I've got an exam on Thursday, and all my books are here.\n\nRyan: So we're staying. What about the money? We're paying for a warm apartment, and we haven't got one.\n\nEmma: I've been thinking about that. This heater uses a lot of electricity, so first I wanted to ask Mr. Dalton to pay the next bill.\n\nRyan: That's fair.\n\nEmma: But then I talked to a friend who studies law. She said it's simpler to ask for a lower rent this month. Four cold days out of thirty, so a little more than a tenth. She says he can't really say no, if we write everything down and send him a photo of the thermometer.\n\nRyan: We have a thermometer?\n\nEmma: Mrs. Okafor has one. It says fourteen degrees in the living room.\n\nRyan: Fourteen! No wonder my hands hurt. OK, so we need to write him a letter.\n\nEmma: I've already written it. I just want you to read it, because I was quite angry, and I think I called him something I shouldn't have.\n\nRyan: Let me see. \"Dear Mr. Dalton, while you are sitting in your nice warm living room...\"\n\nEmma: Too much?\n\nRyan: A little. Maybe start with the date and the temperature. People can fight about words, but they can't fight about a number.\n\nEmma: Fine. You make it nicer, and I'll make the soup.\n\nRyan: Deal. And Emma? If he calls, don't pick up the phone. Let him write back. Then we have everything on paper.\n\nEmma: Listen to you. One cold day, and you're a lawyer.\n\nRyan: Give me my coat, please. The lawyer's freezing.",
+  "questions": [
+    {
+      "q": "What was Emma doing when she found out about the problem?",
+      "options": [
+        "Washing the dishes",
+        "Making some tea",
+        "Taking a shower",
+        "Drying her clothes"
+      ],
+      "answer": 2,
+      "why": "\"I was in the shower. I had soap in my hair, and suddenly the water was like ice.\" Komşu, çığlığı duyunca kapıyı çaldı."
+    },
+    {
+      "q": "Why can't the company come before Wednesday?",
+      "options": [
+        "It is waiting for a new part.",
+        "Many other homes have the same problem.",
+        "It does not work on weekends.",
+        "Mr. Dalton called it too late."
+      ],
+      "answer": 1,
+      "why": "Şirket çok yoğun, \"because half the city has the same problem.\""
+    },
+    {
+      "q": "What did Emma promise the woman downstairs?",
+      "options": [
+        "To cook a soup for her",
+        "That Ryan would walk her dog",
+        "To bring the heater back on Sunday",
+        "That they would be quieter"
+      ],
+      "answer": 1,
+      "why": "\"I've already promised to walk the dog on Sunday. Well, I promised that you would.\""
+    },
+    {
+      "q": "Why doesn't Ryan want to stay at his sister's?",
+      "options": [
+        "He could not get to work from there in time.",
+        "He wants to be at home when the company comes.",
+        "She has no room for Emma.",
+        "Her apartment is cold, too."
+      ],
+      "answer": 0,
+      "why": "Sabah altıda lokantada olması gerek ve \"there's no bus that early.\" Kız kardeşinde iki boş yatak var."
+    },
+    {
+      "q": "How much less do they want to pay for this month?",
+      "options": [
+        "About half",
+        "About a third",
+        "About a quarter",
+        "About a tenth"
+      ],
+      "answer": 3,
+      "why": "\"Four cold days out of thirty, so a little more than a tenth.\" Hukuk okuyan arkadaşı kiradan bu kadarını düşürmesini istemeyi önermiş."
+    }
+  ],
+  "dictate": [
+    "It's been like that since Saturday evening.",
+    "We can't use it and the oven at the same time."
+  ],
+  "gloss": {
+    "Emma": null,
+    "Dalton": null,
+    "Okafor": null,
+    "radiator": "kalorifer peteği",
+    "soap": "sabun",
+    "noon": "öğle vakti",
+    "sweater": "kazak",
+    "downstairs": "alt kat",
+    "heater": "ısıtıcı",
+    "oven": "fırın",
+    "pizza": "pizza",
+    "soup": "çorba",
+    "airport": "havaalanı",
+    "thermometer": "termometre",
+    "spare": "boş duran, yedek",
+    "picked up": "telefonu açtı",
+    "pick up the phone": "telefonu açmak",
+    "at the earliest": "en erken",
+    "went out": "söndü",
+    "no wonder": "şaşmamalı",
+    "on paper": "yazılı olarak",
+    "Deal": "Anlaştık"
+  }
+}

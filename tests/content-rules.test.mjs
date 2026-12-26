@@ -349,14 +349,14 @@ test('a recording is spoken at the pace of its level', () => {
   /** 200 kelimelik metin dakikada bu kadar kelimeyle okunursa kaç saniye sürer. */
   const at = (rate) => 200 / rate * 60;
   const found = (level, rate) => checkSounds(texts.filter((x) => x.id === `${level}-0`), { [`${level}-0.mp3`]: at(rate) }, marks);
-  assert.deepEqual(found('A2', 173), ['A2-0: dakikada 173 kelime, A2 için 110-130']);
+  assert.deepEqual(found('A2', 173), ['A2-0: dakikada 173 kelime, 110-130 olmalı']);
   assert.deepEqual([found('A2', 109), found('A2', 110), found('A2', 130), found('A2', 131)].map((x) => x.length), [1, 0, 0, 1]);
   assert.deepEqual([found('B1', 129), found('B1', 130), found('B1', 150), found('B1', 151)].map((x) => x.length), [1, 0, 0, 1]);
   assert.deepEqual([found('B2', 144), found('B2', 145), found('B2', 175), found('B2', 176)].map((x) => x.length), [1, 0, 0, 1]);
   assert.deepEqual([found('C1', 159), found('C1', 160), found('C1', 180), found('C1', 181)].map((x) => x.length), [1, 0, 0, 1]);
   const talk = { ...texts[0], voice: undefined, voices: { Can: 'am_michael' }, text: `Can: ${Array(100).fill('word').join(' ')}\n\nCan: ${Array(20).fill('word').join(' ')}` };
   assert.deepEqual(checkSounds([talk], { 'A2-0.mp3': 60 }, { 'A2-0': markOf(talk) }), [], 'okunmayan adlar sayılmaz');
-  assert.deepEqual(checkSounds([talk], { 'A2-0.mp3': 55 }, { 'A2-0': markOf(talk) }), ['A2-0: dakikada 131 kelime, A2 için 110-130']);
+  assert.deepEqual(checkSounds([talk], { 'A2-0.mp3': 55 }, { 'A2-0': markOf(talk) }), ['A2-0: dakikada 131 kelime, 110-130 olmalı']);
 });
 
 test('writing and speaking prompts fill the minutes of their section', () => {

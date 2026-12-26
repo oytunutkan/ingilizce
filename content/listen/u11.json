@@ -1,0 +1,88 @@
+{
+  "id": "u11",
+  "kind": "long",
+  "level": "B2+",
+  "topic": "general",
+  "title": "Between two people",
+  "voice": "af_bella",
+  "speed": 0.8,
+  "text": "I've spent most of my life repeating what other people say. I'm an interpreter. When two people don't share a language, I sit between them, and I become both of their voices. If one of them says, \"I'm furious,\" I say, \"I'm furious.\" I say it quite calmly, and then I drink some water.\n\nPeople imagine that a career like this starts in a beautiful room with headphones. Mine started at a fish market. I was nineteen, I lived in a port town, and a buyer from abroad needed somebody for a week, from four in the morning. Nobody had told me that prices at a fish market are shouted, all at the same time, by people who don't wait for you. On the first day I understood perhaps half of it. And do you know what? It was enough. I learned that you don't need every word. You need to know what everyone in the room wants. After that, the words are easier to hear.\n\nA few years later I was working for two groups of engineers who were building a tunnel together, one group from each side of the mountain. At one meeting an older man got tired and said something about the other group. I won't repeat it. It was one sentence, and it was rude. And I thought, \"If I say this, the whole thing will explode.\" So I left it out. I just went on with the next sentence, very smoothly. I was proud of myself.\n\nThey noticed, of course. Not the words, but his face. One of them asked me, \"What did he say?\" And I said, \"Nothing important.\" From that moment on, nobody in that room trusted me. Every time I opened my mouth, they wondered what I'd left out. That was the worst mistake of my career, and I made it because I wanted to be kind. My job isn't to keep the peace. My job is to make sure that everybody's in the same room.\n\nPeople often ask me, \"What do you do when you don't know a word?\" When I was young, I used to guess, or I'd use a word that was close enough. Now I do something that's very hard for proud people. I raise my hand, I stop everyone, and I ask the speaker, \"Could you say that in a different way, please?\" Nobody has ever been angry about it. In fact, what comes next is usually much better than the first version. Most of us explain things properly only when we're asked.\n\nThese days I work in a hospital, four days a week. I've done the conferences. The pay was better, and so was the food. But at a conference I'd speak for six hours, and in the evening I couldn't tell you what had changed. In a hospital I always know. Last winter a grandmother had been refusing her medicine for three days, and everyone was sure that she was just being difficult. I sat with her for ten minutes. She wasn't difficult. She'd been told to take it \"with food,\" and nobody had noticed that she couldn't eat what they were bringing her. That was all. One sentence. That afternoon she took her medicine, and I went home and danced in the kitchen.\n\nAnd yes, I know what you want to ask. The machines. My nephew has one on his phone, and it's impressive. I use it myself. If you want to read a menu or buy a train ticket, please don't call me, ask your phone. It's quick, it's cheap, and nobody's life depends on the soup. But that grandmother had talked to a machine, too, for three days. It had translated every word, and every word was right. What it couldn't hear was that she stopped for a second before she said, \"Yes, I understand.\"\n\nIf you're learning a language, I'd like to leave you with that. You're probably worried about the words you don't know. Don't be. You'll never know all of them. I don't. But if you watch a person's face, if you notice when they go quiet, and if you're brave enough to say, \"Sorry, could you explain that again?\", you're already doing the most difficult part of my job.",
+  "questions": [
+    {
+      "q": "What was difficult about the speaker's first job?",
+      "options": [
+        "Everyone shouted at the same time.",
+        "The buyer spoke too quietly.",
+        "She had to work with headphones.",
+        "She was told to say nothing."
+      ],
+      "answer": 0,
+      "why": "İlk işi balık pazarındaydı: \"prices at a fish market are shouted, all at the same time, by people who don't wait for you.\""
+    },
+    {
+      "q": "Why did the engineers stop trusting her?",
+      "options": [
+        "She had talked about them outside the room.",
+        "She had not translated a rude sentence.",
+        "She had translated a number wrongly.",
+        "She had laughed at one of them."
+      ],
+      "answer": 1,
+      "why": "Kaba cümleyi atladı: \"So I left it out.\" Öbür grup bunu adamın yüzünden okudu."
+    },
+    {
+      "q": "What does she do now that is hard for proud people?",
+      "options": [
+        "She reads all the papers the night before.",
+        "She writes down her mistakes.",
+        "She works with a younger colleague.",
+        "She asks speakers to say it differently."
+      ],
+      "answer": 3,
+      "why": "Bilmediği bir kelimede elini kaldırıp herkesi durduruyor: \"Could you say that in a different way, please?\""
+    },
+    {
+      "q": "Why did the grandmother not take her medicine?",
+      "options": [
+        "She could not eat the food she was given.",
+        "She did not trust the doctors.",
+        "She was afraid it would make her ill.",
+        "She had not been told the right time."
+      ],
+      "answer": 0,
+      "why": "İlacı yemekle alması söylenmişti, ama \"nobody had noticed that she couldn't eat what they were bringing her.\""
+    },
+    {
+      "q": "What did the machine at the hospital not notice?",
+      "options": [
+        "A word with two meanings",
+        "A short silence",
+        "A wrong number",
+        "An old way of speaking"
+      ],
+      "answer": 1,
+      "why": "Her kelimeyi doğru çevirmişti. Duymadığı şey, \"Yes, I understand\" demeden önce bir saniye durmasıydı."
+    }
+  ],
+  "dictate": [
+    "On the first day I understood perhaps half of it.",
+    "You'll never know all of them."
+  ],
+  "gloss": {
+    "interpreter": "sözlü çevirmen",
+    "furious": "çok öfkeli",
+    "calmly": "sakin sakin",
+    "headphones": "kulaklık",
+    "tunnel": "tünel",
+    "rude": "kaba",
+    "explode": "patlamak",
+    "left it out": "onu atladım",
+    "left out": "atlamak, söylememek",
+    "smoothly": "hiç takılmadan",
+    "keep the peace": "ortalığı yatıştırmak",
+    "nephew": "erkek yeğen",
+    "soup": "çorba",
+    "go quiet": "susmak",
+    "brave": "cesur"
+  }
+}

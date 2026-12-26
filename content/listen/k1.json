@@ -1,0 +1,52 @@
+{
+  "id": "k1",
+  "kind": "short",
+  "level": "B1",
+  "topic": "general",
+  "title": "A message from Nora",
+  "voice": "af_bella",
+  "speed": 0.8,
+  "text": "Hi Marcus, it's Nora from upstairs. I hope you're still awake. Listen, I know I said I'd be home tomorrow, but they've stopped all the boats because of the storm, and nobody knows when they'll start again. The man at the harbor says Thursday, if we're lucky.\n\nSo I'm really sorry, but could you look after Pepper until then? I know three more days is a lot. The cat food in your kitchen will probably run out tonight, but there's another bag out on my balcony, behind the green chair. Just give her a small cup in the morning and another one in the evening. She'll tell you she's hungry all day long. Don't believe her.\n\nAnd please don't worry about the plants. My sister's coming on Wednesday to water them, and she has her own key.\n\nOne more thing. If Pepper hides under the bed, leave her alone. She always does that when it's windy.\n\nI owe you a big dinner, Marcus. Fresh fish, I promise. Call me back when you get this, just so I know you've heard it. Thank you so much. Bye!",
+  "questions": [
+    {
+      "q": "What does Nora want Marcus to do?",
+      "options": [
+        "To keep her cat a few days longer",
+        "To water her plants on Wednesday",
+        "To give her sister a key",
+        "To pick her up at the harbor"
+      ],
+      "answer": 0,
+      "why": "Tekneler çalışmıyor, Nora yarın dönemiyor: \"could you look after Pepper until then?\" Bitkileri kız kardeşi sulayacak, anahtarı da var."
+    },
+    {
+      "q": "What does Nora promise Marcus?",
+      "options": [
+        "A dinner",
+        "A trip on a boat",
+        "A new plant",
+        "Some money"
+      ],
+      "answer": 0,
+      "why": "\"I owe you a big dinner, Marcus. Fresh fish, I promise.\""
+    }
+  ],
+  "dictate": [
+    "The man at the harbor says Thursday, if we're lucky.",
+    "She always does that when it's windy."
+  ],
+  "gloss": {
+    "Marcus": null,
+    "Nora": null,
+    "Pepper": null,
+    "upstairs": "üst kat",
+    "awake": "uyanık",
+    "balcony": "balkon",
+    "hungry": "aç",
+    "windy": "rüzgârlı",
+    "look after": "bakmak, ilgilenmek",
+    "run out": "bitmek, tükenmek",
+    "leave her alone": "onu rahat bırak",
+    "I owe you": "sana borcum olsun"
+  }
+}

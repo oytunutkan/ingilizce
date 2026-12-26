@@ -1,0 +1,45 @@
+{
+  "id": "k7",
+  "kind": "short",
+  "level": "B1+",
+  "topic": "cs",
+  "title": "A fight about a front page",
+  "voice": "af_heart",
+  "speed": 0.8,
+  "text": "I work for a company that sells garden tools online, and last spring we had a big fight about our front page. Our designer wanted a video. My boss wanted a red button. I wanted photos of real customers in their gardens. We argued for two weeks. Then somebody said, \"Why don't we just ask the visitors?\"\n\nSo that's what we do now. When you open our site, the computer flips a coin, so to speak. Half of the visitors see the page as it is, and the other half see something new. Nobody knows that they're part of a test. We wait until twenty thousand people have come by, and then we simply count. Which half bought more?\n\nIt's a wonderful way to end a fight, but it's also a little painful. We tested the video. It changed nothing. We tested the red button. Nothing. We tested my lovely photos, and we actually sold less. Do you know what won? Three short lines of text. Tom from customer service had written them on his lunch break.\n\nSo these days, when somebody in a meeting says, \"I'm sure people will like this,\" we don't argue anymore. We just say, \"Great. Let's find out.\"",
+  "questions": [
+    {
+      "q": "How does the team choose between ideas now?",
+      "options": [
+        "The boss has the last word.",
+        "They ask their customers by mail.",
+        "The cheapest idea wins.",
+        "They try each one on some of the visitors."
+      ],
+      "answer": 3,
+      "why": "Ziyaretçilerin yarısı eski, yarısı yeni sayfayı görüyor, sonra sayıyorlar: \"Which half bought more?\""
+    },
+    {
+      "q": "Which idea helped the company to sell more?",
+      "options": [
+        "The video",
+        "The red button",
+        "The photos of customers",
+        "The short text"
+      ],
+      "answer": 3,
+      "why": "\"Do you know what won? Three short lines of text.\" Video ile kırmızı düğme hiçbir şeyi değiştirmedi, fotoğraflarla daha az satıldı."
+    }
+  ],
+  "dictate": [
+    "Nobody knows that they're part of a test.",
+    "Tom from customer service had written them on his lunch break."
+  ],
+  "gloss": {
+    "Tom": null,
+    "come by": "uğramak",
+    "find out": "öğrenmek, görmek",
+    "so to speak": "deyim yerindeyse",
+    "flips a coin": "yazı tura atar"
+  }
+}

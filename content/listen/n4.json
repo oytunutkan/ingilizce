@@ -1,0 +1,103 @@
+{
+  "id": "n4",
+  "kind": "notes",
+  "level": "B2",
+  "topic": "cs",
+  "title": "Teaching a machine to see",
+  "voice": "am_michael",
+  "speed": 0.81,
+  "text": "Welcome back. Today we're going to talk about how a computer learns to see, and we're going to do it with eggs. I know that some of you were hoping for cars that drive themselves. But eggs are better. Everybody knows what an egg looks like, and nobody gets hurt.\n\nA few years ago, I got a call from a company that packs eggs. Four hundred thousand of them every day. Some of those eggs have a crack in the shell, and they have to be taken out before they go to the shops. In that factory, people were sitting at a moving belt under a bright lamp, and the eggs rolled past them, eight hours a day. The company asked me, \"Can a computer do this?\" And I said, \"Of course.\" I was young. I thought it would take three weeks.\n\nI'm going to tell you this story in the order in which it happened, because every step went wrong in a different way, and people are still making the same mistakes today. So there'll be four parts: the rules, the examples, the second factory, and the question of what happens to the people.\n\nPart one, the rules. My first idea was the classical one. I'd write down exactly what a crack looks like, and the computer would look for it. So I wrote, \"A crack is a thin dark line.\" That worked for about ten minutes. Then a hair landed on an egg. A hair is a thin dark line, too. So I added a rule for hairs. Then came a rule for dirt, and one for shadows. And then there were cracks that aren't dark at all, and cracks that look like a star, and cracks that you only see when the egg turns. After two months I had more than three hundred rules, and they'd started to fight with each other. And the machine was still worse than a person with a cold and no sleep. The problem was simple. Nobody can write down a rule for every crack. We can all see it. But we can't say how we see it.\n\nSo, part two, the examples. If you can't explain something, what do you do? What do parents do when a child wants to know what a dog is? They don't say, \"It's an animal with four legs, a tail and a wet nose.\" They point at one, and they say, \"Look, a dog.\" And after a while, the child knows. So that's what we did. We didn't give the machine any more rules. We gave it pictures. Sixty thousand photographs of eggs, and for each of them one word: good, or broken. The program looks at a picture, it guesses, and it's told whether it was right. If it was wrong, it changes itself a tiny little bit. And then comes the next picture. At the beginning, it's no better than tossing a coin. After a few days, it was right in ninety-seven percent of all cases.\n\nBut wait. There's something I've left out, and I'd like you to think about it. For each photo there was one word, good or broken. Where did that word come from? Somebody had to decide. We first asked a group of students, because they were cheap. And they didn't agree with each other. One of them saw a crack where another one saw a bit of dirt. And a machine that learns from confused teachers will be confused, too. So in the end we asked three women who'd been sitting at that belt for more than twenty years, Olga, Maria and Jean. They could look at a photo for half a second and say, \"Broken. And it's from Monday.\" They looked at all sixty thousand. So when people tell me that the machine learned it by itself, I always think of those three. It learned it from them.\n\nPart three. It worked. The company was so pleased that it bought a second machine for another factory, two hundred kilometers away. The same eggs, the same boxes, the same program. We switched it on, and it was a disaster. It threw away every fourth egg, and there was nothing wrong with them. We checked everything. The camera was new, and the belt wasn't too fast. It took us nine days to find the reason, and then it was almost embarrassing. In the first factory there were no windows. In the second one there was a row of windows under the roof, and in the afternoon the sun came in. The light was different. That was all. A person wouldn't even have noticed. But the machine had never seen an egg in the sun.\n\nI want you to remember this, because it's the most important thing I can teach you today. The machine hadn't learned what a crack is. It had learned what the pictures from the first factory looked like. It was like a student who finds last year's exam and learns all the answers by heart. He gets a wonderful grade, as long as nobody changes the questions. So if somebody tells you, \"Our program is right in ninety-seven percent of all cases,\" please ask, \"In which cases? And where were the pictures taken?\"\n\nWe solved it by taking new photos in the second factory, in the morning, in the afternoon, and on rainy days. And then Olga and the others had to look at another twelve thousand eggs.\n\nSo, the last part. What happened to the people at the belt? That's always the first question I get, and it should be. The plan was that the machine would replace them. But it turned out that the machine had a very useful quality. It can usually tell when it isn't sure. For most eggs it says, \"Good, ninety-nine percent.\" But for about one egg in fifty, it says, \"Hmm, I don't know.\" And it doesn't help to ask it again. So those eggs now go to a small table, and a person picks them up and turns them around in the light. The people who used to stare at a belt for eight hours now look only at the difficult ones, and each of their decisions goes back into the program as a new example. Jean told me that it's the first time in twenty years that the job has been interesting. I should be honest, though. There used to be fourteen people at that belt, and now there are six. The others got work in other parts of the company, but not all of them were happy about it.\n\nSo let me sum up. We can't always explain what we know. A machine can learn it from examples, but it learns exactly what the examples show, and nothing else. And behind every clever machine, there's somebody like Olga.\n\nNext week, we'll do the same thing with your own handwriting. So please bring a pen, if you still have one.",
+  "questions": [
+    {
+      "q": "How many rules had the speaker written after two months?",
+      "options": [
+        "About 50",
+        "About 100",
+        "About 200",
+        "More than 300"
+      ],
+      "answer": 3,
+      "why": "\"After two months I had more than three hundred rules, and they'd started to fight with each other.\" Makine yine de insandan kötüydü."
+    },
+    {
+      "q": "How many photographs did the machine learn from at first?",
+      "options": [
+        "300",
+        "12,000",
+        "20,000",
+        "60,000"
+      ],
+      "answer": 3,
+      "why": "\"Sixty thousand photographs of eggs, and for each of them one word.\" On iki bin, ikinci fabrikada sonradan eklenenler; üç yüz, kuralların sayısı."
+    },
+    {
+      "q": "Who decided in the end which eggs in the photographs were broken?",
+      "options": [
+        "Three farmers",
+        "A group of students",
+        "Three workers",
+        "The speaker himself"
+      ],
+      "answer": 2,
+      "why": "Önce öğrencilere sormuşlar, ama anlaşamamışlar. Sonunda yirmi yıldan uzun süredir o işi yapan üç kadın karar vermiş."
+    },
+    {
+      "q": "Why did the machine have problems in the second factory?",
+      "options": [
+        "The eggs were bigger there.",
+        "The belt was faster there.",
+        "The sun came in there.",
+        "The camera was older there."
+      ],
+      "answer": 2,
+      "why": "İkinci fabrikanın pencereleri vardı: \"The machine had never seen an egg in the sun.\""
+    },
+    {
+      "q": "How did they solve the problem in the second factory?",
+      "options": [
+        "They closed the windows.",
+        "They took new photographs there.",
+        "They bought a better camera.",
+        "They let the belt run more slowly."
+      ],
+      "answer": 1,
+      "why": "\"We solved it by taking new photos in the second factory, in the morning, in the afternoon, and on rainy days.\" Makine çatlağı değil, ilk fabrikanın resimlerini öğrenmişti."
+    },
+    {
+      "q": "How many people work at that belt now?",
+      "options": [
+        "Three",
+        "Six",
+        "Fourteen",
+        "Twenty"
+      ],
+      "answer": 1,
+      "why": "\"There used to be fourteen people at that belt, and now there are six.\" Makinenin emin olamadığı yumurtalara onlar bakıyor."
+    }
+  ],
+  "dictate": [
+    "We can't always explain what we know.",
+    "But the machine had never seen an egg in the sun."
+  ],
+  "gloss": {
+    "crack": "çatlak",
+    "cracks": "çatlaklar",
+    "shell": "kabuk",
+    "belt": "taşıma bandı",
+    "lamp": "lamba",
+    "dirt": "kir",
+    "shadows": "gölgeler",
+    "tossing a coin": "yazı tura atmak",
+    "left out": "atladığım",
+    "rainy": "yağmurlu",
+    "Olga": null,
+    "Maria": null,
+    "Jean": null,
+    "disaster": "felaket",
+    "embarrassing": "utandırıcı",
+    "by heart": "ezbere",
+    "stare": "gözünü dikip bakmak",
+    "sum up": "özetlemek",
+    "handwriting": "el yazısı"
+  }
+}

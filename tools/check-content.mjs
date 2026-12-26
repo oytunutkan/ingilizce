@@ -8,7 +8,7 @@ import { LEVELS, MINUTES } from '../js/core/level.js';
 import { packsOf } from '../js/core/packs.js';
 import { INTERESTS } from '../js/core/topics.js';
 import { readLists } from './import-lists.mjs';
-import { KBPS, markOf, RECORDED, turnsOf } from './make-audio.mjs';
+import { KBPS, markOf, RECORDED, recordingsOf, sentencesOf, turnsOf } from './make-audio.mjs';
 
 const CONTENT = new URL('../content/', import.meta.url);
 const KINDS = ['n', 'v', 'adj', 'adv', 'prep', 'conj', 'pron', 'det', 'num', 'int', 'pref'];
@@ -28,10 +28,29 @@ const SENTENCES = ['I', 'II', 'III', 'IV', 'V'];
 const TEXTS = { A2: { count: 2, words: [120, 160] }, B1: { count: 3, words: [180, 240] }, B2: { count: 3, words: [260, 340] }, C1: { count: 2, words: [350, 450] } };
 const TEXT_QUESTIONS = 5;
 const SAME_LETTER_MAX = 3; // hep aynı harfi işaretleyen, bir metinde beşte dört alamasın
-const VOICES = ['af_heart', 'am_michael', 'bf_emma', 'bm_george'];
+/** İkisi kadın, ikisi erkek olmak üzere dörder Amerikan ve İngiliz sesi. */
+const VOICES = ['af_heart', 'af_bella', 'am_michael', 'am_fenrir', 'bf_emma', 'bf_isabella', 'bm_george', 'bm_fable'];
 const SPEED = [0.6, 1.2];
 /** Kaydın dakikadaki kelimesi. ODTÜ'nün örnek sınavlarında (yaklaşık B2) anlatım 132-159, karşılıklı konuşma 169-185. */
 const PACE = { A2: [110, 130], B1: [130, 150], B2: [145, 175], C1: [160, 180] };
+/** Dinleme parçasının türleri: okunan kelime, soru sayısı ve kaydın saniyesi. */
+const PIECES = {
+  short: { words: [150, 280], questions: [1, 2], seconds: [60, 125] },
+  long: { words: [600, 780], questions: [5, 5], seconds: [225, 315] },
+  notes: { words: [1050, 1250], questions: [6, 6], seconds: [420, 510] },
+};
+const PIECE_PACE = { conversation: [160, 190], talk: [130, 165] };
+const PIECE_LEVELS = ['B1', 'B1+', 'B2', 'B2+'];
+const DICTATION_WORDS = [6, 14];
+const HARD_SHARE = 0.06;
+const isLong = (x) => x.kind === 'long';
+const SHELF = [['uzun', isLong, 12], ['not alma', (x) => x.kind === 'notes', 8], ['kısa', (x) => x.kind === 'short', 12],
+  ['bilgisayar', (x) => x.topic === 'cs', 6], ['uzun konuşma', (x) => isLong(x) && Boolean(x.voices), 6], ['zor uzun', (x) => isLong(x) && x.level === 'B2+', 4]];
+/** Kelime listelerinde olmayan, ama ilk derslerde öğrenilenler. */
+const BASICS = new Set(`zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty
+  thirty forty fifty sixty seventy eighty ninety hundred thousand million billion first second third fourth fifth sixth seventh eighth ninth tenth
+  monday tuesday wednesday thursday friday saturday sunday january february march april may june july august september october november december
+  hi hello hey bye goodbye ok okay yeah yep nope oh ah wow hmm uh um mr mrs ms dr mom dad o'clock am pm tv`.split(/\s+/));
 const TOPICS = [['anlatım', (x) => x.kind === 'talk', 60], ['canlandırma', (x) => x.kind === 'role', 40], ['bilgisayar', (x) => x.topic === 'cs', 20], ['B1', (x) => x.level === 'B1', 60]];
 const WRITINGS = [['kısa', (x) => x.kind === 'short', 26], ['sınav biçimi', (x) => x.kind === 'iys', 8], ['bilgisayar', (x) => x.topic === 'cs', 6]];
 const TOPIC_MAX = 70;
@@ -180,6 +199,35 @@ function checkVoices({ text, voice, voices, speed }) {
   ];
 }
 
+const spokenWords = ({ text, voices = {} }) => turnsOf({ text, voices }).reduce((sum, { said }) => sum + countWords(said), 0);
+
+/** Metnin başlığı, boşlukları, sesleri ve soruları. @param {any} item @param {[number, number]} count soru sayısı @returns {string[]} */
+function checkAsked(item, count) {
+  const { id, title, text, questions } = item;
+  const problems = [];
+  const add = (problem) => problems.push(`${id}: ${problem}`);
+  if (!title.trim()) add('başlık boş');
+  if ([title, ...text.split('\n\n')].some(untidy)) add('fazla boşluk');
+  if ('speed' in item) checkVoices(item).forEach(add);
+  if (outside(questions.length, count)) add(`${questions.length} soru`);
+  const sameLetter = Math.max(...tally(questions.map((x) => x.answer)).values());
+  if (sameLetter > SAME_LETTER_MAX) add(`${sameLetter} soruda aynı harf doğru`);
+  questions.forEach(({ q, why }, i) => {
+    const note = (problem) => problems.push(`${id} soru ${i + 1}: ${problem}`);
+    if (!why.trim()) note('açıklama boş');
+    if (why.length > WHY_MAX) note(`açıklama ${why.length} karakter`);
+    if (!q.trim()) note('soru boş');
+    if ([q, why.trim() && why].some(untidy)) note('fazla boşluk');
+  });
+  return problems;
+}
+
+/** Metinlerin bütün şıkları birlikte: doğru cevap yerinden, uzunluğundan ve komşusundan anlaşılmaz. @param {any[]} texts @returns {string[]} */
+const checkAnswers = (texts) => [
+  ...checkChoices(texts.flatMap(({ id, questions }) => questions.map((x, i) => ({ ...x, id: `${id} soru ${i + 1}` }))), 4),
+  ...checkNeighbors(texts),
+];
+
 /** Seviye sınavının okuma ya da dinleme metinleri. @param {any[]} texts @param {'reading'|'listening'} part @returns {string[]} */
 export function checkTexts(texts, part) {
   const levels = tally(texts.map((x) => x.level));
@@ -188,40 +236,103 @@ export function checkTexts(texts, part) {
     ...repeated(texts.map((x) => x.id)),
   ];
   for (const item of texts) {
-    const { id, level, title, text, questions } = item;
-    const add = (problem) => problems.push(`${id}: ${problem}`);
-    if (!TEXTS[level]) add(`düzey "${level}"`);
-    else if (part === 'reading' && outside(countWords(text), TEXTS[level].words)) add(`${countWords(text)} kelime`);
-    if (!title.trim()) add('başlık boş');
-    if ([title, ...text.split('\n\n')].some(untidy)) add('fazla boşluk');
-    if (part === 'listening') checkVoices(item).forEach(add);
-    if (questions.length !== TEXT_QUESTIONS) add(`${questions.length} soru`);
-    const sameLetter = Math.max(...tally(questions.map((x) => x.answer)).values());
-    if (sameLetter > SAME_LETTER_MAX) add(`${sameLetter} soruda aynı harf doğru`);
-    questions.forEach(({ q, why }, i) => {
-      const note = (problem) => problems.push(`${id} soru ${i + 1}: ${problem}`);
-      if (!why.trim()) note('açıklama boş');
-      if (why.length > WHY_MAX) note(`açıklama ${why.length} karakter`);
-      if (!q.trim()) note('soru boş');
-      if ([q, why.trim() && why].some(untidy)) note('fazla boşluk');
-    });
+    const { id, level, text } = item;
+    if (!TEXTS[level]) problems.push(`${id}: düzey "${level}"`);
+    else if (part === 'reading' && outside(countWords(text), TEXTS[level].words)) problems.push(`${id}: ${countWords(text)} kelime`);
+    problems.push(...checkAsked(item, [TEXT_QUESTIONS, TEXT_QUESTIONS]));
   }
-  return [...problems, ...checkChoices(texts.flatMap(({ id, questions }) => questions.map((x, i) => ({ ...x, id: `${id} soru ${i + 1}` }))), 4), ...checkNeighbors(texts)];
+  return [...problems, ...checkAnswers(texts)];
 }
 
-/** Her dinleme metninin kendi sesi vardır; ses metnin şimdiki hâlini, düzeyine uyan hızda okur. @param {any[]} texts @param {Record<string, number>} sounds dosya adı → saniye @param {Record<string, string>} recorded @returns {string[]} */
+const isBasic = (w) => w.length === 1 || w.endsWith("n't") || BASICS.has(w) || BASICS.has(w.replace(/s$/, '')); // "Sundays", "hundreds"
+const isPhrase = (key) => /[\s-]/.test(key);
+/** Metnin kelimeleri; "she'll" → she, "Mary's" → Mary. */
+const bareWords = (text) => (text.replaceAll('’', "'").match(/\p{L}+(?:'\p{L}+)*/gu) ?? []).map((w) => w.replace(/'(?:s|re|ve|ll|d|m)$/i, ''));
+const outsideLists = (text, known) => bareWords(text).filter((w) => !isBasic(w.toLowerCase()) && !known(w.toLowerCase()));
+const phraseIn = (phrase) => new RegExp(`(?<!\\p{L})${phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?!\\p{L})`, 'giu');
+/** Açıklamalarda kelimenin kendisi ya da küçük harfle yazılışı. */
+const glossed = (word, gloss) => [word, word.toLowerCase()].find((w) => Object.hasOwn(gloss, w));
+
+/**
+ * Listelerde olmayan ve açıklanmamış kelimeler. Açıklama metindeki biçime yazılır, özel adınki null'dır; kalıp ("by the way") bütün olarak açıklanır.
+ * @param {string} text @param {{known: (word: string) => boolean, gloss: Record<string, string|null>}} options `known`: küçük harfli biçim listelerde mi @returns {string[]}
+ */
+export function unknownWords(text, { known, gloss }) {
+  const rest = Object.keys(gloss).filter(isPhrase).reduce((left, phrase) => left.replace(phraseIn(phrase), ' '), text);
+  return [...new Set(outsideLists(rest, known).filter((w) => glossed(w, gloss) === undefined))];
+}
+
+/** Dinleme parçası. @param {any} piece @param {(word: string) => boolean} known @returns {string[]} */
+export function checkPiece(piece, known) {
+  const { id, kind, level, topic, text, voices = {}, dictate, gloss } = piece;
+  const rule = PIECES[kind];
+  if (!rule) return [`${id}: tür "${kind}"`];
+  const turns = turnsOf({ text, voices }).map(({ said }) => said);
+  const said = turns.join('\n');
+  const problems = [];
+  const add = (problem) => problems.push(`${id}: ${problem}`);
+
+  if (outside(spokenWords(piece), rule.words)) add(`${spokenWords(piece)} kelime`);
+  if (!PIECE_LEVELS.includes(level)) add(`düzey "${level}"`);
+  if (!['cs', 'general'].includes(topic)) add(`konu "${topic}"`);
+  problems.push(...checkAsked(piece, rule.questions));
+
+  const sentences = turns.flatMap(sentencesOf);
+  if (dictate.length !== 2) add(`${dictate.length} dikte cümlesi`);
+  else if (dictate[0] === dictate[1]) add('dikte cümleleri aynı');
+  for (const sentence of dictate) {
+    if (!sentences.includes(sentence)) add(`metinde yok: ${sentence}`);
+    else if (outside(countWords(sentence), DICTATION_WORDS)) add(`dikte ${countWords(sentence)} kelime`);
+  }
+
+  unknownWords(said, { known, gloss }).forEach((w) => add(`açıklaması yok: ${w}`));
+  const hard = outsideLists(said, known).filter((w) => gloss[glossed(w, gloss)] !== null).length / countWords(said);
+  if (hard > HARD_SHARE) add(`listelerde olmayan kelime %${(hard * 100).toFixed(1).replace('.', ',')}`);
+  const used = new Set(bareWords(said).flatMap((w) => [w, w.toLowerCase()]));
+  for (const [key, meaning] of Object.entries(gloss)) {
+    if (meaning?.trim() === '') add(`"${key}" açıklaması boş`);
+    if (meaning?.length > TR_MAX) add(`"${key}" açıklaması ${meaning.length} karakter`);
+    if (!(isPhrase(key) ? phraseIn(key).test(said) : used.has(key))) add(`metinde geçmiyor: ${key}`);
+  }
+  const passive = said.match(/\b(?:is|are|was|were|be|been) used to\b/i);
+  if (passive) add(`ses yanlış okur: ${passive[0]}`);
+  return problems;
+}
+
+/** Listedeki satır, parçanın dosyasındakiyle aynıdır; uygulama sırayı ve başlığı listeden, metni dosyadan okur. @param {any[]} index @param {any[]} pieces @returns {string[]} */
+export function checkIndex(index, pieces) {
+  const own = new Map(pieces.map((x) => [x.id, x]));
+  const differing = (line) => ['kind', 'level', 'topic', 'title'].filter((key) => line[key] !== own.get(line.id)[key]);
+  return [
+    ...index.flatMap((line) => {
+      if (!own.has(line.id)) return [`${line.id}: dosyası yok`];
+      return differing(line).length ? [`${line.id}: listede ${differing(line).join(' ve ')} başka`] : [];
+    }),
+    ...pieces.filter(({ id }) => !index.some((line) => line.id === id)).map(({ id }) => `${id}: listede yok`),
+  ];
+}
+
+/** Bütün dinleme parçaları. @param {any[]} pieces @param {(word: string) => boolean} known @returns {string[]} */
+export const checkPieces = (pieces, known) => [
+  ...repeated(pieces.map((x) => x.id)), ...repeated(pieces.map((x) => x.title)),
+  ...pieces.flatMap((x) => checkPiece(x, known)),
+  ...miscounted(pieces, SHELF), ...checkAnswers(pieces),
+];
+
+/** Her dinleme metninin kendi sesi vardır; ses metnin şimdiki hâlini, düzeyine ya da türüne uyan hızda ve sürede okur. @param {any[]} texts @param {Record<string, number>} sounds dosya adı → saniye @param {Record<string, string>} recorded @returns {string[]} */
 export function checkSounds(texts, sounds, recorded) {
-  const problemOf = (item) => {
+  const problemsOf = (item) => {
     const seconds = sounds[`${item.id}.mp3`];
-    if (!seconds) return 'ses yok';
-    if (recorded[item.id] !== markOf(item)) return 'ses eski metni okuyor';
-    const words = turnsOf({ text: item.text, voices: item.voices ?? {} }).reduce((sum, { said }) => sum + countWords(said), 0);
-    const rate = Math.round(words / seconds * 60);
-    const pace = PACE[item.level];
-    return pace && outside(rate, pace) && `dakikada ${rate} kelime, ${item.level} için ${pace.join('-')}`;
+    if (!seconds) return ['ses yok'];
+    if (recorded[item.id] !== markOf(item)) return ['ses eski metni okuyor'];
+    const rate = Math.round(spokenWords(item) / seconds * 60);
+    const pace = item.kind ? PIECE_PACE[item.voices ? 'conversation' : 'talk'] : PACE[item.level];
+    const lasts = Math.round(seconds);
+    return [[lasts, PIECES[item.kind]?.seconds, `${lasts} saniye`], [rate, pace, `dakikada ${rate} kelime`]]
+      .filter(([n, range]) => range && outside(n, range)).map(([, range, found]) => `${found}, ${range.join('-')} olmalı`);
   };
   return [
-    ...texts.map((x) => [x.id, problemOf(x)]).filter(([, problem]) => problem).map(([id, problem]) => `${id}: ${problem}`),
+    ...texts.flatMap((x) => problemsOf(x).map((problem) => `${x.id}: ${problem}`)),
     ...Object.keys(sounds).filter((name) => !texts.some(({ id }) => `${id}.mp3` === name)).map((name) => `${name}: metni yok`),
   ];
 }
@@ -384,12 +495,22 @@ async function check() {
 
   const texts = { reading: await read('level/reading.json'), listening: await read('level/listening.json') };
   for (const [part, list] of Object.entries(texts)) add(part, checkTexts(list, part));
-  const SOUNDS = new URL('audio/level/', CONTENT);
-  const secondsOf = async (name) => (await stat(new URL(name, SOUNDS))).size * 8 / (KBPS * 1000);
-  const sounds = await Promise.all((await readdir(SOUNDS).catch(() => [])).map(async (name) => [name, await secondsOf(name)]));
-  add('listening', checkSounds(texts.listening, Object.fromEntries(sounds), JSON.parse(await readFile(RECORDED, 'utf8').catch(() => '{}'))));
+  const recorded = JSON.parse(await readFile(RECORDED, 'utf8').catch(() => '{}'));
+  const soundsIn = async (folder) => {
+    const place = new URL(`audio/${folder}/`, CONTENT);
+    const secondsOf = async (name) => (await stat(new URL(name, place))).size * 8 / (KBPS * 1000);
+    return Object.fromEntries(await Promise.all((await readdir(place).catch(() => [])).map(async (name) => [name, await secondsOf(name)])));
+  };
+  add('listening', checkSounds(texts.listening, await soundsIn('level'), recorded));
   for (const part of Object.keys(PROMPTS)) add(part, checkPrompts(await read(`level/${part}.json`), part));
   add('rubric-r1', checkRubric(await read('level/rubric-r1.json')));
+
+  const files = (await readdir(new URL('listen/', CONTENT))).filter((name) => name !== 'index.json');
+  const pieces = await Promise.all(files.map((name) => read(`listen/${name}`)));
+  const listedForms = new Set([...forms.values()].flatMap((own) => [...own]).map((w) => w.toLowerCase()));
+  add('listen', checkIndex(await read('listen/index.json'), pieces));
+  add('listen', checkPieces(pieces, (w) => listedForms.has(w)));
+  add('listen', checkSounds(pieces.flatMap(recordingsOf), await soundsIn('listen'), recorded));
 
   const practice = await readdir(new URL('practice/', CONTENT));
   const questions = [];
@@ -414,7 +535,7 @@ async function check() {
   add('write', checkWritings(writings));
 
   if (problems.length) console.error(problems.join('\n'));
-  console.log(`${words} kelime, ${say.length} cümle, ${asked.length} kelime sınavı sorusu, ${texts.reading.length} okuma ve ${texts.listening.length} dinleme metni, ${questions.length} YÖKDİL sorusu, ${sessions.length} İYS oturumu, ${Object.values(oral).flat().length} İYS konuşma sorusu, ${tips.length} ipucu, ${topics.length} konu, ${writings.length} yazma yönergesi. ${problems.length} sorun`);
+  console.log(`${words} kelime, ${say.length} cümle, ${asked.length} kelime sınavı sorusu, ${texts.reading.length} okuma ve ${texts.listening.length} dinleme metni, ${pieces.length} dinleme parçası, ${questions.length} YÖKDİL sorusu, ${sessions.length} İYS oturumu, ${Object.values(oral).flat().length} İYS konuşma sorusu, ${tips.length} ipucu, ${topics.length} konu, ${writings.length} yazma yönergesi. ${problems.length} sorun`);
   if (problems.length) process.exit(1);
 }
 

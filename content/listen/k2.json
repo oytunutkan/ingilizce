@@ -1,0 +1,49 @@
+{
+  "id": "k2",
+  "kind": "short",
+  "level": "B1",
+  "topic": "general",
+  "title": "On the evening train",
+  "voice": "bf_emma",
+  "speed": 0.8,
+  "text": "Good evening, ladies and gentlemen, and welcome to the 6:40 train to Norwick. My name's Claire, and I'm looking after you today.\n\nPlease listen carefully if you're traveling to Ashton or Millbrook. The doors at the back of this train won't open at those two stations, because the platforms there are too short. So if you're going to Ashton or Millbrook, you need to be in one of the first four cars. If you're sitting in car five, six, seven or eight, please walk through to the front now. The train isn't full, so you won't have any trouble finding a seat. If you have a heavy bag, or you're traveling with small children, just wave to me when I come past, and I'll give you a hand.\n\nEverybody else can stay where they are. We're running on time this evening, and we should get to Norwick at twenty past eight. I'm afraid there's no hot coffee today, because the machine isn't working, but I do have water and cookies, and they're free.\n\nOur first stop will be Ashton, in fifteen minutes. Thank you for listening, and enjoy your evening.",
+  "questions": [
+    {
+      "q": "What is the main point of this message?",
+      "options": [
+        "The train is going to arrive late.",
+        "Two stations are closed this evening.",
+        "Some passengers have to change their seats.",
+        "Half of the train will stay in Ashton."
+      ],
+      "answer": 2,
+      "why": "İki istasyonda arka kapılar açılmıyor; oraya gidenler ön vagonlara geçmeli: \"please walk through to the front now.\" Tren zamanında, istasyonlar da açık."
+    },
+    {
+      "q": "What can passengers get for free?",
+      "options": [
+        "Hot coffee",
+        "Sandwiches",
+        "Cookies",
+        "Newspapers"
+      ],
+      "answer": 2,
+      "why": "\"I do have water and cookies, and they're free.\" Kahve makinesi bozuk."
+    }
+  ],
+  "dictate": [
+    "Everybody else can stay where they are.",
+    "The train isn't full, so you won't have any trouble finding a seat."
+  ],
+  "gloss": {
+    "Norwick": null,
+    "Claire": null,
+    "Ashton": null,
+    "Millbrook": null,
+    "cookies": "kurabiyeler",
+    "cars": "vagonlar",
+    "car": "vagon",
+    "looking after you": "sizinle ilgileniyorum",
+    "give you a hand": "size yardım etmek"
+  }
+}

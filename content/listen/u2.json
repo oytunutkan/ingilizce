@@ -1,0 +1,97 @@
+{
+  "id": "u2",
+  "kind": "long",
+  "level": "B1+",
+  "topic": "general",
+  "title": "The gray suitcase",
+  "voices": {
+    "Rosa": "af_bella",
+    "Daniel": "bm_george"
+  },
+  "speed": 0.88,
+  "text": "Rosa: Good evening, lost baggage, this is Rosa speaking. How can I help you?\n\nDaniel: Hello. I hope you can. I landed at about five o'clock, on the flight from Lisbon, and I've got the wrong suitcase.\n\nRosa: Oh, no. OK, let me have your name, please.\n\nDaniel: Daniel Price. P, R, I, C, E.\n\nRosa: Thank you, Mr. Price. And when did you notice that it wasn't yours?\n\nDaniel: At the hotel. I'll be honest, I feel pretty stupid. It's exactly the same case. It's gray, it's the same size, it even has the same little scratch on the side. And it isn't any heavier than mine. I only noticed when I tried to open it. Mine opens with my mother's birthday, and this one just wouldn't.\n\nRosa: Well, the good news is that this happens about twice a week. Gray was very popular this year.\n\nDaniel: And the bad news?\n\nRosa: Let's see if there is any. Did you have anything important in it? Medicine? Keys?\n\nDaniel: No, no medicine, and I don't care about my clothes. I can buy a shirt. It's the puppets.\n\nRosa: I'm sorry, the what?\n\nDaniel: The puppets. I've got a little theater, for children. I'm doing a show at a hospital tomorrow at eleven, and all my actors are in that suitcase. A king, a fox, two ducks and a policeman. I made them myself. You can't just go out and buy those.\n\nRosa: No, I can see that. All right, we'll find your king. Do you have the other suitcase in front of you?\n\nDaniel: It's on my bed.\n\nRosa: Perfect. There should be a paper tag around the handle, with a long number on it.\n\nDaniel: There's one here, yes. Should I read you the name?\n\nRosa: The name's usually too small to read. The number's better. Just the last six digits, please.\n\nDaniel: Four, zero, seven, seven, one, nine.\n\nRosa: Four, zero, seven, seven, one, nine. One moment, please. The computer's a little slow tonight. Got it. It belongs to a lady who was on your flight. And look at that, she's already called us. Forty minutes ago.\n\nDaniel: She has? Is she angry?\n\nRosa: Not exactly. My colleague wrote down, \"Customer has opened the suitcase. Customer's son is very happy with the fox.\"\n\nDaniel: Oh, no. I mean, I'm glad. But how did she open it?\n\nRosa: It says here that it wasn't locked.\n\nDaniel: Right. I was in a hurry this morning. So where is she now? At another hotel?\n\nRosa: No, she lives here. Well, not quite here. It's a village about fifty kilometers outside the city.\n\nDaniel: Fifty kilometers. I could take a taxi.\n\nRosa: At this time of night, that would cost you more than your flight. And she doesn't have a car, so she can't come to you, either.\n\nDaniel: I don't want to be difficult, but I really need them before eleven.\n\nRosa: I understand. Here's what I can do. We have a driver who starts at six in the morning. He can go to her first, pick up your suitcase, and be at your hotel by half past eight. You give him hers, and he'll take it back to her in the afternoon.\n\nDaniel: Half past eight? That would be wonderful. What does it cost?\n\nRosa: Nothing. But you'll need to show him your passport and sign a form. And please don't try to open the other case. I know you can't, but I have to say it.\n\nDaniel: I won't, I promise. Could you ask the lady one thing for me?\n\nRosa: Sure.\n\nDaniel: Could she count the puppets? There should be five. If her son wants to keep the fox for one night, that's fine. But I need him back tomorrow. He has the best lines.\n\nRosa: I'll tell her. \"The fox may stay for one night.\" Which hotel are you at, Mr. Price?\n\nDaniel: The Central, on Bridge Street. Room 214.\n\nRosa: Perfect. You'll get a message when the driver's on his way. And good luck tomorrow.\n\nDaniel: Thank you, Rosa. If you have children, bring them along. I'll put you on the list.\n\nRosa: I'd love to. My daughter's a little afraid of kings, but she'll like the ducks.",
+  "questions": [
+    {
+      "q": "Which number opens Daniel's own suitcase?",
+      "options": [
+        "His own birthday",
+        "His son's birthday",
+        "His mother's birthday",
+        "The number of his house"
+      ],
+      "answer": 2,
+      "why": "\"Mine opens with my mother's birthday, and this one just wouldn't.\" Çantanın kendisinin olmadığını böyle anladı."
+    },
+    {
+      "q": "Where does Daniel have to be tomorrow morning?",
+      "options": [
+        "At a school",
+        "At a theater",
+        "At a hospital",
+        "At the airport"
+      ],
+      "answer": 2,
+      "why": "Kukla gösterisi orada: \"I'm doing a show at a hospital tomorrow at eleven.\""
+    },
+    {
+      "q": "Why could the other passenger open Daniel's suitcase?",
+      "options": [
+        "It was not locked.",
+        "It opened with the same number as hers.",
+        "Someone at the airport had helped her.",
+        "It had broken during the flight."
+      ],
+      "answer": 0,
+      "why": "\"It says here that it wasn't locked.\" Daniel sabah acele ettiği için kilitlemeyi unutmuş."
+    },
+    {
+      "q": "When will Daniel get his suitcase back?",
+      "options": [
+        "Later that night",
+        "At six in the morning",
+        "Around noon",
+        "At half past eight in the morning"
+      ],
+      "answer": 3,
+      "why": "Şoför altıda işe başlıyor, önce öbür yolcuya uğrayacak: \"be at your hotel by half past eight.\""
+    },
+    {
+      "q": "What does Daniel ask the other passenger to do?",
+      "options": [
+        "To bring the suitcase herself",
+        "To count what is in the suitcase",
+        "To lock the suitcase again",
+        "To send him a photo"
+      ],
+      "answer": 1,
+      "why": "\"Could she count the puppets? There should be five.\" Kuklaların hepsi orada mı, bilmek istiyor."
+    }
+  ],
+  "dictate": [
+    "It says here that it wasn't locked.",
+    "I was in a hurry this morning."
+  ],
+  "gloss": {
+    "Rosa": null,
+    "Lisbon": null,
+    "Daniel": null,
+    "Price": null,
+    "baggage": "bagaj",
+    "suitcase": "bavul",
+    "case": "bavul",
+    "digits": "rakamlar",
+    "lines": "replikler, sahnedeki sözler",
+    "scratch": "çizik",
+    "birthday": "doğum günü",
+    "puppets": "kuklalar",
+    "fox": "tilki",
+    "ducks": "ördekler",
+    "policeman": "polis",
+    "tag": "etiket",
+    "passport": "pasaport",
+    "in a hurry": "acelesi olan, telaşlı",
+    "on his way": "yolda",
+    "good luck": "bol şans",
+    "bring them along": "onları da getirin"
+  }
+}

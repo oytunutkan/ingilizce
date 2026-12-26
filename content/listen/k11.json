@@ -1,0 +1,48 @@
+{
+  "id": "k11",
+  "kind": "short",
+  "level": "B2",
+  "topic": "cs",
+  "title": "A very polite helper",
+  "voice": "af_bella",
+  "speed": 0.8,
+  "text": "Last year a small town in the north put a new helper on its website. You could ask it anything, day or night, about parking, passports, garbage, dogs. It never got tired, and it was always extremely polite. People loved it.\n\nThen, one week, people started asking if they could pick up a passport on Sunday. Now, the town hall has never been open on a Sunday, not once in ninety years. A person at a desk would have said, \"No,\" or maybe, \"I'm not sure, let me check.\" The program can't be unsure. It said, \"Certainly! We look forward to seeing you between ten and two.\" It even added a little map.\n\nThat Sunday, about sixty people were standing in the rain in front of a locked door. And here's the interesting part. A few of them knew very well that the town hall is closed on Sundays. They'd lived there all their lives. But the answer had sounded so sure of itself that they believed the machine and not their own memory.\n\nThe helper is still there, by the way. They've only changed one thing. Under every answer it now says, \"Please check this with a human being.\" The town says that the number of phone calls has doubled.",
+  "questions": [
+    {
+      "q": "Why were people standing at the town hall on a Sunday?",
+      "options": [
+        "A program had given them wrong information.",
+        "They wanted to complain about the new helper.",
+        "The mayor had invited them there.",
+        "Their passports had been lost in the mail."
+      ],
+      "answer": 0,
+      "why": "Program kendinden çok emin bir dille yanlış bilgi verdi; kapalı olduğunu bilenler bile ona inandı: \"they believed the machine and not their own memory.\""
+    },
+    {
+      "q": "How many people were waiting at the door?",
+      "options": [
+        "About ten",
+        "About twenty",
+        "About forty",
+        "About sixty"
+      ],
+      "answer": 3,
+      "why": "\"About sixty people were standing in the rain in front of a locked door.\""
+    }
+  ],
+  "dictate": [
+    "It never got tired, and it was always extremely polite.",
+    "They'd lived there all their lives."
+  ],
+  "gloss": {
+    "helper": "yardımcı",
+    "passports": "pasaportlar",
+    "passport": "pasaport",
+    "garbage": "çöp",
+    "polite": "kibar",
+    "unsure": "emin olmayan",
+    "look forward to": "dört gözle beklemek",
+    "by the way": "bu arada"
+  }
+}

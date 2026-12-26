@@ -1,0 +1,43 @@
+{
+  "id": "k10",
+  "kind": "short",
+  "level": "B1+",
+  "topic": "general",
+  "title": "My rule for new cities",
+  "voice": "bf_emma",
+  "speed": 0.74,
+  "text": "When I was younger, I used to travel with a list. Eleven museums, four churches, one famous bridge. I took a photo of everything, and when I came home, I couldn't remember which church was which.\n\nThese days I have a different rule. I pick one ordinary street, not a famous one, and I walk down it twice. Once in the morning and once in the evening. That's all.\n\nLast spring I did it in a town by the sea. In the morning there were six old men sitting on chairs in front of a barbershop. They were all on the left side of the street, in a row, not talking much. When I came back at seven, the same men were there, on the same chairs, but now they were on the right side. I stood there for a minute before I got it. They'd moved with the shade. They'd probably done that every day for thirty years.\n\nI didn't see the famous tower in that town. I didn't have time. But I can still see those men. So if you only have one day somewhere, do less. And then do it again.",
+  "questions": [
+    {
+      "q": "What does the speaker do in a new city?",
+      "options": [
+        "She asks an old person where to go.",
+        "She gets up before the tourists.",
+        "She walks down the same street twice.",
+        "She leaves her camera at the hotel."
+      ],
+      "answer": 2,
+      "why": "\"I pick one ordinary street, not a famous one, and I walk down it twice.\""
+    },
+    {
+      "q": "What did the speaker not see in that town?",
+      "options": [
+        "The harbor",
+        "The famous tower",
+        "The old market",
+        "The museum"
+      ],
+      "answer": 1,
+      "why": "\"I didn't see the famous tower in that town. I didn't have time.\" Ama o altı adamı hâlâ gözünün önüne getirebiliyor."
+    }
+  ],
+  "dictate": [
+    "They'd probably done that every day for thirty years.",
+    "I didn't see the famous tower in that town."
+  ],
+  "gloss": {
+    "in a row": "yan yana",
+    "before I got it": "ben anlayana kadar",
+    "barbershop": "berber dükkânı"
+  }
+}

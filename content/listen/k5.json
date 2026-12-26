@@ -1,0 +1,49 @@
+{
+  "id": "k5",
+  "kind": "short",
+  "level": "B1+",
+  "topic": "general",
+  "title": "Saturday at the old station",
+  "voice": "am_fenrir",
+  "speed": 0.8,
+  "text": "Do you have a lamp that doesn't work anymore? A radio that only plays one station? A chair with three legs? Don't throw it away yet, and please don't buy a new one. Bring it to the old bus station on Mill Street this Saturday, any time between ten and four.\n\nHere's how it works. You sit down at a table with one of our helpers. Some of them were engineers, some are students, and one is a dentist who just loves clocks. They'll open your lamp or your radio, and they'll show you what's wrong with it. But they won't do all the work for you. You'll be holding the screwdriver, too, because next time we want you to do it by yourself.\n\nLast month we had ninety visitors, and about two thirds of them went home with something that worked again. The rest at least know why theirs doesn't.\n\nIt costs nothing. We don't take money, not even for parts. But repairing things makes people hungry, so if you can, bring something homemade for the big table by the window. The dentist says no cake, but don't listen to him.\n\nThat's this Saturday, from ten to four, at the old bus station. See you there!",
+  "questions": [
+    {
+      "q": "What can people do at the station on Saturday?",
+      "options": [
+        "Buy old furniture",
+        "See how old buses worked",
+        "Give away things they do not need",
+        "Repair things with a helper"
+      ],
+      "answer": 3,
+      "why": "Çalışmayan eşyalarını getirip gönüllülerle birlikte onarıyorlar: \"they'll show you what's wrong with it.\""
+    },
+    {
+      "q": "What are visitors asked to bring, if they can?",
+      "options": [
+        "A chair for themselves",
+        "Something to eat",
+        "Old newspapers",
+        "A friend"
+      ],
+      "answer": 1,
+      "why": "\"Bring something homemade for the big table by the window.\" Para alınmıyor."
+    }
+  ],
+  "dictate": [
+    "But they won't do all the work for you.",
+    "The rest at least know why theirs doesn't."
+  ],
+  "gloss": {
+    "lamp": "lamba",
+    "Mill": null,
+    "helpers": "yardımcılar",
+    "hungry": "aç, acıkmış",
+    "throw it away": "onu atmak",
+    "by yourself": "tek başınıza",
+    "screwdriver": "tornavida",
+    "homemade": "ev yapımı",
+    "dentist": "diş hekimi"
+  }
+}

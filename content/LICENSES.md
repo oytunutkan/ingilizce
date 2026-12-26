@@ -34,9 +34,12 @@ Lisans: Apache License 2.0
 
 ## Öbür içerik
 
-Çeviri cümleleri (`content/say.json`), seviye sınavı (`content/level/`) ve YÖKDİL biçimindeki sorular
-(`content/practice/yokdil-*.json`) bu uygulama için yazıldı. İçlerinde başka bir sınavdan ya da kitaptan alınmış
-soru yoktur. Kelime sınavındaki kelimeler yukarıdaki listelerden seçildi.
+Çeviri cümleleri (`content/say.json`), dinleme parçaları (`content/listen/`), konuşma ve yazma konuları
+(`content/topics.json`, `content/write.json`, `content/practice/oral.json`), seviye sınavı (`content/level/`) ve
+YÖKDİL biçimindeki sorular (`content/practice/yokdil-*.json`) bu uygulama için yapay zekâyla (Claude) yazıldı.
+İçlerinde başka bir sınavdan, kitaptan ya da programdan alınmış metin veya soru yoktur. Parçalardaki kişiler,
+yerler, kurumlar ve deney sonuçları uydurmadır: dil örneğidirler, bilgi kaynağı değil. Kelime sınavındaki kelimeler
+yukarıdaki listelerden seçildi.
 
 ODTÜ oturumları (`content/practice/iys.json`) yalnızca ne yapılacağını anlatır ve ODTÜ'nün kendi sayfalarındaki
 resmî örneklere bağlantı verir; o örneklerin soruları burada yoktur.

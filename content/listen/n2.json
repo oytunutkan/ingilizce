@@ -1,0 +1,100 @@
+{
+  "id": "n2",
+  "kind": "notes",
+  "level": "B2",
+  "topic": "general",
+  "title": "The language of Sellan",
+  "voice": "bf_emma",
+  "speed": 0.75,
+  "text": "Good afternoon. Last week we talked about how languages are born. Today I'd like to talk about how they die, and about one that didn't.\n\nThere are around seven thousand languages in the world, and almost half of them are in danger. That's a big, sad number, and big numbers are hard to feel. So I'd rather show you a single language. It's spoken on an island in the north called Sellan, and the language has the same name. I'll talk about three things: how the language got into trouble, what people tried first, and what made the difference in the end.\n\nSo, first, the trouble. For about nine hundred years, everybody on Sellan spoke Sellan. They were fishermen and farmers, and they had thirty words for the weather, most of them bad. Then, in the fifties, a regular boat service began, and with the boat came visitors, jobs and television. None of that is a bad thing. And please note this: nobody ever tried to stop people from speaking Sellan. When I ask my students what kills a language, they usually say, \"A government.\" Sometimes that's true. But on Sellan it was something much quieter.\n\nIf you want to know whether a language is in danger, don't count the old people who speak it, and don't look at the road signs. Listen to what parents say to a two-year-old. On Sellan, in the early sixties, mothers and fathers began to speak English to their children. They still spoke Sellan to each other, to the grandparents, and to the dog. But not to the children. And they did it out of love. They thought, \"Our children will have to look for work somewhere else, so let's give them the useful language first.\" That was the first sign. But you could still hear Sellan in the street every day, so for thirty years nobody noticed.\n\nIn 1994, a young teacher called Anna Moll went from door to door with a notebook, and she counted. Eighteen hundred people were living on the island. A lot of them understood Sellan. But only two hundred and sixty could really speak it, without stopping to look for words, and the youngest of those was thirty-eight. Think about what that means. If nothing changed, the last conversation in that language would take place in about fifty years.\n\nSo that was the situation. Let's move on to the second part. What did they try?\n\nThe first idea was the school. That's always the first idea. From 1996 on, every child had three hours of Sellan a week. The teachers were good, the books were beautiful, and the children worked hard. They learned to count, they learned the names of the birds, and they sang. And after ten years, the number of speakers was lower than before. What went wrong? One boy explained it in a letter, and I've never heard a better answer. He wrote, \"I can say that the horse is brown. But when I come home, there's nobody who wants to know about the horse.\" After class, there was no one to talk to. His parents didn't speak it well enough, and his friends never used it outside school. You can learn a language at school, but you can't live in it there.\n\nThe second idea was a radio program. The local station wanted to read the news in Sellan, and they asked an old woman called Berta to help them. And Berta said, \"Who wants to hear bad news twice?\" She wanted to do something about cooking. So every Saturday morning, she stood in the studio with a small stove, and she cooked, and she talked while she was doing it. She talked about her neighbors, about her three husbands, and about the right way to cut a fish. And people listened, not because of the language, but because she was funny. Suddenly you could hear it in every shop: \"Did you hear what Berta said?\" Now, I have to be honest. The program didn't create many new speakers. People laughed in Sellan, and then they answered in English. But it did something else. It made people proud of a language that they'd been a little ashamed of.\n\nAnd this brings me to the third part. What made the biggest difference wasn't planned by a language expert at all. It was planned by a man with too many old boats.\n\nThere was a big wooden building by the harbor, and in it there were nine old fishing boats. The man who owned them was seventy-nine, and he couldn't repair them alone. So he made an offer. Every Wednesday afternoon, anyone between ten and twenty could come and learn how to repair a boat. It was free, but there was one condition. Inside that building, everybody had to speak Sellan. In the first week, four young people came. They knew the names of the birds, but not one word about boats. But if somebody says, \"Hold this,\" and puts a piece of wood in your hands, you understand. And if you hear \"Not like that!\" nine times, you remember it. After a year there were thirty of them, and six old men and women who came every week and brought cake. And here's what I'd like you to notice. Nobody in that building was learning a language. They were learning about boats. The language was simply the only way to do it.\n\nSoon there were more groups like this one, and some colleagues of mine have followed them for fifteen years now. Today there are eleven. There's one for music, one for cooking, and even one for computers. And when my colleagues compared everything that the island had tried, the lessons, the radio, the courses for adults, the books, nothing had produced as many real speakers as those Wednesday afternoons.\n\nSo how is Sellan doing today? At the last count, there were about four hundred and ten people who speak it well. And for the first time since the sixties, there are small children who are learning it from their parents. That's wonderful. But I have to add something, and some of the older people aren't happy about it. It isn't quite the same language anymore. The young people have lost most of those thirty words for the weather, because they don't go fishing. They've brought in new words, and they've made the grammar simpler. One old man told me, \"They speak it like tourists.\" I understand him. But every living language changes. The only ones that stay the same are the dead ones.\n\nSo let me sum up. A language is in danger when parents stop using it with their children. Lessons can help, and so can a funny woman on the radio. But what a language needs most is people who do something together on a Wednesday afternoon.\n\nNext week we'll look at a language that people whistle instead of speaking. Yes, really. Thank you, and have a good weekend.",
+  "questions": [
+    {
+      "q": "When did parents begin to speak English to their children?",
+      "options": [
+        "In the thirties",
+        "In the forties",
+        "In the fifties",
+        "In the sixties"
+      ],
+      "answer": 3,
+      "why": "\"In the early sixties, mothers and fathers began to speak English to their children.\" Ellilerde başlayan, düzenli tekne seferleriydi."
+    },
+    {
+      "q": "How many people could really speak Sellan in 1994?",
+      "options": [
+        "38",
+        "90",
+        "260",
+        "410"
+      ],
+      "answer": 2,
+      "why": "\"Only two hundred and sixty could really speak it.\" 38 en genç konuşanın yaşı, 410 ise bugün konuşanların sayısı."
+    },
+    {
+      "q": "What happened in the ten years after Sellan came to the school?",
+      "options": [
+        "The number of speakers went down.",
+        "The number of speakers doubled.",
+        "Most children stopped coming.",
+        "The teachers left the island."
+      ],
+      "answer": 0,
+      "why": "\"After ten years, the number of speakers was lower than before.\" Dersten sonra konuşacak kimse yoktu."
+    },
+    {
+      "q": "What did Berta do in the radio studio?",
+      "options": [
+        "She sang old songs.",
+        "She cooked.",
+        "She read letters.",
+        "She read the news."
+      ],
+      "answer": 1,
+      "why": "İstasyon haber okutmak istemişti, o küçük bir ocakla geldi: \"she cooked, and she talked while she was doing it.\""
+    },
+    {
+      "q": "What were the young people doing when they really learned the language?",
+      "options": [
+        "Singing together",
+        "Going out to fish",
+        "Helping old people at home",
+        "Repairing boats"
+      ],
+      "answer": 3,
+      "why": "\"They were learning about boats. The language was simply the only way to do it.\""
+    },
+    {
+      "q": "What do some older people dislike about the language today?",
+      "options": [
+        "It is only used at school.",
+        "Young people speak a simpler form of it.",
+        "Tourists have started to learn it.",
+        "Its old songs have been forgotten."
+      ],
+      "answer": 1,
+      "why": "Gençler dil bilgisini kolaylaştırdı, hava için olan kelimelerin çoğu kayboldu: \"They speak it like tourists.\""
+    }
+  ],
+  "dictate": [
+    "You can learn a language at school, but you can't live in it there.",
+    "The only ones that stay the same are the dead ones."
+  ],
+  "gloss": {
+    "Sellan": null,
+    "Anna Moll": null,
+    "Berta": null,
+    "English": "İngilizce",
+    "fishermen": "balıkçılar",
+    "fifties": "ellili yıllar",
+    "sixties": "altmışlı yıllar",
+    "grandparents": "büyükanne ve büyükbabalar",
+    "door to door": "kapı kapı",
+    "notebook": "defter",
+    "take place": "gerçekleşmek",
+    "stove": "ocak",
+    "ashamed": "utanan",
+    "at the last count": "son sayımda",
+    "sum up": "özetlemek",
+    "whistle": "ıslıkla söylemek"
+  }
+}

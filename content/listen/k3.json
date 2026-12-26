@@ -1,0 +1,46 @@
+{
+  "id": "k3",
+  "kind": "short",
+  "level": "B1",
+  "topic": "general",
+  "title": "My grandfather's umbrella",
+  "voice": "am_michael",
+  "speed": 0.8,
+  "text": "My grandfather had the same umbrella for forty-one years. At least, that's what he always told us. It was black, with a wooden handle, and he never went out without it, not even in July.\n\nLast winter he died, and my aunt found a small notebook in his desk. On the first page it said \"Umbrella,\" and under that there was a list. New cloth, 1994. New handle, 1998, because the dog ate the old one. Then two new metal parts, then new cloth again, and again. He had written down every repair, with the date and the price.\n\nSo we did the math, right there at the kitchen table. There was nothing left of the first umbrella. Not one piece. And my aunt laughed and said, \"All those years he was telling us a story!\"\n\nI laughed too. But I've thought about it a lot since then, and I don't think he was lying. He could have bought a new one every year. It would have been cheaper. What he was proud of wasn't the umbrella. It was that he had never thrown it away.",
+  "questions": [
+    {
+      "q": "What does the speaker think about his grandfather?",
+      "options": [
+        "He made up a story to make them laugh.",
+        "He was proud of taking care of something.",
+        "He had forgotten how often he had repaired it.",
+        "He was too careful with his money."
+      ],
+      "answer": 1,
+      "why": "\"What he was proud of wasn't the umbrella. It was that he had never thrown it away.\" Yenisini almak daha ucuza gelirdi; masal anlattığını söyleyen de konuşan değil, \"my aunt\"."
+    },
+    {
+      "q": "What did the aunt find in the desk?",
+      "options": [
+        "An old photograph",
+        "A small notebook",
+        "A letter to the family",
+        "Money for a new umbrella"
+      ],
+      "answer": 1,
+      "why": "\"My aunt found a small notebook in his desk.\" İçinde şemsiyenin bütün onarımları yazılıydı."
+    }
+  ],
+  "dictate": [
+    "There was nothing left of the first umbrella.",
+    "He could have bought a new one every year."
+  ],
+  "gloss": {
+    "grandfather": "dede",
+    "umbrella": "şemsiye",
+    "notebook": "defter",
+    "cloth": "kumaş",
+    "did the math": "hesabını yaptık",
+    "thrown it away": "onu atmış"
+  }
+}

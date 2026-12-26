@@ -1,0 +1,101 @@
+{
+  "id": "n1",
+  "kind": "notes",
+  "level": "B1+",
+  "topic": "general",
+  "title": "The light on Carrow Rock",
+  "voice": "bm_george",
+  "speed": 0.82,
+  "text": "Good morning. Today I want to tell you the story of a building. It stands eleven kilometers from the nearest beach, on a black rock that is under water for most of the day. The rock is called Carrow Rock, and the building is a lighthouse. Actually, it's the third lighthouse on that rock. So I'll do this in four parts. First, the two towers that failed. Then the third one, and how it was built. After that, the people who lived in it. And at the end, we'll look at what the tower does today.\n\nWhy would anybody build something out there? The answer is simple: ships. Carrow Rock lies right next to the way into a large harbor. When the water is low, you can see it. When the water is high, the rock is a meter below it, and you can't. In one terrible winter, in 1698, nineteen ships were lost there. After that, the owners of the harbor decided that the rock needed a light.\n\nThe first tower was the work of a man called Henry Wade, and he wasn't an engineer. He built ships. And like a ship, his tower was made of wood. People laughed at him. They said that a tower in the middle of the sea should be made of stone. But Wade had a reason. \"Stone stands still,\" he said, \"and so the wind can break it. Wood moves with the wind.\" And he was right. His tower stood there for forty-seven years. It moved so much that the cups fell off the table, but it didn't break. So what ended it? Not the sea. It was the light itself. In those days the light was made with candles, twenty-four of them, and one night in December the roof caught fire. The two keepers climbed down to the rock, and a boat reached them within an hour. They both lived. But the tower was gone.\n\nSo nobody wanted wood again. The second tower was built of stone by an engineer called Thomas Reed. It was heavy, it was strong, and it couldn't burn. Everybody thought that this one would stand forever. It stood for just nine years. And now, please write this down, because it's important. The tower itself was perfect. There was nothing wrong with the stones. The problem was under them. Every wave that hit the tower ran down its side and hit the rock at the bottom. Day after day, the water took away a little of the rock, until the tower was standing on almost nothing. One night, in a storm that wasn't even very big, it fell over in one piece. Luckily, it was empty. The keepers had been taken home the week before.\n\nNow, the third tower. This is the one you can still see today. The engineer was a young man called James Nolan, and he'd looked at both failures very carefully. He changed two things. First, the shape. His tower is very wide at the bottom and narrow at the top, like an old tree. When a wave hits it, the water runs up the wall and loses its power. And second, the stones. Each stone is cut so that it fits into the next one, and the lowest ones fit into the rock itself. So the tower isn't just standing on the rock. It's part of it.\n\nBut think about the work. The rock was under water for most of the day. The men could only work there when the water was low. That gave them three hours a day in summer, and nothing at all in winter. They came by boat, they cut the stone, they watched the water, and then they ran. The tower took them six years, and it's been standing there for more than two hundred and fifty.\n\nLet's move on to the people. A lighthouse like this needed keepers, who lived in it for two months at a time. And there was a rule about them, which you can still read in the old books of the harbor. There must always be three keepers. Not two. Never two. Now, why three? Two people could easily do the work. One slept, and the other looked after the light.\n\nHere's the story behind that rule. In the first years of the third tower, there were two keepers, and they didn't like each other. Everybody in town knew that. One winter, one of them became ill and died. It was nobody's fault. But the weather was bad, and no boat could come. So the other man was alone with the body, and he had a terrible thought. \"If I put him in the sea,\" he thought, \"they'll say that I killed him.\" So he kept the dead man there for four weeks, and he kept the light burning every single night. When a boat finally came, his hair had turned white. And some people in town said that he'd killed him anyway. From then on, there were always three.\n\nWhat was daily life like? We know quite a lot about that, because many keepers wrote letters. They don't write much about storms. They write about food, because the bread got hard after a week. They write about the noise. But most of all, they write about walking. That's what they missed more than anything else. You see, the rooms are round, and they're very small. The largest one is less than four meters wide. One keeper wrote to his sister, \"I can take five steps, and then I have to turn. When I come home, I'm not going to sit by the fire. I'm going to walk in a straight line until it gets dark.\"\n\nSo let me come to the last part. What's happening on the rock today? Well, the last keepers left in 1987. Since then, the light has worked by itself. And to be honest, the ships don't really need it anymore. They have better ways to find out where they are. So a few years ago, the harbor wanted to close the tower. And then some scientists from the university called and said, \"Please don't.\" Because if you think about it, there are very few places where you can stand in the middle of the sea without moving. A ship moves. The tower doesn't. So today it's full of instruments. They measure the wind, the temperature of the water, and the height of every single wave. When the radio tells you how strong the wind will be, some of those numbers come from Carrow Rock.\n\nSo a tower that was built to warn ships is now warning all of us. I think Henry Wade would have liked that.\n\nLet me finish with one thought. When we study buildings, we usually look at the ones that are still standing. But James Nolan succeeded because he'd studied the two that were gone. He didn't ask, \"How do I build a tower?\" He asked, \"What went wrong with the others?\" That's a much better question, and I hope that you'll ask it often. Thank you, and see you next week.",
+  "questions": [
+    {
+      "q": "What was Henry Wade's real job?",
+      "options": [
+        "He painted pictures.",
+        "He built ships.",
+        "He sold cloth.",
+        "He cut stone."
+      ],
+      "answer": 1,
+      "why": "\"He built ships. And like a ship, his tower was made of wood.\""
+    },
+    {
+      "q": "How long did the second tower stand?",
+      "options": [
+        "Twenty-four years",
+        "Six years",
+        "Forty-seven years",
+        "Nine years"
+      ],
+      "answer": 3,
+      "why": "\"It stood for just nine years.\" Kırk yedi yıl ilk kule, altı yıl üçüncünün yapımı, yirmi dört ise mumların sayısı."
+    },
+    {
+      "q": "How long could the men work on the rock each day in summer?",
+      "options": [
+        "Three hours",
+        "Five hours",
+        "Eight hours",
+        "Eleven hours"
+      ],
+      "answer": 0,
+      "why": "\"That gave them three hours a day in summer, and nothing at all in winter.\" On bir, kayanın kıyıya kilometreyle uzaklığı."
+    },
+    {
+      "q": "How long did one keeper have to wait for a boat?",
+      "options": [
+        "Four days",
+        "Nine days",
+        "Four weeks",
+        "Two months"
+      ],
+      "answer": 2,
+      "why": "Öbür bekçi ölmüştü, hava da kötüydü: \"he kept the dead man there for four weeks.\" İki ay, bekçilerin kulede kaldığı olağan süre. O günden sonra hep üç bekçi oldu."
+    },
+    {
+      "q": "What did the keepers miss most?",
+      "options": [
+        "Fresh bread",
+        "Going for a walk",
+        "Their families",
+        "A quiet night"
+      ],
+      "answer": 1,
+      "why": "\"But most of all, they write about walking.\" Ekmekten ve gürültüden de söz ediyorlar, ama en çok yürümeyi özlüyorlar."
+    },
+    {
+      "q": "Why did the harbor want to close the tower?",
+      "options": [
+        "Ships no longer needed its light.",
+        "Its stones had begun to move.",
+        "It cost too much to repair.",
+        "Nobody wanted to work there."
+      ],
+      "answer": 0,
+      "why": "\"The ships don't really need it anymore.\" Kuleyi bilim insanları kurtardı: denizin ortasında kımıldamadan durulabilen çok az yer var."
+    }
+  ],
+  "dictate": [
+    "When the water is low, you can see it.",
+    "There must always be three keepers."
+  ],
+  "gloss": {
+    "Carrow Rock": null,
+    "Henry Wade": null,
+    "Wade": null,
+    "Thomas Reed": null,
+    "James Nolan": null,
+    "lighthouse": "deniz feneri",
+    "candles": "mumlar",
+    "caught fire": "tutuştu",
+    "keepers": "fener bekçileri",
+    "keeper": "fener bekçisi",
+    "Luckily": "neyse ki",
+    "failures": "başarısızlıklar",
+    "narrow": "dar",
+    "from then on": "o günden sonra",
+    "more than anything else": "her şeyden çok",
+    "instruments": "ölçüm aletleri",
+    "warn": "uyarmak"
+  }
+}

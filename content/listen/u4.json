@@ -1,0 +1,86 @@
+{
+  "id": "u4",
+  "kind": "long",
+  "level": "B1+",
+  "topic": "cs",
+  "title": "Leyla's second week",
+  "voices": {
+    "Mark": "am_fenrir",
+    "Leyla": "af_heart"
+  },
+  "speed": 0.86,
+  "text": "Mark: Morning, Leyla. You're early. How's your second week going?\n\nLeyla: Good, I think. Actually, could I show you something? I'm not sure if it's a real problem or if I just don't understand the program yet.\n\nMark: Those are my favorite problems. Sit down.\n\nLeyla: It's about the shoe shop app. Customer service got eleven calls last week, all about the same thing. People order one pair of shoes, and they get two. And they pay for two.\n\nMark: Two of the same?\n\nLeyla: Exactly the same. Same size, same color, same minute.\n\nMark: Maybe they pressed the button twice.\n\nLeyla: That's what everybody told me. That's also what we told the customers. But eleven people in one week? And one of them said, \"I'm sixty-eight, I'm not stupid, and I pressed it once.\" I kept thinking about her.\n\nMark: So what did you do?\n\nLeyla: First I tried it here at my desk. I ordered about fifty pairs of shoes. On the test system, don't worry. And everything was fine, every single time.\n\nMark: Old phones? New phones?\n\nLeyla: I tried four different ones. No difference. I also checked the times. It happened in the morning, at night, on weekends. There was no pattern at all. I was about to give up.\n\nMark: But you didn't.\n\nLeyla: Well, it was luck, really. Yesterday evening I was going home, and I was still playing with the app in the elevator. You know how bad the signal is in there. I pressed \"Buy,\" and the little circle just kept turning and turning. Then the doors opened, and I had two orders.\n\nMark: Ah. Now that's interesting.\n\nLeyla: So I went up and down eight times. The man from the second floor thinks I'm crazy. But now I can do it whenever I want. It only happens when the connection is really slow.\n\nMark: OK. So what's going on in there? What do you think?\n\nLeyla: I think the app sends the order, and then it waits for an answer. If no answer comes in ten seconds, it thinks the order got lost, so it sends it again. But the first one wasn't lost. It was just late. So now we have two.\n\nMark: That's exactly it. It's like sending a letter, getting no answer, and sending the same letter again. The other person doesn't know that it's the same one.\n\nLeyla: So how do we fix it? We can't just stop it from trying again. Then some orders really would get lost.\n\nMark: Right. So what would you do with the letters?\n\nLeyla: Hmm. I'd put a number on each one. If the second letter has the same number as the first, they can throw it away.\n\nMark: And that's the whole solution. Every order gets its own number before it leaves the phone. It's maybe twenty lines of code. You can write it today, and I'll look at it this afternoon.\n\nLeyla: Me? But what if I break something?\n\nMark: Then we'll fix it. Can I tell you something? In my first year, I wanted to change one price in this shop. One. And I changed all of them to zero.\n\nLeyla: All of them?\n\nMark: For twenty-six minutes, everything in the shop was free. We sold nine hundred pairs of boots. My boss didn't even shout. She just said, \"Good. Now you'll never do that again.\" And since that day, two people have had to look at every change before it goes out.\n\nLeyla: So that rule's because of you.\n\nMark: Half the rules here are because of me. Listen, there's one more thing. On Fridays the whole team meets for half an hour, and somebody always talks about something they've learned. I'd like you to do it this week.\n\nLeyla: In front of everybody? What would I say?\n\nMark: What you've just told me. The woman who pressed it once, the elevator, the letters. Ten minutes. They'll love the elevator.\n\nLeyla: OK. I'm a little scared, but OK. And Mark? Could somebody call that woman back? I'd like her to know that she was right.\n\nMark: Good idea. Do you know who should call her?\n\nLeyla: Me?\n\nMark: You.",
+  "questions": [
+    {
+      "q": "What did the customers complain about?",
+      "options": [
+        "They got two pairs of shoes instead of one.",
+        "Their shoes came in the wrong size.",
+        "The app closed before they could pay.",
+        "Their orders came a week too late."
+      ],
+      "answer": 0,
+      "why": "\"People order one pair of shoes, and they get two. And they pay for two.\""
+    },
+    {
+      "q": "When does the problem happen?",
+      "options": [
+        "When someone uses an old phone",
+        "When the connection is slow",
+        "When too many people buy at once",
+        "When someone changes an order"
+      ],
+      "answer": 1,
+      "why": "\"It only happens when the connection is really slow.\" Eski ve yeni telefonlar arasında fark yoktu."
+    },
+    {
+      "q": "What does Mark compare the problem to?",
+      "options": [
+        "Waiting for a late train",
+        "Buying two tickets",
+        "Sending the same letter again",
+        "Ringing at the wrong door"
+      ],
+      "answer": 2,
+      "why": "\"It's like sending a letter, getting no answer, and sending the same letter again.\" Çözüm de buradan çıkıyor: her siparişe bir numara vermek."
+    },
+    {
+      "q": "What mistake did Mark once make?",
+      "options": [
+        "He sent every order to the same address.",
+        "He deleted the orders of a whole day.",
+        "He sold shoes that did not exist.",
+        "He set every price in the shop to zero."
+      ],
+      "answer": 3,
+      "why": "Tek bir fiyatı değiştirmek isterken hepsini sıfır yapmış: \"For twenty-six minutes, everything in the shop was free.\""
+    },
+    {
+      "q": "What does Leyla ask for at the end?",
+      "options": [
+        "A few more days for the work",
+        "Help with her talk on Friday",
+        "A better phone for her tests",
+        "A call to one of the customers"
+      ],
+      "answer": 3,
+      "why": "\"Could somebody call that woman back? I'd like her to know that she was right.\" Mark bu işi Leyla'ya veriyor."
+    }
+  ],
+  "dictate": [
+    "It only happens when the connection is really slow.",
+    "I was about to give up."
+  ],
+  "gloss": {
+    "Leyla": null,
+    "Mark": null,
+    "app": "uygulama",
+    "elevator": "asansör",
+    "customer service": "müşteri hizmetleri",
+    "about to": "-mek üzere",
+    "give up": "pes etmek",
+    "got lost": "kayboldu",
+    "get lost": "kaybolmak",
+    "throw it away": "çöpe atmak"
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "id": "u5",
+  "kind": "long",
+  "level": "B2",
+  "topic": "general",
+  "title": "An unusual job",
+  "voices": {
+    "Clara": "bf_isabella",
+    "Owen": "am_michael"
+  },
+  "speed": 0.89,
+  "text": "Clara: My guest today has worked on more than ninety films, and you've never seen his name, unless you're the kind of person who stays until the very last line. Owen Hart, welcome.\n\nOwen: Thank you. And thank you to the six people who stay.\n\nClara: You make the sounds in films. But don't they record the sound while they're filming?\n\nOwen: They record the voices. That's what the microphones are for. Everything else, the steps, the doors, a hand on a sleeve, is usually too quiet or too messy. So later I stand in a dark room, I watch the picture, and I do it all again. Every step, at exactly the same moment as the actor.\n\nClara: How does anybody get a job like that? Did you study music?\n\nOwen: No, I was a carpenter. A studio had asked for somebody to repair a door, because it made a terrible noise. And I'd just taken out my tools when a man came running in and shouted, \"Don't touch that door!\" They were using it in a horror film. We started talking, and I stayed for lunch. That was twenty-six years ago.\n\nClara: And the door?\n\nOwen: It still makes that noise. It's been in eleven films. It's a better actor than most people I know.\n\nClara: What's the hardest sound you've ever had to make?\n\nOwen: People always expect me to say something big. A storm, or a fight. Big sounds are easy, because you can hide things in them. The hardest one I ever did was an old man eating soup.\n\nClara: Soup?\n\nOwen: He's alone in his kitchen, the night after his wife's funeral. No music, no words, two minutes. If the spoon's too loud, it's funny, and the whole scene is dead. If it's too quiet, you don't feel how empty the room is. I ate cold soup for three days.\n\nClara: Three days for two minutes! So how long do you need for a whole film?\n\nOwen: About a month. People think it's a week. For a quiet film it can be even longer, because there's nothing to hide behind. In an action film I can be a little lazy.\n\nClara: So it's really about feelings.\n\nOwen: It's only about feelings. Nobody remembers my sounds, and that's how it should be. But they notice when one's wrong, even if they can't say why. A few years ago I worked on a film about a prison. We thought we'd finished. And the director said, \"I'm not afraid of the guard.\" So we listened to everything again. The doors were fine, the keys were fine. It was his steps. I'd given him nice soft shoes, because they were comfortable for me, and he sounded like somebody's uncle.\n\nClara: What did you do?\n\nOwen: I put a coin under one of the shoes. Just one. So every second step had a tiny click in it. Suddenly nobody wanted to be in that prison.\n\nClara: I'll never listen to a man's shoes the same way again. Owen, I have to ask you about computers. There are programs now that look at the picture and add the sounds by themselves. Are you worried?\n\nOwen: You know, I've tried them, and I'm not going to tell you that they're bad. They're good at the things nobody listens to. Traffic, a crowd in the background, rain on a window. I'm quite happy to give them the rain. I've made enough rain for one lifetime.\n\nClara: But not the soup.\n\nOwen: Not the soup. The program knows what soup sounds like. It doesn't know that his wife has died.\n\nClara: Hmm. That's beautiful, and a little sad. One last thing. We always ask our guests to bring something. What's in the bag?\n\nOwen: Shut your eyes. What's this?\n\nClara: Somebody's walking through dry leaves?\n\nOwen: Open them.\n\nClara: It's a bag of potato chips!\n\nOwen: Cheese and onion. It has to be cheese and onion. I can't explain it.\n\nClara: Owen Hart, thank you so much. And to our listeners: this week, do Owen a favor. Stay until the last line.",
+  "questions": [
+    {
+      "q": "Why did Owen first go to a film studio?",
+      "options": [
+        "To deliver a piano",
+        "To paint a wall",
+        "To clean the windows",
+        "To repair a door"
+      ],
+      "answer": 3,
+      "why": "Marangozdu: \"A studio had asked for somebody to repair a door, because it made a terrible noise.\""
+    },
+    {
+      "q": "Which sound was the hardest for him?",
+      "options": [
+        "An old man eating",
+        "A child falling asleep",
+        "Snow on a roof",
+        "A crowd that is afraid"
+      ],
+      "answer": 0,
+      "why": "\"The hardest one I ever did was an old man eating soup.\" Büyük sesler kolaymış, çünkü içlerine her şey saklanabiliyor."
+    },
+    {
+      "q": "How long does he usually work on one film?",
+      "options": [
+        "About three days",
+        "About a week",
+        "About two weeks",
+        "About a month"
+      ],
+      "answer": 3,
+      "why": "\"About a month. People think it's a week.\" Üç gün, yalnızca çorba sahnesi için."
+    },
+    {
+      "q": "What was wrong in the film about a prison?",
+      "options": [
+        "The sound of the doors",
+        "The sound of the keys",
+        "The guard's steps",
+        "The guard's voice"
+      ],
+      "answer": 2,
+      "why": "\"The doors were fine, the keys were fine. It was his steps.\" Yumuşak ayakkabı yüzünden gardiyan korkutucu değildi."
+    },
+    {
+      "q": "What does Owen say about computer programs?",
+      "options": [
+        "They cannot make the sound of rain.",
+        "He has never tried one.",
+        "He is happy to leave the rain to them.",
+        "They are faster than he can check."
+      ],
+      "answer": 2,
+      "why": "\"I'm quite happy to give them the rain.\" Kimsenin dinlemediği sesleri onlara bırakıyor, çorbayı bırakmıyor."
+    }
+  ],
+  "dictate": [
+    "I ate cold soup for three days.",
+    "It doesn't know that his wife has died."
+  ],
+  "gloss": {
+    "Owen": null,
+    "Hart": null,
+    "microphones": "mikrofonlar",
+    "sleeve": "giysi kolu",
+    "messy": "karmakarışık",
+    "carpenter": "marangoz",
+    "horror film": "korku filmi",
+    "soup": "çorba",
+    "funeral": "cenaze",
+    "spoon": "kaşık",
+    "guard": "gardiyan",
+    "coin": "madeni para",
+    "click": "tık sesi",
+    "onion": "soğan",
+    "potato chips": "patates cipsi",
+    "hide behind": "arkasına saklanmak",
+    "favor": "iyilik"
+  }
+}

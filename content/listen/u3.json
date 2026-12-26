@@ -1,0 +1,93 @@
+{
+  "id": "u3",
+  "kind": "long",
+  "level": "B1",
+  "topic": "general",
+  "title": "Soup for forty",
+  "voice": "bm_fable",
+  "speed": 0.76,
+  "text": "When I was twenty-two, I spent a summer cooking in a mountain hut, and I'd like to tell you how that happened, because I couldn't cook.\n\nI could make pasta. That's it. Pasta with tomatoes, or pasta without tomatoes. But I needed a job, and my cousin Lena knew the man who ran the hut. His cook had left him two weeks before the season, and he was getting nervous. So Lena told him, \"My cousin's a cook.\" She didn't tell me that until I was already on the path, with a bag on my back, three hours from the nearest road.\n\nYou have to imagine the place. A small stone house at two thousand meters, forty beds, no road, and in the evening forty hungry people who've been walking since early morning. The owner, Peter, shook my hand, showed me the kitchen and said, \"Dinner's at seven.\" Then he went out to fix the roof.\n\nSo I made soup. I thought, how hard can soup be? I cut up everything I could find, I put it in the biggest pot I've ever seen, and I cooked it for three hours. It looked beautiful. It smelled beautiful. And just before seven, I took a big white jar from the shelf and put in four large spoons of salt.\n\nIt wasn't salt.\n\nHave you ever eaten sweet onion soup? Nobody said anything, and that was the worst part. Forty people, and all you could hear was spoons being put down very slowly. Then an old woman at the end of the table started to laugh, and she laughed until she cried. That was Greta. She was seventy-four, she'd been walking in those mountains her whole life, and she was staying for a week.\n\nThe next morning at five she was standing in my kitchen. She said, \"I've eaten everything in my life, but I don't want to eat that again.\" And then she taught me. She didn't give me recipes, and she didn't teach me how to cut onions like they do on television. She had one rule, and she repeated it about fifty times a day. \"Nothing leaves this room until you've put it in your mouth.\" Every pot, every time. The soup, the potatoes, even the tea. If you taste it, you can still save it. If you don't, your guests will taste it for you.\n\nIt sounds so simple. But I'd guess that most of the bad dinners in this world could have been saved by one spoon.\n\nThere was another problem, and that was getting the food up there. People always think it came by helicopter. We weren't that rich. Twice a week Peter's neighbor came up the path with two horses, and they carried everything: flour, potatoes, gas, beer. If the weather was bad, they didn't come. In August it rained for nine days. By the end we had flour, onions and a lot of beer, and that's when I learned to make bread. It was so heavy that you could hold a door open with it, but they ate it.\n\nBy September I could cook for forty people without looking at a clock. On my last evening, Peter gave me my money and told me that he'd known from the first day. \"Nobody who's a real cook,\" he said, \"comes up here in white shoes.\"\n\nSo what happened then? Everybody expects me to say that I opened a restaurant. I didn't. I went back to the city, finished my studies, and now I teach seven-year-olds to read and write. But every summer, for the first two weeks of July, I go back up there and cook. Greta isn't with us anymore. Her spoon is, though. It hangs next to the door. And before anything leaves that kitchen, I take it down and taste.\n\nI tell my students the same thing, by the way. When they finish a story, they always want to give it to me right away. And I say, no. Read it yourself first. Taste it. Maybe somebody put sugar in the soup.",
+  "questions": [
+    {
+      "q": "Why did the owner give the speaker the job?",
+      "options": [
+        "He had been told something untrue.",
+        "He liked the speaker's pasta.",
+        "The speaker had cooked in a hotel.",
+        "Nobody else had answered his ad."
+      ],
+      "answer": 0,
+      "why": "Kuzeni Lena kulübenin sahibine \"My cousin's a cook\" demiş; oysa konuşan yalnızca makarna yapabiliyordu."
+    },
+    {
+      "q": "What was wrong with the first soup?",
+      "options": [
+        "It was burned.",
+        "It was cold.",
+        "There was not enough of it.",
+        "It was sweet."
+      ],
+      "answer": 3,
+      "why": "Tuz sandığı şey şekermiş: \"It wasn't salt. Have you ever eaten sweet onion soup?\""
+    },
+    {
+      "q": "Who taught the speaker to cook?",
+      "options": [
+        "The owner of the hut",
+        "The cook who had left",
+        "One of the guests",
+        "The owner's neighbor"
+      ],
+      "answer": 2,
+      "why": "Greta orada bir haftalığına kalan bir konuktu. Ertesi sabah beşte mutfağa girdi: \"And then she taught me.\""
+    },
+    {
+      "q": "What happened in August?",
+      "options": [
+        "No food could be brought up.",
+        "The owner was ill for nine days.",
+        "A storm damaged the roof.",
+        "Hardly any guests came."
+      ],
+      "answer": 0,
+      "why": "Dokuz gün yağmur yağdı, yiyeceği taşıyan atlar çıkamadı: \"If the weather was bad, they didn't come.\""
+    },
+    {
+      "q": "What is the speaker's job today?",
+      "options": [
+        "He cooks in a hotel.",
+        "He teaches children.",
+        "He sells mountain clothes.",
+        "He writes for a newspaper."
+      ],
+      "answer": 1,
+      "why": "Lokanta açmamış: \"Now I teach seven-year-olds to read and write.\" Kulübede yalnızca temmuzun ilk iki haftası yemek yapıyor."
+    }
+  ],
+  "dictate": [
+    "If you don't, your guests will taste it for you.",
+    "If the weather was bad, they didn't come."
+  ],
+  "gloss": {
+    "Lena": null,
+    "Peter": null,
+    "Greta": null,
+    "hut": "dağ kulübesi",
+    "ran": "işletiyordu",
+    "jar": "kavanoz",
+    "pasta": "makarna",
+    "tomatoes": "domatesler",
+    "hungry": "aç",
+    "cut up": "doğradım",
+    "soup": "çorba",
+    "spoon": "kaşık",
+    "spoons": "kaşıklar",
+    "onion": "soğan",
+    "onions": "soğanlar",
+    "recipes": "yemek tarifleri",
+    "helicopter": "helikopter",
+    "flour": "un",
+    "right away": "hemen",
+    "by the way": "bu arada"
+  }
+}

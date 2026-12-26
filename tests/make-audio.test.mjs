@@ -1,9 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { RATE, chunksOf, loadTools, recordText, trimSilence } from '../tools/make-audio.mjs';
+import { pathToFileURL } from 'node:url';
+import { RATE, chunksOf, loadTools, markOf, recordAll, recordText, sentencesOf, trimSilence } from '../tools/make-audio.mjs';
 
 const ms = (n) => (n * RATE) / 1000;
 const tone = (length, level = 0.1) => new Float32Array(ms(length)).fill(level);
@@ -20,6 +21,7 @@ test('a long paragraph is read in groups of whole sentences', () => {
   assert.deepEqual(chunksOf(text, 19), ['One two.', 'Three four!', '"Is it five?" Yes.']);
   assert.deepEqual(chunksOf(text, 5), ['One two.', 'Three four!', '"Is it five?"', 'Yes.'], 'cümle bölünmez');
   assert.deepEqual(chunksOf('No end mark', 5), ['No end mark']);
+  assert.deepEqual(sentencesOf('Dr. Grant came at 2.30. "Sit down," she said.'), ['Dr. Grant came at 2.30.', '"Sit down," she said.']);
 });
 
 test('the silence around the words is cut, the words are not', () => {
@@ -56,8 +58,15 @@ test('in a conversation everyone has a voice and no name is read aloud', async (
 
 test('a word the voice reads wrongly is spelled the way it sounds', async () => {
   const { asked, speak } = speaker();
-  await recordText({ text: 'We used to swim. She used two bags.', voice: 'bm_george', speed: 1 }, speak);
-  assert.deepEqual(asked.map(([text]) => text), ['We yoosed to swim. She used two bags.']);
+  const text = "We used to swim. She used two bags. I'd use this. They'd used it. Let's use both. It uses a lot. It has two uses. Excuse me! What an excuse. She always lives there. Their lives changed.";
+  await recordText({ text, voice: 'bm_george', speed: 1 }, speak);
+  assert.deepEqual(asked.map(([said]) => said), ["We yoosed to swim. She used two bags. I'd yooz this. They'd used it. Let's yooz both. It yoozes a lot. It has two uses. Excuze me! What an excuse. She always livz there. Their lives changed."]);
+});
+
+test('a sound is marked by what is heard: a new spelling makes it again', () => {
+  const mark = (text) => markOf({ text, voice: 'bm_george', speed: 1 });
+  assert.equal(mark('We used to swim.'), mark('We yoosed to swim.'));
+  assert.notEqual(mark('We used to swim.'), mark('We used to run.'));
 });
 
 test('the voice and the mp3 maker come from the folder they were installed in', async () => {
@@ -79,6 +88,68 @@ test('the voice and the mp3 maker come from the folder they were installed in', 
     await rm(folder, { recursive: true });
   }
 });
+
+/** Bir seviye metni ve iki dinleme parçası olan geçici içerik klasörü. */
+async function shelf(work) {
+  const folder = await mkdtemp(path.join(tmpdir(), 'icerik-'));
+  const content = pathToFileURL(`${folder}/`);
+  const save = async (name, data) => {
+    await mkdir(new URL('.', new URL(name, content)), { recursive: true });
+    await writeFile(new URL(name, content), JSON.stringify(data));
+  };
+  const text = { id: 'l-a2-1', text: 'One.', voice: 'af_heart', speed: 1 };
+  const piece = (id) => ({ id, kind: 'short', text: 'Two. Three.', voice: 'bm_george', speed: 0.8, dictate: ['Two.', 'Three.'] });
+  await save('level/listening.json', [text]);
+  await save('listen/index.json', [{ id: 'k1' }, { id: 'k10' }]);
+  for (const id of ['k1', 'k10']) await save(`listen/${id}.json`, piece(id));
+  const marks = new URL('marks.json', content);
+  const made = [];
+  const record = (prefixes = [], make = async ({ id }) => `sound of ${id}`) => recordAll(content, marks, prefixes, async (item) => { made.push(item.id); return make(item); });
+  try {
+    await work({ content, marks, made, record, save, text, piece });
+  } finally {
+    await rm(folder, { recursive: true });
+  }
+}
+const namesIn = async (content, folder) => (await readdir(new URL(`audio/${folder}/`, content))).sort();
+
+test('the level texts, the pieces and their two sentences are recorded, each in its own folder', () => shelf(async ({ content, marks, made, record, text }) => {
+  await record();
+  assert.deepEqual(made, ['l-a2-1', 'k1', 'k1-1', 'k1-2', 'k10', 'k10-1', 'k10-2']);
+  assert.deepEqual(await namesIn(content, 'level'), ['l-a2-1.mp3']);
+  assert.deepEqual(await namesIn(content, 'listen'), ['k1-1.mp3', 'k1-2.mp3', 'k1.mp3', 'k10-1.mp3', 'k10-2.mp3', 'k10.mp3']);
+  assert.equal(await readFile(new URL('audio/listen/k1-2.mp3', content), 'utf8'), 'sound of k1-2');
+  const kept = JSON.parse(await readFile(marks, 'utf8'));
+  assert.deepEqual([Object.keys(kept).length, kept['l-a2-1']], [7, markOf(text)]);
+}));
+
+test('a sound is made again only when its text has changed or its file is gone', () => shelf(async ({ content, made, record, save, piece }) => {
+  await record();
+  made.length = 0;
+  await record();
+  assert.deepEqual(made, []);
+  await save('listen/k10.json', { ...piece('k10'), text: 'Two. Four.', dictate: ['Two.', 'Four.'] });
+  await rm(new URL('audio/listen/k1-1.mp3', content));
+  await record();
+  assert.deepEqual(made, ['k1-1', 'k10', 'k10-2']);
+}));
+
+test('only the asked recordings are made: a group, or one piece with its sentences', () => shelf(async ({ made, record }) => {
+  await record(['k1']);
+  assert.deepEqual(made, ['k1', 'k1-1', 'k1-2'], 'k10 başka bir parçadır');
+  await record(['l-', 'k10-2']);
+  assert.deepEqual(made.slice(3), ['l-a2-1', 'k10-2']);
+  await record(['k']);
+  assert.deepEqual(made.slice(5), ['k10', 'k10-1']);
+}));
+
+test('two recorders at work do not lose each other\'s marks', () => shelf(async ({ marks, record }) => {
+  await record(['k1'], async ({ id }) => {
+    if (id === 'k1') await record(['l-']);
+    return id;
+  });
+  assert.deepEqual(Object.keys(JSON.parse(await readFile(marks, 'utf8'))).sort(), ['k1', 'k1-1', 'k1-2', 'l-a2-1']);
+}));
 
 test('a loud click neither distorts the sound nor makes the rest quiet', async () => {
   const click = async () => { const said = tone(1000, 0.02); said[100] = 0.9; return said; };

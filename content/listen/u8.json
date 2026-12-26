@@ -1,0 +1,90 @@
+{
+  "id": "u8",
+  "kind": "long",
+  "level": "B2",
+  "topic": "cs",
+  "title": "Numbers from the mountain",
+  "voice": "af_heart",
+  "speed": 0.8,
+  "text": "I write software for weather stations, which sounds more exciting than it is. A weather station is a gray box on a pole. It measures the wind, the rain and the temperature, and every ten minutes it sends us a few numbers. We have two hundred and twelve of them, most of them in places where nobody wants to live. This is the story of number eighty-seven.\n\nNumber eighty-seven stands next to a small hut, high up in the mountains. One Monday in February, my colleague Anton came to my desk and said, \"It's very hot on your mountain.\" He showed me the numbers. At ten to seven in the morning, minus nine degrees. At seven o'clock, plus twenty-four. At twenty past seven, minus nine again. For twenty minutes, in the middle of winter, it had been summer up there.\n\nWe laughed, and we forgot about it. The next morning, it happened again. Seven o'clock, twenty minutes, plus twenty-four. And the morning after that. Not always exactly at seven, but nearly. And never at any other time of day.\n\nNow, if you're a programmer, you know what you think at a moment like that. You think, \"What did we change?\" And we had changed something. Two weeks earlier, we'd sent a new version of our program to all the stations. So of course it was the new version. I went through it line by line. I looked for anything that happens once a day, in the morning. I found nothing. We put the old version back. The next day, at seven, it was summer again.\n\nThen we got creative. Perhaps the battery was getting cold at night. Perhaps the clock was wrong. Somebody said it was the sun, shining on the box, but in February, at seven in the morning, there is no sun up there. We had a meeting with nine people. Somebody drew a very beautiful diagram. This went on for almost five weeks.\n\nAnd then Anton, who hates meetings, said, \"Has anybody actually been there?\" And nobody said a word. Because it was two hours away by car, and then three hours on foot, and we're software people. In five weeks, not one of us had thought of it.\n\nSo Anton put on his boots. He arrived in the evening, and he slept in the hut. The man who'd been looking after the place since February, a very quiet man called Emil, gave him some soup. And the next morning, at a quarter to seven, Anton went outside and stood next to the station, and he waited.\n\nAt five to seven, Emil came up the path. He'd been clearing the snow since six, as he did every morning, and his gloves were wet. He walked over to our box, which is always slightly warm, because there are electronics in it. He took off his gloves, and he put them on top of it, carefully, one on each side. Then he put his cup of hot tea between them. Right next to the sensor. And he stood there, and looked at the mountains, and for twenty minutes he drank his tea.\n\nThat was our bug. A cup of tea.\n\nAnton didn't know what to say, so he took a photo. It's still on our wall. We gave Emil a small electric heater for his gloves, and he was very pleased. And the numbers have been perfect since then.\n\nYou might think that we learned something about software that month. We didn't. The software had been right the whole time. It had told us the truth, every morning: \"It's twenty-four degrees here.\" We just didn't believe it.\n\nBut we did change one thing. Every person on our team now has to visit one station a year. Not a video call, not a photo. You walk up there, you stay for a night, and you look at what's really around your box. We've found a bird's nest, a broken fence and a very curious goat. Some people come back complaining about their feet. But since we started doing that, our meetings have become a lot shorter.",
+  "questions": [
+    {
+      "q": "What was strange about the numbers from station eighty-seven?",
+      "options": [
+        "The wind stopped for twenty minutes.",
+        "The numbers came twenty minutes late.",
+        "It seemed to be warm for twenty minutes.",
+        "Nothing arrived for twenty minutes."
+      ],
+      "answer": 2,
+      "why": "Her sabah yedi sularında eksi dokuz yerine artı yirmi dört derece geliyordu: \"it had been summer up there.\""
+    },
+    {
+      "q": "How did the team try to stop the strange numbers?",
+      "options": [
+        "They sent a new battery.",
+        "They went back to their old program.",
+        "They called the man at the hut.",
+        "They turned the station off."
+      ],
+      "answer": 1,
+      "why": "Yeni sürümden şüphelenip eskisini geri yüklediler, ama işe yaramadı: \"We put the old version back. The next day, at seven, it was summer again.\""
+    },
+    {
+      "q": "What did the man at the hut do next to the box every morning?",
+      "options": [
+        "He fed a goat.",
+        "He called his family.",
+        "He cleaned his boots.",
+        "He drank his tea."
+      ],
+      "answer": 3,
+      "why": "\"For twenty minutes he drank his tea.\" Sıcak bardak algılayıcının hemen yanında durduğu için istasyon artı yirmi dört derece gösteriyordu."
+    },
+    {
+      "q": "How long did it take until someone went there?",
+      "options": [
+        "About five weeks",
+        "About three days",
+        "About one week",
+        "The whole winter"
+      ],
+      "answer": 0,
+      "why": "\"This went on for almost five weeks.\" O zamana kadar oraya gitmek kimsenin aklına gelmemişti."
+    },
+    {
+      "q": "What does the team do differently now?",
+      "options": [
+        "Everyone tests new versions at home first.",
+        "Someone calls the huts once a week.",
+        "Everyone spends a night at a station each year.",
+        "There is a camera next to every box."
+      ],
+      "answer": 2,
+      "why": "\"Every person on our team now has to visit one station a year.\" Orada bir gece kalıp çevresine bakıyorlar."
+    }
+  ],
+  "dictate": [
+    "He arrived in the evening, and he slept in the hut.",
+    "The software had been right the whole time."
+  ],
+  "gloss": {
+    "Anton": null,
+    "Emil": null,
+    "weather stations": "meteoroloji istasyonları",
+    "weather station": "meteoroloji istasyonu",
+    "pole": "direk",
+    "hut": "dağ kulübesi",
+    "programmer": "programcı",
+    "line by line": "satır satır",
+    "battery": "pil",
+    "boots": "botlar",
+    "soup": "çorba",
+    "gloves": "eldivenler",
+    "sensor": "algılayıcı",
+    "bug": "yazılım hatası",
+    "heater": "ısıtıcı",
+    "nest": "yuva",
+    "goat": "keçi"
+  }
+}

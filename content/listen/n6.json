@@ -1,0 +1,111 @@
+{
+  "id": "n6",
+  "kind": "notes",
+  "level": "B2+",
+  "topic": "general",
+  "title": "City birds",
+  "voice": "bf_isabella",
+  "speed": 0.73,
+  "text": "Good morning, everybody. I've got a question for you. What's the loudest animal on your street? Most people say a dog, or their upstairs neighbor. Very few people say a bird. And yet, on a normal city street, between March and July, there's an animal that weighs a hundred grams and that you can hear from two hundred meters away. We don't notice it, because we've stopped listening.\n\nThis lecture is about how birds change when they move to the city. I'll talk about only one kind, because with one you can see everything. And I'll go through four things: their song, their fear, what they're born with, and their food. And behind all of that is one big question: are they turning into a different animal?\n\nThe bird I've chosen is the blackbird. Not the pigeon. Pigeons have lived with us for thousands of years, so they're almost pets. And not the sparrow either, although everybody loves sparrows. The blackbird is interesting because it's new here. Two hundred years ago, it was a forest bird, and a very shy one. If you wanted to see it, you had to get up early and sit still. Today it sits on the roof of a supermarket and shouts. So within about two hundred years, something must have happened. And the good thing is that there are still blackbirds in the forest, so we can compare them. The same bird, two different lives.\n\nSo let's start with the song. The first thing we noticed was the pitch. City birds sing higher. That isn't a question of taste. Traffic makes a deep sound, so if you sing low notes, nobody hears them. But the bigger difference was the time. In the forest, blackbirds start about forty minutes before sunrise. In the city, we recorded them at three in the morning, at two, and on one street near the station, just after midnight. They were singing in the middle of the night. For a long time everybody said, \"That's because of the street lamps. The poor things think it's morning.\" And the light does play a part. But when we compared different streets, the best explanation wasn't the light. It was the noise of the day before. Where the traffic was loudest during the day, the birds sang most at night. They'd simply moved their work to the only hours when somebody could hear them.\n\nNow to the second point, fear. There's a very simple way to measure how afraid an animal is. You walk toward it, slowly, in a straight line, and you measure how close you can get before it flies away. One of my students spent a whole spring doing that, and people in the park thought she'd lost her mind. In the forest, a blackbird leaves when you're about thirty meters away. Often you don't even see it, you just hear it go. In the city park, she got as close as two meters. In one garden, a bird actually walked over her shoe. Does that mean that city birds are braver? Be careful with words like that. A few hundred people walk past them every day, and none of them do any harm, so it would be a waste of energy to fly away from each of them. When the same student came back with a cat in her arms, every bird in the park was gone in a second.\n\nAnd this leads us to my third point. Are these birds born different, or do they just grow up in a different place? To find out, we did something that sounds a bit cruel, but I promise you that nobody was hurt. We took eggs from nests in the forest and put them into nests in the city, and the other way around. The parents didn't notice. So now we had forest babies with city parents. And then we waited for the next spring. What do you think happened when those young birds began to sing? They sang like their neighbors. High, and at two in the morning. So the song, at least, isn't something they're born with. It's something they learn. With the fear, I have to say, the answer was less clear. The forest babies became calmer, but never quite as calm as the others. So there may be a small difference in their genes, too. Two hundred years is a very short time for that. But it may have begun.\n\nLet me come to the food. We usually think that life in the city must be hard for an animal. It's dirty, it's loud, and it's full of cars and cats. But if you're a blackbird, it's a very good place. The winter is two or three degrees warmer, there are gardens with fruit, and the grass is short and wet, so it's easy to find worms. More of them survive the winter here than in the forest. But there's one thing that can make them ill, and it comes from us, with love. It's bread. Bread fills the stomach, but there's almost nothing in it that a bird needs. We've found young birds that had been fed on bread every day, and their bones were so weak that they couldn't fly properly. So if you'd like to do something nice for a bird, give it an apple. Or, even better, be a lazy gardener. Leave the old leaves under the tree. For a blackbird, that's a restaurant.\n\nSo, are they turning into a different animal? Ask me again in ten thousand years. What I can tell you is that they're changing faster than anybody expected, and that we're the reason. And it isn't only the blackbird. Foxes, mice, even some insects are doing similar things. When we build a city, we think that we're building it for ourselves. But a city is also an enormous experiment, and nobody's in charge of it.\n\nBefore you go, I've got some homework for you. You don't need any books for it, and you don't even have to leave your room. Tomorrow morning, open your window, and listen for ten minutes. No phone, no coffee, no music. Write down everything you hear, and what time it was. I've been giving my students this homework for nineteen years. Every year they're a little annoyed, and every year somebody comes back and says, \"I've been living in that room for three years, and I had no idea.\" That's what I'd like you to take home today. The birds have changed their whole song in order to be heard. The least we can do is open a window.",
+  "questions": [
+    {
+      "q": "Where did the earliest birds in the city start to sing?",
+      "options": [
+        "In a large park",
+        "On the roof of a supermarket",
+        "Behind a hospital",
+        "Near the station"
+      ],
+      "answer": 3,
+      "why": "\"On one street near the station, just after midnight.\" Orman kuşları gün doğumundan yaklaşık kırk dakika önce başlıyor."
+    },
+    {
+      "q": "What was the best explanation for the singing at night?",
+      "options": [
+        "The light of the street lamps",
+        "The warmer air in the city",
+        "The noise during the day",
+        "The smaller number of cats"
+      ],
+      "answer": 2,
+      "why": "\"The best explanation wasn't the light. It was the noise of the day before.\""
+    },
+    {
+      "q": "What did a bird do in one garden?",
+      "options": [
+        "It sat down on the student's hand.",
+        "It walked over the student's shoe.",
+        "It took bread from her bag.",
+        "It followed her into the house."
+      ],
+      "answer": 1,
+      "why": "\"In one garden, a bird actually walked over her shoe.\" Ormandaki kuşlar ise otuz metreden kaçıyordu."
+    },
+    {
+      "q": "What did the young birds from forest eggs never quite learn in the city?",
+      "options": [
+        "To sing at night",
+        "To find their own food",
+        "To be as calm as the others",
+        "To build a nest"
+      ],
+      "answer": 2,
+      "why": "\"The forest babies became calmer, but never quite as calm as the others.\" Gece ve tiz sesle ötmeyi ise komşularından öğrenmişlerdi."
+    },
+    {
+      "q": "What did too much bread do to some young birds?",
+      "options": [
+        "Their bones became weak.",
+        "They stopped singing.",
+        "They became too heavy to fly.",
+        "They no longer looked for worms."
+      ],
+      "answer": 0,
+      "why": "\"Their bones were so weak that they couldn't fly properly.\" Ekmek karnı doyuruyor, ama içinde kuşun ihtiyacı olan neredeyse hiçbir şey yok."
+    },
+    {
+      "q": "For how long has the speaker been giving this homework?",
+      "options": [
+        "Two years",
+        "Seven years",
+        "Twelve years",
+        "Nineteen years"
+      ],
+      "answer": 3,
+      "why": "\"I've been giving my students this homework for nineteen years.\" Pencereyi açıp on dakika dinleyecekler."
+    }
+  ],
+  "dictate": [
+    "For a blackbird, that's a restaurant.",
+    "Where the traffic was loudest during the day, the birds sang most at night."
+  ],
+  "gloss": {
+    "upstairs": "üst kattaki",
+    "blackbird": "karatavuk",
+    "blackbirds": "karatavuklar",
+    "pigeon": "güvercin",
+    "pigeons": "güvercinler",
+    "pets": "evcil hayvanlar",
+    "sparrow": "serçe",
+    "sparrows": "serçeler",
+    "shy": "ürkek",
+    "supermarket": "süpermarket",
+    "pitch": "sesin inceliği kalınlığı",
+    "sunrise": "gün doğumu",
+    "midnight": "gece yarısı",
+    "lamps": "lambalar",
+    "play a part": "rol oynamak",
+    "lost her mind": "aklını kaçırmış",
+    "braver": "daha cesur",
+    "cruel": "acımasız",
+    "nests": "yuvalar",
+    "the other way around": "tersini de",
+    "worms": "solucanlar",
+    "bones": "kemikler",
+    "genes": "genler",
+    "gardener": "bahçıvan",
+    "foxes": "tilkiler",
+    "in charge of": "yöneten",
+    "annoyed": "kızmış, sinirlenmiş"
+  }
+}

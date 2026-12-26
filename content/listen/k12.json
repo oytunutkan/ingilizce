@@ -1,0 +1,43 @@
+{
+  "id": "k12",
+  "kind": "short",
+  "level": "B2",
+  "topic": "general",
+  "title": "The letters in my desk",
+  "voice": "bf_isabella",
+  "speed": 0.74,
+  "text": "In the bottom drawer of my desk there are forty-seven letters. They have names on them, and some even have stamps. I've never sent a single one, and I'm not going to.\n\nIt started with my old boss. He'd taken my idea and presented it to everybody as his own, and I was so angry that I couldn't sleep. So at two in the morning I got up and wrote him a letter. Four pages, terrible words. I was going to put it on his desk. But when I looked at it again at breakfast, I noticed something. On page one I was angry about the idea. By page four I was writing about something else completely. I was tired. I'd been working every weekend since March. The idea wasn't really the problem at all.\n\nSo I put the letter in the drawer, and I asked him for a meeting. We talked about my hours, and it was a good talk. I don't think he ever understood how lucky he was.\n\nI still write them. To my brother, to my neighbor with the drums, once even to my car. You see, I don't write them because I know what I want to say. I write them to find out.",
+  "questions": [
+    {
+      "q": "Why does the speaker write these letters?",
+      "options": [
+        "To remember people she has lost",
+        "To practice before a difficult talk",
+        "To be able to fall asleep",
+        "To find out what she really thinks"
+      ],
+      "answer": 3,
+      "why": "\"I don't write them because I know what I want to say. I write them to find out.\""
+    },
+    {
+      "q": "What was the real problem with her work?",
+      "options": [
+        "She worked too many hours.",
+        "She was paid too little.",
+        "Nobody talked to her.",
+        "Her boss had taken her idea."
+      ],
+      "answer": 0,
+      "why": "\"I was tired. I'd been working every weekend since March.\" Fikrinin çalınması asıl sorun değilmiş."
+    }
+  ],
+  "dictate": [
+    "The idea wasn't really the problem at all.",
+    "I'd been working every weekend since March."
+  ],
+  "gloss": {
+    "drawer": "çekmece",
+    "drums": "davul, bateri",
+    "find out": "anlamak, öğrenmek"
+  }
+}

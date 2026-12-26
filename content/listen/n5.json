@@ -1,0 +1,97 @@
+{
+  "id": "n5",
+  "kind": "notes",
+  "level": "B1+",
+  "topic": "general",
+  "title": "Reading a menu",
+  "voice": "af_bella",
+  "speed": 0.75,
+  "text": "Good evening, and welcome to our course on small business. Tonight we're going to talk about a piece of paper. It's the most important piece of paper in any restaurant, and most owners write it in one evening, at the kitchen table. I mean the menu.\n\nI'd like to show you what a menu can do. I'll use a real example, a restaurant called The Blue Door. It's a family business with thirty tables, and two years ago the owner, a man called Paul, asked me for help. We changed his menu four times in one year. After each change, we waited two months, and we counted everything. So my talk has four parts, one for each change. And at the end, I'll give you some advice for the next time you're the guest.\n\nSo, what was Paul's problem? The food was good. The people were friendly. The place was full every Friday. But he was losing money, and he didn't understand why. So I sat in a corner with a cup of tea and a stopwatch, and I watched the guests for three evenings. And on the third evening, I saw it. It wasn't the cooking that took so long. People sat down, they opened the menu, and they started reading. And they kept reading. Some of them called the waiter, sent him away again, and went on reading. It took them eleven minutes before they ordered anything. On a Friday evening, with people waiting at the door, that's a lot of time.\n\nWhy did they need so long? Well, there were forty-eight dishes on the menu. Paul was proud of that. He thought that more choice makes people happier. So the first change was a simple one. We took out everything that was ordered less than twice a week. Do you know how many dishes were left? Sixteen. Paul was afraid that the guests would be angry. In two months, exactly one person complained. He missed the fish soup. Paul threw away all the old menus himself, except one. It's still hanging in the kitchen.\n\nAnd what was the result? The eleven minutes went down to five, and the kitchen threw away much less food. So that was a success. But now comes the interesting part. We'd also asked the guests how happy they were with their dinner, before the change and after it. And I was sure that they'd be happier now. You often hear that. When there's less to choose from, people like their choice more. Well, not at The Blue Door. They were just as happy as before. Not more, and not less. So please write this down. A shorter menu saves time, and it saves money. That's a good reason to have one. But it doesn't make people happier.\n\nLet's move on to the second change, the words. On the old menu it said \"chicken with rice,\" or \"apple cake.\" That's honest, but it doesn't make you hungry. So we tried three kinds of descriptions. First, we used big words: \"wonderful,\" \"the best in town.\" That did nothing at all. I think people have heard those words too often. Then we explained how the dish was cooked. \"Cooked slowly for six hours.\" That helped a little. But the third kind was the winner. We simply wrote where the food came from. \"Apple cake, with apples from the Miller farm.\" They sold almost a third more of that cake. And the guests said that it tasted better, too. It was the same cake! Now, there's one important rule here. It has to be true. A woman once asked for the farmer's phone number, and Paul gave it to her.\n\nThird, the prices. And here we did something that looks a little crazy. We added a dish that nobody needs. A very big fish for two people, for ninety-five dollars. Everything else on the menu cost between twelve and thirty. Paul said, \"Nobody's going to buy that.\" And I said, \"I know. They don't have to.\" You see, most people don't know what a dinner should cost. So they look around, and they compare. If thirty is the highest price on the page, thirty looks expensive. But if there's a ninety-five at the top, then thirty suddenly looks quite reasonable. In the next two months, Paul sold only four of those fish, and two of them went to the same man, who'd just sold his house. But Paul sold twice as many of the thirty-dollar dishes.\n\nThe last change was the smallest one. On the old menu, the prices were in a straight line down the right side of the page. So people checked the prices first, from top to bottom, and then they looked for the cheapest thing. We took away the line, and we put each price at the end of the description, in the same small print. People still saw it, of course. But now the food came first. It helped a bit. Not much, I have to say, but it was free.\n\nSo that was the year at The Blue Door. Today, Paul's restaurant makes money again. He's changed his menu twice since then, without me.\n\nNow, I promised you some advice. On most evenings, you and I aren't the owner. We're the guest. And everything I've told you tonight is being done to you, too. So how do you get what you really want? I've got a simple rule. Decide before you open the menu. Stand outside for a moment, and ask yourself, \"What do I feel like eating? Something warm? Something light?\" Then open the menu, and look only for that. You'll be finished in a minute. And you won't come home with a fish for two people.\n\nLet me go through the main points once more. A short menu saves time and money. Good descriptions say where the food comes from. One very high price makes the others look lower. And people should read about the food before they read the prices.\n\nOne last thing before the break. When I visited Paul last month, I looked at his menu for a long time, as I always do, and I was very pleased with our work. And then the waiter came, and I ordered the apple cake. Of course I did. It's got apples from the Miller farm.",
+  "questions": [
+    {
+      "q": "What did the speaker notice on the third evening?",
+      "options": [
+        "The cook forgot some of the orders.",
+        "The waiters were too slow.",
+        "Many tables stayed empty.",
+        "The guests took a long time to order."
+      ],
+      "answer": 3,
+      "why": "\"It took them eleven minutes before they ordered anything.\""
+    },
+    {
+      "q": "How many dishes were on the menu after the first change?",
+      "options": [
+        "8",
+        "12",
+        "16",
+        "30"
+      ],
+      "answer": 2,
+      "why": "Kırk sekiz yemekten, haftada ikiden az istenenler çıkarılınca on altı kaldı. Otuz, masa sayısı."
+    },
+    {
+      "q": "How did the guests feel about their dinner after the menu got shorter?",
+      "options": [
+        "Happier than before",
+        "Just as happy as before",
+        "Less happy than before",
+        "Happier, but only on Fridays"
+      ],
+      "answer": 1,
+      "why": "\"They were just as happy as before. Not more, and not less.\" Kısalan, seçme süresiydi."
+    },
+    {
+      "q": "Which words sold the most apple cake?",
+      "options": [
+        "\"The best cake in town\"",
+        "\"Baked slowly for six hours\"",
+        "\"With apples from the Miller farm\"",
+        "\"Made like my grandmother's\""
+      ],
+      "answer": 2,
+      "why": "En çok, yiyeceğin nereden geldiğini yazmak işe yaradı: \"They sold almost a third more of that cake.\""
+    },
+    {
+      "q": "How often was the very expensive fish sold in two months?",
+      "options": [
+        "Four times",
+        "Never",
+        "Twice a week",
+        "Almost every evening"
+      ],
+      "answer": 0,
+      "why": "\"Paul sold only four of those fish.\" Zaten satılsın diye değil, otuz dolarlık yemekler ucuz görünsün diye konmuştu."
+    },
+    {
+      "q": "What should guests do, according to the speaker?",
+      "options": [
+        "Look at the middle of the list first",
+        "Decide what they want while they are still outside",
+        "Ask the cook what is fresh today",
+        "Cover the prices with one hand while they read"
+      ],
+      "answer": 1,
+      "why": "\"Decide before you open the menu. Stand outside for a moment, and ask yourself…\" Menüde yalnızca ona bakılacak."
+    }
+  ],
+  "dictate": [
+    "He thought that more choice makes people happier.",
+    "They were just as happy as before."
+  ],
+  "gloss": {
+    "The Blue Door": null,
+    "Paul": null,
+    "owner": "sahip",
+    "waiter": "garson",
+    "stopwatch": "kronometre",
+    "dishes": "yemekler",
+    "soup": "çorba",
+    "threw away": "çöpe attı",
+    "hungry": "aç",
+    "Miller": null,
+    "reasonable": "makul",
+    "feel like eating": "canı yemek istemek",
+    "once more": "bir kez daha"
+  }
+}

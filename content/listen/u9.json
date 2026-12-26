@@ -1,0 +1,90 @@
+{
+  "id": "u9",
+  "kind": "long",
+  "level": "B2+",
+  "topic": "general",
+  "title": "Nothing to do",
+  "voices": {
+    "Sam": "am_michael",
+    "Helen": "bf_isabella"
+  },
+  "speed": 0.88,
+  "text": "Sam: Today we're talking about something that most of us try very hard to avoid. Boredom. Dr. Helen Marsh has been studying it for fifteen years, which must make her very interesting at dinner parties.\n\nHelen: People say, \"Oh, that must be boring,\" and then they look very pleased with themselves.\n\nSam: I'd planned to say exactly that. So tell us about the buttons.\n\nHelen: The famous buttons. All right. We invited two hundred people, and we gave half of them a large box with thousands of old buttons in it. They had to sort them by size, for forty minutes. The other half looked at magazines. Then we asked everybody the same question. How many things can you do with a brick?\n\nSam: And the people with the buttons did better?\n\nHelen: Much better. They'd been so bored that their minds had started to wander, and a mind that's wandering finds strange things. One man said he'd use the brick to teach his son patience. He wouldn't tell us how.\n\nSam: I like him. Did anything surprise you?\n\nHelen: The music did. In the second year we tried the same thing, but we let some of the people listen to their favorite songs while they were sorting. I was sure that it would help. They were happier, they were singing along, and some of them didn't want to stop.\n\nSam: But?\n\nHelen: But they had fewer ideas than anybody else, even fewer than the people with the magazines. The music had done what music does. It had filled the empty space. And the empty space was the whole point.\n\nSam: That's bad news for me. I've never washed a dish in silence.\n\nHelen: Then try it once. I'm not against music. I'm just saying that if every quiet minute is filled with something, you may never hear what you think.\n\nSam: You have children yourself. What do you do when they come to you and say, \"I'm bored\"?\n\nHelen: My first answer is, \"Good.\" My daughter hates that, but I mean it. Most parents hear \"I'm bored\" and think it's a job for them. They jump up and offer something. A film, a game, a trip to the pool. And the child learns that boredom is a problem for other people to solve. What I tell parents is, don't jump. Give it twenty minutes, or half an hour. It won't be comfortable, and there'll be some noise. But usually, something begins.\n\nSam: Such as?\n\nHelen: Last summer my son spent a whole wet Sunday morning lying on the kitchen floor and complaining. By the evening he'd built a machine that feeds our cat. It's made of a shoe box and a clock. It doesn't work very well, and the cat's afraid of it. But nobody told him to build it.\n\nSam: Let me ask you something, though. On vacation I can lie on a beach for a week and do nothing at all, and I'm perfectly happy. Why isn't that boring?\n\nHelen: Because that's rest, and rest doesn't want anything. Boredom does. When you're bored, you badly want to do something, but you can't find the thing you want. It's a search with no result.\n\nSam: So it's closer to being hungry than to being asleep.\n\nHelen: That's a very good way to put it. And like hunger, it has a job. It's telling you that whatever you're doing right now isn't worth your time.\n\nSam: So we should all go home and sort buttons.\n\nHelen: Please don't. And I want to be careful here, because there's another side to it. People who are bored for months, at work, for example, don't become creative. They become ill, or they make dangerous mistakes. Boredom is like salt. You want some, but you don't want to live on it.\n\nSam: And what about you? Do you ever get bored?\n\nHelen: On trains, every week. It's two hours to the university, and everybody around me is looking at a screen. So I've made a rule. The phone stays in my bag until the last ten minutes. I don't read, and I don't work. I look out of the window.\n\nSam: For almost two hours?\n\nHelen: The first twenty minutes are awful. After that, it's the best part of my week. The idea for the buttons came to me on that train, by the way.\n\nSam: Dr. Marsh, thank you. This was anything but boring.\n\nHelen: You'd planned to say that, too.",
+  "questions": [
+    {
+      "q": "What did half of the people in the study have to do first?",
+      "options": [
+        "Sort old buttons",
+        "Copy telephone numbers",
+        "Count the bricks in a wall",
+        "Listen to a long speech"
+      ],
+      "answer": 0,
+      "why": "\"They had to sort them by size, for forty minutes.\" Tuğla, sonradan sorulan sorunun konusuydu."
+    },
+    {
+      "q": "Who had the fewest ideas?",
+      "options": [
+        "The people who had read magazines",
+        "The people who had slept badly",
+        "The people who had done nothing",
+        "The people who had heard music"
+      ],
+      "answer": 3,
+      "why": "Dr. Marsh müziğin yardım edeceğinden emindi, ama \"they had fewer ideas than anybody else\": müzik boşluğu doldurmuştu."
+    },
+    {
+      "q": "What did Dr. Marsh's son do on a wet Sunday?",
+      "options": [
+        "He built something for the cat.",
+        "He took an old clock apart.",
+        "He painted the kitchen floor.",
+        "He sorted a box of buttons."
+      ],
+      "answer": 0,
+      "why": "Bütün sabah mutfakta yere uzanıp söylendi, ama \"by the evening he'd built a machine that feeds our cat.\""
+    },
+    {
+      "q": "Why does Dr. Marsh compare boredom to salt?",
+      "options": [
+        "It makes other things better.",
+        "We need only a little of it.",
+        "It is cheap, and everyone has it.",
+        "We notice it only when it is missing."
+      ],
+      "answer": 1,
+      "why": "\"You want some, but you don't want to live on it.\" Aylarca sıkılan insan yaratıcı olmuyor, hastalanıyor."
+    },
+    {
+      "q": "When does Dr. Marsh take out her phone on the train?",
+      "options": [
+        "Only when it rings",
+        "After the first twenty minutes",
+        "Halfway to the university",
+        "Shortly before she arrives"
+      ],
+      "answer": 3,
+      "why": "\"The phone stays in my bag until the last ten minutes.\""
+    }
+  ],
+  "dictate": [
+    "I've never washed a dish in silence.",
+    "But nobody told him to build it."
+  ],
+  "gloss": {
+    "Helen": null,
+    "Marsh": null,
+    "boredom": "can sıkıntısı",
+    "buttons": "düğmeler",
+    "brick": "tuğla",
+    "wander": "dalıp gitmek",
+    "patience": "sabır",
+    "singing along": "şarkıya eşlik etmek",
+    "vacation": "tatil",
+    "hungry": "aç",
+    "asleep": "uykuda",
+    "worth your time": "zamanınıza değer",
+    "by the way": "bu arada",
+    "anything but": "hiç de … değil"
+  }
+}

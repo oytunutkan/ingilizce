@@ -1,0 +1,87 @@
+{
+  "id": "u7",
+  "kind": "long",
+  "level": "B2",
+  "topic": "general",
+  "title": "A bridge in Kelford",
+  "voice": "bm_george",
+  "speed": 0.8,
+  "text": "Good morning, everyone. I'd like to begin today's class about city planning with a failure. It isn't a famous one. Nothing fell down, and it never made the national news. But I think about it almost every week.\n\nIn 1974, the town of Kelford built a bridge. Not for cars, for people. There was a wide, busy road on the north side of town, with houses on one side and a primary school on the other. Every morning about three hundred children had to cross it. There had been two accidents in one year. So the parents wrote letters, the newspaper wrote about it, and the town did what towns do. It found the money and built a bridge. It was a good bridge, too. It was strong, it had lights, and the sides were painted yellow so that the children would like it.\n\nAnd then nobody used it.\n\nWell, almost nobody. The town counted. On an ordinary Monday, out of three hundred children, forty-one went over the bridge. The others ran across the road, just as before. The town put up signs. A policeman came to the school and gave a talk. For a week, everybody used the bridge, and then they stopped again. People in the town hall got quite angry. They said, \"We've given them a safe way across, and they're too lazy to climb a few stairs.\"\n\nThen a young engineer called Ruth Palmer joined the planning department. She was twenty-six, and it was her first job. She didn't talk about lazy people. She took a watch, and she walked to school. Over the bridge, from gate to gate, it took her four minutes and ten seconds. You had to walk to the left, climb up, cross, come down, and walk all the way back. Straight across the road, it took forty seconds. And she said, \"This isn't a shortcut. It's a long way around with a nice view.\"\n\nBut the clever part came in January, when it snowed. That morning Ruth was at the school before anybody else, at six o'clock, with a camera. She didn't photograph the children. She photographed the snow. And two hours later, there it was, on the ground, as clear as a drawing: hundreds of footprints, and nearly all of them led to the road at the same place. Not at the bridge, and not at the school gate, either. Sixty meters farther down, next to a small bakery. Nobody had ever told the town about the bakery. But that's where the children met their friends, and that's where they crossed.\n\nSo Ruth didn't ask for more signs. She asked for a traffic light, exactly there, in front of the bakery, and for a small island in the middle of the road. It cost less than a tenth as much as the bridge. In the following eight years there wasn't a single accident.\n\nYou may be wondering what happened to the bridge. For a long time, nothing. It was too expensive to keep and too embarrassing to take down. Then, in the nineties, some neighbors asked if they could put a few plants on it. Today it's a garden, twenty-eight meters long and three meters wide. There are apple trees up there, in big wooden boxes, and a bench. People climb those stairs every day now, the same stairs that were too much for them before. Because now there's a reason to go up.\n\nSo why am I telling you this? You're going to learn a lot of useful things in the next four years. You'll learn how to calculate how much a bridge can carry. That's important, please do learn it. But the people who built the Kelford bridge had made no mistake in their numbers. They'd simply never stood by that road at eight in the morning. They had a picture in their heads of how people should walk, and they built for that picture.\n\nSo here's your homework, and it won't cost you anything. Go somewhere in this city tomorrow, sit down, and for half an hour, just watch where people really go. And then ask yourself who's wrong, the people or the path.",
+  "questions": [
+    {
+      "q": "What did the town do when the children did not use the bridge?",
+      "options": [
+        "It sent a policeman to the school.",
+        "It closed the road to cars.",
+        "It painted the bridge yellow.",
+        "It asked the children why."
+      ],
+      "answer": 0,
+      "why": "\"A policeman came to the school and gave a talk.\" Köprünün kenarları baştan beri sarıydı."
+    },
+    {
+      "q": "How long did the way over the bridge take?",
+      "options": [
+        "More than four minutes",
+        "Forty seconds",
+        "About two minutes",
+        "Almost ten minutes"
+      ],
+      "answer": 0,
+      "why": "\"It took her four minutes and ten seconds.\" Yoldan doğruca geçmek kırk saniye sürüyordu."
+    },
+    {
+      "q": "Where did most of the children cross the road?",
+      "options": [
+        "Right under the bridge",
+        "At the school gate",
+        "Next to a bakery",
+        "At a bus stop"
+      ],
+      "answer": 2,
+      "why": "Kardaki izlerin neredeyse hepsi altmış metre aşağıya gidiyordu: \"next to a small bakery.\""
+    },
+    {
+      "q": "What is on the bridge today?",
+      "options": [
+        "A small café",
+        "Paintings by children",
+        "A path for bikes",
+        "Fruit trees"
+      ],
+      "answer": 3,
+      "why": "Köprü bugün bir bahçe: \"There are apple trees up there, in big wooden boxes, and a bench.\""
+    },
+    {
+      "q": "What was the real mistake of the people who built the bridge?",
+      "options": [
+        "They calculated badly.",
+        "They did not listen to the parents.",
+        "They had not watched how people walk there.",
+        "They wanted to save money."
+      ],
+      "answer": 2,
+      "why": "\"They'd simply never stood by that road at eight in the morning.\" Hesapları doğruydu, köprüyü de velilerin mektupları üzerine yapmışlardı."
+    }
+  ],
+  "dictate": [
+    "She was twenty-six, and it was her first job.",
+    "They'd simply never stood by that road at eight in the morning."
+  ],
+  "gloss": {
+    "Kelford": null,
+    "Ruth": null,
+    "Palmer": null,
+    "policeman": "polis",
+    "primary school": "ilkokul",
+    "town hall": "belediye binası",
+    "just as before": "eskisi gibi",
+    "shortcut": "kestirme yol",
+    "footprints": "ayak izleri",
+    "bakery": "ekmek fırını",
+    "traffic light": "trafik ışığı",
+    "take down": "yıkmak, sökmek",
+    "nineties": "doksanlı yıllar",
+    "bench": "bank"
+  }
+}

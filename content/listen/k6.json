@@ -1,0 +1,49 @@
+{
+  "id": "k6",
+  "kind": "short",
+  "level": "B2",
+  "topic": "general",
+  "title": "A scene in the kitchen",
+  "voice": "bm_george",
+  "speed": 0.8,
+  "text": "People always ask me about the scene in the kitchen. You know the one. She's reading her brother's letter, it's completely dark, and all you can see is her face and one small candle. Film students write to me about it. They want to know what the darkness means.\n\nWell, I'll tell you what it means. It means that at twenty to nine that evening, the lights went out in the whole street. In the script, that kitchen is bright. We'd spent two hours getting the light exactly right. And then, in the middle of the scene, bang, nothing.\n\nNow, most actors would have stopped. Ingrid didn't. She just waited for a second, opened a drawer, as if it were her own kitchen, found a candle and lit it, and went on reading. And her voice had changed. It was much quieter than before. My cameraman, thank goodness, kept filming.\n\nWe tried it again the next day, the way it was written, with all our beautiful lights. It was fine. It was perfectly fine. And I threw it away the same evening. I've made eleven films, and the best minute in all of them belongs to the electric company.",
+  "questions": [
+    {
+      "q": "Why is the kitchen so dark in the famous scene?",
+      "options": [
+        "The actress had asked for it.",
+        "The director wanted to show her fear.",
+        "There was no money for more lamps.",
+        "The lights had gone out in the street."
+      ],
+      "answer": 3,
+      "why": "Senaryoda mutfak aydınlıktı, ama \"at twenty to nine that evening, the lights went out in the whole street.\""
+    },
+    {
+      "q": "What is the actress doing in the famous scene?",
+      "options": [
+        "Cooking dinner",
+        "Reading a letter",
+        "Looking for a key",
+        "Talking on the phone"
+      ],
+      "answer": 1,
+      "why": "\"She's reading her brother's letter.\""
+    }
+  ],
+  "dictate": [
+    "It was much quieter than before.",
+    "We'd spent two hours getting the light exactly right."
+  ],
+  "gloss": {
+    "candle": "mum",
+    "script": "senaryo",
+    "Ingrid": null,
+    "drawer": "çekmece",
+    "lights went out": "ışıklar söndü",
+    "went on reading": "okumayı sürdürdü",
+    "as if it were her own kitchen": "kendi mutfağıymış gibi",
+    "cameraman": "kameraman",
+    "thank goodness": "çok şükür"
+  }
+}

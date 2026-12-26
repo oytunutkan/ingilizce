@@ -1,0 +1,89 @@
+{
+  "id": "u10",
+  "kind": "long",
+  "level": "B2+",
+  "topic": "general",
+  "title": "Standing in line",
+  "voice": "bf_emma",
+  "speed": 0.76,
+  "text": "How long did you wait today? Think about it for a second. At the bus stop, at the café, for a web page, for somebody to write back. If you add it all up, most of us probably spend about an hour a day waiting for something. And here's what's interesting. If I asked you which of those waits was the worst, you wouldn't tell me about the longest one.\n\nI'd like to tell you about two places, a post office and a bakery.\n\nThe post office was in the middle of a large city, and people hated it. They waited for eleven minutes on average, and they complained about it in long, angry letters. The manager had no money for more staff. So she had an idea that sounded very reasonable. She put up a big screen by the door, and the screen said, \"Your waiting time is eleven minutes.\" She thought that people get angry because they don't know how long it'll take. If we tell them, they'll relax.\n\nThey didn't relax. In the following month, she got twice as many letters. Why? Because now people had something to check. They stood there and looked at the screen and at their watches, and if it was twelve minutes instead of eleven, the post office had broken a promise. Before that, eleven minutes had been a feeling. Now it was a number, and the number was always too big.\n\nA young man who was working there for the summer noticed something else. Every morning at about ten, the line stopped for a few minutes, because one of the clerks had to carry money to the bank. And people were furious. On the last day of his job, just for fun, he walked along the line and told them. \"Sorry, Martin's taking the money to the bank. He'll be back in five minutes.\" And nobody was angry. Several people laughed. One woman said, \"Poor Martin, in this rain.\" It was the same line. It was the same five minutes. But now there was a reason, and the reason had a name.\n\nI've looked at a lot of studies about waiting, and this comes up again and again. We can wait in the cold, we can wait without a chair, and we can wait alone. What we can't stand is waiting without knowing why.\n\nNow, the bakery. It's in a small town, and on Saturdays the line goes around the corner. You might think the baker would want to make it shorter. He told me that he'd tried. He'd opened a second counter, and he'd given people free coffee. It cost him a lot, and nobody thanked him for it. Then one of his walls had to be rebuilt, and because glass was cheaper than bricks that year, he put in a large window instead. These days, while you're standing outside, you can see straight into the room where the bread is made. You see the flour in the air, you see two people throwing dough onto a table, and you see your own bread coming out of the oven.\n\nThe line is as long as ever. He's timed it: about fourteen minutes. But when he asks people how long they've waited, they say, \"Oh, five or six.\" And something else has happened. When they come in, they don't say, \"Finally!\" They say, \"That looked like hard work.\"\n\nSo what do Martin and the window have in common? In both cases, nobody gave the people in the line a single minute back. What they got was the feeling that something was happening, that it was happening for them, and that somebody knew they were there. So what really hurts when we wait? It isn't the time. We waste hours every day without feeling any pain at all. What hurts is the idea that we've been forgotten.\n\nSo if you ever have to keep people waiting, and one day you will, as a doctor or a teacher or just as a friend who's late, don't just send them a number. Don't just write, \"I'll be there in eleven minutes.\" Write, \"I've missed the bus, I'm running, and I'm thinking of you.\" They'll still have to wait. But they won't be alone with the clock.",
+  "questions": [
+    {
+      "q": "How long did people wait at the post office on average?",
+      "options": [
+        "About five minutes",
+        "About eight minutes",
+        "About fourteen minutes",
+        "About eleven minutes"
+      ],
+      "answer": 3,
+      "why": "\"They waited for eleven minutes on average.\" Beş dakika Martin'in bankaya gidişi, on dört dakika fırının sırası."
+    },
+    {
+      "q": "What happened after the big screen was put up?",
+      "options": [
+        "People waited more calmly.",
+        "The line got shorter.",
+        "Nobody looked at it.",
+        "More people complained."
+      ],
+      "answer": 3,
+      "why": "\"In the following month, she got twice as many letters.\" Artık ellerinde saatle karşılaştıracakları bir sayı vardı."
+    },
+    {
+      "q": "What did the young man tell the people in the line?",
+      "options": [
+        "Where one of the clerks had gone",
+        "That the bank was closed that day",
+        "That it was his last day at work",
+        "What he thought about his boss"
+      ],
+      "answer": 0,
+      "why": "\"Martin's taking the money to the bank.\" Nedeni duyunca kimse kızmadı."
+    },
+    {
+      "q": "What had the baker tried first?",
+      "options": [
+        "He had put chairs in front of the shop.",
+        "He had lowered his prices.",
+        "He had given people free coffee.",
+        "He had hired more bakers."
+      ],
+      "answer": 2,
+      "why": "\"He'd opened a second counter, and he'd given people free coffee.\" Pahalıya gelmiş, kimse de memnun olmamış."
+    },
+    {
+      "q": "Why did the baker put in a large window?",
+      "options": [
+        "He wanted to sell bread on the street.",
+        "His customers had asked for it.",
+        "It was cheaper than a new wall.",
+        "The shop was too dark."
+      ],
+      "answer": 2,
+      "why": "\"Because glass was cheaper than bricks that year, he put in a large window instead.\" Pencerenin beklemeyi kolaylaştırdığı sonradan ortaya çıktı."
+    }
+  ],
+  "dictate": [
+    "What we can't stand is waiting without knowing why.",
+    "But they won't be alone with the clock."
+  ],
+  "gloss": {
+    "Martin": null,
+    "café": "kafe",
+    "add it all up": "hepsini toplamak",
+    "bakery": "ekmek fırını",
+    "on average": "ortalama",
+    "clerks": "memurlar",
+    "furious": "çok öfkeli",
+    "again and again": "tekrar tekrar",
+    "can't stand": "dayanamamak",
+    "baker": "fırıncı",
+    "rebuilt": "yeniden yapılmış",
+    "bricks": "tuğlalar",
+    "flour": "un",
+    "dough": "hamur",
+    "oven": "fırın",
+    "in common": "ortak"
+  }
+}

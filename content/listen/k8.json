@@ -1,0 +1,49 @@
+{
+  "id": "k8",
+  "kind": "short",
+  "level": "B2",
+  "topic": "general",
+  "title": "One tree, one year",
+  "voice": "bm_fable",
+  "speed": 0.8,
+  "text": "Here's a simple question. How many living things need one old tree? Not a forest. One tree. A few years ago a small team decided to find out. They picked an oak at the edge of a farm, about three hundred years old, and for twelve months they did almost nothing else. They climbed it, they looked under every loose piece of bark, they put nets below it, and at night they sat there with lamps.\n\nThey stopped counting at just over a thousand. A thousand different kinds, on, in or under a single tree. There were birds, of course, and bats, and hundreds of insects. What nobody had expected were the snails. They were living near the very top, twenty meters above the ground, and it seems they never come down.\n\nBut the number that matters is a different one. The team also looked at five young oaks nearby, each about thirty years old. All five together had fewer than a hundred kinds. So when somebody cuts down an old tree and says, \"Don't worry, we'll plant five new ones,\" they mean well. But they're offering you five empty houses for a city.",
+  "questions": [
+    {
+      "q": "What is the speaker's main point?",
+      "options": [
+        "Young trees need old ones near them.",
+        "Farmers should plant more oaks.",
+        "New trees cannot replace an old one.",
+        "Most animals live in the top of a tree."
+      ],
+      "answer": 2,
+      "why": "Yaşlı ağaçta bini aşkın tür, beş genç ağacın toplamında ise yüzden az tür vardı: \"they're offering you five empty houses for a city.\""
+    },
+    {
+      "q": "What did the team find near the top of the tree?",
+      "options": [
+        "A family of mice",
+        "Small frogs",
+        "Snails",
+        "Wild bees"
+      ],
+      "answer": 2,
+      "why": "\"What nobody had expected were the snails.\" Yerden yirmi metre yukarıda yaşıyorlardı."
+    }
+  ],
+  "dictate": [
+    "How many living things need one old tree?",
+    "They stopped counting at just over a thousand."
+  ],
+  "gloss": {
+    "lamps": "lambalar",
+    "bark": "ağaç kabuğu",
+    "cuts down": "keser (ağacı)",
+    "mean well": "iyi niyetli olmak",
+    "oak": "meşe",
+    "oaks": "meşeler",
+    "snails": "salyangozlar",
+    "bats": "yarasalar",
+    "nets": "ağlar"
+  }
+}
