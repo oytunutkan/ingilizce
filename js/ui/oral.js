@@ -5,8 +5,8 @@ import { oralPrompt } from '../core/bridge.js';
 import { levelOf } from '../core/level.js';
 import { nextOral } from '../core/practice.js';
 import { h, section, whileBusy } from './dom.js';
-import { mistakeList, opening, PRACTICED } from './parts.js';
-import { CUT, forgetCode, pasteBox } from './paste.js';
+import { mistakeList, opening } from './parts.js';
+import { forgetCode, pasteBox, reportNotes } from './paste.js';
 import { answerList, askQuestions } from './questions.js';
 import { besideView, finishView, half, listenButton, minuteText, openSession, plural, screenOf, sessionHead } from './session.js';
 import { VOICE_GOES } from './voice.js';
@@ -95,7 +95,7 @@ export async function render(el, ctx, { occ, size, signal }) {
 
   /** Cevapları ve varsa raporu yazar, sonuç ekranını verir. Görev, cevapların yarısından çoğu sesliyse biter. */
   async function close({ set, answers, report }, { kind, questions, name }) {
-    const { errors = [], focus = [], partial } = report ?? {};
+    const { errors = [], focus = [] } = report ?? {};
     const better = answers[report?.better?.n - 1] ? report.better : null;
     const { goal } = session;
     session.tap(READING);
@@ -110,8 +110,7 @@ export async function render(el, ctx, { occ, size, signal }) {
       title: aloud ? 'Done.' : 'Saved.', text: `${plural(answers.length, 'answer')}, ${minuteText(session.minutes)}.`,
       notes: [
         !aloud && [goal && 'Görev sesli cevaplarla tamamlanır.', opened ? 'Kilit bugünlük açıldı.' : 'Bu çalışma fazladan sayıldı.'].filter(Boolean).join(' '),
-        partial && CUT,
-        errors.length > 0 ? PRACTICED : report && 'Raporda hata yok.',
+        ...reportNotes(report),
         !report && aloud && `${answers.length > 1 ? 'Cevaplarınızı' : 'Cevabınızı'} bir kez dinleyin.`,
       ],
       more: [

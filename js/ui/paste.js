@@ -3,6 +3,7 @@ import { newCode, parseReport } from '../core/bridge.js';
 import { askAi } from '../io/gemini.js';
 import { copyButton, h, whileBusy } from './dom.js';
 import { troubleOf } from './gemini.js';
+import { PRACTICED } from './parts.js';
 
 /** @typedef {{name: string, href: string|null, note?: string}} Tool `href` yoksa araç yalnızca anılır */
 /** @type {Tool[]} */
@@ -15,6 +16,14 @@ const WHOLE = 'Cevabın tamamını kopyalayabilirsiniz, içindeki rapor bulunur.
 
 /** Raporun yalnızca bir kısmı okunabildiğinde söylenen. */
 export const CUT = 'Rapor yarım gelmiş, okunabilen satırları alındı.';
+
+/** Raporun hataları için söylenenler; rapor alınmadıysa söylenecek bir şey yoktur. @param {{errors: any[], partial?: boolean}|null|undefined} report */
+export function reportNotes(report) {
+  if (!report) return [];
+  const { errors, partial } = report;
+  if (errors.length) return [partial && CUT, PRACTICED];
+  return [partial ? 'Rapor yarım gelmiş, hatalarınızın yazdığı bölüm okunamadı.' : 'Raporda hata yok.'];
+}
 
 const keyOf = (task) => `code-${task}`;
 

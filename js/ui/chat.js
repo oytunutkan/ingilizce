@@ -7,8 +7,8 @@ import { commonMistakes } from '../core/mistakes.js';
 import { countSentences } from '../core/schedule.js';
 import { reportWords } from './addword.js';
 import { h, section, typedIn, whileBusy } from './dom.js';
-import { mistakeList, PRACTICED } from './parts.js';
-import { CUT, forgetCode, pasteBox, TOOLS } from './paste.js';
+import { mistakeList } from './parts.js';
+import { forgetCode, pasteBox, reportNotes, TOOLS } from './paste.js';
 import { besideView, finishView, minuteText, openSession, screenOf, sessionHead } from './session.js';
 import { shortTalk } from './tell.js';
 import { topicPicker, topicText } from './topic.js';
@@ -119,13 +119,12 @@ export async function render(el, ctx, { occ, size, signal }) {
     if (lost) await forgetCode(ctx, 'chat');
     await keep(null);
 
-    const { errors = [], words = [], partial } = report ?? {};
+    const { errors = [], words = [] } = report ?? {};
     show(finishView(ctx, {
       title: voice ? 'Done.' : 'Saved.', text: `${minuteText(minutes)} of conversation.`,
       notes: [
         !voice && [goal && 'Görev sesli sohbetle tamamlanır.', opened ? 'Yazıştığınız için kilit bugünlük açıldı.' : 'Yazışmanız fazladan çalışma sayıldı.'].filter(Boolean).join(' '),
-        partial && CUT,
-        errors.length > 0 ? PRACTICED : report && 'Raporda hata yok.',
+        ...reportNotes(report),
       ],
       more: [errors.length > 0 && section('Hatalarınız', mistakeList(errors)), words.length > 0 && section('Kelimeler', reportWords(ctx, words))],
     }));

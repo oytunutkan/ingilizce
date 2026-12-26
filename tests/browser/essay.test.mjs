@@ -371,6 +371,27 @@ test('a cut report says that something is missing', async () => {
   await expectText(p, 'Rapor yarım gelmiş');
 });
 
+test('hints and mistakes that could not be read are not called missing', async () => {
+  const p = await openWrite();
+  await button(p, 'Kâğıda yazacağım').click();
+  await button(p, 'Yazdım').click();
+  await copy(p);
+  const cut = async (rest) => {
+    const { code } = /"code":"(?<code>\w{4})"/.exec(await prompt(p)).groups;
+    await p.getByLabel('Rapor').fill(`{"v":1,"code":"${code}",${rest}`);
+    await button(p, 'Raporu ekle').click();
+  };
+  await cut(`"task":"write-hints","text":"${FIRST}","hints":[{"quote":"am agr`);
+  await expectText(p, 'İpuçları okunamadı.');
+  await expectNoText(p, 'Düzeltilecek bir yer bulunmadı');
+  await revise(p);
+  await copy(p);
+  await cut('"task":"write","better":"I agree, and my brother goes to school on Mondays.","errors":[{"said":"in Mon');
+  await expectText(p, 'Done.');
+  await expectText(p, 'Rapor yarım gelmiş, hatalarınızın yazdığı bölüm okunamadı.');
+  await expectNoText(p, 'Raporda hata yok.');
+});
+
 test('going back to a text makes the copied request invalid', async () => {
   const p = await openWrite();
   await write(p);

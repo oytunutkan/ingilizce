@@ -161,6 +161,18 @@ test('a cut report says that some of it is missing', async () => {
   await expectText(p, 'I agree');
 });
 
+test('a chat report with words only does not say that there were no mistakes when it was cut', async () => {
+  const p = await openChat();
+  await start(p);
+  const { code } = /"code":"(?<code>\w{4})"/.exec(await prompt(p)).groups;
+  await p.getByLabel('Rapor').fill(`{"v":1,"task":"chat","code":"${code}","turns":9,"words":[{"en":"deadline","tr":"son tarih","ex":"The deadline is Friday."}],"errors":[{"said":"He do`);
+  await button(p, 'Raporu ekle').click();
+  await save(p);
+  await expectText(p, 'Rapor yarım gelmiş, hatalarınızın yazdığı bölüm okunamadı.');
+  await expectText(p, 'son tarih');
+  await expectNoText(p, 'Raporda hata yok.');
+});
+
 test('the topics follow the interests, which are asked once', async () => {
   const p = await openChat();
   await button(p, TRIP).waitFor();

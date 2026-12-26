@@ -208,6 +208,15 @@ test('a report that was cut short is used as far as it goes', async () => {
   await expectText(p, 'He goes');
 });
 
+test('a report cut before the errors does not say that there are none', async () => {
+  const p = await openOral(answered());
+  await p.getByLabel('Rapor').fill(`{"v":1,"task":"oral","code":"${await copyCode(p)}","focus_tr":["Nedenini de söyleyin."],"better":{"n":2,"text":"I would rather live by the sea."},"errors":[{"said":"He go",`);
+  await button(p, 'Raporu ekle').click();
+  await expectText(p, 'Nedenini de söyleyin.');
+  await expectText(p, 'Rapor yarım gelmiş, hatalarınızın yazdığı bölüm okunamadı.');
+  await expectNoText(p, 'Raporda hata yok.');
+});
+
 test('a better version of an answer that was never given is left out', async () => {
   const p = await openOral(answered());
   await copyCode(p);

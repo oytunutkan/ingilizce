@@ -9,8 +9,8 @@ import { briefly, markText, nextWriting, questionOf, writingsLeft } from '../cor
 import { addWordButton } from './addword.js';
 import { countdown, whileVisible } from './clock.js';
 import { h, section, whileBusy } from './dom.js';
-import { mistakeList, paperView, paragraphs, PRACTICED } from './parts.js';
-import { CUT, forgetCode, pasteBox } from './paste.js';
+import { mistakeList, paperView, paragraphs } from './parts.js';
+import { CUT, forgetCode, pasteBox, reportNotes } from './paste.js';
 import { besideView, finishView, minuteText, openSession, plural, screenOf } from './session.js';
 
 const STATE = 'write';
@@ -188,7 +188,7 @@ export async function render(el, ctx, { occ, signal }) {
       if (hints) return turnTo('fix', { revised: now });
       session.tap();
       await keep({ revised: now });
-      await finish({ errors: [], better: null, good: null });
+      await finish(null);
     });
 
     show(paperView(ctx, {
@@ -196,7 +196,7 @@ export async function render(el, ctx, { occ, signal }) {
       ask: text ? [h('p', { class: 'tag' }, 'Your first version'), marked] : paragraphs(questionOf(prompt())),
       body: [
         partial && h('p', null, CUT),
-        hints ? panel || h('p', { class: 'lead' }, 'Düzeltilecek bir yer bulunmadı. Metni olduğu gibi gönderebilirsiniz.') : checklist(),
+        hints ? panel || h('p', { class: 'lead' }, partial ? 'İpuçları okunamadı. Metninizi kendiniz bir kez gözden geçirin, doğrusu sonraki adımda gelir.' : 'Düzeltilecek bir yer bulunmadı. Metni olduğu gibi gönderebilirsiniz.') : checklist(),
         paper && h('p', null, hints ? 'Fotoğraftan yanlış okunan sözcükleri de düzeltin.' : 'Kâğıttaki yazınızı düzelterek buraya geçirin.'),
         h('label', null, 'Metniniz', page), count, problem,
         !hints && h('button', { class: 'plain', onclick: askInstead }, 'İpucu isteyeceğim'),
@@ -250,13 +250,15 @@ export async function render(el, ctx, { occ, signal }) {
       await pasteBox(ctx, {
         task: 'write',
         prompt: (code) => fixPrompt({ code, question: questionOf(prompt()), text, revised, level: level(), paper }),
-        giveUp: { label: 'Düzeltmesiz bitir', run: () => whileBusy(el, () => finish({ errors: [], better: null, good: null })) },
+        giveUp: { label: 'Düzeltmesiz bitir', run: () => whileBusy(el, () => finish(null)) },
         onCopy: session.tap,
         onReport: finish,
       }), h('button', { class: 'plain', onclick: () => leave('write', 'revise') }, 'Metne dön'));
   }
 
-  async function finish({ errors, better, good }, partial) {
+  /** @param {{errors: import('../core/mistakes.js').Mistake[], better: string|null, good: string|null}|null} report araç kullanılmadıysa null @param {boolean} [partial] */
+  async function finish(report, partial) {
+    const { errors = [], better = null, good = null } = report ?? {};
     const { id, text, revised, paper } = state;
     session.tap();
     const another = session.goal !== null && writingsLeft(ctx.events, { minutes: ctx.amounts.minutes.write, sunday: session.goal.split('@')[1] }) > 1;
@@ -272,7 +274,7 @@ export async function render(el, ctx, { occ, signal }) {
     const version = (title, body) => h('div', null, h('h3', null, title), h('p', { lang: 'en' }, body));
     show(finishView(ctx, {
       text: `${plural(countWords(revised), 'word')}, ${minuteText(session.minutes)}.`,
-      notes: [good, partial && CUT, errors.length > 0 ? PRACTICED : better && 'Raporda hata yok.', open && 'Bu hafta bir yazı daha var.'],
+      notes: [good, ...reportNotes(report && { errors, partial }), open && 'Bu hafta bir yazı daha var.'],
       actions: [addWordButton(ctx), open && h('button', { class: 'outline', onclick: () => ctx.go('calis/write') }, 'İkinci yazı')],
       more: [rows.length > 0 && section('Hatalarınız', mistakeList(rows)),
         better && section('Karşılaştırın', h('div', { class: 'versions' }, version('Sizin metniniz', revised), version('Daha doğal hâli', better)))],
