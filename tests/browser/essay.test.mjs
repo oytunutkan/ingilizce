@@ -111,9 +111,9 @@ test('three sentences are enough on the last day, without any tool', async () =>
   const p = await openWrite({ at: '2027-01-10T20:30' });
   await page(p).fill('I like quiet places. My room is small.');
   await button(p, 'Kısa sürümü bitir').click();
-  await expectText(p, 'En az üç cümle yazın.');
+  await expectText(p, 'En az üç cümle yazın, her cümlede en az üç sözcük olsun.');
   await page(p).fill('I like quiet places. My room is small. I study there at night.');
-  await expectNoText(p, 'En az üç cümle yazın.');
+  await expectNoText(p, 'En az üç cümle yazın');
   await button(p, 'Kısa sürümü bitir').click();
   await expectText(p, 'Done.');
   assert.deepEqual((await dataOf(p, 'task')).map((t) => [t.occ, t.kind]), [['write@2027-01-10', 'short']]);

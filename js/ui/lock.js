@@ -38,7 +38,7 @@ export function render(el, ctx, { missed, signal }) {
     el.replaceChildren(h('div', { class: 'lock' },
       h('div', null,
         h('h1', null, 'Beş İngilizce cümle yazın'),
-        h('p', { class: 'lead' }, 'Kilit bugün için açılır, görev yarın yine burada olur. Neden yapamadığınızı ya da ne zaman yapacağınızı yazabilirsiniz.')),
+        h('p', { class: 'lead' }, 'Kilit bugün için açılır, görev yarın yine burada olur. Neden yapamadığınızı ya da ne zaman yapacağınızı yazabilirsiniz. Her cümlede en az üç sözcük olsun.')),
       h('div', { class: 'half en' }, box),
       h('div', { class: 'choices' }, unlock, count, h('button', { class: 'plain', onclick: () => ctx.go('bugun') }, 'Vazgeç'))));
     update();

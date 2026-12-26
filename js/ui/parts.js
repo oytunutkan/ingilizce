@@ -17,6 +17,10 @@ export const APPROXIMATE = 'Bu bir tahmindir, resmî belge yerine geçmez.';
 
 /** Raporlardan gelen hatalar kaydedilince söylenen. */
 export const PRACTICED = 'Hatalarınız sonraki günlerde "Bunu İngilizce söyle" alıştırmasında sorulacak.';
+
+/** Yazılan cümleler yetmeyince söylenen. @param {string} least sayının yazılışı */
+export const fewSentences = (least) => `En az ${least} cümle yazın, her cümlede en az üç sözcük olsun.`;
+
 const MISTAKES = { article: 'a/an/the', preposition: 'Edat', verb: 'Fiil', tense: 'Zaman', 'word choice': 'Kelime seçimi', 'word order': 'Söz dizimi', 'literal translation': 'Birebir çeviri' };
 
 /** Hatalar alt alta: önce kullanıcının sözü, sonra doğrusu. @param {(import('../core/mistakes.js').Mistake & {note?: string})[]} rows `note` türün yanında durur */

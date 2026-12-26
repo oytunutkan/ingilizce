@@ -139,6 +139,13 @@ test('only full sentences open the lock', () => {
   assert.equal(countSentences(FIVE), 5);
 });
 
+test('a sentence may end in a quotation, in a bracket or without a space after it', () => {
+  const two = ['He said, "I am late." Then he left.', 'The town moved. People called it “the new town.”', 'The town moved… Nobody liked it…', 'The town moved (in 1990). Nobody liked it (at first.)',
+    'The town moved.Nobody liked it.', 'He said, “I am late.”Then he left.', 'He left early.“Come home now,” she said.', 'The town moved."Nobody liked it," she said.'];
+  for (const text of two) assert.equal(countSentences(text), 2, text);
+  for (const text of ['Dr. Smith moved the town.', 'We use Node.js in the U.S.A every day.', 'It cost 3.5 million dollars.']) assert.equal(countSentences(text), 1, text);
+});
+
 test('three weeks away leaves one task, not a pile', () => {
   const v = V('2027-01-27', '09:00');
   assert.equal(v.missed.id, 'iys@2027-01-10');

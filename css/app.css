@@ -335,6 +335,8 @@ a { color: inherit; }
 .reading .summary { gap: 14px; padding: 26px var(--edge) 34px; border-top: var(--line); }
 .summary b { font-size: 33px; line-height: 1.05; letter-spacing: -.03em; }
 .summary span { font-weight: 500; }
+.summary .problem { font-weight: 600; }
+.summary .problem:empty { display: none; }
 .summary textarea { resize: none; }
 
 /* --- Yakala: iki yarıya doğrudan yazılır */

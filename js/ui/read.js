@@ -8,6 +8,7 @@ import { askBlanks, explainedList, flipButton, GUESS, questionList, rightCount }
 import { countdown, whileVisible } from './clock.js';
 import { h, whileBusy } from './dom.js';
 import { loadWords, tappable } from './gloss.js';
+import { fewSentences } from './parts.js';
 import { finishedSince, finishView, minuteText, openSession, plural, screenOf, sessionHead } from './session.js';
 
 const STATE = 'read';
@@ -121,16 +122,19 @@ export async function render(el, ctx, { occ, size, signal }) {
     function explain() {
       if (clock) clock.end();
       change({ step: 'answers' });
-      const main = h('button', { class: 'main', onclick: close }, brief ? END_SHORT : 'Metni bitir');
-      const refresh = () => { main.disabled = countSentences(state.summary) < SENTENCES; };
-      const area = h('textarea', { rows: 4, lang: 'en', autocomplete: 'off', spellcheck: 'true', maxlength: SUMMARY_MAX, oninput: () => { change({ summary: area.value }); refresh(); } }, state.summary);
-      refresh();
+      const problem = h('span', { role: 'alert', class: 'problem' });
+      const area = h('textarea', { rows: 4, lang: 'en', autocomplete: 'off', spellcheck: 'true', maxlength: SUMMARY_MAX, oninput: () => { change({ summary: area.value }); problem.textContent = ''; } }, state.summary);
+      const end = () => {
+        if (countSentences(state.summary) >= SENTENCES) return close();
+        problem.textContent = fewSentences('iki');
+        area.focus();
+      };
       draw('questions', [
         h('h2', null, `${questions.length} sorudan ${rightCount(questions, state.answers)} doğru`),
         kind === 'iys' && h('p', null, `Süre: ${Math.max(1, Math.round((CLOCK_MS - state.left) / 60_000))} dakika. Sınavda bu uzunlukta bir metne ${CLOCK_MINUTES} dakika düşer.`),
         explainedList(questions, state.answers),
-        h('label', { class: 'summary' }, h('b', null, 'Kısa özet'), h('span', null, 'Metni en az iki cümleyle, kendi sözlerinizle özetleyin.'), area),
-      ], main, 'Cevaplara dön');
+        h('label', { class: 'summary' }, h('b', null, 'Kısa özet'), h('span', null, 'Metni en az iki cümleyle, kendi sözlerinizle özetleyin.'), problem, area),
+      ], h('button', { class: 'main', onclick: end }, brief ? END_SHORT : 'Metni bitir'), 'Cevaplara dön');
     }
 
     const close = () => whileBusy(el, async () => {

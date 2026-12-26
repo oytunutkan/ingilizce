@@ -7,7 +7,7 @@ import { commonMistakes } from '../core/mistakes.js';
 import { countSentences } from '../core/schedule.js';
 import { reportWords } from './addword.js';
 import { h, section, typedIn, whileBusy } from './dom.js';
-import { mistakeList } from './parts.js';
+import { fewSentences, mistakeList } from './parts.js';
 import { forgetCode, pasteBox, reportNotes, TOOLS } from './paste.js';
 import { besideView, finishView, minuteText, openSession, screenOf, sessionHead } from './session.js';
 import { shortTalk } from './tell.js';
@@ -93,7 +93,7 @@ export async function render(el, ctx, { occ, size, signal }) {
     const how = (value, name) => h('label', null, h('input', { type: 'radio', name: 'how', value, required: true }), name);
     const save = async () => {
       if (lost && countSentences(text.value) < SENTENCES) {
-        problem.textContent = 'En az üç cümle yazın.';
+        problem.textContent = fewSentences('üç');
         return;
       }
       const typed = typedIn(form);

@@ -9,7 +9,7 @@ import { briefly, markText, nextWriting, questionOf, writingsLeft } from '../cor
 import { addWordButton } from './addword.js';
 import { countdown, whileVisible } from './clock.js';
 import { h, section, whileBusy } from './dom.js';
-import { mistakeList, paperView, paragraphs } from './parts.js';
+import { fewSentences, mistakeList, paperView, paragraphs } from './parts.js';
 import { CUT, forgetCode, pasteBox, reportNotes } from './paste.js';
 import { besideView, finishView, minuteText, openSession, plural, screenOf } from './session.js';
 
@@ -114,7 +114,7 @@ export async function render(el, ctx, { occ, signal }) {
     });
     const endShort = () => whileBusy(el, async () => {
       const text = page.value.trim();
-      if (countSentences(text) < SENTENCES) return complain('En az üç cümle yazın.');
+      if (countSentences(text) < SENTENCES) return complain(fewSentences('üç'));
       clock.end();
       session.tap();
       await ctx.record('write', { id: state.id, kind, text, revised: null, better: null, paper: false });

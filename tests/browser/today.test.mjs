@@ -157,6 +157,7 @@ test('five English sentences open the lock for today', async () => {
   await button(p, 'Bugün yapamam').click();
   await p.getByRole('textbox').fill(FOUR);
   assert.ok(await button(p, 'Kilidi aç').isDisabled());
+  await expectText(p, 'Her cümlede en az üç sözcük olsun.');
   await p.getByRole('textbox').fill(FIVE);
   await button(p, 'Kilidi aç').click();
   await button(p, 'Kartlar').waitFor();

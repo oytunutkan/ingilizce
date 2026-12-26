@@ -178,9 +178,11 @@ export function pauseError(log, from, to) {
   return tooMany ? 'Mola sekiz haftada en çok 14 gün olabilir.' : null;
 }
 
-/** En az üç kelimelik cümle sayısı. @param {string} text @returns {number} */
-export const countSentences = (text) =>
-  text.split(/[.!?]+(?=\s|$)|\n+/).filter((s) => s.trim().split(/\s+/).length >= 3).length;
+/** En az üç kelimelik cümle sayısı. Cümle tırnakla ya da ayraçla kapanabilir, noktadan sonraki boşluk unutulmuş olabilir. @param {string} text @returns {number} */
+export const countSentences = (text) => text
+  .replace(/(\p{Ll}[.!?…]+["'”’)\]]*)(?=["'“‘(]?\p{Lu})/gu, '$1 ')
+  .split(/[.!?…]+["'”’)\]]*(?=\s|$)|\n+/)
+  .filter((s) => s.trim().split(/\s+/).length >= 3).length;
 
 /**
  * Sunucunun 20.00'de bakacağı liste: önümüzdeki 14 günün bitmemiş görevleri ve yapılmamış başvurular.

@@ -101,7 +101,7 @@ test('without a report three sentences finish the task', async () => {
   await button(p, 'Rapor alamadım').click();
   await p.getByLabel('Sohbetin özeti').fill('We talked about travel. I told a story about a train.');
   await save(p);
-  await expectText(p, 'En az üç cümle yazın.');
+  await expectText(p, 'En az üç cümle yazın, her cümlede en az üç sözcük olsun.');
   assert.deepEqual(await dataOf(p, 'task'), []);
   await p.reload();
   assert.equal(await p.getByLabel('Sohbetin özeti').inputValue(), 'We talked about travel. I told a story about a train.', 'yarım kalan özet durur');

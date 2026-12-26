@@ -58,10 +58,14 @@ test('a text ends with a two-sentence summary', async () => {
   await expectText(p, '6 sorudan 5 doğru');
   await expectText(p, 'The moving town için 6. açıklama.');
   await expectText(p, 'Süre: 1 dakika.');
-  assert.ok(await button(p, 'Metni bitir').isDisabled());
-  await p.getByLabel('Kısa özet').fill('A town moved.');
-  assert.ok(await button(p, 'Metni bitir').isDisabled());
+  const FEW = 'En az iki cümle yazın, her cümlede en az üç sözcük olsun.';
+  await expectNoText(p, FEW);
+  await p.getByLabel('Kısa özet').fill('A town moved. I agree.');
+  await button(p, 'Metni bitir').click();
+  await expectText(p, FEW);
+  assert.equal(await p.evaluate(() => document.activeElement.value), 'A town moved. I agree.');
   await p.getByLabel('Kısa özet').fill(`  ${SUMMARY}\n`);
+  await expectNoText(p, FEW);
   await button(p, 'Metni bitir').click();
   await settled(p);
   assert.deepEqual(await dataOf(p, 'read'), [{ id: 'i1', right: 5, total: 6, summary: SUMMARY }]);
