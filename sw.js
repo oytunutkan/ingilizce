@@ -6,6 +6,7 @@ import { shouldHandle, sliceRange } from './js/io/sw-rules.js';
 const CACHE = 'dosyalar';
 const scope = new URL(self.registration.scope);
 const keyOf = ([name, mark]) => new URL(`${name}?v=${mark}`, scope).href;
+const TEST_SOUNDS = Object.keys(AUDIO).filter((name) => name.startsWith('content/audio/level/')); // kendiliğinden iner, öbür sesler istenince
 
 /** İşaretli adres hem saklama anahtarıdır hem de aradaki önbelleklerin eski dosyayı vermesini önler. */
 async function fetchInto(cache, entry) {
@@ -34,15 +35,15 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('message', (event) => {
   if (event.data === 'yenile') self.skipWaiting();
-  if (event.data === 'sesler') event.waitUntil(fetchAudio());
+  if (event.data.sounds) event.waitUntil(fetchAudio([...TEST_SOUNDS, ...event.data.sounds]));
 });
 
-/** Sesler sırayla iner. Biri inmezse durur, sonraki açılış kaldığı yerden sürer. */
-async function fetchAudio() {
+/** Sesler sırayla iner. Biri inmezse durur, sonraki istek kaldığı yerden sürer. @param {string[]} names bu sürümde olmayan ad atlanır */
+async function fetchAudio(names) {
   const cache = await caches.open(CACHE);
-  for (const entry of Object.entries(AUDIO)) {
+  for (const name of names.filter((n) => AUDIO[n])) {
     try {
-      await fetchInto(cache, entry);
+      await fetchInto(cache, [name, AUDIO[name]]);
     } catch {
       return;
     }
@@ -81,6 +82,7 @@ async function part(response, header) {
 }
 
 async function audioState(cache) {
-  const stored = await Promise.all(Object.entries(AUDIO).map((entry) => cache.match(keyOf(entry))));
-  return { total: stored.length, missing: stored.filter((r) => !r).length };
+  const stored = new Set((await cache.keys()).map(({ url }) => url));
+  const ready = Object.entries(AUDIO).filter((entry) => stored.has(keyOf(entry))).map(([name]) => name);
+  return { total: TEST_SOUNDS.length, missing: TEST_SOUNDS.filter((name) => !ready.includes(name)).length, ready };
 }

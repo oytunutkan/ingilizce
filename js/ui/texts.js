@@ -1,10 +1,12 @@
 // Seviye sınavının okuma ve dinleme bölümleri. Metinler cevaplara göre zorlaşır ya da kolaylaşır; açıklamalar en sonda gelir.
 import { firstLevel, MINUTES, nextStep, pickText, placeTestlets, seenTexts } from '../core/level.js';
+import { playable } from '../io/sounds.js';
 import { addWordButton } from './addword.js';
+import { askBlanks, explainedList, questionList, rightCount } from './choices.js';
 import { countdown, whileVisible } from './clock.js';
-import { h, popup, whileBusy } from './dom.js';
+import { h, whileBusy } from './dom.js';
 import { paragraphs, startView, stateKey } from './parts.js';
-import { player } from './player.js';
+import { player, stopSound } from './player.js';
 import { half, sessionHead } from './session.js';
 
 const COUNT = { full: 3, short1: 2 };
@@ -19,8 +21,7 @@ const loadTexts = (ctx, part) => ctx.content.loadJson(`level/${part}.json`);
 
 /** Kayıtlar açılabiliyor mu? Açılamıyorsa hata atar, bölüm başlamaz; yoksa boş cevaplardan yanlış seviye yazılırdı. */
 const needSounds = (texts) => Promise.all(texts.map(async ({ id }) => {
-  const { ok, status } = await fetch(soundOf(id), { headers: { range: 'bytes=0-1' } });
-  if (!ok) throw new Error(`${soundOf(id)}: ${status}`);
+  if (!(await playable(soundOf(id)))) throw new Error(`${soundOf(id)} açılamadı`);
 }));
 
 /** @param {HTMLElement} el @param {any} ctx @param {{part: 'reading'|'listening', set: string, signal: AbortSignal, onDone: () => void}} options */
@@ -47,12 +48,11 @@ export async function render(el, ctx, { part, set, signal, onDone }) {
     const clock = countdown(ctx, { left: state.left, signal, onTick: (left) => { if (left <= 0) timeUp(); } });
     const save = () => ctx.keep(stateKey(part), { ...state, left: Math.max(0, clock.left) });
     const current = () => texts.find((x) => x.id === state.id);
-    let sound = null;
 
     /** Metni kapatır, sıradakinin düzeyini verir. */
     function close() {
       const { id, level, questions } = current();
-      const right = questions.filter(({ answer }, i) => state.answers[i] === answer).length;
+      const right = rightCount(questions, state.answers);
       state.done.push({ id, level, right, answers: state.answers });
       return nextStep(level, right);
     }
@@ -73,43 +73,23 @@ export async function render(el, ctx, { part, set, signal, onDone }) {
 
     async function finish() {
       clock.end();
-      sound?.stop();
+      stopSound();
       await ctx.record('level', { set, part, level: placeTestlets(state.done), detail: { texts: state.done } });
       await ctx.keep(stateKey(part), null);
       onDone();
     }
 
-    function submit() {
-      const blank = state.answers.filter((given) => given === null).length;
-      if (!blank) return next();
-      popup(el, `${blank} soru boş`, (shut) => h('div', { class: 'ask' },
-        h('p', null, 'Bilmiyorsanız boş bırakın, tahmin sonucu bozar.'),
-        h('button', { class: 'solid', onclick: () => { shut(); next(); } }, 'Devam et'),
-        h('button', { class: 'outline', onclick: () => { shut(); el.querySelectorAll('fieldset')[state.answers.indexOf(null)].scrollIntoView({ block: 'center' }); } }, 'Sorulara dön')));
-    }
-
-    /** İşaretli şıkka yeniden dokunmak soruyu boş bırakır. */
-    function choose(event, question, place) {
-      const again = state.answers[question] === place;
-      event.target.checked = !again;
-      state.answers[question] = again ? null : place;
-      save();
-    }
-
-    const question = ({ q, options }, i) => h('fieldset', { class: 'answers', 'aria-labelledby': `soru-${i}` },
-      h('h2', { class: 'stem', id: `soru-${i}`, lang: 'en' }, h('b', null, i + 1), h('span', null, q)),
-      options.map((option, k) => h('label', null,
-        h('input', { type: 'radio', name: `soru-${i}`, checked: state.answers[i] === k, onclick: (event) => choose(event, i, k) }), h('span', { lang: 'en' }, option))));
+    const submit = () => askBlanks(el, { answers: state.answers, why: 'Bilmiyorsanız boş bırakın, tahmin sonucu bozar.', onGo: next });
 
     function draw() {
       const { id, title, text, questions } = current();
       const place = state.done.length + 1;
-      sound?.stop();
-      sound = part === 'listening' ? player({ src: soundOf(id), plays: state.plays, signal, onPlay: (plays) => { state.plays = plays; save(); } }) : null;
+      stopSound();
+      const sound = part === 'listening' && player({ src: soundOf(id), plays: state.plays, signal, onPlay: (plays) => { state.plays = plays; save(); } });
       const box = h('div', { class: `study texts ${part}`, 'data-view': 'text' },
         sessionHead(ctx, `${kind.one} ${place} / ${COUNT[set]}`, clock.el),
-        sound ? half('en', h('h1', { class: 'sentence' }, title), sound.controls) : h('article', { class: 'passage', lang: 'en' }, h('h1', null, title), paragraphs(text)),
-        h('div', { class: 'questions' }, questions.map(question)),
+        sound ? half('en', h('h1', { class: 'sentence' }, title), sound) : h('article', { class: 'passage', lang: 'en' }, h('h1', null, title), paragraphs(text)),
+        h('div', { class: 'questions' }, questionList({ questions, answers: state.answers, onChoose: save })),
         h('footer', { class: 'acts' }, !sound && flipButton(() => box), h('button', { class: 'main', onclick: submit }, place === COUNT[set] ? 'Bitir' : kind.next)));
       el.replaceChildren(box);
       scrollTo(0, 0);
@@ -135,8 +115,6 @@ function flipButton(box) {
   return button;
 }
 
-const RESULTS = { right: 'Doğru', wrong: 'Yanlış', blank: 'Boş' };
-
 /** Sonuç ekranında metinler ve soruların açıklamaları; doğru bilinenler kapalı gelir. @param {any} ctx @param {{part: 'reading'|'listening', detail: any}} result @returns {Promise<HTMLElement[]>} */
 export async function explained(ctx, { part, detail }) {
   const texts = await loadTexts(ctx, part);
@@ -149,14 +127,6 @@ export async function explained(ctx, { part, detail }) {
       h('p', null, `${level} düzeyi, ${questions.length} sorudan ${right} doğru`),
       h('details', null, h('summary', null, 'Metni göster'), h('div', { class: 'body', lang: 'en' },
         part === 'listening' && h('audio', { controls: true, preload: 'none', src: soundOf(id) }), paragraphs(text), addWordButton(ctx))),
-      questions.map(({ q, options, answer, why }, i) => {
-        const result = answers[i] === answer ? 'right' : answers[i] === null ? 'blank' : 'wrong';
-        return h('details', { open: result !== 'right' },
-          h('summary', { class: result }, h('b', null, i + 1), h('span', { class: 'asks', lang: 'en' }, q), h('span', { class: 'mark' }, RESULTS[result])),
-          h('div', { class: 'body' },
-            h('p', null, 'Doğrusu: ', h('b', { lang: 'en' }, options[answer])),
-            result === 'wrong' && h('p', null, 'Sizin cevabınız: ', h('span', { lang: 'en' }, options[answers[i]])),
-            h('p', null, why)));
-      }));
+      explainedList(questions, answers));
   });
 }

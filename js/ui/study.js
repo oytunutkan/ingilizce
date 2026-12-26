@@ -5,6 +5,7 @@ import * as cards from './cards.js';
 import * as chat from './chat.js';
 import * as essay from './essay.js';
 import * as iys from './iys.js';
+import * as listen from './listen.js';
 import * as oral from './oral.js';
 import * as say from './say.js';
 import * as talk from './talk.js';
@@ -14,6 +15,7 @@ import { h } from './dom.js';
 const EXERCISES = {
   cards: { screen: cards, text: 'Kelimeleri tekrar edin, yenilerini öğrenin.' },
   say: { screen: say, text: 'Türkçe cümleyi 20 saniyede İngilizce söyleyin.' },
+  listen: { screen: listen, text: 'Dinleyin, soruları cevaplayın, duyduğunuz iki cümleyi yazın.' },
   chat: { screen: chat, text: 'Claude, ChatGPT ya da Gemini ile İngilizce konuşun.' },
   talk: { screen: talk, text: 'Aynı konuyu üç kez, her seferinde daha kısa sürede anlatın.' },
   write: { screen: essay, text: 'Yazın, ipuçlarıyla düzeltin, doğrusunu görün.' },

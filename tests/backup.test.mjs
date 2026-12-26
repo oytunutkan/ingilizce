@@ -56,6 +56,8 @@ const RECORDS = {
   write: [{ id: 'i1', kind: 'iys', text: 'I am agree.', revised: null, better: null, paper: false }, { kind: 'iys', text: 'I am agree.', revised: null, better: null, paper: false },
     { id: 'i1', kind: 'iys', revised: 'I agree.', better: 'I agree.', paper: false }, { id: 'i1', kind: 'iys', text: 'I am agree.', better: null, paper: false }, { id: 'i1', kind: 'iys', text: 'I am agree.', revised: null, better: 5, paper: false },
     { id: 'i1', text: 'I am agree.', revised: null, better: null, paper: true }, { id: 'i1', kind: 'iys', text: 'I am agree.', revised: null, better: null, paper: 'evet' }],
+  listen: [{ id: 'u1', right: 3, total: 5, words: null }, { right: 3, total: 5, words: null }, { id: 'u1', right: '3', total: 5, words: null }, { id: 'u1', right: 3, words: null }, { id: 'u1', right: 3, total: 5 },
+    { id: 'u1', right: 3, total: 5, words: { right: 8 } }],
   outside: [{ kind: 'dizi', minutes: 45 }, { kind: 'dizi', minutes: '45' }, { minutes: 45 }],
   outside_drop: [{ id: 'pc1-3' }, { id: 3 }],
   practice: [{ exam: 'iys', set: null, from: 0, right: null, total: null, minutes: 24.6, wrong: [] }, { exam: 'iys', set: 1, from: 0, right: 3, total: 5, minutes: 20 }, { exam: 'iys', set: 1, from: 0, right: '3', total: 5, minutes: 20, wrong: [] },
@@ -83,6 +85,10 @@ test('an amount left to the app is empty, other settings never are', () => {
   const kept = (key, value) => came('setting', { key, value })[1] === 0;
   assert.deepEqual([kept('newPerDay', null), kept('sayPerDay', null), kept('sayPerDay', 8), kept('weekHours', 4)], [true, true, true, true]);
   assert.deepEqual([kept('sayPerDay', 'çok'), kept('weekHours', null), kept('voice', null)], [false, false, false]);
+});
+
+test('a dictation comes with the words that were heard', () => {
+  assert.deepEqual(came('listen', { id: 'u1', right: 3, total: 5, words: { right: 8, total: 9 } }), [4, 0]);
 });
 
 test('a record that would stop a screen never comes in, so the app always opens again', () => {

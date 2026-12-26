@@ -3,10 +3,12 @@ import { dayLabel, dayOf, rangeLabel } from '../core/dates.js';
 import { settingsFrom } from '../core/events.js';
 import { LEVELS, levelsFrom, PARTS } from '../core/level.js';
 import { pauseError } from '../core/schedule.js';
+import { installed } from '../io/sounds.js';
 import { backupSection } from './backup.js';
 import { connectionSection, renderSetup } from './connect.js';
 import { h, section, typedIn, whileBusy } from './dom.js';
 import { geminiSection } from './gemini.js';
+import { soundsAhead } from './listen.js';
 import { movedLine, SECTIONS as SKILLS } from './parts.js';
 import { interestPicks } from './topic.js';
 
@@ -155,9 +157,18 @@ function deviceSection(ctx) {
     h('div', { class: 'choices' }, choice('phone', 'Telefon'), choice('pc', 'Bilgisayar')));
 }
 
-async function versionSection() {
-  const state = await fetch('surum.json').then((r) => (r.ok ? r.json() : null), () => null);
-  const sounds = state?.audio.total ? ` Sınav sesleri: ${state.audio.total - state.audio.missing} / ${state.audio.total} indi.` : '';
+/** İnternet yokken arka arkaya yapılabilecek dinlemelerin sayısı. */
+async function listeningsLine(ctx, { ready }) {
+  const sittings = await soundsAhead(ctx).catch(() => []);
+  const missing = sittings.findIndex((names) => !names.every((name) => ready.includes(name)));
+  const count = missing < 0 ? sittings.length : missing;
+  if (!sittings.length) return '';
+  return count ? ` Sıradaki ${count} dinleme bu cihazda hazır.` : ' Sıradaki dinlemeler henüz inmedi.';
+}
+
+async function versionSection(ctx) {
+  const state = await installed();
+  const sounds = state ? `${state.audio.total ? ` Sınav sesleri: ${state.audio.total - state.audio.missing} / ${state.audio.total} indi.` : ''}${await listeningsLine(ctx, state.audio)}` : '';
   const out = (href, text) => h('a', { href, target: '_blank', rel: 'noopener' }, text);
   return section('Sürüm', h('p', null, state ? `${state.version}.${sounds}` : 'Henüz internetsiz açılmıyor. İnternete bağlıyken uygulamayı kapatıp yeniden açın.'),
     h('details', null, h('summary', null, 'Kaynaklar ve lisanslar'),

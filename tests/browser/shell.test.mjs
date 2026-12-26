@@ -2,9 +2,22 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { openApp, openShell, soundsArrived, button, link, expectText, STARTED } from './_app.mjs';
+import { openApp, openShell, readySounds, soundsArrived, button, link, expectText, STARTED } from './_app.mjs';
 
 const TABS = ['Bugün', 'Çalış', 'Yakala', 'Gelişim', 'Ayarlar'];
+const TEST = 'content/audio/level/test.mp3';
+const listen = (name) => `content/audio/listen/${name}.mp3`;
+const SOUNDS = Object.fromEntries(['k1', 'k2', 'k3'].map((name) => [listen(name), Buffer.alloc(4000, 5)]));
+const ask = (page, ...names) => page.evaluate(async (names) => { (await import('./js/io/sounds.js')).fetchSounds(names); }, names);
+/** Yeni sürümü yayımlar ve "Yenile"ye basar. @param {string} mark sürümü tanıtan işaret */
+async function update({ page, dir, release }, mark) {
+  const file = path.join(dir, 'index.html');
+  await writeFile(file, (await readFile(file, 'utf8')).replace('<html', `<html data-deneme="${mark}"`));
+  await release();
+  await page.evaluate(async () => (await navigator.serviceWorker.ready).update());
+  await button(page, 'Yenile').click();
+  await page.waitForFunction((mark) => document.documentElement.dataset.deneme === mark, mark);
+}
 
 test('opens without internet after the first visit', async () => {
   const { page } = await openShell();
@@ -20,12 +33,34 @@ test('cached audio answers a Range request with 206', async () => { // iPhone se
   await soundsArrived(page);
   await page.context().setOffline(true);
   const answer = await page.evaluate(async () => {
-    const r = await fetch('content/audio/test.mp3', { headers: { Range: 'bytes=0-99' } });
+    const r = await fetch('content/audio/level/test.mp3', { headers: { Range: 'bytes=0-99' } });
     return [r.status, r.headers.get('content-range'), (await r.arrayBuffer()).byteLength];
   });
   assert.deepEqual(answer, [206, 'bytes 0-99/5000', 100]);
-  assert.equal(await page.evaluate(async () => (await fetch('content/audio/test.mp3', { headers: { Range: 'bytes=9000-' } })).status), 416);
-  assert.equal(await page.evaluate(async () => (await (await fetch('content/audio/test.mp3')).arrayBuffer()).byteLength), 5000);
+  assert.equal(await page.evaluate(async () => (await fetch('content/audio/level/test.mp3', { headers: { Range: 'bytes=9000-' } })).status), 416);
+  assert.equal(await page.evaluate(async () => (await (await fetch('content/audio/level/test.mp3')).arrayBuffer()).byteLength), 5000);
+});
+
+test('the sounds of the level test arrive by themselves, the others when asked for', async () => {
+  const { page } = await openShell(SOUNDS);
+  await soundsArrived(page);
+  assert.deepEqual(await readySounds(page), [TEST]);
+  await ask(page, listen('k2'), listen('yok'), listen('k3'));
+  await soundsArrived(page, [listen('k3')]);
+  assert.deepEqual(await readySounds(page), [TEST, listen('k2'), listen('k3')]);
+});
+
+test('a new version keeps the sounds that did not change', async () => {
+  const shell = await openShell(SOUNDS);
+  const { page, dir } = shell;
+  await button(page, 'Telefon').click();
+  await ask(page, listen('k1'), listen('k2'));
+  await soundsArrived(page, [listen('k2')]);
+  await writeFile(path.join(dir, listen('k2')), Buffer.alloc(3000, 6));
+  await update(shell, 'yeni');
+  assert.deepEqual(await readySounds(page), [TEST, listen('k1')]);
+  await page.context().setOffline(true);
+  assert.equal(await page.evaluate(async (name) => (await (await fetch(name)).arrayBuffer()).byteLength, listen('k1')), 4000);
 });
 
 test('a new version waits for the person, then replaces the old one', async () => {

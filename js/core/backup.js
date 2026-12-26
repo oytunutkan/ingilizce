@@ -53,6 +53,7 @@ const RECORDS = {
   talk: has({ topic: orNull(text), rounds: listOf(has({ seconds: number, words: number, talkMs: orNull(number), longPauses: orNull(number) })), text }),
   oral: has({ set: orNull(text), answers: listOf(SPOKEN), better: orNull(has({ n: number, text })), focus: listOf(text) }),
   write: has({ id: text, kind: text, text, revised: orNull(text), better: orNull(text), paper: flag }),
+  listen: has({ id: text, right: number, total: number, words: orNull(has({ right: number, total: number })) }),
   outside: has({ kind: text, minutes: number }),
   outside_drop: has({ id: text }),
   practice: has({ exam: text, set: orNull(number), from: number, right: orNull(number), total: orNull(number), minutes: number, wrong: listOf(number) }),

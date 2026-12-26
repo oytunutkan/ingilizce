@@ -88,6 +88,7 @@ async function started(ctx, now) {
     cards: long ? `${CARD_LIMIT} dakika yeter`
       : [due && `${due} tekrar`, fresh && `${fresh} yeni kelime`, `${cardMinutes({ due, fresh })} dakika`].filter(Boolean).join(', '),
     say: `${sentences} cümle, ${sentences} dakika`,
+    listen: `${ctx.amounts.minutes.listen} dakika`,
   };
   const waitingFor = (row) => [
     row.nudge && `${row.nudge}.`,

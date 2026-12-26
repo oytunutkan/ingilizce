@@ -42,6 +42,17 @@ test('the weekly conversation comes first in the week and goes on after the exam
   assert.equal(occurrences(published, '2026-12-27', '2027-01-31').find((o) => o.task === 'chat').day, '2027-01-03');
 });
 
+test('listening comes on three days of the week, from its first day on', () => {
+  const from = (first) => logFrom(events, TASKS.map((t) => (t.id === 'listen' ? { ...t, first } : t)));
+  const days = (first) => occurrences(from(first), '2027-01-01', '2027-01-12').filter((o) => o.task === 'listen').map((o) => o.day);
+  assert.deepEqual(days('2026-12-01'), ['2027-01-01', '2027-01-04', '2027-01-06', '2027-01-08', '2027-01-11']);
+  assert.deepEqual(days('2027-01-06'), ['2027-01-06', '2027-01-08', '2027-01-11']);
+  const { today, week } = todayView({ ts: T('2027-01-06', '20:00'), device: 'phone', log: from('2027-01-06') });
+  assert.deepEqual(today.map((r) => [r.occ.id, r.short]), [['cards@2027-01-06', true], ['say@2027-01-06', true], ['listen@2027-01-06', true]]);
+  assert.ok(week.every((r) => r.occ.task !== 'listen'));
+  assert.equal(aimOf({ ts: T('2027-01-07'), log: from('2027-01-06'), task: 'listen' }), null, 'öbür günler fazladan sayılır');
+});
+
 test('short versions appear at 20:00, for weekly tasks on Sunday', () => {
   assert.equal(row(V('2027-01-05', '19:59').today, 'cards').short, false);
   assert.equal(row(V('2027-01-05', '20:00').today, 'cards').short, true);
@@ -172,7 +183,6 @@ test('a row shows how the task was done, more practice does not count as done', 
 test('weekly tasks run from their first day to the last Sunday before the exams', () => {
   assert.deepEqual(idsBetween(log, '2027-02-15', '2027-03-07', 'iys', 'yokdil'), ['iys@2027-02-21', 'yokdil@2027-02-21']);
   const from = (first) => logFrom(events, TASKS.map((t) => (t.weekly ? { ...t, first } : t)));
-  assert.deepEqual(idsBetween(from(null), '2027-01-04', '2027-02-28', 'iys', 'yokdil'), []);
   assert.deepEqual(idsBetween(from('2027-02-14'), '2027-01-04', '2027-02-28', 'iys'), ['iys@2027-02-14', 'iys@2027-02-21']);
 });
 

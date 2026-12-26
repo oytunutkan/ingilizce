@@ -10,6 +10,7 @@ import { logFrom, mailPlan, TASKS, todayView } from './core/schedule.js';
 import * as capture from './ui/capture.js';
 import { h, UNREACHABLE } from './ui/dom.js';
 import * as level from './ui/level.js';
+import { fetchAhead } from './ui/listen.js';
 import * as lock from './ui/lock.js';
 import * as progress from './ui/progress.js';
 import * as settings from './ui/settings.js';
@@ -30,10 +31,10 @@ const SCREENS = {
   ayarlar: { title: 'Ayarlar', render: settings.render },
 };
 
-// Yalnızca geliştirirken: `?first=2027-01-01` haftalık görevleri o günden açar, `&weekly=chat,iys` yalnızca bunları.
+// Yalnızca geliştirirken: `?first=2027-01-01` haftalık görevleri o günden açar. `&weekly=chat,iys&daily=cards` verilirse yalnızca bunlar sorulur.
 const first = local ? params.get('first') : null;
-const weekly = params.get('weekly')?.split(',');
-const tasks = first ? TASKS.map((t) => (t.weekly ? { ...t, first: weekly?.includes(t.id) === false ? '9999-01-01' : first } : t)) : TASKS;
+const asked = (task) => params.get(task.weekly ? 'weekly' : 'daily')?.split(',').includes(task.id) ?? true;
+const tasks = first ? TASKS.map((t) => (!asked(t) ? { ...t, first: '9999-01-01' } : t.weekly ? { ...t, first } : t)) : TASKS;
 
 const { store, device, synced, events } = await readDevice();
 const ctx = {
@@ -222,7 +223,7 @@ async function startWorker() {
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') registration.update().catch(() => {});
   });
-  (await navigator.serviceWorker.ready).active.postMessage('sesler');
+  fetchAhead(ctx);
 }
 
 addEventListener('unhandledrejection', ({ reason }) => warn(reason));

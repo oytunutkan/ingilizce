@@ -221,7 +221,7 @@ a { color: inherit; }
 .solutions summary b { flex: none; width: 32px; font-size: 25px; }
 :is(.solutions > details > summary, summary:has(> b))::after { content: ""; flex: none; width: 12px; height: 12px; margin: 0 4px 0 auto; border: solid; border-width: 0 3px 3px 0; transform: translateY(-3px) rotate(45deg); }
 [open] > :is(.solutions > details > summary, summary:has(> b))::after { transform: translateY(3px) rotate(-135deg); }
-summary:has(> .mark)::after { margin-left: 4px; }
+.solutions summary:has(> .mark)::after { margin-left: 4px; }
 .solutions .mark { flex: none; margin-left: auto; padding: 2px 10px; }
 .solutions .wrong .mark { background: var(--coral); }
 .solutions > h2 + p { margin-top: -10px; padding: 0 var(--edge) 16px; }
@@ -243,10 +243,6 @@ summary:has(> .mark)::after { margin-left: 4px; }
 .texts .stem b { justify-self: center; font-size: 30px; color: var(--en); }
 .texts .answers { border-bottom: var(--line); }
 .texts .answers label::before { font-size: 20px; }
-.listening > .half { gap: 14px; }
-.listening .solid:enabled { background: #fff; color: var(--en); }
-.heard { width: 100%; height: 8px; background: rgb(255 255 255 / .28); }
-.heard::before { content: ""; display: block; width: calc(var(--at, 0) * 100%); height: 100%; background: currentColor; }
 
 .study.paper { grid-template: auto auto 1fr auto / 100%; }
 .paper .half { justify-content: flex-start; gap: 16px; }
@@ -292,6 +288,33 @@ summary:has(> .mark)::after { margin-left: 4px; }
 .official .huge { margin-top: auto; }
 .official .page { gap: 30px; }
 .score { display: grid; gap: 14px; }
+
+/* --- Dinleme */
+
+.listening > .half { gap: 14px; }
+.listening > .half .solid:enabled { background: #fff; color: var(--en); }
+.listening > .half label { width: 100%; }
+.heard { width: 100%; height: 8px; background: rgb(255 255 255 / .28); }
+.heard::before { content: ""; display: block; width: calc(var(--at, 0) * 100%); height: 100%; background: currentColor; }
+.questions .heard { background: #dcdff0; color: var(--en); }
+.deck { display: flex; gap: 8px; width: 100%; }
+.deck, .deck ~ .heard { max-width: 620px; }
+.deck button { padding: 8px 12px; font-size: 18px; }
+.deck .solid { flex: 1; }
+.deck [aria-pressed=true] { background: var(--tr); color: var(--ink); box-shadow: none; }
+.deck + :empty { display: none; }
+.follow { justify-content: flex-start; }
+.follow p { font-size: 19px; line-height: 1.5; }
+.deck-bar { position: sticky; top: 56px; z-index: 1; display: grid; gap: 14px; width: 100%; padding: 8px 0 14px; background: var(--en); } /* metin altından kayar, ses hep elde kalır */
+.study.texts > .follow:last-child { grid-row: 2 / -1; }
+.listening .questions > :is(.lead, .outline, .own) { width: auto; margin: 22px var(--edge); }
+.listening .own li { border-top: 2px solid; }
+.listening .own li button { width: 100%; }
+.own ul { margin: 0; padding: 0; list-style: none; }
+.listening .questions > h2 { padding: 26px var(--edge) 16px; font-size: 33px; }
+.dictation section { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 14px 18px; padding: 22px var(--edge); border-top: var(--line); }
+.dictation section > :not(.solid, [role=status]) { grid-column: 1 / -1; }
+.dictation textarea { resize: none; }
 
 /* --- Yakala: iki yarıya doğrudan yazılır */
 
@@ -480,14 +503,14 @@ ul.tools { display: grid; margin: 0; padding: 0; list-style: none; }
 .page:not(:last-child) { flex: none; }
 .page h1 { font-size: 42px; }
 
-dialog { width: min(540px, calc(100vw - 32px)); padding: 24px var(--edge); border: 0; background: var(--paper); color: inherit; }
+dialog { width: min(540px, calc(100vw - 32px)); padding: 24px var(--edge); border: 0; background: var(--paper); color: var(--ink); }
 dialog h2 { margin-bottom: 16px; font-size: 30px; }
 dialog::backdrop { background: rgb(5 43 46 / .65); }
 dialog form { display: grid; gap: 14px; }
 label { display: grid; gap: 6px; font-weight: 600; }
 input[type=date] { -webkit-appearance: none; appearance: none; }
 input::-webkit-date-and-time-value { text-align: left; } /* iPhone tarihi ortalar */
-input, select, :is(.sections, .steps, .page, dialog) textarea { width: 100%; min-height: 52px; padding: 6px 12px; border: 2px solid var(--ink); background: var(--paper); font-size: 18px; font-weight: 500; }
+input, select, :is(.sections, .steps, .page, .dictation, dialog) textarea { width: 100%; min-height: 52px; padding: 6px 12px; border: 2px solid var(--ink); background: var(--paper); font-size: 18px; font-weight: 500; }
 
 @media (max-width: 899px) {
   .reading[data-view=text] :is(.questions, .main), .reading[data-view=questions] .passage { display: none; }
@@ -584,10 +607,17 @@ input, select, :is(.sections, .steps, .page, dialog) textarea { width: 100%; min
   .sheet textarea { font-size: 22px; }
 
   .study.texts { grid-template: auto 1fr auto / 1fr 1fr; }
-  .study.texts > :is(.passage, .half) { grid-column: 1; position: sticky; top: 59px; height: calc(100vh - 134px); overflow: auto; }
+  .study.texts > :is(.passage, .half) { grid-column: 1; position: sticky; top: 56px; height: calc(100vh - 131px); overflow: auto; }
   .texts .passage { gap: 20px; padding: 30px 44px 44px var(--edge); }
   .texts .passage h1 { font-size: 46px; }
   .study.texts > .questions { grid-column: 2; border-left: var(--line); }
+  .study.texts > :is(.passage, .half, .questions) { grid-row: 2; }
+  .study.texts > .follow:last-child { grid-column: 1 / -1; height: calc(100vh - 56px); padding-inline: max(40px, calc((100% - 62ch) / 2)); }
+  .follow p { font-size: 21px; }
+  .deck-bar { top: -40px; padding-top: 14px; }
+  .listening > .half label { flex: 1; grid-template-rows: auto 1fr; }
+  .listening .questions > :is(.lead, .outline, .own) { margin-block: 34px; }
+  .dictation section { padding-block: 28px; }
   .texts .answers { grid-template-rows: none; }
   .texts .answers label { min-height: 52px; font-size: 19px; }
   .texts .answers label:first-of-type { border-top: 2px solid; }
@@ -646,7 +676,7 @@ input, select, :is(.sections, .steps, .page, dialog) textarea { width: 100%; min
   .solid:hover:enabled, .block:has(h2 button:hover) .go { background: var(--ink); }
   .missed:has(h2 button:hover) .go { background: var(--en); }
   .outline:hover { background: var(--ink); color: #fff; }
-  .listening .solid:hover:enabled { background: var(--tr); color: var(--ink); }
+  .listening > .half .solid:hover:enabled { background: var(--tr); color: var(--ink); }
   .meters a:hover span:first-child { text-decoration: underline; text-underline-offset: 4px; }
   .acts button:not(.main):hover { background: var(--tr-soft); }
   .acts .main:hover { background: var(--en); }

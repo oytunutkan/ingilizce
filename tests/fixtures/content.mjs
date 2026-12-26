@@ -95,6 +95,20 @@ const write = [
   essay('i1', 'iys', 'Write about TWO good habits.'), essay('i2', 'iys', 'Write about TWO ways to save money.'),
 ];
 
+/** Dinleme parçası; doğru şık hep ilkidir. */
+const recording = (id, kind, title, text, asks, dictate) => ({
+  id, kind, level: 'B1', topic: 'general', title, voice: 'af_heart', speed: 0.8, text, gloss: {}, dictate,
+  questions: asks.map(([q, ...options], i) => ({ q, options, answer: 0, why: `${title} için ${i + 1}. açıklama.` })),
+});
+const ask = (name, count) => Array.from({ length: count }, (_, i) => [`${name} question ${i + 1}`, ...['first', 'second', 'third', 'fourth'].map((place) => `${name} ${i + 1} ${place}`)]);
+/** 20 dakikalık oturumda önce u1, sonra k1 ile k2, sonra n1 gelir. */
+export const recordings = [
+  recording('u1', 'long', 'The library', 'This is the text of the library talk.\n\nThe library opens at nine.', ask('Library', 5), ['The library opens at nine.', 'You can stay all day.']),
+  recording('k1', 'short', 'Monday', 'My bus was late. I walked to work.\n\nIt was a cold morning.', [['What happened?', 'A late bus', 'A lost key', 'A broken phone', 'A long meeting']], ['My bus was late.', 'I walked to work.']),
+  recording('k2', 'short', 'Gym', 'The gym was full. We went home.', [['What did they do?', 'They went home', 'They waited', 'They ran', 'They called']], ['The gym was full.', 'We went home.']),
+  recording('n1', 'notes', 'Volcanoes', 'This is the lecture text.\n\nSome volcanoes sleep for years.', ask('Lecture', 6), ['Some volcanoes sleep for years.', 'This is the lecture text.']),
+];
+
 /** Düz bir ses. @param {number} ms */
 export function tone(ms) {
   const RATE = 8000;
@@ -115,9 +129,14 @@ export const FIXTURES = Object.fromEntries(Object.entries({
   'content/write.json': write,
   'content/practice/yokdil-1.json': yokdil,
   'content/practice/oral.json': oral,
+  'content/listen/index.json': recordings.map(({ id, kind, level, topic, title }) => ({ id, kind, level, topic, title })),
+  ...Object.fromEntries(recordings.map((piece) => [`content/listen/${piece.id}.json`, piece])),
   'content/level/reading.json': reading,
   'content/level/listening.json': listening,
   'content/level/writing.json': writing,
   'content/level/speaking.json': speaking,
   'content/level/rubric-r1.json': rubric,
-}).map(([path, data]) => [path, JSON.stringify(data)]).concat(listening.map(({ id }) => [`content/audio/level/${id}.mp3`, tone(600)])));
+}).map(([path, data]) => [path, JSON.stringify(data)]).concat(
+  listening.map(({ id }) => [`content/audio/level/${id}.mp3`, tone(600)]),
+  recordings.flatMap(({ id }) => ['', '-1', '-2'].map((part) => [`content/audio/listen/${id}${part}.mp3`, tone(400)])),
+));

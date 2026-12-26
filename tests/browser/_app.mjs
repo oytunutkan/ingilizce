@@ -59,11 +59,11 @@ function watchErrors(page) {
 
 /**
  * Uygulamayı belirli bir anda, belirli olaylarla açar. `at` Türkiye saatidir. `first` verilmezse haftalık görev yoktur.
- * `weekly`: o günden başlayacak haftalık görevler; sonradan eklenen bir görev eski testlerin gününü değiştirmesin diye ada göre seçilir.
- * @param {{device?: 'pc'|'phone'|null, at?: string, events?: any[], first?: string, weekly?: string[], viewport?: {width: number, height: number}, route?: string, meta?: Record<string, any>, mic?: 'works'|'denied'|'missing', heard?: string}} options
+ * `weekly`: o günden başlayacak haftalık görevler, `daily`: günlük görevler; sonradan eklenen bir görev eski testlerin gününü değiştirmesin diye ada göre seçilir.
+ * @param {{device?: 'pc'|'phone'|null, at?: string, events?: any[], first?: string, weekly?: string[], daily?: string[], viewport?: {width: number, height: number}, route?: string, meta?: Record<string, any>, mic?: 'works'|'denied'|'missing', heard?: string}} options
  *   `meta` cihazda duran yarım işler; `heard` ses tanımanın duyduğu söz (`window.heard` ile sonradan değişir)
  */
-export async function openApp({ device = 'pc', at = '2027-01-04T10:00', events = [], first = '9999-01-01', weekly = ['iys', 'yokdil'], viewport, route = '', meta = {}, mic = 'works', heard = '' } = {}) {
+export async function openApp({ device = 'pc', at = '2027-01-04T10:00', events = [], first = '9999-01-01', weekly = ['iys', 'yokdil'], daily = ['cards', 'say'], viewport, route = '', meta = {}, mic = 'works', heard = '' } = {}) {
   const { url } = await appServer();
   const context = await (await browser()).newContext({
     viewport: viewport ?? (device === 'phone' ? PHONE : PC),
@@ -125,19 +125,21 @@ export async function openApp({ device = 'pc', at = '2027-01-04T10:00', events =
     await store.addRemote(events);
     for (const [key, value] of Object.entries(meta)) await store.setMeta(key, value);
   }, { device, events, meta });
-  await page.goto(`${url}/index.html?first=${first}&weekly=${weekly.join()}${route ? `#/${route}` : ''}`);
+  await page.goto(`${url}/index.html?first=${first}&weekly=${weekly.join()}&daily=${daily.join()}${route ? `#/${route}` : ''}`);
   await page.waitForFunction(() => window.app?.ready);
   return page;
 }
 
-/** Yayımlanmış hâli: kendi klasöründe, dosya listesi üretilmiş, service worker açık. */
-export async function openShell() {
+/** Yayımlanmış hâli: kendi klasöründe, dosya listesi üretilmiş, service worker açık. @param {Record<string, string|Buffer>} [files] sınav sesinin yanına konacak içerik */
+export async function openShell(files = {}) {
   const dir = await mkdtemp(path.join(tmpdir(), 'kabuk-'));
   for (const name of ['index.html', 'manifest.webmanifest', 'sw.js', 'css', 'fonts', 'js', 'icons']) {
     if (existsSync(name)) await cp(name, path.join(dir, name), { recursive: true });
   }
-  await mkdir(path.join(dir, 'content', 'audio'), { recursive: true });
-  await writeFile(path.join(dir, 'content', 'audio', 'test.mp3'), Buffer.alloc(5000, 7));
+  for (const [name, data] of Object.entries({ 'content/audio/level/test.mp3': Buffer.alloc(5000, 7), ...files })) {
+    await mkdir(path.dirname(path.join(dir, name)), { recursive: true });
+    await writeFile(path.join(dir, name), data);
+  }
   const release = async () => {
     const precache = await buildPrecache(dir);
     await writeFile(path.join(dir, 'precache.js'), precache);
@@ -155,11 +157,16 @@ export async function openShell() {
   return { page, dir, release };
 }
 
-/** Sınav sesleri arka planda iner. `waitForFunction` burada işe yaramaz: eşzamansız koşulun verdiği söz, içi "hayır" olsa da doğru sayılır. */
-export async function soundsArrived(page) {
+/** Bu cihaza inmiş seslerin adları. @returns {Promise<string[]>} */
+export const readySounds = (page) => page.evaluate(async () => [...await (await import('./js/io/sounds.js')).readySounds()]);
+
+/** Sesler arka planda iner. `waitForFunction` burada işe yaramaz: eşzamansız koşulun verdiği söz, içi "hayır" olsa da doğru sayılır. @param {string[]} [names] */
+export async function soundsArrived(page, names = ['content/audio/level/test.mp3']) {
   const end = Date.now() + WAIT;
-  while (await page.evaluate(async () => (await (await fetch('surum.json')).json()).audio.missing)) {
-    if (Date.now() > end) throw new Error('Sesler inmedi.');
+  for (;;) {
+    const ready = await readySounds(page);
+    if (names.every((name) => ready.includes(name))) return;
+    if (Date.now() > end) throw new Error(`Sesler inmedi: ${ready.join()}`);
     await page.waitForTimeout(50);
   }
 }
