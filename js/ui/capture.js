@@ -105,6 +105,6 @@ async function renderRequest(el, ctx) {
         left > 0 && h('button', { class: 'outline', onclick: () => renderRequest(el, ctx) }, `Kalan ${left} cümle`))));
   }
 
-  const box = await pasteBox(ctx, { task: 'yakala', prompt: (code) => capturePrompt({ code, items }), onReport });
+  const box = await pasteBox(el, ctx, { task: 'yakala', prompt: (code) => capturePrompt({ code, items }), onReport });
   show(h('div', { class: 'page' }, h('h1', null, `${items.length} cümleyi çevirtin`), box));
 }

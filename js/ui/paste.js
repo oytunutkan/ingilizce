@@ -44,6 +44,7 @@ const toolList = (tools) => {
 
 /**
  * İstemin kodu, doğru rapor gelene kadar cihazda durur; arada uygulama kapansa da kopyalanmış istem geçerli kalır.
+ * @param {HTMLElement} el kutunun duracağı ekran; rapor alınırken başka iş yapmaz, başka iş yaparken (sayfadan çıkılıyor) rapor almaz
  * @param {any} ctx
  * @param {{task: import('../core/bridge.js').ReportTask, prompt: (code: string) => string, direct?: boolean, hint?: string, tools?: Tool[], askHint?: string,
  *   giveUp?: {label: string, run: () => void}, onCopy?: () => void, onReport: (data: any, partial: boolean) => Promise<string|void>}} options
@@ -51,7 +52,7 @@ const toolList = (tools) => {
  *   `onReport` raporu kaydeder, kullanamıyorsa nedenini söyleyen metni verir, `partial`: raporun yalnızca bir kısmı okunabildi
  * @returns {Promise<HTMLElement>}
  */
-export async function pasteBox(ctx, { task, prompt, direct = true, hint = ANY_TOOL, tools = TOOLS, askHint = WHOLE, giveUp, onCopy, onReport }) {
+export async function pasteBox(el, ctx, { task, prompt, direct = true, hint = ANY_TOOL, tools = TOOLS, askHint = WHOLE, giveUp, onCopy, onReport }) {
   const key = keyOf(task);
   let code = await ctx.store.meta(key);
   if (!code) {
@@ -66,9 +67,12 @@ export async function pasteBox(ctx, { task, prompt, direct = true, hint = ANY_TO
   async function take(text, unread) {
     const { ok, data, reason, partial = false } = parseReport(text, { task, code });
     if (!ok) return unread(reason);
-    await ctx.keep(key, null); // önce kod biter: aynı rapor ikinci kez sayılmaz
-    const trouble = await onReport(data, partial);
-    if (trouble) await ctx.keep(key, code);
+    let trouble;
+    await whileBusy(el, async () => {
+      await ctx.keep(key, null); // önce kod biter: aynı rapor ikinci kez sayılmaz
+      trouble = await onReport(data, partial);
+      if (trouble) await ctx.keep(key, code);
+    });
     return trouble ?? '';
   }
 

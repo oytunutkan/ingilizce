@@ -169,11 +169,12 @@ test('once the answer has ended, a pause is not waited for any more', async () =
     await window.until(0.5);
     const resting = window.tape.rest();
     await window.until(1);
+    const ended = window.now();
     window.tape.cut();
     await resting;
-    return window.now() - 1;
+    return window.now() - ended;
   });
-  assert.ok(waited < 0.3, `${waited} saniye bekledi`);
+  assert.ok(waited < 1, `${waited} saniye bekledi`); // yoksa duraklamayı 2,5 saniye daha beklerdi
 });
 
 test('the end comes when all that was said has been heard, later words are left out', async () => {

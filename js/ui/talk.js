@@ -55,11 +55,13 @@ export async function render(el, ctx, { occ, size, signal }) {
   const nextMinutes = () => state.plan[state.rounds.length] / 60;
   const startOver = () => h('button', { type: 'button', class: 'plain', onclick: () => popup(el, 'Baştan başlansın mı?', (close) => h('div', { class: 'ask' },
     h('p', null, 'Biten turlar silinir, konuyu yeniden seçersiniz.'),
-    h('button', { class: 'solid', onclick: async () => {
+    h('button', { class: 'solid', onclick: () => {
       close();
-      await forgetCode(ctx, 'talk');
-      await keep(null);
-      await choose();
+      whileBusy(el, async () => {
+        await forgetCode(ctx, 'talk');
+        await keep(null);
+        await choose();
+      });
     } }, 'Baştan başla'),
     h('button', { class: 'plain', onclick: close }, 'Vazgeç'))) }, 'Baştan başla');
 
@@ -144,7 +146,7 @@ export async function render(el, ctx, { occ, size, signal }) {
     const { topic, text } = state;
     show(besideView(ctx, place(), written(text),
       h('h1', null, 'Hatanızı görün'), h('p', { class: 'lead' }, 'Araç en çok üç hatanızı seçer. Her arada birini görür, sonraki turda doğrusunu söylersiniz.'),
-      await pasteBox(ctx, {
+      await pasteBox(el, ctx, {
         task: 'talk',
         prompt: (code) => talkPrompt({ code, topic, text, level: levelOf(ctx.events, 'speaking') }),
         giveUp: { label: 'Kendim düzelteceğim', run: () => whileBusy(el, async () => {

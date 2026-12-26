@@ -146,7 +146,7 @@ export async function render(el, ctx, { occ, signal }) {
     const { text, paper } = state;
     beside(written(paper ? questionOf(prompt()) : text),
       h('h1', null, 'Önce ipucu'), h('p', { class: 'lead' }, 'Araç doğrusunu söylemez, nereye bakacağınızı gösterir. Önce siz düzeltirsiniz.'),
-      await pasteBox(ctx, {
+      await pasteBox(el, ctx, {
         task: 'write-hints', direct: !paper, // fotoğraf uygulamadan gönderilemez
         prompt: (code) => hintPrompt({ code, question: questionOf(prompt()), text: paper ? null : text, level: level() }),
         hint: paper ? 'İstemi gönderin. Sonra aynı sohbeti telefonunuzdaki uygulamada açıp kâğıdın fotoğrafını ekleyin.' : undefined,
@@ -247,7 +247,7 @@ export async function render(el, ctx, { occ, signal }) {
     const { text, revised, paper } = state;
     beside(written(revised),
       h('h1', null, 'Şimdi doğrusu'), h('p', { class: 'lead' }, 'Araç iki metninizi karşılaştırır, kalan yanlışların doğrusunu ve daha doğal bir hâlini yazar.'),
-      await pasteBox(ctx, {
+      await pasteBox(el, ctx, {
         task: 'write',
         prompt: (code) => fixPrompt({ code, question: questionOf(prompt()), text, revised, level: level(), paper }),
         giveUp: { label: 'Düzeltmesiz bitir', run: () => whileBusy(el, () => finish(null)) },

@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { KEY, loadScript, serveScript } from '../_gas.mjs';
 import { ev } from '../_helpers.mjs';
-import { breakStore, button, eventsOf, expectNoText, expectText, link, openApp, report, STARTED } from './_app.mjs';
+import { FIXTURES } from '../fixtures/content.mjs';
+import { breakStore, button, eventsOf, expectNoText, expectText, link, openApp, report, slowStore, STARTED } from './_app.mjs';
 
 const AI_KEY = 'AQ.gizli-anahtar_0123456789';
 const GEMINI = 'Gemini\'ye yaptır';
@@ -124,13 +125,60 @@ test('an answer that comes after the page was left is not used', async (t) => {
   await expectText(p, 'Gemini çalışıyor');
   await expectNoText(p, LIMIT);
   assert.equal(await p.locator('.direct details').evaluate((el) => el.inert), true, 'aynı rapor iki yoldan gelmesin');
+  const written = await slowStore(p);
   await button(p, 'Yazmaya dön').click();
   const answered = p.waitForResponse((r) => r.request().postDataJSON()?.op === 'ai');
-  release();
+  release(); // yazma sayfası gelmeden önce
   await (await answered).finished();
-  await p.waitForTimeout(100);
+  await page(p).waitFor();
+  await written();
   assert.equal(await page(p).inputValue(), 'I am agree with this idea.');
   await expectNoText(p, 'agree zaten bir fiil.');
+});
+
+test('a report that is being added is not overtaken by the way without it', async (t) => {
+  const { p } = await openLinked(t, { ai: false });
+  await startWriting(p);
+  await button(p, 'Araç kullanamıyorum').click();
+  await page(p).fill('I agree with this idea.');
+  await button(p, 'İpucu isteyeceğim').click();
+  await button(p, 'İstemi kopyala').click();
+  await report(p, { ...HINTS, hints: [] });
+  await button(p, 'Düzelttim').click();
+  await expectText(p, 'Şimdi doğrusu');
+  await button(p, 'İstemi kopyala').click();
+  const written = await slowStore(p);
+  await report(p, { task: 'write', errors: [], better: 'I agree.', good_tr: 'Kısa ve açık.' });
+  await button(p, 'Düzeltmesiz bitir').click();
+  await written();
+  await expectText(p, 'Kısa ve açık.');
+  assert.deepEqual((await eventsOf(p, 'write')).map((e) => e.data.better), ['I agree.']);
+  assert.equal((await eventsOf(p, 'task')).length, 1);
+});
+
+test('a talk that is being started again is not brought back by the answer', async (t) => {
+  const topic = JSON.parse(FIXTURES['content/topics.json']).find((x) => x.id === 't1');
+  const told = { topic, step: 'ask', plan: [240, 180, 120], notes: [], rounds: [{ seconds: 240, words: 90, talkMs: 60_000, longPauses: 1 }], text: 'I am agree.', ms: 90_000, errors: [] };
+  const { p, script } = await openLinked(t, { weekly: ['talk'], meta: { talk: told } });
+  await goTo(p, 'calis/talk@2027-01-10');
+  let release;
+  const waiting = new Promise((resolve) => { release = resolve; });
+  answers(script, { task: 'talk', errors: [{ said: 'I am agree', fix: 'I agree', type: 'verb', tip_tr: '' }] });
+  await p.route('**/exec', async (route) => {
+    if (route.request().postDataJSON().op === 'ai') await waiting;
+    await route.continue();
+  });
+  await button(p, GEMINI).click();
+  await button(p, 'Baştan başla').click();
+  const written = await slowStore(p);
+  const answered = p.waitForResponse((r) => r.request().postDataJSON()?.op === 'ai');
+  await p.getByRole('dialog').getByRole('button', { name: 'Baştan başla' }).click();
+  release();
+  await (await answered).finished();
+  await button(p, 'A trip that went wrong').waitFor();
+  await written();
+  assert.deepEqual([await p.evaluate(() => window.app.store.meta('talk')), p.errors], [null, []]);
+  await button(p, 'A trip that went wrong').waitFor();
 });
 
 test('a photo needs another tool, the second request does not', async (t) => {

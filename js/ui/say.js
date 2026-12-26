@@ -139,6 +139,6 @@ async function renderRequest(el, ctx) {
   }
 
   const prompt = (code) => sentencesPrompt({ code, level: levelNow(ctx), csShare: ctx.settings.csShare, recent });
-  const box = await pasteBox(ctx, { task: 'sentences', prompt, onReport });
+  const box = await pasteBox(el, ctx, { task: 'sentences', prompt, onReport });
   show(h('h1', null, 'Yeni cümle isteyin'), h('p', { class: 'lead' }, 'Bir yapay zekâ aracı seviyenize göre 20 cümle yazar. Onlar da alıştırmada hazır cümleler gibi sorulur.'), box);
 }

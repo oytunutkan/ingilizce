@@ -250,6 +250,21 @@ export const breakStore = (page, broken = true) => page.evaluate((broken) => {
     : window.realTransaction;
 }, broken);
 
+/** Cihaz yavaş yazar: kayıt sürerken gelen cevabın ya da ikinci dokunuşun ne yaptığı görülür. Verdiği işlev bütün kayıtların bitmesini bekler. */
+export async function slowStore(page) {
+  await page.evaluate(() => {
+    const { keep } = window.app;
+    window.writing = 0;
+    window.app.keep = async (...args) => {
+      window.writing += 1;
+      await new Promise((resolve) => { setTimeout(resolve, 300); });
+      await keep(...args);
+      window.writing -= 1;
+    };
+  });
+  return () => page.waitForFunction(() => window.writing === 0);
+}
+
 /** Öbür cihazdan olay gelir. */
 export const arrive = (page, ...events) => page.evaluate(async (list) => {
   await window.app.store.addRemote(list);

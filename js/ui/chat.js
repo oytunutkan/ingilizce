@@ -73,7 +73,7 @@ export async function render(el, ctx, { occ, size, signal }) {
       ask();
     };
     const mistakes = commonMistakes(ctx.events, dayOf(ctx.now())).slice(0, BRING_BACK).map((x) => x.last);
-    beside(await pasteBox(ctx, {
+    beside(await pasteBox(el, ctx, {
       task: 'chat', direct: false,
       prompt: (code) => chatPrompt({ code, topic, level: levelOf(ctx.events, 'speaking'), minutes: talkMinutes, mistakes }),
       hint: `İstemi gönderin, sonra aynı sohbette sesli konuşmayı açın. Yaklaşık ${talkMinutes} dakika konuşun.`,

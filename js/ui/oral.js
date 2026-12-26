@@ -74,7 +74,7 @@ export async function render(el, ctx, { occ, size, signal }) {
     const asked = state.answers.map((answer, i) => ({ ...answer, question: questions[i].text, seconds: questions[i].seconds }));
     show(besideView(ctx, NAME, asked.map(({ question, text }) => text && h('div', { class: 'told' }, h('h2', null, question.split('\n\n')[0]), h('p', { class: 'written' }, text))),
       h('h1', null, 'Önce neye çalışmalı?'), h('p', { class: 'lead' }, 'Araç cevaplarınızın hepsine birden bakar: neye çalışacağınızı söyler, birini geliştirir, hatalarınızı gösterir.'),
-      await pasteBox(ctx, {
+      await pasteBox(el, ctx, {
         task: 'oral',
         prompt: (code) => oralPrompt({ code, level: levelOf(ctx.events, 'speaking'), answers: asked }),
         giveUp: { label: 'Rapor almadan bitir', run: () => whileBusy(el, finish) },
