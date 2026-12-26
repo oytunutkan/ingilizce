@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ev } from '../_helpers.mjs';
-import { openApp, button, link, expectText, expectNoText, eventsOf, answerAll, settled, tapTwice, STARTED, DUE, PILE } from './_app.mjs';
+import { openApp, button, link, expectText, expectNoText, eventsOf, answerAll, linesOf, settled, tapTwice, STARTED, DUE, PILE } from './_app.mjs';
 
 const phone = (more = {}) => openApp({ device: 'phone', at: '2027-01-05T10:00', events: STARTED, ...more });
 const tasks = async (p) => (await eventsOf(p, 'task')).map((e) => e.data);
@@ -119,6 +119,13 @@ test('an own word without an example can be learned in both directions', async (
   await button(later, 'Göster').click();
   await later.getByRole('heading', { name: 'gist' }).waitFor();
   assert.deepEqual([...fresh.errors, ...later.errors], []);
+});
+
+test('an ending is not cut off from its hyphen', async () => {
+  const p = await phone({ events: [...STARTED, ev('word_add', { w: 'rely on', tr: '-e güvenmek', ex: 'I rely on you.' }, '2027-01-04')] });
+  await button(p, 'Kartlar').click();
+  await expectText(p, 'güvenmek');
+  assert.deepEqual(await linesOf(p.locator('.meaning')), ['-e', 'güvenmek']);
 });
 
 test('a listed word added by hand keeps its kind, partner and example', async () => {

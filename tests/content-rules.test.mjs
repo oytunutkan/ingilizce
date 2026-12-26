@@ -2,7 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { orderFrom, formsFrom } from '../tools/import-lists.mjs';
 import { packsOf } from '../js/core/packs.js';
-import { checkWord, checkPack, checkSay, checkChoices, checkVocab, checkQuestion, checkSession, checkSounds, checkTips, checkTexts, checkOral, checkPrompts, checkRubric, checkTopics, checkWritings } from '../tools/check-content.mjs';
+import { checkChoices } from '../tools/check-common.mjs';
+import { checkWord, checkPack, checkSay, checkVocab, checkQuestion, checkSession, checkExams, checkTips, checkOral, checkPrompts, checkRubric, checkTopics, checkWritings } from '../tools/check-content.mjs';
+import { checkSounds, checkTexts } from '../tools/check-texts.mjs';
 import { INTERESTS } from '../js/core/topics.js';
 import { markOf } from '../tools/make-audio.mjs';
 
@@ -151,6 +153,17 @@ test('an official session says what to do, where and for how long', () => {
   assert.deepEqual(checkSession({ ...session, total: null }), []);
   assert.deepEqual(checkSession({ ...session, minutes: 0, total: 0, link: 'http://ornek.com', steps: [] }), ['süre 0', 'soru sayısı 0', 'link resmî değil', 'adım yok']);
   assert.deepEqual(checkSession({ ...session, link: 'https://epe.metu.edu.tr.ornek.com/', steps: ['Dosyayı  açın.'] }), ['link resmî değil', 'fazla boşluk']);
+});
+
+test('an exam has its days in order and an official link', () => {
+  const exam = { id: 'yokdil', label: 'YÖKDİL başvurusu', open: '2027-01-12', close: '2027-01-20', late: '2027-01-28', exam: '2027-02-28', url: 'https://www.osym.gov.tr/Sayfa/SinavTakvimi' };
+  const { late, exam: day, ...short } = exam;
+  assert.deepEqual(checkExams([exam]), []);
+  assert.deepEqual(checkExams([{ ...short, url: 'https://oidb.metu.edu.tr/en/calendar' }]), []);
+  assert.deepEqual(checkExams([{ ...exam, close: '2027-01-29' }]), ['yokdil: günler sırada değil']);
+  assert.deepEqual(checkExams([{ ...exam, exam: '2027-02-30' }]), ['yokdil: gün "2027-02-30"']);
+  assert.deepEqual(checkExams([{ ...exam, open: undefined }]), ['yokdil: gün "undefined"']);
+  assert.deepEqual(checkExams([{ ...exam, url: 'https://osym.gov.tr.ornek.com/' }, { ...exam, label: ' ' }]), ['yokdil: 2 kez', 'yokdil: link resmî değil', 'yokdil: ad boş']);
 });
 
 test('the right answer cannot be guessed from its length', () => {

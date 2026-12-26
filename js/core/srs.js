@@ -57,6 +57,13 @@ function addAgain(c, day, { ex }) {
 /** Kullanıcının eklediği kelimeler, kelime dosyasının biçiminde. @param {import('./events.js').Ev[]} events sıralı olaylar @returns {Map<string, import('../io/content.js').Word>} */
 export const userWordsFrom = (events) => new Map(events.filter((e) => e.type === 'word_add').map(({ data: { w, tr, ex } }) => [w, { w, pos: '', tr, ex, col: null }]));
 
+/** Kelime öğreniliyor ya da öğrenilmeyi bekliyor mu? Bilindiği söylenen ve gizlenen kelimenin kartı yok sayılır. @param {import('./events.js').Ev[]} events @param {string} w */
+export function hasCard(events, w) {
+  const card = cardsFrom(events).get(w);
+  if (card?.known || card?.hidden) return false;
+  return Boolean(card?.introduced) || userWordsFrom(events).has(w);
+}
+
 const intervalOf = (card) => INTERVALS[Math.min(card.hits, INTERVALS.length - 1)];
 
 /** Üç hafta ve daha uzun aralığa ulaşan kelime yerleşmiş sayılır. @param {Card} card */

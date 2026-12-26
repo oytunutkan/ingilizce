@@ -71,20 +71,6 @@
   "gloss": {
     "Anton": null,
     "Emil": null,
-    "weather stations": "meteoroloji istasyonları",
-    "weather station": "meteoroloji istasyonu",
-    "pole": "direk",
-    "hut": "dağ kulübesi",
-    "programmer": "programcı",
-    "line by line": "satır satır",
-    "battery": "pil",
-    "boots": "botlar",
-    "soup": "çorba",
-    "gloves": "eldivenler",
-    "sensor": "algılayıcı",
-    "bug": "yazılım hatası",
-    "heater": "ısıtıcı",
-    "nest": "yuva",
-    "goat": "keçi"
+    "in places where": "-dığı yerlerde"
   }
 }

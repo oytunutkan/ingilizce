@@ -187,6 +187,24 @@ export async function until(read, good) {
 /** Sesler arka planda iner. @param {string[]} [names] */
 export const soundsArrived = (page, names = ['content/audio/level/test.mp3']) => until(() => readySounds(page), (ready) => names.every((name) => ready.includes(name)));
 
+/** Yazının, yeri en darken satır satır bölündüğü parçalar. @param {import('playwright-core').Locator} text */
+export const linesOf = (text) => text.evaluate((el) => {
+  el.style.width = '0';
+  const lines = [], range = document.createRange(), walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  for (let last = null; walk.nextNode();) {
+    const { currentNode: node } = walk;
+    for (let i = 0; i < node.length; i++) {
+      range.setStart(node, i);
+      range.setEnd(node, i + 1);
+      const { top, width } = range.getBoundingClientRect();
+      if (!width) continue;
+      if (top !== last) lines.push('');
+      last = top;
+      lines[lines.length - 1] += node.data[i];
+    }
+  }
+  return lines.map((line) => line.replace('\u2011', '-').trim()).filter(Boolean);
+});
 export const button = (page, name) => page.getByRole('button', { name, exact: true });
 export const link = (page, name) => page.getByRole('link', { name, exact: true });
 export const expectText = (page, text) => page.getByText(text).first().waitFor();

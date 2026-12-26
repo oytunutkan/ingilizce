@@ -1,0 +1,60 @@
+{
+  "id": "t8",
+  "kind": "normal",
+  "level": "B2",
+  "topic": "cs",
+  "title": "Small enough to send",
+  "text": "A photograph taken with an ordinary phone consists of about twelve million dots, and each dot needs three numbers for its color. That makes thirty-six million numbers for one picture of your lunch. If your phone sent all of them, the file would be about ten times as large as the one that actually arrives. Where has the rest gone?\n\nSome of it was never necessary. My grandmother made scarves, and the pattern for one of them did not say \"a row of blue\" again and again. It said: \"One row of blue, then nineteen more.\" Computers do the same with files. They look for parts that repeat and describe them only once. Nothing is lost in this way, since you can make the same scarf from the short version as from the long one. This is how a program shrinks a contract or a list of addresses, in which not a single letter may change.\n\nA photograph of a face or a tree, however, hardly ever repeats itself exactly, so the trick saves very little. In 1992 a group of engineers introduced a method with a different idea: throw away what nobody will miss. Our eyes notice small differences between light and dark, but they are surprisingly bad at telling where one color ends and another begins. So the method can keep the brightness of every dot and let a few neighboring dots share their color. Then it cuts the picture into small squares and drops the finest details in each of them. If a file has been squeezed too much, you can see what is missing: there are small dirty spots around letters, for example, or along the edge of a roof.\n\nMusic can be treated in the same way. Karlheinz Brandenburg, who spent years on the method that later filled everyone's music players, tested it on a song called \"Tom's Diner,\" in which a woman sings without any instruments. There was nowhere for a mistake to hide. In an early version, her voice sounded terrible, so he went on changing the method and listening to the song, hundreds of times, until he could no longer hear a difference.\n\nThere is a price, of course. What has been thrown away does not come back. If you change such a picture and save it again and again, a little more is lost each time, as when you make a copy of a copy. For your lunch, that hardly matters. For anything that you may want to work on later, keep the original as well. My grandmother would have agreed. She gave away the scarves, but she kept the patterns.",
+  "gloss": {
+    "pattern": "örgü tarifi, model",
+    "A photograph taken": "çekilmiş bir fotoğraf",
+    "Karlheinz Brandenburg": null,
+    "Tom's Diner": null
+  },
+  "questions": [
+    {
+      "q": "How many rows of blue does the grandmother's pattern ask for?",
+      "options": [
+        "One",
+        "Nine",
+        "Nineteen",
+        "Twenty"
+      ],
+      "answer": 3,
+      "why": "\"One row of blue, then nineteen more\": bir ile on dokuz, yirmi eder. Bilgisayar da yineleneni bir kez anlatıyor."
+    },
+    {
+      "q": "For which of these does the same trick work well?",
+      "options": [
+        "A photograph of a tree",
+        "A recording of a voice",
+        "A picture of a face",
+        "A list of addresses"
+      ],
+      "answer": 3,
+      "why": "\"This is how a program shrinks a contract or a list of addresses.\" Yüz ya da ağaç fotoğrafı ise kendini neredeyse hiç yinelemiyor."
+    },
+    {
+      "q": "Where can small dirty spots often be seen?",
+      "options": [
+        "In the sky",
+        "In dark corners",
+        "Around letters",
+        "On faces"
+      ],
+      "answer": 2,
+      "why": "Dosya fazla sıkıştırılınca \"there are small dirty spots around letters, for example, or along the edge of a roof.\""
+    },
+    {
+      "q": "What was wrong with the singer's voice in an early version?",
+      "options": [
+        "It sounded terrible.",
+        "It came a little late.",
+        "It was much too high.",
+        "It could hardly be heard."
+      ],
+      "answer": 0,
+      "why": "\"In an early version, her voice sounded terrible.\" Mühendis, farkı duymaz olana kadar şarkıyı yüzlerce kez dinlemiş."
+    }
+  ]
+}

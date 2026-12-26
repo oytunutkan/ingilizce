@@ -1,38 +1,12 @@
-// Dinleme parçalarının kuralları (tools/check-content.mjs) ve kayıtları (tools/make-audio.mjs).
+// Dinleme parçalarının kuralları (tools/check-texts.mjs) ve kayıtları (tools/make-audio.mjs).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { soundsOf } from '../js/core/listen.js';
-import { checkIndex, checkPiece, checkPieces, checkSounds, unknownWords } from '../tools/check-content.mjs';
+import { checkIndex, checkPiece, checkPieces, checkSounds } from '../tools/check-texts.mjs';
 import { markOf, recordingsOf } from '../tools/make-audio.mjs';
 
-const knows = (...list) => (w) => list.includes(w);
-
-test('every word outside the lists needs its Turkish meaning', () => {
-  const known = knows('the', 'keeper', 'left', 'early');
-  const found = (text, gloss = {}) => unknownWords(text, { known, gloss });
-  assert.deepEqual(found('The lighthouse keeper left Tokyo early.', { Tokyo: null }), ['lighthouse']);
-  assert.deepEqual(found('Lighthouses left. The lighthouse, the lighthouse!', { lighthouses: 'deniz fenerleri' }), ['lighthouse'], 'her biçim ayrı yazılır, bir kez sayılır');
-  assert.deepEqual(found('The rose left Rose.', { Rose: null }), ['rose'], 'özel ad, aynı yazılan kelimeyi açıklamaz');
-  assert.deepEqual(found('The café left.'), ['café']);
-});
-
-test('short forms, numbers, days and greetings need no meaning', () => {
-  const known = knows('i', 'do', 'it', 'she', 'we', 'the', 'student', 'students', 'know', 'at', 'on', 'a', 'shirt');
-  const found = (text, gloss = {}) => unknownWords(text, { known, gloss });
-  assert.deepEqual(found("I don’t know. We’re at it, she'll know, she's at Mary's.", { Mary: null }), []);
-  assert.deepEqual(found("Hi! OK, twenty students, 9:30 on Monday, a T-shirt, the students' o'clock. We can't, she won't."), []);
-  assert.deepEqual(found('On Sundays, hundreds do it.'), []);
-  assert.deepEqual(found("The keeper's"), ['keeper']);
-});
-
-test('a phrase is explained as a whole', () => {
-  const known = knows('it', 'is', 'a', 'rule', 'of', 'the', 'well', 'known');
-  const thumb = { 'rule of thumb': 'pratik kural' };
-  assert.deepEqual(unknownWords('It is a rule of thumb.', { known, gloss: thumb }), []);
-  assert.deepEqual(unknownWords('It is a rule of thumb. The thumb.', { known, gloss: thumb }), ['thumb']);
-  assert.deepEqual(unknownWords('A well-known by-product', { known, gloss: { 'by-product': 'yan ürün' } }), []);
-  assert.deepEqual(unknownWords('It is a rule of thumbs, a misrule of thumb.', { known, gloss: thumb }), ['thumbs', 'misrule', 'thumb'], 'kelimenin parçası kalıp sayılmaz');
-});
+/** Her kelimeyi bilen sözlük; "zor" ile başlayanları bilmez. */
+const WORDS = { gloss: {}, has: (w) => !w.startsWith('zor'), irregular: {} };
 
 const SAID = ['We left the house at six.', 'It was a long way to the old farm.'];
 const fill = (n) => `${Array(n - 15).fill('word').join(' ')}.`; // iki cümle 15 kelimedir
@@ -43,7 +17,7 @@ const piece = (kind, length, more) => ({
   id: 'x1', kind, level: 'B1', topic: 'general', title: 'The farm', voice: 'af_heart', speed: 0.8, text: `${SAID.join(' ')} ${fill(length)}`,
   questions: Array.from({ length: QUESTIONS[kind] }, (_, n) => question(n)), dictate: SAID, gloss: {}, ...more,
 });
-const problemsOf = (kind, length, more) => checkPiece(piece(kind, length, more), () => true);
+const problemsOf = (kind, length, more) => checkPiece(piece(kind, length, more), WORDS);
 const inTalk = (length) => ({ voice: undefined, voices: { Ann: 'af_heart', Professor: 'bm_george' }, text: `Ann: ${SAID.join(' ')}\n\nProfessor: ${fill(length)}` });
 
 test('a piece is as long as its kind', () => {
@@ -62,7 +36,7 @@ test('a piece asks as many explained questions as its kind', () => {
 });
 
 test('a piece has a known kind, level, topic, voice and a title', () => {
-  assert.deepEqual(checkPiece({ ...piece('short', 200), kind: 'song' }, () => true), ['x1: tür "song"']);
+  assert.deepEqual(checkPiece({ ...piece('short', 200), kind: 'song' }, WORDS), ['x1: tür "song"']);
   assert.deepEqual(problemsOf('short', 200, { level: 'C1', topic: 'art', title: ' ', voice: 'tr_ali', speed: 2 }),
     ['x1: düzey "C1"', 'x1: konu "art"', 'x1: başlık boş', 'x1: fazla boşluk', 'x1: ses "tr_ali"', 'x1: hız 2']);
 });
@@ -81,15 +55,29 @@ test('the two sentences to write are whole sentences of the text', () => {
   assert.deepEqual([5, 6, 14, 15].map(lengths), [['x1: dikte 5 kelime'], [], [], ['x1: dikte 15 kelime']]);
 });
 
-test('hard words are explained, not too many, and no meaning is left over', () => {
-  const known = (w) => !w.startsWith('zor');
-  const found = (count, gloss) => checkPiece(piece('short', 200, { text: `${SAID.join(' ')} ${Array(count).fill('zor').join(' ')} ${fill(200 - count)}`, gloss }), known);
+test('hard words are explained and not too many', () => {
+  const found = (count, gloss, word = 'zor') => problemsOf('short', 200, { text: `${SAID.join(' ')} ${Array(count).fill(word).join(' ')} ${fill(200 - count)}`, gloss });
   assert.deepEqual(found(1, {}), ['x1: açıklaması yok: zor']);
   assert.deepEqual(found(12, { zor: 'güç' }), []);
   assert.deepEqual(found(13, { zor: 'güç' }), ['x1: listelerde olmayan kelime %6,5']);
   assert.deepEqual(found(13, { zor: null }), [], 'özel ad zorluk sayılmaz');
-  assert.deepEqual(problemsOf('short', 200, { text: `${SAID.join(' ')} Lamps ${fill(199)}`, gloss: { lamps: 'lambalar' } }), [], 'cümle başındaki büyük harf fark etmez');
-  assert.deepEqual(found(1, { zor: ' ', gone: 'gitmiş', 'long way': 'k'.repeat(41) }), ['x1: "zor" açıklaması boş', 'x1: metinde geçmiyor: gone', 'x1: "long way" açıklaması 41 karakter']);
+  assert.deepEqual(checkPiece(piece('short', 200, { text: `${SAID.join(' ')} ${Array(13).fill('zorluk zor').join(' ')} ${fill(174)}` }), { ...WORDS, gloss: { zorluk: 'x', zor: 'y' } }), ['x1: listelerde olmayan kelime %13,0'], 'ortak sözlüktekiler de zordur');
+  assert.deepEqual(found(1, { zor: 'güç', gone: 'gitmiş' }), ['x1: metinde geçmiyor: gone']);
+});
+
+test('numbers, days and greetings are not hard, but they have a meaning too', () => {
+  const has = (w) => !/^(?:hi|monday|sunday|twenty|hundred)s?$/i.test(w);
+  const text = `${SAID.join(' ')} ${Array(4).fill('Hi, Monday, Sundays, twenty, hundreds.').join(' ')} ${fill(180)}`;
+  const found = (gloss) => checkPiece(piece('short', 200, { text }), { ...WORDS, has, gloss });
+  assert.deepEqual(found({}), ['x1: açıklaması yok: Hi', 'x1: açıklaması yok: Monday', 'x1: açıklaması yok: Sundays', 'x1: açıklaması yok: twenty', 'x1: açıklaması yok: hundreds']);
+  assert.deepEqual(found({ hi: 'selam', Monday: 'pazartesi', Sunday: 'pazar', twenty: 'yirmi', hundred: 'yüz' }), []);
+});
+
+test('the names of the speakers can be tapped, so they are names', () => {
+  const said = inTalk(200);
+  const has = (w) => w !== 'ann';
+  assert.deepEqual(checkPiece(piece('short', 200, said), { ...WORDS, has }), ['x1: açıklaması yok: Ann']);
+  assert.deepEqual(checkPiece(piece('short', 200, { ...said, gloss: { Ann: null } }), { ...WORDS, has }), []);
 });
 
 test('the voice cannot read "is used to make"', () => {
@@ -108,7 +96,7 @@ const shelfOf = (change = () => ({})) => Array.from({ length: 32 }, (_, i) => {
 });
 
 test('the shelf of pieces keeps its shares', () => {
-  const found = (change) => checkPieces(shelfOf(change), () => true);
+  const found = (change) => checkPieces(shelfOf(change), WORDS);
   const only = (id, more) => (x) => (x === id ? more : {});
   assert.deepEqual(found(), []);
   assert.deepEqual(found(only('p31', { id: 'p30' })), ['p30: 2 kez']);
@@ -116,13 +104,13 @@ test('the shelf of pieces keeps its shares', () => {
   assert.deepEqual(found(only('p0', { topic: 'general', level: 'B1' })), ['bilgisayar: 5, 6 olmalı', 'zor uzun: 3, 4 olmalı']);
   assert.deepEqual(found(only('p13', { level: 'B2+' })), [], 'zor olması yalnızca uzunlarda sayılır');
   assert.deepEqual(found(only('p5', { voices: undefined, voice: 'bf_emma', text: `${SAID.join(' ')} ${fill(700)}` })), ['uzun konuşma: 5, 6 olmalı']);
-  assert.deepEqual(checkPieces(shelfOf().slice(0, 31), () => true), ['kısa: 11, 12 olmalı']);
+  assert.deepEqual(checkPieces(shelfOf().slice(0, 31), WORDS), ['kısa: 11, 12 olmalı']);
   assert.deepEqual(found(only('p7', { text: 'Word.' })), ['p7: 1 kelime', `p7: metinde yok: ${SAID[0]}`, `p7: metinde yok: ${SAID[1]}`]);
 });
 
 test('the right answers of the pieces have no favourite place', () => {
   const taking = shelfOf().map((x) => ({ ...x, questions: x.questions.map((_, n) => question(n, n % 2)) }));
-  assert.deepEqual(checkPieces(taking, () => true), ['cevap yeri 1: %60', 'cevap yeri 2: %40', 'cevap yeri 3: %0', 'cevap yeri 4: %0', 'art arda aynı cevap %0']);
+  assert.deepEqual(checkPieces(taking, WORDS), ['cevap yeri 1: %60', 'cevap yeri 2: %40', 'cevap yeri 3: %0', 'cevap yeri 4: %0', 'art arda aynı cevap %0']);
 });
 
 test('a piece has three recordings, a sentence is read by the one who says it', () => {

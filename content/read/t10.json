@@ -1,0 +1,59 @@
+{
+  "id": "t10",
+  "kind": "normal",
+  "level": "B2",
+  "topic": "general",
+  "title": "The fork that shocked a city",
+  "text": "Early in the eleventh century, a princess from Constantinople came to Venice as the wife of its ruler's son. At dinner, she did something that people talked about for years. She did not pick up the meat with her fingers, as everybody else did. She took a small golden fork out of a case and used that to put the food into her mouth. The priests were furious. God, one of them is said to have written, had already given people natural forks: their fingers. When the princess died a few years later, there were some who thought that she had gotten what she deserved.\n\nLarge forks had long been used in kitchens, to hold the meat while it was being cut. What seemed strange was the idea of putting a tool into your mouth instead of your own clean hand. For the next five hundred years, most of Europe agreed with the priests. A fork at the table was for people who were proud, or weak, or both. Italy was the first exception. In 1608 an English traveler, Thomas Coryat, saw Italians eating with forks and was told the reason: not everybody's fingers were equally clean. He liked the idea and went on using a fork at home. His friends soon gave him a Latin name, a word that could mean \"the man with the fork\" but also \"the criminal.\"\n\nWhat finally helped the fork was the knife. In those days, guests brought their own knives to dinner, with a sharp point for picking up the meat, and after enough wine, the same point could also be used in an argument. In 1669 the French king had had enough. He did not allow such knives at the table any more: from then on, they had to have round ends. This made dinners safer, but it left the guests with a problem, because you cannot pick up anything with a round knife. The fork was the answer.\n\nRound knives were soon sold in America as well, where forks were still rare. People there held their food with a spoon while they were cutting it, and then moved the spoon to the other hand to eat. Some historians believe that this is why many Americans still put down the knife after cutting and move the fork from the left hand to the right, while most Europeans do not.\n\nSo before you laugh at the priests of Venice, remember that every dinner table is full of old arguments. What seems to us the only natural way to eat once made the other guests stare.",
+  "gloss": {
+    "Constantinople": null,
+    "Venice": null,
+    "Thomas Coryat": null
+  },
+  "questions": [
+    {
+      "q": "What happened to the princess in the end?",
+      "options": [
+        "She died a few years later.",
+        "She went back to Constantinople.",
+        "She gave her fork to a priest.",
+        "She became the ruler of Venice."
+      ],
+      "answer": 0,
+      "why": "\"When the princess died a few years later, there were some who thought that she had gotten what she deserved.\""
+    },
+    {
+      "q": "What was special about Thomas Coryat's Latin name?",
+      "options": [
+        "He had chosen it himself.",
+        "It had two meanings.",
+        "It was hard to pronounce.",
+        "It was the name of an Italian."
+      ],
+      "answer": 1,
+      "why": "Aynı sözcük hem \"the man with the fork\" hem \"the criminal\" demekmiş."
+    },
+    {
+      "q": "What did the French king order in 1669?",
+      "options": [
+        "Guests had to bring a fork.",
+        "The knives had to be round.",
+        "Meat had to be cut in the kitchen.",
+        "Wine was no longer allowed."
+      ],
+      "answer": 1,
+      "why": "\"From then on, they had to have round ends.\" Sivri uçlar kavgada da kullanılıyormuş."
+    },
+    {
+      "q": "What do some historians say about Americans?",
+      "options": [
+        "They learned to use forks from the French.",
+        "They went on eating with their fingers.",
+        "Their way of using a fork comes from spoons.",
+        "Their knives were sharper than those in Europe."
+      ],
+      "answer": 2,
+      "why": "Çatal az bulunduğu için yiyeceği kaşıkla tutuyor, kestikten sonra kaşığı öbür ele alıyorlarmış; çatalı el değiştirme alışkanlığı buradan geliyor olabilir."
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "id": "t1",
+  "kind": "normal",
+  "level": "B1",
+  "topic": "general",
+  "title": "Nine jars of honey",
+  "text": "On the first Sunday of every September, there was a jar of honey in front of each door in our building. There were nine apartments, so there were nine jars. There was never a card with them, but everybody knew that they came from Mr. Novak on the top floor, who kept bees on the roof. Nobody ever spoke to him about it. Mrs. Bell on the second floor didn't even like honey. She gave hers to her dentist every year.\n\nLast year, the first Sunday in September came, and there was nothing in front of our door. I was twelve, and I was angry, because we had finished our last honey in July and I had been waiting for weeks. \"Maybe he's tired of us,\" said my father. On Monday I met the twins from the third floor on the stairs. They had no honey either. On Tuesday, for the first time that I can remember, five neighbors stood in the hallway and talked. It turned out that nobody had seen Mr. Novak since the middle of August. Nobody had his phone number. We didn't even know his first name.\n\nSo we went up together and knocked. After a long time, he opened the door. His right arm was in a white cast up to the shoulder. He had fallen off the ladder to the roof three weeks before. \"I'm sorry about the honey,\" he said, before we could say a word. \"It's still up there. I can't open the boxes with one hand.\"\n\nI think that was the worst moment, because by then none of us was thinking about honey. Mrs. Bell asked who did his shopping. He pointed to a row of empty soup cans and said that he was fine.\n\nThe next Saturday, seven of us stood on the roof in long sleeves, with old curtains over our heads. Mr. Novak sat on a kitchen chair and told us what to do. We had to move slowly, because bees don't like people who hurry. The twins turned the wheel of the honey machine, my father carried the heavy boxes, and Mrs. Bell, who is afraid of mice and spiders, was the calmest of us all. I wrote the labels. Together we were stung eleven times, and four of the stings were my father's.\n\nThis September there was a jar in front of every door again. But this time, each of them had a card. It said: \"The bees need help on Saturday at nine. There will be pancakes. Anton Novak, top floor.\"",
+  "gloss": {
+    "Novak": null,
+    "Anton Novak": null,
+    "Bell": null,
+    "cast": "alçı"
+  },
+  "questions": [
+    {
+      "q": "Why was the writer angry on that Sunday in September?",
+      "options": [
+        "The jar was smaller than usual.",
+        "The twins had taken two jars.",
+        "The honey tasted different.",
+        "The family had no honey left."
+      ],
+      "answer": 3,
+      "why": "\"We had finished our last honey in July and I had been waiting for weeks.\" O pazar kapının önünde kavanoz yokmuş."
+    },
+    {
+      "q": "When had the neighbors last seen Mr. Novak?",
+      "options": [
+        "At the beginning of July",
+        "In the middle of August",
+        "On the first Sunday of September",
+        "On the day before"
+      ],
+      "answer": 1,
+      "why": "\"Nobody had seen Mr. Novak since the middle of August.\" Kimse telefon numarasını, hatta ön adını bile bilmiyormuş."
+    },
+    {
+      "q": "What did Mrs. Bell ask Mr. Novak?",
+      "options": [
+        "Who did his shopping",
+        "How he had fallen",
+        "Why he had not called",
+        "Where the honey was"
+      ],
+      "answer": 0,
+      "why": "\"Mrs. Bell asked who did his shopping.\" O da boş çorba kutularını gösterip iyi olduğunu söylemiş."
+    },
+    {
+      "q": "What was new about the jars this September?",
+      "options": [
+        "There was a card on each of them.",
+        "The children had painted them.",
+        "There was one more than before.",
+        "They stood on the roof."
+      ],
+      "answer": 0,
+      "why": "\"But this time, each of them had a card.\" Eskiden hiç kart olmazmış; bu kez kartta yardım çağrısı var."
+    }
+  ]
+}

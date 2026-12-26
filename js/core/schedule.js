@@ -24,6 +24,7 @@ export const TASKS = [
   { id: 'write', label: 'Yazma', en: 'Writing', weekly: true, first: '2027-01-03', short: '3 cümle', pcOnly: true },
   { id: 'oral', label: 'İYS konuşması', en: 'İYS speaking', weekly: true, first: '2027-01-03', last: '2027-02-21', exam: '2027-02-25', short: '1 soru', voice: true, pcOnly: true },
   { id: 'retell', label: '4/3/2 anlatım, ikinci konu', en: '4/3/2 talk, second topic', weekly: true, first: '2027-03-07', short: '2 dakika', voice: true, pcOnly: true },
+  { id: 'read', label: 'Okuma', en: 'Reading', weekly: true, first: '2027-01-03', short: '5 dakikalık metin' },
   { id: 'iys', label: 'İYS denemesi', en: 'İYS practice', weekly: true, first: '2027-01-03', last: '2027-02-21', exam: '2027-02-25', short: '10 dakika', pcOnly: true },
   { id: 'yokdil', label: 'YÖKDİL denemesi', en: 'YÖKDİL practice', weekly: true, first: '2027-01-03', last: '2027-02-21', exam: '2027-02-28', short: '5 soru' },
 ];

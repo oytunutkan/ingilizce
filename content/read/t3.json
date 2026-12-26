@@ -1,0 +1,58 @@
+{
+  "id": "t3",
+  "kind": "normal",
+  "level": "B1",
+  "topic": "cs",
+  "title": "The duck on the desk",
+  "text": "If you visit a company where people write software, you may see a yellow rubber duck next to a computer. It isn't there because it looks nice. It has a job: it listens.\n\nThe idea comes from a book for programmers that came out in 1999. In one of its stories, a programmer carries a duck around with him. When a program doesn't work, he puts the duck on his desk and explains the program to it, one line after the other. People who do this say that it always goes the same way. Somewhere in the middle, they stop. \"Wait,\" they say. \"That can't be right.\" The duck hasn't said a word, but they have found the mistake.\n\nAnother book from the same year tells of a university that used a different animal. There, a teddy bear sat near the help desk in the computer room. Students who had a problem had to tell it to the bear first. Only then were they allowed to speak to a person. You can guess how many of them still needed one.\n\nWhy does it work? When you read your own work silently, you see what you wanted to write, not what you wrote. You jump over the easy parts, and mistakes love easy parts. When you speak, you can't jump. You have to put every step into words, and a wrong step often sounds wrong. It also helps that the duck knows nothing. A colleague might say after ten seconds, \"Yes, yes, I see,\" and then you stop explaining. A duck never says that it sees, so you have to go on to the end.\n\nEmma, a student in her first year, tried it last winter. Her program had to find the oldest person in a list, but it always gave her the first name on the list. She looked at it for two hours. She didn't have a duck, so she talked to a potato in her kitchen. \"First, I say that the oldest person is number one,\" she explained. \"Then I look at the next person. If she is older, then...\" There she stopped. The program looked at every person in the list, but it never wrote down the new name. The potato, she says, was delicious.\n\nYou don't need a computer for this. If you can't solve a math problem, or if you have to give a talk next week, explain it to something that can't help you. Say it aloud, and start at the beginning. Just don't choose a cat. Cats leave in the middle.",
+  "gloss": {
+    "first name on the list": "listedeki ilk ad",
+    "Emma": null
+  },
+  "questions": [
+    {
+      "q": "What did the programmer in the book do with his duck?",
+      "options": [
+        "He gave it a name.",
+        "He bought it for his son.",
+        "He hid it from his boss.",
+        "He carried it around."
+      ],
+      "answer": 3,
+      "why": "\"A programmer carries a duck around with him.\" Program çalışmayınca ördeği masaya koyup ona anlatıyor."
+    },
+    {
+      "q": "How is a duck better than a colleague?",
+      "options": [
+        "It is always on the desk.",
+        "It never says that it understands.",
+        "It does not laugh at mistakes.",
+        "It does not tell anybody else."
+      ],
+      "answer": 1,
+      "why": "İş arkadaşınız hemen \"Yes, yes, I see\" diyor ve anlatmayı bırakıyorsunuz. \"A duck never says that it sees, so you have to go on to the end.\""
+    },
+    {
+      "q": "What did Emma talk to?",
+      "options": [
+        "A teddy bear",
+        "A potato",
+        "A photograph",
+        "A cup"
+      ],
+      "answer": 1,
+      "why": "\"She didn't have a duck, so she talked to a potato in her kitchen.\" Hatasını da o sırada bulmuş."
+    },
+    {
+      "q": "Why should we not talk to a cat?",
+      "options": [
+        "It makes too much noise.",
+        "It falls asleep.",
+        "It goes away too early.",
+        "It sits on the keyboard."
+      ],
+      "answer": 2,
+      "why": "\"Cats leave in the middle.\" Oysa anlatmayı sonuna kadar sürdürmek gerekiyor."
+    }
+  ]
+}

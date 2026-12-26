@@ -76,22 +76,12 @@
     "Lisbon": null,
     "Daniel": null,
     "Price": null,
-    "baggage": "bagaj",
-    "suitcase": "bavul",
+    "P": null,
+    "R": null,
+    "C": null,
+    "E": null,
     "case": "bavul",
-    "digits": "rakamlar",
-    "lines": "replikler, sahnedeki sözler",
-    "scratch": "çizik",
-    "birthday": "doğum günü",
-    "puppets": "kuklalar",
-    "fox": "tilki",
-    "ducks": "ördekler",
-    "policeman": "polis",
-    "tag": "etiket",
-    "passport": "pasaport",
-    "in a hurry": "acelesi olan, telaşlı",
-    "on his way": "yolda",
-    "good luck": "bol şans",
-    "bring them along": "onları da getirin"
+    "line": "replik, sahnedeki söz",
+    "bring them along": "onları da getirmek"
   }
 }

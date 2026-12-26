@@ -1,0 +1,60 @@
+{
+  "id": "t5",
+  "kind": "normal",
+  "level": "B1+",
+  "topic": "general",
+  "title": "The town that turned off its lights",
+  "text": "Brackwater, September 28. Two weeks ago, shortly after ten in the evening, the 1,140 street lamps of this small town on the coast went out, and nobody called the power company. The town had turned them off on purpose. They will stay dark between ten at night and five in the morning until the end of October.\n\nThe reason is flying above the roofs. Every fall, millions of birds travel south along the coast, and most of them fly at night. They find their way partly by the stars, and bright lights confuse them. \"They fly around a lit building until they are too tired to go on,\" says Helen Marsh, a teacher who has counted birds here since she was a girl. After a foggy night last October, she and her students picked up 212 dead birds around the new shopping center. They laid them out in rows on the floor of the school gym and invited the mayor.\n\nThe mayor says that nobody had to give a speech that day. Still, not everyone liked the plan. Shop owners were afraid of thieves, and parents worried about teenagers who walk home late. At a meeting in June, the vote was as close as it could be: five to four.\n\nSo far, the police have counted fewer broken windows than in the same two weeks of last year, not more. \"Maybe the thieves can't see anything either,\" says one officer. But two people have fallen over the same low wall near the harbor, which has now been painted white. Everyone over sixty gets a free flashlight from the town.\n\nOne effect was not part of the plan at all. On clear evenings, people have started to come out of their houses with chairs and blankets. Many of the younger ones had never seen so many stars. At the harbor, a retired ship's captain explains the sky to anyone who wants to listen, and last Friday more than eighty people did. \"I've lived next to some of them for thirty years,\" he said, \"and we had never really talked before.\"\n\nAnd the birds? It is too early to be sure, says Marsh. The season has five more weeks to go. On the first morning after the lamps went out, her students searched the streets around the shopping center and came back with an empty box. On the second, they found three birds. One of them was only tired. It sat in a shoe box in the gym until noon, and then it flew off toward the south.",
+  "gloss": {
+    "five more weeks to go": "beş hafta daha var",
+    "Brackwater": null,
+    "Helen Marsh": null,
+    "Marsh": null
+  },
+  "questions": [
+    {
+      "q": "What happened in the school gym last October?",
+      "options": [
+        "The mayor was shown dead birds.",
+        "The town voted on the lights.",
+        "Students made boxes for birds.",
+        "The mayor gave a long speech."
+      ],
+      "answer": 0,
+      "why": "Öğrenciler 212 ölü kuşu yere dizip belediye başkanını çağırmış: \"invited the mayor.\" Oylama ise haziranda, başka bir toplantıda yapılmış."
+    },
+    {
+      "q": "What do we learn about the meeting in June?",
+      "options": [
+        "The shop owners left early.",
+        "The parents were not invited.",
+        "Nobody spoke against the plan.",
+        "The plan passed by one vote."
+      ],
+      "answer": 3,
+      "why": "\"The vote was as close as it could be: five to four.\""
+    },
+    {
+      "q": "Which problem have the dark streets caused so far?",
+      "options": [
+        "More shops have been robbed.",
+        "Drivers have lost their way.",
+        "Teenagers stay out later.",
+        "People have fallen over a wall."
+      ],
+      "answer": 3,
+      "why": "\"Two people have fallen over the same low wall near the harbor.\" Kırılan cam ise artmamış, azalmış."
+    },
+    {
+      "q": "Who explains the stars at the harbor?",
+      "options": [
+        "A teacher",
+        "A retired captain",
+        "A police officer",
+        "One of the students"
+      ],
+      "answer": 1,
+      "why": "\"At the harbor, a retired ship's captain explains the sky to anyone who wants to listen.\" Öğretmen Marsh kuşları sayıyor."
+    }
+  ]
+}

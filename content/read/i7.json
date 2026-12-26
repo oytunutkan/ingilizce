@@ -1,0 +1,80 @@
+{
+  "id": "i7",
+  "kind": "iys",
+  "level": "B2",
+  "topic": "general",
+  "title": "Two hundred milliseconds",
+  "text": "Here is something that you do hundreds of times a day without noticing it. When one person stops talking and another begins, the silence between them lasts, on average, about a fifth of a second. That is roughly the time it takes to blink. In 2009 a group of researchers published a comparison of ten languages from five continents, some of them spoken by only a few thousand people. They had recorded everyday conversations and measured the gap between a yes-or-no question and its answer. There were differences, but they were smaller than travelers tend to claim. The Japanese were the fastest, with hardly any gap at all. The Danes took the longest, and even they needed less than half a second.\n\nThis figure ought to trouble you, because we also know how long it takes to prepare a single word, from having the idea to moving the lips: about six tenths of a second, or three times as long. The numbers do not add up, unless you begin to prepare your answer well before the other person has finished. And that is exactly what we do. We guess how the sentence will end, we get our reply ready, and we wait for the moment when we may go.\n\nHow good are we at this? In one experiment, people listened to pieces of recorded conversations and pressed a button at the moment when they expected the speaker to stop. They were astonishingly exact. Then the researchers removed the melody from the voices, so that everyone sounded like a robot in an old movie. It made no difference. But when the melody was left and the words could no longer be understood, the listeners began to fail. What tells us that a turn is about to end, it seems, is above all the sentence itself. We hear \"Would you like a cup of,\" and we are already there.\n\nOur feeling for this timing is so fine that we draw conclusions from it. A \"yes\" usually comes quickly. A \"no\" takes a little longer, because we are looking for a polite way to say it. Ask a friend, \"Would you like to come on Saturday?\" and count to one. You already know the answer, and so does your friend. This can go badly wrong when the pause has nothing to do with the person. In a German study, people had to solve small tasks with a partner over the phone. On some of the calls, the voices arrived about a second late, and nobody was told about it. Afterward, people described the partners on the slow lines as less friendly and less attentive. The machine was slow, and the human being got the blame.\n\nWe learn this rhythm before we learn a single word. A baby of three months already takes turns with its mother, answering her sounds with sounds of its own, and it does so quite quickly. Then, at about nine months, something strange happens: the baby becomes slower. The researchers who discovered this do not think that anything is wrong. At that age, children begin to understand that the sounds mean something, and so they suddenly have far more to do before they can answer. It takes years before they are as fast as adults.\n\nThat brings me to the reason why I began to read about all this. I moved to Copenhagen at the age of thirty-four, and after a year of lessons I could read a Danish newspaper without much trouble. A conversation at lunch, however, left me as tired as a day of moving furniture. For a long time I thought that I simply did not know enough words. But words are only part of it. In a foreign language, you have to understand a sentence, guess how it will end and build your own, all at the same time, and at a speed that was set by people who have been practicing since they were babies. It is no wonder that, by the time your sentence is ready, the others are already talking about the weather.\n\nWhat helped me in the end was a piece of advice from a colleague, and it had nothing to do with grammar. Whenever I asked somebody a question and did not get an answer at once, I became nervous. I asked it again in other words, or I answered it myself. \"Count to two,\" she said. \"We were just about to say something.\" I tried it the next day. It felt like standing on one leg in the middle of the room. But the answers came, and they were longer than before. Since then, I have given the same advice to Danes who talk to foreigners. If somebody comes in half a second late, that person is not slow. He or she has just done three things at once.",
+  "gloss": {
+    "go badly wrong": "çok ters gitmek",
+    "Copenhagen": null
+  },
+  "questions": [
+    {
+      "q": "What did the comparison of ten languages show about the Danes?",
+      "options": [
+        "They spoke more quietly than others.",
+        "They interrupted each other most.",
+        "They gave the shortest answers.",
+        "They took the longest to answer."
+      ],
+      "answer": 3,
+      "why": "\"The Danes took the longest, and even they needed less than half a second.\" En hızlısı Japonlarmış."
+    },
+    {
+      "q": "When did the listeners in the experiment begin to fail?",
+      "options": [
+        "When the voices sounded like robots",
+        "When they could not understand the words",
+        "When two people spoke at once",
+        "When they did not see the speakers"
+      ],
+      "answer": 1,
+      "why": "Ezgi kalkınca fark olmamış: \"It made no difference.\" Sözler anlaşılmaz olunca ise \"the listeners began to fail.\""
+    },
+    {
+      "q": "What did people in the German study think when the voices came late?",
+      "options": [
+        "That the phone was broken",
+        "That the task was too hard",
+        "That the partner was far away",
+        "That the partner was unfriendly"
+      ],
+      "answer": 3,
+      "why": "Gecikme hattanmış, ama kimse bunu söylememiş; insanlar karşısındakini \"less friendly and less attentive\" bulmuş."
+    },
+    {
+      "q": "What happens to babies at about nine months?",
+      "options": [
+        "They answer more slowly.",
+        "They stop copying sounds.",
+        "They begin to interrupt.",
+        "They look away more often."
+      ],
+      "answer": 0,
+      "why": "\"At about nine months, something strange happens: the baby becomes slower.\" Çünkü seslerin bir anlamı olduğunu anlamaya başlıyor."
+    },
+    {
+      "q": "What could the writer do after a year of lessons?",
+      "options": [
+        "Follow a talk at lunch",
+        "Read a newspaper",
+        "Write good letters",
+        "Understand old movies"
+      ],
+      "answer": 1,
+      "why": "\"After a year of lessons I could read a Danish newspaper without much trouble.\" Öğle yemeğindeki konuşma ise çok yoruyormuş."
+    },
+    {
+      "q": "What did it feel like to count to two?",
+      "options": [
+        "Like standing on one leg",
+        "Like holding your breath",
+        "Like talking to a wall",
+        "Like jumping into cold water"
+      ],
+      "answer": 0,
+      "why": "\"It felt like standing on one leg in the middle of the room.\" Ama cevaplar gelmiş, üstelik daha uzunmuş."
+    }
+  ]
+}

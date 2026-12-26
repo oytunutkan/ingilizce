@@ -10,8 +10,10 @@ const order = { N1: list(3, 'a'), N2: list(400, 'b'), N3: [], A: ['able'] };
 const files = {
   'words/index.json': { ...order, packs: ['a-1', 'n2-1'] },
   'words/n2-1.json': order.N2.slice(0, 200).map(row),
+  'words/common.json': { a0: 'bir', a1: 'iki', a2: 'üç' },
   'words/a-1.json': [['able', 'adj', 'yapabilen', 'She is able to swim.', 'be able to']],
   'say.json': [{ id: 's1' }],
+  'gloss.json': { lighthouse: 'deniz feneri' },
 };
 function content() {
   const asked = [];
@@ -31,9 +33,18 @@ test('a word is read from its own pack, each file once', async () => {
   assert.deepEqual(c.asked, ['words/index.json', 'words/a-1.json', 'words/n2-1.json', 'say.json']);
 });
 
+test('the most common words come with their meaning alone', async () => {
+  assert.deepEqual(await content().loadWord('a1'), { w: 'a1', tr: 'iki' });
+});
+
+test('a word outside the lists comes with its meaning in the shared dictionary', async () => {
+  assert.deepEqual(await content().loadWord('lighthouse'), { w: 'lighthouse', tr: 'deniz feneri' });
+});
+
 test('a word without a file is unknown, not an error', async () => {
-  assert.equal(await content().loadWord('b300'), null);
-  assert.equal(await content().loadWord('uydurma'), null);
+  assert.deepEqual([await content().loadWord('b300'), await content().loadWord('uydurma'), await content().loadWord('constructor')], [null, null, null]);
+  const lists = openContent(async (path) => { if (path !== 'words/index.json') throw new Error(`${path} yok`); return files[path]; });
+  assert.equal(await lists.loadWord('uydurma'), null, 'sözlük okunamasa da kelime eklenebilir');
 });
 
 test('a file that could not be read is asked again next time', async () => {

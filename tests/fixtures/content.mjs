@@ -109,6 +109,18 @@ export const recordings = [
   recording('n1', 'notes', 'Volcanoes', 'This is the lecture text.\n\nSome volcanoes sleep for years.', ask('Lecture', 6), ['Some volcanoes sleep for years.', 'This is the lecture text.']),
 ];
 
+/** Okuma metni; doğru şık hep ilkidir. */
+const reader = (id, kind, title, text, asks) => ({
+  id, kind, level: 'B1', topic: 'general', title, text, gloss: { Emma: null, riverbank: 'ırmak kıyısı', 'abandon ship': 'gemiyi terk etmek' },
+  questions: asks.map(([q, ...options], i) => ({ q, options, answer: 0, why: `${title} için ${i + 1}. açıklama.` })),
+});
+/** 30 dakikalık oturumda önce i1, sonra t1 gelir. */
+export const readers = [
+  reader('i1', 'iys', 'The moving town', 'They abandoned the town in spring. Emma was hungry on the riverbank, but she did not give up.\n\n"Nobody blamed us," she said. The crew left.', ask('Town', 6)),
+  reader('t1', 'normal', 'Old trains', 'Emma counted the grains.\n\nThe trains were old.', ask('Trains', 4)),
+  reader('t2', 'normal', 'Cheap bread', 'Bread was cheap. Nobody was eager to pay more, so they abandoned ship.', ask('Bread', 4)),
+];
+
 /** Düz bir ses. @param {number} ms */
 export function tone(ms) {
   const RATE = 8000;
@@ -122,8 +134,11 @@ export function tone(ms) {
 }
 
 export const FIXTURES = Object.fromEntries(Object.entries({
-  'content/words/index.json': { N1: [], N2: [], N3: words.map(([w]) => w), A: [], packs: ['n3-1'] },
+  'content/words/index.json': { N1: ['the'], N2: [], N3: words.map(([w]) => w), A: [], packs: ['n3-1'] },
   'content/words/n3-1.json': words,
+  'content/words/common.json': { the: 'belirli bir şeyden söz ederken' },
+  'content/words/forms.json': { grains: ['grain', 'crew'] }, // iki maddeye ait bir biçim
+  'content/gloss.json': { hungry: 'aç', 'give up': 'vazgeçmek' },
   'content/say.json': say,
   'content/topics.json': topics,
   'content/write.json': write,
@@ -131,6 +146,8 @@ export const FIXTURES = Object.fromEntries(Object.entries({
   'content/practice/oral.json': oral,
   'content/listen/index.json': recordings.map(({ id, kind, level, topic, title }) => ({ id, kind, level, topic, title })),
   ...Object.fromEntries(recordings.map((piece) => [`content/listen/${piece.id}.json`, piece])),
+  'content/read/index.json': readers.map(({ id, kind, level, topic, title }) => ({ id, kind, level, topic, title })),
+  ...Object.fromEntries(readers.map((text) => [`content/read/${text.id}.json`, text])),
   'content/level/reading.json': reading,
   'content/level/listening.json': listening,
   'content/level/writing.json': writing,

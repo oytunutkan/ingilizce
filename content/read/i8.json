@@ -1,0 +1,87 @@
+{
+  "id": "i8",
+  "kind": "iys",
+  "level": "B2",
+  "topic": "cs",
+  "title": "Ask Dennis",
+  "text": "In her second week at an insurance company, Nadia Reyes found a line of code that made no sense. The program, which was almost thirty years old, worked out what a customer would have to pay, saved the price, and then did nothing for exactly three seconds before it went on. Above the line, somebody had left a note for later programmers: \"Do not remove. Ask Dennis.\" Reyes asked around. Nobody in the department was called Dennis. An older colleague finally remembered him; he had retired in 2009 and moved to a house by a lake. \"We don't touch that file,\" the colleague said. \"It works.\"\n\nEvery company that has used computers for more than a few years has such a file. Banks, airlines and tax offices depend on programs written by people who left long ago, sometimes in languages that are hardly taught any more. In April 2020, millions of Americans lost their jobs within a few weeks, and all of them needed help at the same time. In New Jersey, the computers that handled the payments could not keep up. The governor went before the cameras and asked for volunteers who knew COBOL, a programming language designed in 1959. Many of the people who offered their help had been retired for years.\n\nWhy doesn't somebody simply write it all again? Young programmers ask this question, and sometimes they are allowed to try. The new version is cleaner, faster and nicer to look at. Then, after a month, strange things begin to happen. A customer with two last names cannot sign in. Bills for February 29 disappear. The old program, it turns out, was ugly for a reason. Every odd line in it was the answer to something that had once gone wrong, and when the lines were thrown away, the answers went with them. In 2018 a British bank moved its customers to a new system over a single weekend. When the weekend was over, almost two million of them could not get into their accounts, and some of those who could saw the money of complete strangers. It took months to repair the damage, and the head of the bank had to go.\n\nBut leaving everything alone can be just as dangerous. In 2012 an American trading company, Knight Capital, put new software on its eight computers, and a technician forgot one of them. On that machine there was still a piece of code that had not been used for years. Nobody had bothered to take it out. By bad luck, the new software used the same switch that had once turned the old code on. When the stock market opened, the forgotten machine began to buy and sell, much faster than anyone could understand what was happening. It took forty-five minutes to stop it. By then the company had lost more than four hundred million dollars, and before the end of the year it had agreed to be sold.\n\nThere is an old piece of advice that programmers like to quote. If you come across a fence in the middle of a road and see no use for it, do not take it down. Go away and find out why somebody put it there. When you can explain that, you may be allowed to remove it. In many offices, the advice has become an excuse for changing nothing. But that is only half of what it says. It does not tell you to leave the fence alone forever. It tells you to go and ask.\n\nSo Reyes went and asked. It took her an afternoon to find the telephone number of Dennis Kowalski, and he was delighted that somebody had called. In 1998, he told her, the prices had been printed on a machine at the end of the hall, and this machine needed three seconds to take in a new sheet of paper. Without the pause, two customers ended up on the same page. And where was the printer now? They had thrown it out in 2004, he said, and there had been cake. For more than twenty years, everyone who bought insurance from the company had been waiting three seconds for a machine that no longer existed.\n\nShe removed the line the next morning. Before she did so, she wrote a small test that would show at once if anything went wrong with the prices. Then she put a new note where the old one had been. It gave the date, her full name and, in two sentences, what the three seconds had been for. \"A program can tell you what it does,\" she says now, when younger colleagues ask her why she writes so much. \"It can't tell you why. Somebody has to, and that person will be at the lake one day.\"",
+  "gloss": {
+    "turned the old code on": "eski kodu çalıştırdı",
+    "leaving everything alone": "hiçbir şeye dokunmamak",
+    "Nadia Reyes": null,
+    "Reyes": null,
+    "Dennis": null,
+    "Dennis Kowalski": null,
+    "New Jersey": null,
+    "COBOL": null,
+    "Knight Capital": null
+  },
+  "questions": [
+    {
+      "q": "What did the strange line of code do?",
+      "options": [
+        "It saved each price twice.",
+        "It changed the date.",
+        "It made the program wait.",
+        "It hid a mistake."
+      ],
+      "answer": 2,
+      "why": "Program fiyatı kaydettikten sonra \"did nothing for exactly three seconds before it went on.\""
+    },
+    {
+      "q": "Why did the governor of New Jersey ask for volunteers?",
+      "options": [
+        "Thieves had gotten into the computers.",
+        "The computers had too much to do.",
+        "A new system had lost some names.",
+        "The programmers had left their jobs."
+      ],
+      "answer": 1,
+      "why": "Milyonlarca kişi aynı anda işsiz kalmış: \"the computers that handled the payments could not keep up.\""
+    },
+    {
+      "q": "What happened after the British bank changed its system?",
+      "options": [
+        "Some saw strangers' accounts.",
+        "Some payments were made twice.",
+        "The old cards no longer worked.",
+        "The bank closed for a month."
+      ],
+      "answer": 0,
+      "why": "\"Some of those who could saw the money of complete strangers.\" Yaklaşık iki milyon kişi ise o sırada hesabına girememiş."
+    },
+    {
+      "q": "What had the technician at Knight Capital done?",
+      "options": [
+        "Pressed the wrong switch",
+        "Deleted an important file",
+        "Used an old password",
+        "Left out one computer"
+      ],
+      "answer": 3,
+      "why": "\"A technician forgot one of them.\" Unutulan o bilgisayardaki eski kod, yeni yazılımın kullandığı anahtarla yeniden çalışmış."
+    },
+    {
+      "q": "How long did Reyes look for Dennis's telephone number?",
+      "options": [
+        "A few minutes",
+        "About an hour",
+        "An afternoon",
+        "More than a week"
+      ],
+      "answer": 2,
+      "why": "\"It took her an afternoon to find the telephone number of Dennis Kowalski, and he was delighted that somebody had called.\""
+    },
+    {
+      "q": "What had the three seconds been for?",
+      "options": [
+        "To let the customer read the price",
+        "To check the price once more",
+        "To keep the computer cool",
+        "To give a printer time for paper"
+      ],
+      "answer": 3,
+      "why": "Yazıcı yeni kâğıdı üç saniyede alıyormuş: \"this machine needed three seconds to take in a new sheet of paper.\""
+    }
+  ]
+}

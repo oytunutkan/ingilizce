@@ -1,0 +1,57 @@
+{
+  "id": "t2",
+  "kind": "normal",
+  "level": "B1",
+  "topic": "general",
+  "title": "Getting lost on purpose",
+  "text": "In March I made a rule: for one month, I would not use the map on my phone. It began with an embarrassing moment. My sister was visiting me, and she asked me how to walk from my apartment to the river. I have lived here for six years. I took out my phone.\n\nThe first week was terrible. I was late for work twice, and on Thursday I took a bus in the wrong direction and didn't notice until I saw the airport. But I also had to do something that I hadn't done for years: I asked people. An old man at a newspaper stand didn't just tell me the way. He closed his stand and walked with me to the corner. A girl of about eight explained the way to the library better than any machine. \"Go until it smells like bread,\" she said, \"and then turn left.\"\n\nIn the second week, I began to look up. With the phone, I had seen a blue line and my own shoes. Now I needed things that I could remember, and so I saw them: a house with a green door, a bicycle in a tree, a clock that is always ten minutes slow. Before I left home, I drew little maps on the backs of old envelopes. They weren't beautiful. But the funny thing was that, once I had drawn a map, I almost never had to look at it.\n\nI also learned that getting lost is not the same as being in trouble. One evening I was looking for a friend's new apartment, and I ended up in a street with four shoe shops and a tiny cinema that I had never heard of. I was forty minutes late for dinner. My friend was annoyed until I told her about the cinema. We have been there three times since then.\n\nThe month is over, and the map is back on my phone. I still use it when I'm in a hurry or when it's raining. But I have kept one habit. Before I leave, I close my eyes and try to walk the whole way in my head. If I can do it, the phone stays in my pocket. And last week, when a tourist asked me how to get to the library, I didn't have to think. I told him to go until it smells like bread.",
+  "gloss": {
+    "ten minutes slow": "(saat) on dakika geri"
+  },
+  "questions": [
+    {
+      "q": "How did the writer notice that it was the wrong bus?",
+      "options": [
+        "The driver asked a question.",
+        "The airport came into view.",
+        "The bus stopped in a field.",
+        "The river was on the wrong side."
+      ],
+      "answer": 1,
+      "why": "\"I took a bus in the wrong direction and didn't notice until I saw the airport.\""
+    },
+    {
+      "q": "How did the girl explain the way to the library?",
+      "options": [
+        "By drawing a small map",
+        "With the help of a smell",
+        "By counting the streets",
+        "With the name of a shop"
+      ],
+      "answer": 1,
+      "why": "\"Go until it smells like bread ... and then turn left.\""
+    },
+    {
+      "q": "What was surprising about the maps on the envelopes?",
+      "options": [
+        "They were often wrong.",
+        "Other people wanted them.",
+        "They looked quite good.",
+        "They were hardly needed."
+      ],
+      "answer": 3,
+      "why": "\"Once I had drawn a map, I almost never had to look at it.\" Çizmek, yolu hatırlamaya yetmiş."
+    },
+    {
+      "q": "Why was the friend no longer annoyed about the late dinner?",
+      "options": [
+        "The writer had found a cinema.",
+        "The writer had brought some bread.",
+        "The writer had drawn a nice map.",
+        "The writer had called to explain."
+      ],
+      "answer": 0,
+      "why": "\"My friend was annoyed until I told her about the cinema.\" O günden beri üç kez gitmişler."
+    }
+  ]
+}

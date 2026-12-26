@@ -1,0 +1,84 @@
+{
+  "id": "i2",
+  "kind": "iys",
+  "level": "B2",
+  "topic": "general",
+  "title": "Walls and conversations",
+  "text": "When companies began to tear down their office walls, they promised that something better would take their place: conversation. People who could see each other, the argument went, would share ideas, solve problems on the spot and feel like part of a team. The fact that an open office needs much less space for each person, and so costs less, was mentioned far less often.\n\nThe idea was not new. In the late 1950s, two brothers in Germany who had worked in their father's furniture business began to fill large rooms with desks in loose groups, with plants and curved screens between them. They called it an \"office landscape,\" and they had a friendly purpose. Bosses and clerks would sit in the same room, and work would flow from desk to desk like water. In the 1960s an American designer, Robert Propst, went in another direction. He invented light walls that could be moved around, so that people could build the space they needed for the work they were doing. Companies loved his walls but not his idea. They set them up in straight lines, as close together as possible, and this was the birth of the little gray box in which millions of Americans spent their working lives. Not long before his death, Propst called the result crazy.\n\nBy the turn of the century, then, almost everyone agreed that the boxes had to go, and the open room came back. For years its effect was measured mostly by asking employees what they thought of it. Then two researchers at Harvard tried a more direct method. At two large companies that were about to move into open offices, volunteers wore small devices around their necks that recorded when they spoke to somebody face to face, though not what they said. The researchers also counted emails and messages. They did this for several weeks before the walls came down, and again some months later, when everyone had had time to get used to the new rooms. The results surprised almost everybody. Face-to-face conversation did not increase; it fell by about seventy percent. Electronic messages rose instead.\n\nWhy would people in a shared room talk less? Part of the answer is politeness. When a quiet chat can be heard by twenty colleagues, it becomes a disturbance, so it is moved to the screen. Another part is self-defense. In a room without doors, large headphones do the job of a door, and a person who stares hard at a screen is asking to be left alone. Being watched also makes people careful: they try to look busy rather than think aloud.\n\nA friend of mine, who writes software for a shipping company, has seen all of this happen. When her team of twenty moved into one big room, everybody was cheerful for about a month. Then somebody put a red plastic cup on top of his screen and explained that, as long as the cup was there, he did not want to be disturbed. It worked so well that by the end of the week there were six cups, and by the end of the next month there were twenty. Nobody ever took them down. A sign that is always there says nothing, and so people started to ignore the cups and to interrupt each other as before. What finally helped was much simpler. The team agreed that nobody would speak in the room before noon. After lunch, anyone could talk to anyone. My friend says that the afternoons have become rather loud, and that she has never had better conversations at work.\n\nNone of this means that everyone should return to a private room at the end of a long hallway. Some teams, especially those whose work changes every hour, do benefit from sitting together. Reporters who are putting together tomorrow's newspaper, for example, would lose a great deal if they had to write each other messages. But the study and the cups suggest the same thing: an office is not a machine in which you put more contact and from which you get more cooperation. People protect their attention, and if the building does not help them, they will build walls of their own, out of headphones, plastic cups or silence.\n\nPerhaps, then, the question of whether an office should be open or closed is the wrong one. The brothers with the plants and the designer with the light walls disagreed about almost everything, but they both began by asking what kind of work people were doing. The companies that copied them began by asking how many desks would fit. A quiet room for thinking and a noisy table for arguing may both be necessary, sometimes for the same person on the same day. What matters is that the person, and not the plan of the building, decides when to get up and move from one to the other.",
+  "gloss": {
+    "went in another direction": "başka bir yol tuttu",
+    "come down": "yıkılmak, kaldırılmak",
+    "had better conversations": "daha iyi sohbet etti",
+    "Robert Propst": null,
+    "Propst": null,
+    "Harvard": null
+  },
+  "questions": [
+    {
+      "q": "Where had the two brothers worked before?",
+      "options": [
+        "In a German bank",
+        "In their father's business",
+        "At a university",
+        "For an American company"
+      ],
+      "answer": 1,
+      "why": "\"Two brothers in Germany who had worked in their father's furniture business.\" Büyük odaları masa ve bitkiyle onlar doldurmuş."
+    },
+    {
+      "q": "How did most companies set up Propst's walls?",
+      "options": [
+        "In straight lines",
+        "Around the bosses",
+        "Between two desks",
+        "In front of windows"
+      ],
+      "answer": 0,
+      "why": "\"They set them up in straight lines, as close together as possible.\" Propst ise insanların kendi yerini kurmasını istemiş."
+    },
+    {
+      "q": "When did the researchers measure for the second time?",
+      "options": [
+        "On the day after the move",
+        "About a week after the move",
+        "Some years after the move",
+        "Some months after the move"
+      ],
+      "answer": 3,
+      "why": "\"And again some months later, when everyone had had time to get used to the new rooms.\""
+    },
+    {
+      "q": "How was the mood in the friend's team during the first month?",
+      "options": [
+        "Everybody was cheerful.",
+        "Nobody dared to speak.",
+        "Some wanted to leave.",
+        "Many missed their old desks."
+      ],
+      "answer": 0,
+      "why": "\"When her team of twenty moved into one big room, everybody was cheerful for about a month.\" Kırmızı bardaklar sonra gelmiş."
+    },
+    {
+      "q": "When may the people in this team speak in their room now?",
+      "options": [
+        "Only in the first hour",
+        "Only without their cups",
+        "Only after lunch",
+        "Only on Fridays"
+      ],
+      "answer": 2,
+      "why": "\"The team agreed that nobody would speak in the room before noon. After lunch, anyone could talk to anyone.\""
+    },
+    {
+      "q": "What mistake did the companies make when they copied the brothers and the designer?",
+      "options": [
+        "They bought cheap furniture.",
+        "They did not listen to their bosses.",
+        "They thought about space, not about work.",
+        "They changed everything too quickly."
+      ],
+      "answer": 2,
+      "why": "Kardeşler ve tasarımcı işe, insanların ne yaptığını sorarak başlamış; onları örnek alan şirketler ise \"began by asking how many desks would fit.\""
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "id": "t7",
+  "kind": "normal",
+  "level": "B2",
+  "topic": "general",
+  "title": "The tapping game",
+  "text": "In 1990 a psychology student at Stanford named Elizabeth Newton invented a game for two. One person was given a list of well-known songs, such as \"Happy Birthday,\" and was asked to tap the rhythm of one of them on the table. The other person had to name the song. Before the listener answered, the tapper was asked how likely it was that the answer would be right. On average, the tappers said fifty percent. In fact, out of a hundred and twenty songs, the listeners recognized three.\n\nWhat is interesting is not how badly the listeners did. It is how surprised the tappers were. Some of them were almost angry: how could anybody be so slow? To them the song was obvious, because while they were tapping, they were hearing it, with the tune, the words and a whole orchestra. And they could not, however hard they tried, stop hearing it. The listeners, meanwhile, were getting a series of knocks.\n\nEveryone who tries to explain something is in the position of the tapper. My neighbor, who is an excellent cook, once gave me her recipe for bread. It filled half a page, and the last line was: \"Bake it until it is ready.\" I asked her how I would know. She looked at me for a long time. It had honestly never occurred to her that this was a question. Then she took a loaf, turned it over and knocked on the bottom. \"You hear that?\" she said. I heard a knock.\n\nOnce we know a thing, we lose the memory of what it was like not to know it. A professor skips a step, not because she is proud, but because from where she stands, there is no step. And the student, who has just been given a series of knocks, concludes that he must be stupid.\n\nThere are the usual remedies: give examples, avoid technical words, ask whether there are any questions. I am afraid that the last one is close to useless, because the people who need it most cannot tell you where they got lost. What does work is less impressive. Find someone who learned the thing last year. That person does not know as much as the expert, and this is precisely the advantage. He or she still remembers where the ground was uneven.\n\nI sometimes think that we have organized our schools the wrong way around. We allow people to teach only after they have forgotten how hard it was.",
+  "gloss": {
+    "Stanford": null,
+    "Elizabeth Newton": null
+  },
+  "questions": [
+    {
+      "q": "How did some of the tappers react to the answers?",
+      "options": [
+        "They began to doubt themselves.",
+        "They wanted to change places.",
+        "They got annoyed with the listeners.",
+        "They tapped the song more slowly."
+      ],
+      "answer": 2,
+      "why": "\"Some of them were almost angry: how could anybody be so slow?\" Şarkı onlara apaçık geliyormuş."
+    },
+    {
+      "q": "What did the neighbor do first when the writer asked about the last line?",
+      "options": [
+        "She wrote it again.",
+        "She laughed out loud.",
+        "She opened the oven.",
+        "She said nothing."
+      ],
+      "answer": 3,
+      "why": "\"She looked at me for a long time.\" Bunun sorulacak bir şey olduğu hiç aklına gelmemiş."
+    },
+    {
+      "q": "What did the writer learn from the knock on the loaf?",
+      "options": [
+        "When bread is ready",
+        "Nothing at all",
+        "How to use an oven",
+        "How old the recipe was"
+      ],
+      "answer": 1,
+      "why": "Komşu için o ses her şeyi anlatıyor, yazar ise \"I heard a knock\" diyor: tıpkı oyundaki dinleyiciler gibi."
+    },
+    {
+      "q": "Why is it nearly useless to ask whether there are any questions?",
+      "options": [
+        "There is never enough time for them.",
+        "People in trouble do not know what to ask.",
+        "It makes the teacher look unsure.",
+        "Only the best students like to speak."
+      ],
+      "answer": 1,
+      "why": "\"The people who need it most cannot tell you where they got lost.\""
+    }
+  ]
+}

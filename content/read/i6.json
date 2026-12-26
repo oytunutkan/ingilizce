@@ -1,0 +1,84 @@
+{
+  "id": "i6",
+  "kind": "iys",
+  "level": "B2",
+  "topic": "general",
+  "title": "Lines in the grass",
+  "text": "Walter Grady has looked after the lawns of a small college for twenty-six years, and for the first ten of them he was at war. His enemy was a brown line. It started at the back door of the library, ran straight across his best grass to the bus stop, and was used by everyone, including the president of the college. Every spring, Grady planted new grass. He put up a sign, then a rope, then a low fence. The students walked around the fence, so that by summer he had two brown lines instead of one. In the eleventh year he took everything away, ordered a truckload of flat stones and built a path exactly where the line had been. \"It was the best thing I ever did here,\" he says. \"And it wasn't even my idea.\"\n\nPlanners have a name for such lines. They call them desire paths, and you can find them in almost any park, not far from the paths that somebody designed, with their neat edges and smooth corners. It takes less to make one than you might think. On soft ground, as few as fifteen walks over the same place can leave a mark, and once people see a mark, they follow it. Researchers in Germany, who studied how these lines come into being, even found something like a breaking point. We accept a longer way as long as the difference is small. But when the official path is more than about a quarter longer than the direct one, most of us step onto the grass.\n\nSome of these lines have had a great career. Long before there was a New York, the people who lived on the island of Manhattan had made a path from one end of it to the other, around the hills and the wet places. The Dutch made it wider, the British gave it an English name, and today it is called Broadway. When the city planned its straight streets in 1811, the northern part of the old road was supposed to disappear. But people went on using it, and so it stayed. That is why the most famous street in the city still runs across the neat pattern of the others at an angle, like a line in the grass.\n\nIt is easy to turn all this into a simple lesson: the people are right, and the planner is wrong. Several universities are said to have opened new buildings without a single path, waited a year until the students had made their own, and only then built real ones. Whether or not every one of these stories is true, the idea behind them is now taken seriously. In cold cities, planners go out after heavy snow and photograph the street corners. Cars all follow the same track through the snow, and the part that no wheel has touched shows how much of the road is not needed at all. In Philadelphia, pictures like these helped to turn one wide and dangerous crossing into a small square with trees.\n\nA line in the grass is also honest in a way that people are not. A few years ago, Grady's college sent its students a list of questions about the campus. One of them was whether they kept to the paths, and ninety percent answered that they always did. Grady has hung the result on the wall of his office, next to the window. From the window, you can count four brown lines.\n\nAnd yet he does not believe that the grass tells him everything. One winter he noticed a new student in a wheelchair who went all the way around the science building three times a day, in the rain, because Grady's beautiful stone path ended in two steps. There had been no line to show it. Most people who cannot use a place do not leave a mark. They take another way, or they do not come at all. \"The grass shows me where people go,\" he says. \"It has never once shown me who stayed home.\" He took out the steps the same week. Since then, on the first day of every school year, he has asked the new students a single question. It is not where they walk. It is which places they avoid, and he writes down every answer. In this way he has found out about a lamp that did not work, a door that was too heavy, and a dog.\n\nThat seems to me the right order. Watch first, because people know things about a place that they would never think of telling you. Then build along the lines if you can, because fences are expensive and feet are patient. But after that, ask who is missing. A path is a kind of vote, and like every vote, it counts only those who were able to get there.",
+  "gloss": {
+    "Walter Grady": null,
+    "Grady": null,
+    "New York": null,
+    "Manhattan": null,
+    "Broadway": null,
+    "Philadelphia": null
+  },
+  "questions": [
+    {
+      "q": "Where did the brown line lead?",
+      "options": [
+        "To the parking lot",
+        "To the bus stop",
+        "To the science building",
+        "To the president's house"
+      ],
+      "answer": 1,
+      "why": "Çizgi kütüphanenin arka kapısından başlayıp \"ran straight across his best grass to the bus stop.\""
+    },
+    {
+      "q": "How many walks can be enough to leave a mark on soft ground?",
+      "options": [
+        "About fifteen",
+        "About eighty",
+        "A few hundred",
+        "A few thousand"
+      ],
+      "answer": 0,
+      "why": "\"On soft ground, as few as fifteen walks over the same place can leave a mark.\""
+    },
+    {
+      "q": "What did the plan of 1811 mean for Broadway?",
+      "options": [
+        "It was going to get a new name.",
+        "Part of it was going to disappear.",
+        "Part of it was going to be a park.",
+        "It was going to be made wider."
+      ],
+      "answer": 1,
+      "why": "\"The northern part of the old road was supposed to disappear. But people went on using it, and so it stayed.\" Genişleten Hollandalılar, adı veren İngilizlermiş."
+    },
+    {
+      "q": "What do planners learn from the photographs of snow?",
+      "options": [
+        "Where people like to cross the street",
+        "Which streets must be cleaned first",
+        "Which part of the road cars do not need",
+        "How fast people drive in winter"
+      ],
+      "answer": 2,
+      "why": "\"The part that no wheel has touched shows how much of the road is not needed at all.\""
+    },
+    {
+      "q": "What did most of the students answer to the college's question?",
+      "options": [
+        "That they stayed on the paths",
+        "That they wanted more paths",
+        "That the campus was too large",
+        "That they never looked at the lawns"
+      ],
+      "answer": 0,
+      "why": "\"Ninety percent answered that they always did.\" Oysa pencereden dört kahverengi çizgi görünüyor; yazar, insanların çimen kadar dürüst olmadığını söylüyor."
+    },
+    {
+      "q": "What does Grady ask new students every year?",
+      "options": [
+        "Which way they usually walk",
+        "What they would like to plant",
+        "Which places they stay away from",
+        "How they come to the college"
+      ],
+      "answer": 2,
+      "why": "\"It is not where they walk. It is which places they avoid.\" Çünkü çimen, gelmeyenleri göstermiyor."
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "id": "i1",
+  "kind": "iys",
+  "level": "B2",
+  "topic": "general",
+  "title": "Forests the size of a tennis court",
+  "text": "Behind an elementary school in a Dutch town, where there used to be a patch of grass, a forest has appeared. It is no bigger than a tennis court, yet it holds six hundred young trees of about forty different kinds. From the classroom windows it looks like a green box that somebody has forgotten to open, and the children call it the jungle. Similar \"tiny forests\" are now growing beside parking lots, along railroad tracks and between apartment buildings in many countries. The idea behind them, however, is older than most of the people who plant them.\n\nIt goes back to a Japanese scientist, Akira Miyawaki, who began his experiments in the early 1970s. Miyawaki had noticed that most planted forests consisted of one or two species in neat rows, and that they needed constant care. The places that looked after themselves were very different. Around old shrines and temples, where nobody had been allowed to cut wood for centuries, he found small pieces of the forest that had once covered much of the country, with dozens of species growing close together at different heights. These places became his model. He studied which plants would grow naturally in an area, improved the soil, and then planted them very densely, with all the kinds mixed. Because the young trees have to compete for light, they shoot upward instead of growing wide. For two or three years somebody has to water them and pull out the weeds. After that, the forest is left alone, and even the dead branches stay where they fall.\n\nAt the Dutch school, the plan did not please everybody at first. The patch of grass had been a soccer field, although a small and muddy one, and thirty parents signed a letter asking the principal to leave it alone. She invited them to a meeting and expected an argument about trees. It turned out that hardly anyone had anything against trees. What the parents wanted was a place where their children could run. In the end, the teachers gave up part of their own parking lot, which became the new soccer field, and the planting could begin. On a cold Saturday in November, two hundred people put six hundred trees into the ground in three hours. Each child was given one tree, with a number, to look after.\n\nFor cities, the appeal of such a place is obvious. A dense little forest gives cool shade, holds rainwater that would otherwise fill the drains, and attracts insects and birds that a lawn never would. It also fits into corners where a park does not. But people who run these projects often say that the greatest effect is on those who do the planting. In the first summer at the school, it did not rain for seven weeks. Nobody had made a plan for this, and the teachers were on vacation. The children came back on their own, with bottles and buckets, and watered the trees in the evenings. When school started again in September, only eleven of the six hundred trees had died.\n\nNot everyone is convinced. Planting so densely is expensive; a tiny forest can cost as much as a playground. Many of the trees are bound to die later, as the stronger ones take over. Some scientists also doubt that the rest grow as fast as the companies that sell the method claim, since very few of these forests have been measured carefully for more than ten years. Others have a more political worry. Tiny forests make good photographs, they say, for officials who are, at the same time, allowing much older trees to be cut down a few streets away. This is not just a theory. When a row of eighty-year-old trees near the Dutch school had to make room for a bus lane, the town announced that it would plant a second tiny forest in return. Trees that took eighty years to grow, the scientists point out, cannot be replaced by a forest that took a morning to plant.\n\nThere is also the question of what happens when the excitement is over. A forest is not a project with an end date. Miyawaki's oldest forests are now about fifty years old, and they are doing well, but many of them were planted around factories, on land where no one was ever tempted to build anything else. The land behind a school is another matter. Schools grow, principals change, and a space without a building on it always looks empty to somebody.\n\nBoth sides may be right. A tiny forest will not save a city from a hotter climate, and nobody should accept one in exchange for an old tree. But it can turn a forgotten corner into a place that people care about. At the Dutch school, the forest is now five years old and taller than the roof. The gate is opened twice a week, and the children go in to count things. This spring they found a bird's nest for the first time. It was in tree number 212. The girl who had planted it, and who goes to another school now, came back to see it.",
+  "gloss": {
+    "shoot upward": "hızla yukarı uzamak",
+    "Akira Miyawaki": null,
+    "Miyawaki": null
+  },
+  "questions": [
+    {
+      "q": "How long does somebody have to look after one of Miyawaki's forests?",
+      "options": [
+        "For a few weeks",
+        "For a single summer",
+        "For two or three years",
+        "For about ten years"
+      ],
+      "answer": 2,
+      "why": "\"For two or three years somebody has to water them and pull out the weeds. After that, the forest is left alone.\""
+    },
+    {
+      "q": "Where did the new soccer field come from?",
+      "options": [
+        "The teachers gave up parking space.",
+        "A farmer sold some of his land.",
+        "The town closed a small street.",
+        "The parents bought a garden."
+      ],
+      "answer": 0,
+      "why": "\"The teachers gave up part of their own parking lot, which became the new soccer field.\""
+    },
+    {
+      "q": "How did the trees get water in the first summer?",
+      "options": [
+        "The teachers came every morning.",
+        "The parents paid a gardener.",
+        "The rain came just in time.",
+        "The children came in the evenings."
+      ],
+      "answer": 3,
+      "why": "Yedi hafta yağmur yağmamış, öğretmenler tatildeymiş: \"The children came back on their own ... and watered the trees in the evenings.\""
+    },
+    {
+      "q": "What can a tiny forest cost?",
+      "options": [
+        "As much as a playground",
+        "As much as a school bus",
+        "As much as a small house",
+        "As much as a bus lane"
+      ],
+      "answer": 0,
+      "why": "\"Planting so densely is expensive; a tiny forest can cost as much as a playground.\""
+    },
+    {
+      "q": "Why were the old trees near the school cut down?",
+      "options": [
+        "The school needed more rooms.",
+        "A bus lane was being built.",
+        "A parking lot was planned.",
+        "Their roots were breaking the road."
+      ],
+      "answer": 1,
+      "why": "\"A row of eighty-year-old trees near the Dutch school had to make room for a bus lane.\""
+    },
+    {
+      "q": "According to the writer, why have many of Miyawaki's oldest forests survived?",
+      "options": [
+        "People went on caring for them.",
+        "They were planted in a wet area.",
+        "Nobody wanted to build on that land.",
+        "Their trees were stronger kinds."
+      ],
+      "answer": 2,
+      "why": "Birçoğu fabrikaların çevresine dikilmiş: \"on land where no one was ever tempted to build anything else.\" Okulun arkasındaki toprak için durum başka."
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "id": "i4",
+  "kind": "iys",
+  "level": "B2",
+  "topic": "general",
+  "title": "The zipper test",
+  "text": "My daughter was six when she asked me how a zipper works. We were late for school, and she was standing in the hallway with her jacket open. \"The teeth lock together,\" I said, \"and this little thing here pushes them.\" She thought about it. \"But why do they stay together?\" she asked. \"And why do they open again when you pull it down?\" I had used zippers for more than thirty years. I closed her jacket and said that we really had to go.\n\nIt was a comfort to learn, some time later, that I was in good company. In 2002 two psychologists at Yale, Leonid Rozenblit and Frank Keil, asked people to rate how well they understood ordinary things, such as a zipper, a lock or a toilet. Most gave themselves a decent score. Then they were asked to write down, step by step, exactly how the thing worked, and something awkward happened. After a confident first sentence, the explanations became thin, and many people ended by lowering the score that they had given themselves a few minutes earlier. We feel, the psychologists concluded, that we understand the world in far greater detail than we do.\n\nWhat makes this mistake interesting is that we do not make it everywhere. People are not generally bad at judging what they know. When they are asked to name capital cities or to retell the story of a film, they can say quite well beforehand how they will do. The trouble begins with things that have working parts. We can look at a zipper, touch it and use it, and because using it is so easy, we believe that we know how it functions. A researcher in England showed how far this can go. She asked people to finish the drawing of a bicycle in which the pedals, the chain and part of the frame were missing. Many of them put the chain around both wheels, the front one as well as the back one. Nobody could ride such a bicycle, because the front wheel could not turn to the side. Some of the people who drew it rode a bicycle every week.\n\nWe also borrow without noticing. Somewhere there is an engineer who does understand the lock on my door, and knowing that the answer exists feels, from the inside, very much like having it. In one experiment, people read a short text about a new discovery, a kind of rock that gave off light. Some were told that scientists had been able to explain it. Others were told that nobody could explain it yet. Neither group was given an explanation. Still, the people in the first group said that they themselves understood the rock better.\n\nThis would be harmless if it stopped at zippers and rocks. It does not. Later studies did the same thing with political plans, such as a new tax. People who were asked to give the reasons for their opinion held on to it as strongly as before. Those who were asked instead to explain, in detail, how the plan would bring about its results tended to discover gaps in their knowledge, and in some of these studies their opinions became less extreme as well. Reasons, it seems, are easy to find. It is much harder to say what would happen first, what would happen next, and why.\n\nOne might conclude that we should all understand more and depend on others less. I do not think that this is possible, and I am not even sure that it would be good. If everyone had to understand everything before using it, we would never have gotten as far as the zipper. One person knows how to build bridges, and so millions can cross them without thinking. That is not a weakness of the human mind. It is its greatest strength, and no other animal has anything like it.\n\nThe sensible lesson is smaller. The feeling that we understand something does not prove that we do, and there is a cheap way to check: try to explain it, aloud, to someone who is allowed to ask how. Experts are not the best listeners for this, because they politely fill in the gaps for you. A six-year-old is ideal. Most of the time the result will be a small embarrassment. Now and then it will be a change of mind, which costs about the same and is worth a good deal more.\n\nThat evening, after some reading, I sat down on the floor with my daughter and her jacket. I showed her that each tooth has a small bump on one side and a small hole on the other, and that the little thing in the middle bends the two rows just enough for each bump to find its hole. When the rows are straight again, the teeth cannot get out. When you pull the little thing down, a part inside it pushes them away from each other. She listened to all of it. Then she looked at the jacket and asked who had made the first one. I told her that I did not know, which is, I have learned, a perfectly good answer.",
+  "gloss": {
+    "ended by": "sonunda … yaptı",
+    "Yale": null,
+    "Leonid Rozenblit": null,
+    "Frank Keil": null
+  },
+  "questions": [
+    {
+      "q": "What did the writer do when the daughter asked why a zipper opens again?",
+      "options": [
+        "Opened the jacket again",
+        "Drew a small picture",
+        "Promised to find out",
+        "Said that they had to go"
+      ],
+      "answer": 3,
+      "why": "\"I closed her jacket and said that we really had to go.\" Cevabı bilmediği için konuyu kapatmış."
+    },
+    {
+      "q": "About which of these do people usually judge their own knowledge well?",
+      "options": [
+        "How a lock works",
+        "How a bicycle is built",
+        "What happens in a film",
+        "What a new tax would change"
+      ],
+      "answer": 2,
+      "why": "Başkentler ve film konusu sorulunca başarılarını önceden iyi kestiriyorlar. Yanılgı, \"things that have working parts\" ile başlıyor."
+    },
+    {
+      "q": "What is surprising about some of the people who drew the bicycle wrong?",
+      "options": [
+        "They rode one every week.",
+        "They repaired bicycles.",
+        "They had studied art.",
+        "They had never owned one."
+      ],
+      "answer": 0,
+      "why": "\"Some of the people who drew it rode a bicycle every week.\" Bir şeyi kullanabilmek, nasıl çalıştığını bilmek demek değil."
+    },
+    {
+      "q": "What do people find easy when they talk about a new tax?",
+      "options": [
+        "Saying what it would cost",
+        "Explaining how it would work",
+        "Listening to the other side",
+        "Giving reasons for their opinion"
+      ],
+      "answer": 3,
+      "why": "\"Reasons, it seems, are easy to find.\" Zor olan, planın adım adım nasıl işleyeceğini söylemek."
+    },
+    {
+      "q": "What usually happens when we explain a thing aloud, according to the writer?",
+      "options": [
+        "We become more certain.",
+        "We find a better example.",
+        "We feel a little embarrassed.",
+        "We bore the other person."
+      ],
+      "answer": 2,
+      "why": "\"Most of the time the result will be a small embarrassment.\" Fikir değiştirmek ise ara sıra oluyor."
+    },
+    {
+      "q": "What did the daughter want to know in the end?",
+      "options": [
+        "Who had made the first zipper",
+        "Why zippers sometimes break",
+        "How long the reading had taken",
+        "Whether buttons were better"
+      ],
+      "answer": 0,
+      "why": "\"She looked at the jacket and asked who had made the first one.\" Yazar bu kez bilmediğini söylemiş."
+    }
+  ]
+}

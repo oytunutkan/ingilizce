@@ -7,7 +7,7 @@ const fetchJson = async (path) => {
   return response.json();
 };
 
-/** @typedef {{w: string, pos: string, tr: string, ex: string, col: string|null}} Word */
+/** En sık bin kelimenin ve ortak sözlüktekilerin yalnız Türkçesi vardır. @typedef {{w: string, tr: string, pos?: string, ex?: string, col?: string|null}} Word */
 
 /** @param {(path: string) => Promise<any>} [read] */
 export function openContent(read = fetchJson) {
@@ -37,8 +37,13 @@ export function openContent(read = fetchJson) {
 
   /** @param {string} w @returns {Promise<Word|null>} */
   async function loadWord(w) {
-    const pack = (await publishedPacks()).packs.find(({ words }) => words.includes(w));
-    if (!pack) return null;
+    const { order, packs } = await publishedPacks();
+    if (order.N1.includes(w)) return { w, tr: (await loadJson('words/common.json'))[w] };
+    const pack = packs.find(({ words }) => words.includes(w));
+    if (!pack) {
+      const shared = await loadJson('gloss.json').catch(() => ({}));
+      return Object.hasOwn(shared, w) ? { w, tr: shared[w] } : null;
+    }
     const [, pos, tr, ex, col] = (await loadJson(`words/${pack.name}.json`)).find(([word]) => word === w);
     return { w, pos, tr, ex, col };
   }

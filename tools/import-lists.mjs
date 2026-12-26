@@ -1,12 +1,16 @@
-// Kelime listelerini (tools/lists) okur. Doğrudan çalıştırılınca sıklık sırasını content/words/index.json dosyasına yazar.
+// Kelime listelerini (tools/lists) okur. Doğrudan çalıştırılınca sıklık sırasını content/words/index.json, kuralla bulunamayan biçimleri forms.json dosyasına yazar.
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { listedWords } from '../js/core/lemma.js';
 
 const LISTS = new URL('./lists/', import.meta.url);
 const WORDS = new URL('../content/words/', import.meta.url);
 
-const MISSED = [['leaf', 'leaves']]; // listelerin unuttuğu biçimler
+const MISSED = [['leaf', 'leaves'], ['life', 'lives'], ['win', 'won']]; // listelerin unuttuğu biçimler
+const MISPLACED = new Map([['will', ['won']], ['low', ['lowers', 'lowered', 'lowering']]]); // başka kelimeye yazdıkları
+/** Kesme işaretinin iki yanından kopan parçalar: "isn" ve "t". */
+const PIECES = new Set('s m d t ll re ve y don doesn didn isn aren ain wasn weren hasn haven hadn couldn shouldn wouldn mightn mustn needn oughtn'.split(' '));
 
 const rows = (csv) => csv.split('\n')
   .filter((line) => line.trim() && !line.startsWith('##'))
@@ -27,11 +31,27 @@ export function orderFrom(general, academic, { band = 1000 } = {}) {
 
 /** Kelime → bütün biçimleri. Eş yazılan kelimeler tek kayıtta toplanır. @param {...string} lists @returns {Map<string, Set<string>>} */
 export function formsFrom(...lists) {
-  const all = [...lists.flatMap(rows).map((row) => row.map(clean)), ...MISSED];
+  const isOwn = (form, [word]) => !PIECES.has(form) && !MISPLACED.get(word)?.includes(form);
+  const all = [...lists.flatMap(rows).map((row) => row.map(clean)), ...MISSED].map((row) => row.filter((form) => isOwn(form, row)));
   const forms = new Map();
   for (const row of all) forms.set(row[0], new Set([...(forms.get(row[0]) ?? []), ...row]));
   for (const row of all) for (const form of row) if (!forms.has(form)) forms.set(form, new Set(row)); // "headquarters"
   return forms;
+}
+
+/**
+ * Uygulamanın kuralla bulamadığı biçimler: went → go. İki maddeye ait olanda ikisi de yazılır: left → leave ve left.
+ * @param {import('../js/core/srs.js').WordOrder} order @param {Map<string, Set<string>>} forms @returns {Record<string, string|string[]>}
+ */
+export function irregularForms(order, forms) {
+  const listed = new Set(Object.values(order).flat());
+  const owners = new Map();
+  for (const [word, own] of forms) {
+    if (!listed.has(word)) continue;
+    for (const form of new Set([...own].map((x) => x.toLowerCase()))) owners.set(form, [...(owners.get(form) ?? []), word]);
+  }
+  const missed = [...owners].filter(([form, words]) => listedWords(form, (w) => listed.has(w)).join() !== words.join());
+  return Object.fromEntries(missed.map(([form, words]) => [form, words.length > 1 ? words : words[0]]));
 }
 
 export async function readLists() {
@@ -44,8 +64,9 @@ export async function readLists() {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const { order } = await readLists();
+  const { order, forms } = await readLists();
   const packs = (await readdir(WORDS)).filter((n) => /^(n[123]|a)-\d+\.json$/.test(n)).map((n) => n.replace('.json', '')).sort();
   await writeFile(new URL('index.json', WORDS), `${JSON.stringify({ ...order, packs })}\n`);
+  await writeFile(new URL('forms.json', WORDS), `${JSON.stringify(irregularForms(order, forms))}\n`);
   console.log(Object.entries(order).map(([band, words]) => `${band} ${words.length}`).join(', '), '| dosyası olan:', packs.join(' ') || 'yok');
 }

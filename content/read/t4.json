@@ -1,0 +1,60 @@
+{
+  "id": "t4",
+  "kind": "normal",
+  "level": "B1+",
+  "topic": "general",
+  "title": "Songs that won't leave",
+  "text": "You know the feeling. You are brushing your teeth, and there it is again: eight seconds of a song that you didn't choose. It is called an earworm, and about nine out of ten people say that they get one at least once a week.\n\nThe problem is not new. In 1876 Mark Twain wrote a story about a man who reads a silly rhyme in the newspaper and can't get it out of his head. He can't work, and he can't sleep. After several days he tells it to a friend, and he is free at once. The friend, of course, now has the rhyme, and it nearly drives him mad.\n\nFor a long time, hardly anyone studied earworms seriously, for a simple reason. You can't order one. If scientists put you in a quiet room and ask you to have an earworm, it probably won't come. So a team in London did something clever. They worked with a radio station and asked its listeners which songs got stuck, and when. Thousands of people wrote to them.\n\nSince then, two things have become clear. The first is about time. Earworms come when the mind has a little room left: in the shower, on a walk, or while you are washing the dishes. When you do something really difficult, the music usually stops. The second is about the songs themselves. They tend to be quite fast, and the tune goes up and down in a way that you know from children's songs, but with one or two surprising jumps. A good earworm is easy enough to sing and strange enough to notice.\n\nSo how do you get rid of one? Fighting it seems to be the worst thing you can do: people who try hard not to think of a song say that it stays longer. Some listen to the whole song, because they believe that the brain keeps repeating a part that it hasn't finished. And in one experiment, chewing gum helped. That sounds silly, but when we imagine a tune, we seem to use the same muscles that we use for speaking. If your mouth is busy, the song has nowhere to go.\n\nMy own method is older. When a song won't leave me, I hum it quietly in the elevator at work, between the ground floor and the fifth. By lunchtime, somebody from the third floor usually has it, and I have my head back. I'm not proud of this.",
+  "gloss": {
+    "get it out of his head": "aklından çıkarmak",
+    "drives him mad": "onu deli ediyor",
+    "Mark Twain": null,
+    "London": null
+  },
+  "questions": [
+    {
+      "q": "How does the man in Mark Twain's story get rid of the rhyme?",
+      "options": [
+        "He tells it to somebody else.",
+        "He reads it to the end.",
+        "He writes one of his own.",
+        "He goes away for a few days."
+      ],
+      "answer": 0,
+      "why": "\"He tells it to a friend, and he is free at once.\" Bu kez kafiye arkadaşının diline dolanıyor."
+    },
+    {
+      "q": "Who told the team in London about their earworms?",
+      "options": [
+        "Students of music",
+        "Children in a school",
+        "Some radio listeners",
+        "People who could not sleep"
+      ],
+      "answer": 2,
+      "why": "Ekip bir radyo istasyonuyla çalışmış \"and asked its listeners which songs got stuck.\" Binlerce kişi yazmış."
+    },
+    {
+      "q": "Which songs often become earworms?",
+      "options": [
+        "Slow and quiet ones",
+        "Ones without words",
+        "Ones that we do not like",
+        "Rather fast ones"
+      ],
+      "answer": 3,
+      "why": "\"They tend to be quite fast,\" üstelik çocuk şarkıları gibi inip çıkıyor, bir iki şaşırtıcı sıçrama yapıyorlar."
+    },
+    {
+      "q": "What does the writer do about an earworm?",
+      "options": [
+        "Listen to the whole song",
+        "Chew gum for a while",
+        "Think of a different song",
+        "Hum it near other people"
+      ],
+      "answer": 3,
+      "why": "Yazar şarkıyı asansörde alçak sesle mırıldanıyor; öğlene kadar başkasına geçiyor: \"I have my head back.\""
+    }
+  ]
+}

@@ -30,6 +30,9 @@ export const block = ({ kind, title, text, hint, open, go = 'Başla', task }) =>
   h('p', null, text), hint && h('p', { class: 'hint' }, hint),
   open && h('span', { class: 'go', 'aria-hidden': 'true' }, go));
 
+/** Türkçe anlam; satır sonunda "-i" gibi bir ek kısa çizgisinden ayrılmaz. @param {string} tr */
+export const meaningText = (tr) => tr.replace(/(^|[\s(])-/g, '$1\u2011');
+
 /** Cihazın deposu cevap vermeyince söylenen. */
 export const UNREACHABLE = 'Bu cihazdaki kayıtlara ulaşılamadı. Uygulamayı kapatıp yeniden açın, cihazda boş yer olduğuna bakın.';
 

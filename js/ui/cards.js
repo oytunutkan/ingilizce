@@ -2,7 +2,7 @@
 import { dayOf } from '../core/dates.js';
 import { CARD_LIMIT, cardMinutes } from '../core/effort.js';
 import { answerDrill, dropFromDrill, refillDrill, startDrill, withGap } from '../core/drill.js';
-import { h, onKeys, popup, textField, typedIn, whileBusy } from './dom.js';
+import { h, meaningText, onKeys, popup, textField, typedIn, whileBusy } from './dom.js';
 import { cardQueue } from './queue.js';
 import { finishView, fit, half, listenButton, minuteText, openSession, plural, seen, sessionHead } from './session.js';
 
@@ -82,7 +82,7 @@ export async function render(el, ctx, { occ, signal }) {
     const all = open || step.kind === 'intro';
     const asked = step.dir === 'tr-en' ? 'tr' : 'en';
     const title = (lang) => {
-      const text = lang === 'en' ? step.w : word.tr;
+      const text = lang === 'en' ? step.w : meaningText(word.tr);
       return h(lang === asked ? 'h1' : 'h2', { class: lang === 'en' ? 'word' : 'word meaning', style: fit(text) }, text);
     };
 

@@ -1,8 +1,10 @@
-// Çoktan seçmeli sorular: şıkların listesi, boş soru uyarısı ve açıklamalar. Seviye sınavı ve dinleme kullanır.
+// Çoktan seçmeli sorular: şıkların listesi, boş soru uyarısı ve açıklamalar. Seviye sınavı, dinleme ve okuma kullanır.
 import { h, popup } from './dom.js';
 
 /** @typedef {{q: string, options: string[], answer: number, why: string}} Question */
 
+/** Alıştırmada boş bırakmak bir şey kazandırmaz. */
+export const GUESS = 'Bu bir alıştırma, tahmin edebilirsiniz.';
 const RESULTS = { right: 'Doğru', wrong: 'Yanlış', blank: 'Boş' };
 
 /** Doğru cevapların sayısı. @param {Question[]} questions @param {(number|null)[]} answers */
@@ -25,6 +27,21 @@ export function askBlanks(el, { answers, why, onGo }) {
     h('p', null, why),
     h('button', { class: 'solid', onclick: () => { close(); onGo(); } }, 'Devam et'),
     h('button', { class: 'outline', onclick: () => { close(); el.querySelectorAll('fieldset.answers')[answers.indexOf(null)].scrollIntoView({ block: 'center' }); } }, 'Sorulara dön')));
+}
+
+/** Telefonda metin ve sorular sırayla görünür; ikisi de kaldığı yerden açılır. @param {() => HTMLElement} box `data-view` taşıyan ekran @param {{view?: 'text'|'questions', toWork?: string}} [options] `view` ilk görünen */
+export function flipButton(box, { view = 'text', toWork = 'Sorulara geç' } = {}) {
+  const places = { text: 0, questions: 0 };
+  const label = (now) => (now === 'text' ? toWork : 'Metne dön');
+  const button = h('button', { class: 'flip', onclick: () => {
+    const { view } = box().dataset;
+    const other = view === 'text' ? 'questions' : 'text';
+    places[view] = scrollY;
+    box().dataset.view = other;
+    button.textContent = label(other);
+    scrollTo(0, places[other]);
+  } }, label(view));
+  return button;
 }
 
 /** Soruların doğruları ve nedenleri; doğru bilinenler kapalı gelir. @param {Question[]} questions @param {(number|null)[]} answers */

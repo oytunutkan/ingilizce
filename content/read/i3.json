@@ -1,0 +1,86 @@
+{
+  "id": "i3",
+  "kind": "iys",
+  "level": "B2",
+  "topic": "general",
+  "title": "A map that lies",
+  "text": "In 1931 a young technical draftsman named Harry Beck, who had recently lost his job with the London Underground, spent his free time redrawing its map. The existing one was fairly accurate and almost impossible to read. It followed every bend of the tracks and kept the stations close to their real positions, so the center was a knot of tiny names, while the lines to the suburbs ran on and on across empty space.\n\nBeck had drawn electrical circuits, and he wondered whether a passenger needed geography at all. Underground, nobody can see the streets. What people want to know is which line to take, where to change trains and how many stops are left. So he straightened the lines and allowed them to run only across, up and down, or at one fixed angle. He placed the stations at similar distances from one another. Of everything above the ground, only the river stayed, as a thin blue ribbon, to give travelers something familiar.\n\nHe showed his drawing to the publicity office, and the publicity office turned him down. The public, they said, would find it too strange. Beck went home and changed a few details, and a year later he tried again. This time a small number of copies was printed as a test. When the map was finally given to everyone, in January 1933, people liked it so much that more copies were needed within weeks. His principle has since been borrowed by cities all over the world, including some that do not have a single tunnel.\n\nBeck's map is, strictly speaking, full of errors. It makes the suburbs look close and some neighboring stations look far apart. On my first day in London, I went down a long staircase, waited six minutes and took a train, because on paper the distance looked long. When I came up again, I could see, at the other end of the street, the café where I had just had breakfast. A researcher who studied thousands of trips in London found something even more surprising. The people in his study were not tourists but ordinary passengers. Even so, when there were two ways to reach a station, many of them chose the one that looked shorter on the map, although it took longer. They trusted the paper more than their own watches.\n\nThis is the price of such a map, and not every city has been willing to pay it. In 1972 New York introduced a map in the same spirit, with straight lines and bright colors. Designers admired it, and a museum added it to its collection. The people of New York, however, were annoyed. Their subway stations are named after streets, and they know those streets from walking. On the new map, the great park in the middle of the city, which is long and narrow, had become a square, and it was gray instead of green. The water around the city was not blue either. Visitors could easily get off at the wrong end of the park. After seven years, the city went back to a map that showed the streets, the park and the water more or less where they really are. The difference between the two cities may lie above the ground. In London, where the streets turn in every direction, hardly anyone could say whether the map was wrong. In New York, where most streets are straight and have numbers, everybody could.\n\nBeck himself did not have an easy time with his success. He had been paid very little for the first drawing, but for almost thirty years he went on improving the map, mostly in his free time. The floor at home was often covered with pieces of it, and he thought of it as his own. Then, in 1960, he saw a new version of it on the wall of a station, with somebody else's name in the corner. Nobody had told him. He wrote letters for years, and he drew new maps that were never used. When he died in 1974, very few people knew his name. Only in the 1990s did the Underground begin to print a line on every copy, saying that the map was based on his idea.\n\nThe choice that Beck made is hidden in every map, and in every chart and summary as well. To be useful, each of them has to leave something out. A map that was accurate to the last foot and left out nothing would have to be as large as the city itself, and nobody could unfold it. The person who draws a map decides what we will not see, and usually we do not notice, because an empty space does not complain. When my niece was seven, she drew a map of our street for a visitor. It showed every tree and every dog, and a wide empty space where the house of a certain boy should have been. The question worth asking, then, is not whether a map tells the whole truth, because none does. It is what the map was made for, and what has been removed along the way.",
+  "gloss": {
+    "which line to take": "hangi hatta binileceği",
+    "across, up and down": "yatay ve dikey",
+    "Harry Beck": null,
+    "Beck": null,
+    "London Underground": null,
+    "London": null,
+    "New York": null,
+    "Underground": "Londra metrosu; yer altı"
+  },
+  "questions": [
+    {
+      "q": "What did Beck do before he went back to the publicity office?",
+      "options": [
+        "He asked some passengers.",
+        "He changed a few details.",
+        "He worked for another company.",
+        "He printed a small number of maps."
+      ],
+      "answer": 1,
+      "why": "\"Beck went home and changed a few details, and a year later he tried again.\" Deneme baskısını ise daha sonra ofis yaptırmış."
+    },
+    {
+      "q": "What did the writer see after a first trip by Underground?",
+      "options": [
+        "A street without shops",
+        "The wrong station",
+        "The café from breakfast",
+        "A better map on a wall"
+      ],
+      "answer": 2,
+      "why": "Yukarı çıkınca, az önce kahvaltı ettiği kafe sokağın öbür ucundaymış: \"the café where I had just had breakfast.\" Haritada mesafe uzun görünüyormuş."
+    },
+    {
+      "q": "What did the researcher find out about ordinary passengers in London?",
+      "options": [
+        "They hardly ever looked at the map.",
+        "They knew ways that the map did not show.",
+        "They walked when stations were close.",
+        "They believed the map, not their watches."
+      ],
+      "answer": 3,
+      "why": "Haritada kısa görünen yolu seçiyorlar, uzun sürse bile: \"They trusted the paper more than their own watches.\""
+    },
+    {
+      "q": "What could easily happen to a visitor with the New York map of 1972?",
+      "options": [
+        "Paying for the wrong train",
+        "Following the wrong color",
+        "Losing the way to the river",
+        "Getting off in the wrong place"
+      ],
+      "answer": 3,
+      "why": "Uzun ve dar olan park haritada kareymiş: \"Visitors could easily get off at the wrong end of the park.\""
+    },
+    {
+      "q": "How did Beck find out about the new map of 1960?",
+      "options": [
+        "He saw it in a station.",
+        "A newspaper wrote about it.",
+        "An old friend told him.",
+        "The office sent him a copy."
+      ],
+      "answer": 0,
+      "why": "\"He saw a new version of it on the wall of a station ... Nobody had told him.\""
+    },
+    {
+      "q": "What was missing from the niece's map?",
+      "options": [
+        "The dogs",
+        "The river",
+        "A boy's house",
+        "Her own school"
+      ],
+      "answer": 2,
+      "why": "\"A wide empty space where the house of a certain boy should have been.\" Haritayı çizen, neyi görmeyeceğimize karar veriyor."
+    }
+  ]
+}

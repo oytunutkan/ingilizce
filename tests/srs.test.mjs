@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ev } from './_helpers.mjs';
-import { cardsFrom, askDir, buildQueue } from '../js/core/srs.js';
+import { cardsFrom, askDir, buildQueue, hasCard } from '../js/core/srs.js';
 
 const names = (p, k) => Array.from({ length: k }, (_, i) => `${p}${i + 1}`);
 const ORDER = { N1: [], N2: [], N3: names('n', 50), A: names('a', 50) };
@@ -134,4 +134,16 @@ test('the longest waiting reviews come first', () => {
     ev('card', { w: 'future', intro: true }, '2027-01-08'),
   ]);
   assert.deepEqual(queue('2027-01-08', cards).due, ['early', 'late']);
+});
+
+test('a word has a card while it is being learned or waits to be learned', () => {
+  const add = (w) => ev('word_add', { w, tr: 'benim', ex: '' }, '2027-01-04');
+  assert.equal(hasCard([], 'crew'), false);
+  assert.equal(hasCard([ev('card', { w: 'crew', intro: true }, '2027-01-04')], 'crew'), true);
+  assert.equal(hasCard([add('crew')], 'crew'), true, 'eklenen kelime sırasını bekler');
+  assert.equal(hasCard([add('crew'), ev('card_fix', { w: 'crew', tr: 'ekip' }, '2027-01-04')], 'crew'), true);
+  assert.equal(hasCard([ev('card_known', { w: 'crew' }, '2027-01-04')], 'crew'), false, 'bilinen kelime yeniden istenebilir');
+  assert.equal(hasCard([add('crew'), ev('card_known', { w: 'crew' }, '2027-01-05')], 'crew'), false);
+  assert.equal(hasCard([ev('card', { w: 'crew', intro: true }, '2027-01-04'), ev('card_fix', { w: 'crew', hide: true }, '2027-01-05')], 'crew'), false, 'gizlenen kart yoktur');
+  assert.equal(hasCard([ev('card_known', { w: 'crew' }, '2027-01-04'), add('crew')], 'crew'), true);
 });

@@ -1,0 +1,60 @@
+{
+  "id": "t9",
+  "kind": "normal",
+  "level": "B2",
+  "topic": "general",
+  "title": "What old books smell of",
+  "text": "Open an old book in a library, and before you have read a word, you notice the smell. There are people who love it so much that they buy it in the form of a candle. But ask them to describe it, and they do not know where to begin. In a museum in Birmingham, visitors were once asked to smell a hidden sample taken from an old book. The most common answer was chocolate. Many others said coffee.\n\nWhat we enjoy is in fact a slow disaster. Paper is made of plants, and as it gets older, the substances in it break down and escape into the air. One of them is closely related to vanilla, another smells like grass, and a third like almonds. They mix with the glue, the ink and the leather, and with everything that has happened to the book, from tobacco smoke to a wet cellar. That is why no two volumes smell exactly the same.\n\nNot all paper ages in the same way. Until the middle of the nineteenth century, it was made mostly from old clothes, and books from that time are often still white and strong. Then newspapers became so popular that there were not enough old shirts in Europe, and the factories turned to wood. Wood was cheap, but the new paper contained acid, which slowly ate it from the inside. So a newspaper from 1920 may fall apart in your hands, while a book from 1720 can be read with pleasure.\n\nFor the people who look after old books, the smell is also a tool. To find out how badly a book was damaged, experts used to cut off a tiny piece and test it, which is an odd way to protect something. A chemist in London, Matija Strlic, noticed that some of the people who worked in libraries did something much simpler: they held the page to their noses. So he developed a method that does the same. It collects the air around a book, finds out what is in it, and tells you how far the damage has gone. Nobody even has to turn a page.\n\nSmells, of course, disappear. Museums keep the letters, chairs and shoes of earlier times, but hardly ever their smells. Strlic and a colleague have therefore studied the air in a library in London that is about three hundred years old, and they asked its visitors to describe it. Every one of them said \"wood.\" Most also said \"smoke.\" The results have been written down with care, so that somebody could mix that smell again if the room were ever lost. It is a strange thought. The books are falling apart, and what lasts longest may be their smell.",
+  "gloss": {
+    "Birmingham": null,
+    "London": null,
+    "Matija Strlic": null,
+    "Strlic": null
+  },
+  "questions": [
+    {
+      "q": "What was the most common answer in the museum in Birmingham?",
+      "options": [
+        "Chocolate",
+        "Vanilla",
+        "Leather",
+        "Wet earth"
+      ],
+      "answer": 0,
+      "why": "\"The most common answer was chocolate. Many others said coffee.\" Vanilya, kâğıttan çıkan maddelerden biriyle ilgili."
+    },
+    {
+      "q": "Why are many books from before 1850 in such good condition?",
+      "options": [
+        "Their paper was made from clothes.",
+        "Their pages were washed in salt water.",
+        "Their ink was mixed with honey.",
+        "Their owners hardly ever opened them."
+      ],
+      "answer": 0,
+      "why": "\"It was made mostly from old clothes, and books from that time are often still white and strong.\" Sonraki ağaç kâğıdında asit var."
+    },
+    {
+      "q": "How did the chemist in London get his idea?",
+      "options": [
+        "From an accident with some acid",
+        "From a letter in an old book",
+        "From the maker of a candle",
+        "From people who smelled the pages"
+      ],
+      "answer": 3,
+      "why": "Kütüphane çalışanları \"held the page to their noses\"; kimyager de aynısını yapan bir yöntem geliştirmiş."
+    },
+    {
+      "q": "What did all the visitors to the old library in London say?",
+      "options": [
+        "That it smelled of dust",
+        "That it smelled of smoke",
+        "That it smelled of paper",
+        "That it smelled of wood"
+      ],
+      "answer": 3,
+      "why": "Ziyaretçilerin hepsi \"wood\" demiş; \"smoke\" diyenler ise çoğunluk, ama hepsi değil."
+    }
+  ]
+}

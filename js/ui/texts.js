@@ -2,7 +2,7 @@
 import { firstLevel, MINUTES, nextStep, pickText, placeTestlets, seenTexts } from '../core/level.js';
 import { playable } from '../io/sounds.js';
 import { addWordButton } from './addword.js';
-import { askBlanks, explainedList, questionList, rightCount } from './choices.js';
+import { askBlanks, explainedList, flipButton, questionList, rightCount } from './choices.js';
 import { countdown, whileVisible } from './clock.js';
 import { h, whileBusy } from './dom.js';
 import { paragraphs, startView, stateKey } from './parts.js';
@@ -99,20 +99,6 @@ export async function render(el, ctx, { part, set, signal, onDone }) {
     save();
     whileVisible(clock, { signal, save });
   }
-}
-
-/** Telefonda metin ve sorular sırayla görünür; ikisi de kaldığı yerden açılır. @param {() => HTMLElement} box */
-function flipButton(box) {
-  const places = { text: 0, questions: 0 };
-  const button = h('button', { class: 'flip', onclick: () => {
-    const { view } = box().dataset;
-    const other = view === 'text' ? 'questions' : 'text';
-    places[view] = scrollY;
-    box().dataset.view = other;
-    button.textContent = other === 'text' ? 'Sorulara geç' : 'Metne dön';
-    scrollTo(0, places[other]);
-  } }, 'Sorulara geç');
-  return button;
 }
 
 /** Sonuç ekranında metinler ve soruların açıklamaları; doğru bilinenler kapalı gelir. @param {any} ctx @param {{part: 'reading'|'listening', detail: any}} result @returns {Promise<HTMLElement[]>} */

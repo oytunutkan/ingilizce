@@ -1,0 +1,59 @@
+{
+  "id": "t6",
+  "kind": "normal",
+  "level": "B1+",
+  "topic": "cs",
+  "title": "I am not a robot",
+  "text": "You want to buy two tickets for a concert. Before you can pay, the website shows you nine unclear photographs and asks you to click on every picture with a traffic light. Does the pole count? Nobody knows. You click, you fail, and you get nine pictures of bicycles. My uncle once tried for twenty minutes to buy a train ticket. In the end, the website decided that he was a machine and gave him a telephone number to call. A machine answered.\n\nThese little tests were invented around the year 2000, when a big internet company had a problem. Programs were opening thousands of free email accounts every day and using them to send advertisements. A young student in Pittsburgh, Luis von Ahn, and his professor had an idea: ask something that is easy for a person and hard for a machine. In those days, that meant reading bent and broken letters.\n\nIt worked, and soon people were solving about two hundred million of these tests a day. Von Ahn was proud of that until he did the math. Each test took about ten seconds, so together, people were wasting half a million hours every day. He asked himself whether all that work could be good for something.\n\nIt could. At that time, libraries were turning old books and newspapers into computer files, but the computers could not read many of the pale old words. So from 2007 on, the test showed two words. The computer knew one of them, and used it to check that you were a person. The other came from an old page, and no machine had been able to read it. If several people gave the same answer, it was accepted. In this way, millions of people helped to type more than a hundred years of an American newspaper, one word at a time, and most of them never knew.\n\nLater, the words were replaced by street numbers, and then by photographs of buses and crossings. Those answers have been useful, too. They help to teach computers what a bus looks like. And that is the joke: the better we did our work, the better the machines became at it. In a study from 2023, programs solved most of these tests faster than people, and with fewer mistakes.\n\nThis is why you now often see only a small box with the words \"I'm not a robot.\" The click itself proves nothing. The website is more interested in what happened before it, for example how the mouse moved. A program goes straight to the box. A person is unsure for a moment, misses it by a little and comes back. For now, what makes us human is that we are not very good at it.",
+  "gloss": {
+    "Pittsburgh": null,
+    "Luis von Ahn": null,
+    "Von Ahn": null
+  },
+  "questions": [
+    {
+      "q": "What did the writer's uncle want to buy?",
+      "options": [
+        "A train ticket",
+        "Two concert tickets",
+        "A new telephone",
+        "An old book"
+      ],
+      "answer": 0,
+      "why": "\"My uncle once tried for twenty minutes to buy a train ticket.\" Konser bileti, yazının başındaki örnek."
+    },
+    {
+      "q": "When was an answer for an old word accepted?",
+      "options": [
+        "When an expert had checked it",
+        "When the other word was right, too",
+        "When several people agreed",
+        "When it was in a dictionary"
+      ],
+      "answer": 2,
+      "why": "\"If several people gave the same answer, it was accepted.\" Bilinen kelime, yalnızca karşıdakinin insan olduğunu göstermek için."
+    },
+    {
+      "q": "What did people have to read later, in place of the old words?",
+      "options": [
+        "Names of shops",
+        "Street numbers",
+        "Train tickets",
+        "Weather maps"
+      ],
+      "answer": 1,
+      "why": "\"Later, the words were replaced by street numbers, and then by photographs of buses and crossings.\""
+    },
+    {
+      "q": "How does a person move the mouse, according to the text?",
+      "options": [
+        "In small circles",
+        "Past the box and back again",
+        "Straight to the box",
+        "Around all the pictures first"
+      ],
+      "answer": 1,
+      "why": "Program kutuya dümdüz gidiyor; insan duraksıyor, \"misses it by a little and comes back.\""
+    }
+  ]
+}

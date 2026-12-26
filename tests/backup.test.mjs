@@ -58,6 +58,7 @@ const RECORDS = {
     { id: 'i1', text: 'I am agree.', revised: null, better: null, paper: true }, { id: 'i1', kind: 'iys', text: 'I am agree.', revised: null, better: null, paper: 'evet' }],
   listen: [{ id: 'u1', right: 3, total: 5, words: null }, { right: 3, total: 5, words: null }, { id: 'u1', right: '3', total: 5, words: null }, { id: 'u1', right: 3, words: null }, { id: 'u1', right: 3, total: 5 },
     { id: 'u1', right: 3, total: 5, words: { right: 8 } }],
+  read: [{ id: 'i1', right: 4, total: 6, summary: 'Two sentences.' }, { id: 1, right: 4, total: 6, summary: '' }, { id: 'i1', right: '4', total: 6, summary: '' }, { id: 'i1', right: 4, summary: '' }, { id: 'i1', right: 4, total: 6 }],
   outside: [{ kind: 'dizi', minutes: 45 }, { kind: 'dizi', minutes: '45' }, { minutes: 45 }],
   outside_drop: [{ id: 'pc1-3' }, { id: 3 }],
   practice: [{ exam: 'iys', set: null, from: 0, right: null, total: null, minutes: 24.6, wrong: [] }, { exam: 'iys', set: 1, from: 0, right: 3, total: 5, minutes: 20 }, { exam: 'iys', set: 1, from: 0, right: '3', total: 5, minutes: 20, wrong: [] },

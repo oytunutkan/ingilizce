@@ -4,17 +4,16 @@ import { dayOf } from '../core/dates.js';
 import { compareWords, heardPieces, nextPieces, piecesAhead, soundsOf } from '../core/listen.js';
 import { fetchSounds, playable, readySounds } from '../io/sounds.js';
 import { addWordButton } from './addword.js';
-import { askBlanks, explainedList, questionList, rightCount } from './choices.js';
+import { askBlanks, explainedList, GUESS, questionList, rightCount } from './choices.js';
 import { h, whileBusy } from './dom.js';
-import { paragraphs } from './parts.js';
+import { loadWords, tappable } from './gloss.js';
 import { freePlayer, player, stopSound } from './player.js';
-import { finishView, half, minuteText, openSession, screenOf, sessionHead } from './session.js';
+import { finishedSince, finishView, half, minuteText, openSession, screenOf, sessionHead } from './session.js';
 
 const STATE = 'listen';
 const TAP_MS = 15_000; // ses çalarken geçen süre dokunulmadan da sayılır
 const SHORT_MINUTES = 10;
 const DICTATION_TURNS = 3;
-const GUESS = 'Bu bir alıştırma, tahmin edebilirsiniz.';
 const END_SHORT = 'Kısa sürümü bitir';
 const HOW = {
   short: ['Önce metinsiz dinleyin. Soru ses bitince gelir.'],
@@ -46,7 +45,10 @@ export async function render(el, ctx, { occ, signal }) {
   const index = await loadIndex(ctx);
   const session = await openSession(ctx, { task: 'listen', occ, signal });
   const show = screenOf(el, signal);
-  const load = (id) => ctx.content.loadJson(`listen/${id}.json`);
+  async function load(id) {
+    const piece = await ctx.content.loadJson(`listen/${id}.json`);
+    return { ...piece, words: await loadWords(ctx, piece.gloss) };
+  }
   const keep = (state) => ctx.keep(STATE, state);
   const draw = (...body) => { stopSound(); show(...body); };
 
@@ -71,7 +73,7 @@ export async function render(el, ctx, { occ, signal }) {
   async function start() {
     const kept = await ctx.store.meta(STATE);
     const id = kept?.ids[kept.at];
-    const over = !index.some((piece) => piece.id === id) || ctx.events.some(({ type, ts, data }) => type === 'listen' && data.id === id && ts > kept.began);
+    const over = !index.some((piece) => piece.id === id) || finishedSince(ctx, 'listen', id, kept.began);
     if (!over && await opens([id])) return open(kept, keep);
     const ids = await choose();
     if (!ids.length) return nothing();
@@ -96,19 +98,19 @@ export async function render(el, ctx, { occ, signal }) {
 
   /** Dinlenmiş bir parça, metniyle. */
   const reopen = (id) => whileBusy(el, async () => {
-    const { title, text } = await load(id);
+    const { title, text, words } = await load(id);
     draw(h('div', { class: 'study texts listening' },
       h('header', { class: 'bar' }, h('button', { class: 'plain', onclick: again }, 'Geri'), h('p', { role: 'status' }, 'Dinledikleriniz')),
-      withText({ title, text, src: soundsOf(id)[0] })));
+      withText({ title, text, words, src: soundsOf(id)[0] })));
   });
 
-  /** Metin, üstünde duran çalarıyla. @param {{title: string, text: string, src: string, note?: string|false}} options */
-  const withText = ({ title, text, src, note }) => h('section', { class: 'half en follow', lang: 'en' }, h('h1', { class: 'sentence' }, title), note && h('p', { class: 'lead' }, note),
-    h('div', { class: 'deck-bar' }, listenFreely(src)), paragraphs(text), h('div', { lang: 'tr' }, addWordButton(ctx)));
+  /** Metin, üstünde duran çalarıyla. @param {{title: string, text: string, words: import('../core/lemma.js').Words, src: string, note?: string|false}} options */
+  const withText = ({ title, text, words, src, note }) => h('section', { class: 'half en follow', lang: 'en' }, h('h1', { class: 'sentence' }, title), note && h('p', { class: 'lead' }, note),
+    h('div', { class: 'deck-bar' }, listenFreely(src)), tappable(ctx, text, words, signal), h('div', { lang: 'tr' }, addWordButton(ctx)));
 
   /** @param {State} state yerinde değişir @param {(state: State|null) => any} keep @param {boolean} [brief] kısa sürüm: bir dinleme ve ana fikir */
   async function open(state, keep, brief = false) {
-    const { id, kind, title, text, questions, dictate } = await load(state.ids[state.at]);
+    const { id, kind, title, text, words, questions, dictate } = await load(state.ids[state.at]);
     const [whole, ...sentences] = soundsOf(id);
     state.answers ??= questions.map(() => null);
     const steps = { listen, text: read, write };
@@ -166,7 +168,7 @@ export async function render(el, ctx, { occ, signal }) {
           explainedList(questions, state.answers),
           state.notes && h('details', null, h('summary', null, h('span', { class: 'asks' }, 'Notlarınız')), h('div', { class: 'body' }, h('p', { class: 'mine' }, state.notes))),
           !done && session.canEndShort() && endShort()),
-        withText({ title, text, src: whole, note: done && 'Done, short version.' }),
+        withText({ title, text, words, src: whole, note: done && 'Done, short version.' }),
         acts(done ? todayButton() : h('button', { class: 'main', onclick: () => turnTo('write') }, kind === 'short' ? 'Yeniden metinsiz' : 'Cümleleri yaz')));
     }
 

@@ -1,0 +1,92 @@
+{
+  "id": "i5",
+  "kind": "iys",
+  "level": "B2",
+  "topic": "general",
+  "title": "What a translation owes",
+  "text": "There is an old complaint that translators cannot be trusted: whatever they carry across a border, something is lost on the way. The complaint assumes that a translation is a kind of copy, to be judged by how little it differs from the original. My aunt Vera, who translated for a living for thirty-four years, had a test for people who believed this. She asked them to put a joke into another language, word for word, and to tell it at dinner. Nobody ever laughed. If laughter was the point, she said, then the exact version had failed, and a freer one, with another animal and another town in it, was the faithful one.\n\nThe translators of the Harry Potter books had to solve a problem of this kind. In the second book, a boy named Tom Marvolo Riddle writes his name in the air and then moves the letters around until they say \"I am Lord Voldemort.\" In any other language, the trick falls apart. That is why many of them did something that sounds like cheating and gave the boy a new name. In the French book he is Tom Elvis Jedusor, because those letters can be turned into the French words for \"I am Voldemort.\" In the Danish one he is Romeo G. Detlev Jr. As far as I know, no reader has ever complained. A child in Paris closed the book with the same small shock as a child in London, and that was what the scene was for.\n\nThis does not mean that anything goes. A translator of poetry may give up the rhyme to keep the image, or the image to keep the rhyme, but somebody who gives up both in the name of freedom has simply written another poem. And there are texts in which nobody wants to be surprised at all. In 1840, representatives of the British queen and more than five hundred Maori chiefs signed an agreement in New Zealand. The English text said that the chiefs gave up all their power to the queen. The Maori text, which a priest and his son had put together in a single night, used a softer word, closer to \"government,\" and promised the chiefs that they would keep control of their land. Almost all of them signed the Maori one. For a while, both sides believed that they had agreed on the same thing. The country is still arguing about the difference today, often in court.\n\nThe standard shifts, then, because the purpose shifts, and much of the skill lies in recognizing what a given text is for. My aunt mostly translated instructions for washing machines, and she was proud of it. Once she sent a job back, although it was nearly finished, because the original told people to clean a certain part \"regularly.\" \"What is regularly?\" she asked the company. \"Every day? Every year?\" They had no idea; an engineer had written the word because it sounded careful. It took them two weeks to agree on \"every three months,\" and afterward they changed the original as well. A translator, she liked to say, is often the only person who has ever read a text all the way through.\n\nMachines have made the question more pressing rather than less. For a hotel menu or a train announcement, automatic translation is now good enough that few people would wait for a human. Its errors, however, have changed. Older systems produced sentences so clumsy that readers were on their guard. The new ones write smoothly whether or not they are right, and a smooth mistake is far harder to catch than an awkward one. A friend of mine who works in a hospital once saw a letter to a patient in which a machine had dropped a single \"not.\" The sentence was short, correct and polite, and it told the woman to go on taking the medicine that she was supposed to stop. Her grandson, who had learned a little of the other language at school, noticed it on a visit. Nobody else would have.\n\nWhat remains for human translators, then, is not only the poems and the jokes that machines cannot manage. It is also the responsibility: deciding what a text is for, noticing when it says less than it seems to, and being someone who can be asked, two weeks later, why a word was chosen.\n\nReaders of translations rarely think about any of this, which may be the strangest reward of the profession. When the work is done well, people remember the author. The translator is noticed mainly on the pages where something has gone wrong. My aunt did not mind. After her death, we found a box in her kitchen with the instructions for every machine that she had ever worked on, in order. On the last page of each of them, where no one would ever look, she had signed her name in pencil.",
+  "gloss": {
+    "put a joke into another language": "bir şakayı başka dile çevirmek",
+    "pressing": "acil, önemli",
+    "done well": "iyi yapılmış",
+    "Vera": null,
+    "Harry Potter": null,
+    "Tom Marvolo Riddle": null,
+    "Lord Voldemort": null,
+    "Voldemort": null,
+    "Tom Elvis Jedusor": null,
+    "Romeo G. Detlev Jr.": null,
+    "Paris": null,
+    "London": null,
+    "Maori": null,
+    "New Zealand": null
+  },
+  "questions": [
+    {
+      "q": "What did Vera ask people who wanted exact translations to do?",
+      "options": [
+        "Read a contract aloud",
+        "Translate a joke",
+        "Compare two poems",
+        "Explain a menu"
+      ],
+      "answer": 1,
+      "why": "\"She asked them to put a joke into another language, word for word.\" Kimse gülmüyormuş; demek ki birebir çeviri işe yaramamış."
+    },
+    {
+      "q": "Why did the French translator give the boy a new name?",
+      "options": [
+        "The old one was hard to pronounce.",
+        "It sounded like a rude word.",
+        "A real person had the same name.",
+        "Its letters had to form a sentence."
+      ],
+      "answer": 3,
+      "why": "Harfler yer değiştirince Fransızca \"I am Voldemort\" çıkmalı: \"because those letters can be turned into the French words.\""
+    },
+    {
+      "q": "What do we learn about the Maori text of the agreement?",
+      "options": [
+        "Hardly any of the chiefs signed it.",
+        "It was longer than the English one.",
+        "It was put together in one night.",
+        "It was lost for many years."
+      ],
+      "answer": 2,
+      "why": "\"Which a priest and his son had put together in a single night.\" Şeflerin neredeyse hepsi de bu metni imzalamış."
+    },
+    {
+      "q": "How long did the company need to answer Vera?",
+      "options": [
+        "Two days",
+        "Two weeks",
+        "Three months",
+        "About a year"
+      ],
+      "answer": 1,
+      "why": "Şirkettekilerin bir cevapta anlaşması iki hafta sürmüş: \"It took them two weeks to agree.\" Üç ay ise parçanın ne sıklıkta temizleneceği."
+    },
+    {
+      "q": "Who noticed the mistake in the letter from the hospital?",
+      "options": [
+        "A nurse",
+        "The writer's friend",
+        "The patient",
+        "The patient's grandson"
+      ],
+      "answer": 3,
+      "why": "\"Her grandson, who had learned a little of the other language at school, noticed it on a visit. Nobody else would have.\""
+    },
+    {
+      "q": "Where had Vera signed her name?",
+      "options": [
+        "On the box in the kitchen",
+        "On the front of each machine",
+        "On the last page of each text",
+        "On the letters to the company"
+      ],
+      "answer": 2,
+      "why": "\"On the last page of each of them, where no one would ever look, she had signed her name in pencil.\""
+    }
+  ]
+}

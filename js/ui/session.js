@@ -69,6 +69,9 @@ export async function closeWaiting(ctx, { task, occ }) {
   await ctx.keep(UNFINISHED, rest);
 }
 
+/** Yarım kalan parça bu arada bitirildi mi? Öbür cihazda da bitmiş olabilir. @param {any} ctx @param {string} type olayın türü @param {string} id @param {number} since */
+export const finishedSince = (ctx, type, id, since) => ctx.events.some((e) => e.type === type && e.data.id === id && e.ts > since);
+
 /** Ekranın içini değiştiren işlev; bu arada başka sayfaya geçildiyse bir şey yapmaz. @param {HTMLElement} el @param {AbortSignal} signal */
 export const screenOf = (el, signal) => (...body) => {
   if (signal.aborted) return;

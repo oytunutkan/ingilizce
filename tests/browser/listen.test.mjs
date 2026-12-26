@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { soundsOf } from '../../js/core/listen.js';
 import { ev } from '../_helpers.mjs';
-import { recordings, tone } from '../fixtures/content.mjs';
+import { FIXTURES, recordings, tone } from '../fixtures/content.mjs';
 import { openApp, openShell, breakStore, button, expectText, expectNoText, eventsOf, allSounds, cutSounds, readySounds, settled, soundsArrived, turn, until, HOURS, STARTED, UNCUT, WEBKIT } from './_app.mjs';
 
 const MONDAY = '2027-01-11T09:00';
@@ -558,13 +558,23 @@ test('a short week brings a single short piece', async () => {
   assert.equal(await p.getByText('Parça 1').count(), 0);
 });
 
+test('the words of the text have their meaning', async () => {
+  const p = await openListen({ meta: halfway('u1', 'text', [0, 0, 0, 0, 0]) });
+  await button(p, 'the').first().click();
+  await expectText(p, 'belirli bir şeyden söz ederken');
+  await button(p, 'Karta ekle').click();
+  await settled(p);
+  assert.deepEqual(await dataOf(p, 'word_add'), [{ w: 'the', tr: 'belirli bir şeyden söz ederken', ex: 'This is the text of the library talk.' }]);
+});
+
 test('the sounds of the coming sittings arrive while there is internet', async () => {
   const [short] = recordings.filter(({ id }) => id === 'k1');
   const ids = Array.from({ length: 14 }, (_, i) => `k${i + 1}`);
   const files = Object.fromEntries(ids.flatMap((id) => [[`content/listen/${id}.json`, JSON.stringify({ ...short, id })],
     ...['', '-1', '-2'].map((part) => [`content/audio/listen/${id}${part}.mp3`, tone(200)])]));
   const index = ids.map((id) => ({ id, kind: 'short', level: 'B1', topic: 'general', title: id }));
-  const { page: p } = await openShell({ ...files, 'content/listen/index.json': JSON.stringify(index) });
+  const dictionary = Object.fromEntries(['words/index.json', 'words/forms.json', 'gloss.json'].map((name) => [`content/${name}`, FIXTURES[`content/${name}`]]));
+  const { page: p } = await openShell({ ...files, ...dictionary, 'content/listen/index.json': JSON.stringify(index) });
   const has = async () => new Set((await readySounds(p)).flatMap((name) => /listen\/(k\d+)-2/.exec(name)?.[1] ?? []));
   await button(p, 'Telefon').click();
   await soundsArrived(p, ['content/audio/listen/k12-2.mp3']);
