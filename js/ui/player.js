@@ -1,4 +1,5 @@
 // Ses çalarlar: sınavdaki gibi sayılı dinleme, serbest dinleme ve kullanıcının kendi kaydı.
+import { keepAwake } from './awake.js';
 import { h } from './dom.js';
 
 const TIMES = ['Bir kez', 'İki kez', 'Üç kez'];
@@ -14,9 +15,9 @@ export const stopSound = () => latest?.pause();
 function openSound({ src, onEnd = () => {}, onTick = () => {}, signal }) {
   const audio = new Audio(src);
   const heard = h('div', { class: 'heard' });
-  let awake;
-  audio.addEventListener('play', () => { awake = navigator.wakeLock?.request('screen').catch(() => null); });
-  audio.addEventListener('pause', async () => (await awake)?.release());
+  let rest;
+  audio.addEventListener('play', () => { rest = keepAwake(signal); });
+  audio.addEventListener('pause', () => rest?.());
   audio.addEventListener('timeupdate', () => {
     heard.style.setProperty('--at', audio.currentTime / audio.duration);
     onTick();

@@ -7,7 +7,8 @@ import { levelOf } from '../core/level.js';
 import { countSentences } from '../core/schedule.js';
 import { briefly, markText, nextWriting, questionOf, writingsLeft } from '../core/write.js';
 import { addWordButton } from './addword.js';
-import { countdown, whileVisible } from './clock.js';
+import { keepAwake } from './awake.js';
+import { countdown, whileOpen, whileVisible } from './clock.js';
 import { h, section, whileBusy } from './dom.js';
 import { END_SHORT, fewSentences, mistakeList, paperView, paragraphs } from './parts.js';
 import { CUT, forgetCode, pasteBox, reportNotes } from './paste.js';
@@ -79,7 +80,12 @@ export async function render(el, ctx, { occ, signal }) {
     const turnPage = h('button', { class: 'outline', onclick: () => restart({ paper: !state.paper }) }, state.paper ? 'Burada yazacağım' : 'Kâğıda yazacağım');
     const choices = h('div', { class: 'pair' }, kind === 'iys' && turnPage,
       h('button', { class: 'plain', onclick: () => restart({ ...blankPage(state.id), paper: state.paper }) }, 'Başka yönerge')); // yazmaya başlayınca kalkar
-    const clock = countdown(ctx, { left: state.left, past: true, signal, onTick: (left) => { if (left <= 0) timeUp(); } });
+    const forgotten = () => clock.left <= -seconds * 1000; // açık unutulan sayfa saatlerce sayılmaz, ekranı da açık tutmaz
+    const clock = countdown(ctx, { left: state.left, past: true, signal, onTick: (left) => {
+      if (left <= 0) timeUp();
+      if (forgotten()) letDim();
+    } });
+    const letDim = state.paper ? keepAwake(signal) : () => {};
     if (state.paper) clock.el.className = 'huge'; // kâğıtta çalışırken uzaktan okunur
 
     function refresh() {
@@ -94,11 +100,15 @@ export async function render(el, ctx, { occ, signal }) {
       if (state.paper && !wasOver) ctx.speak('Time is up.');
     }
     function save() {
-      if (clock.left > -seconds * 1000) session.tap(); // açık unutulan sayfa saatlerce sayılmaz
+      if (!forgotten()) session.tap(state.paper ? { max: seconds * 1000 } : undefined); // kâğıda yazarken ekran kapalı durabilir
       return keep({ text: page.value, left: clock.left });
     }
-    const restart = (more) => whileBusy(el, async () => {
+    const close = () => {
       clock.end();
+      letDim();
+    };
+    const restart = (more) => whileBusy(el, async () => {
+      close();
       await turnTo('write', { left: clock.left, ...more });
     });
     const complain = (text) => {
@@ -109,7 +119,7 @@ export async function render(el, ctx, { occ, signal }) {
     const submit = () => whileBusy(el, async () => {
       const text = page.value.trim();
       if (!state.paper && !text) return complain(EMPTY);
-      clock.end();
+      close();
       await turnTo('hints', { text, left: clock.left });
     });
     const endShort = () => whileBusy(el, async () => {
@@ -134,7 +144,7 @@ export async function render(el, ctx, { occ, signal }) {
     refresh();
     if (!state.paper) page.focus();
     save();
-    whileVisible(clock, { signal, save });
+    (state.paper ? whileOpen : whileVisible)(clock, { signal, save });
   }
 
   /** Metin solda, yapay zekâdan istenen sağda. */

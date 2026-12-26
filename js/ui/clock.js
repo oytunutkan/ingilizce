@@ -57,20 +57,27 @@ export function countdown(ctx, { left, since = null, past = false, signal, onTic
   return clock;
 }
 
-/** Saat yalnızca ekran açıkken işler. Her duruşta ve arada bir `save` çağrılır: iPhone, kapanan sayfanın başlattığı kaydı beklemez. @param {ReturnType<typeof countdown>} clock @param {{signal: AbortSignal, save: () => void}} options */
-export function whileVisible(clock, { signal, save }) {
-  if (signal.aborted) return; // ekran gelmeden çıkılmış; saklayıcı kalsaydı eski hâli yenisinin üstüne yazardı
+/** Saat ekrandan çıkılana kadar işler, pencere arkadayken de. Her duruşta ve arada bir `save` çağrılır: iPhone, kapanan sayfanın başlattığı kaydı beklemez. @param {ReturnType<typeof countdown>} clock @param {{signal: AbortSignal, save: () => void}} options @returns {() => void} durdurur */
+export function whileOpen(clock, { signal, save }) {
   const stop = () => {
     if (!clock.running) return;
     clock.stop();
     save();
   };
-  document.addEventListener('visibilitychange', () => (document.visibilityState === 'visible' ? clock.start() : stop()), { signal });
+  if (signal.aborted) return stop; // ekran gelmeden çıkılmış; saklayıcı kalsaydı eski hâli yenisinin üstüne yazardı
   addEventListener('pagehide', stop, { signal }); // sayfa kapanırken kayıt ancak burada yetişir
+  addEventListener('pageshow', clock.start, { signal });
   const saving = setInterval(() => { if (clock.running) save(); }, SAVE_MS);
   signal.addEventListener('abort', () => {
     clearInterval(saving);
     stop();
   });
   clock.start();
+  return stop;
+}
+
+/** Saat yalnızca ekran açıkken işler. @param {ReturnType<typeof countdown>} clock @param {{signal: AbortSignal, save: () => void}} options */
+export function whileVisible(clock, options) {
+  const stop = whileOpen(clock, options);
+  document.addEventListener('visibilitychange', () => (document.visibilityState === 'visible' ? clock.start() : stop()), { signal: options.signal });
 }

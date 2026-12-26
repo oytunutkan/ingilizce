@@ -242,6 +242,21 @@ export const turn = (page, state) => page.evaluate((s) => {
   document.dispatchEvent(new Event('visibilitychange'));
 }, state);
 
+/** Ekranı açık tutma isteklerini sayar; pencere gizlenince tarayıcı gibi hepsini düşürür. @returns {Promise<(n: number) => Promise<any>>} `n` istek kalana kadar bekleyen işlev */
+export async function watchAwake(page) {
+  await page.evaluate(() => {
+    window.awake = 0;
+    Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: { request: async () => {
+      const mine = {};
+      window.awake += 1;
+      document.addEventListener('visibilitychange', () => mine.drop?.());
+      mine.drop = () => { mine.drop = null; window.awake -= 1; };
+      return { release: async () => mine.drop?.() };
+    } } });
+  });
+  return (n) => page.waitForFunction((n) => window.awake === n, n);
+}
+
 /** Cihazın deposu okunmaz ve yazılmaz olur; `false` ile düzelir. */
 export const breakStore = (page, broken = true) => page.evaluate((broken) => {
   window.realTransaction ??= IDBDatabase.prototype.transaction;

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { soundsOf } from '../../js/core/listen.js';
 import { ev } from '../_helpers.mjs';
 import { FIXTURES, recordings, tone } from '../fixtures/content.mjs';
-import { openApp, openShell, breakStore, button, expectText, expectNoText, eventsOf, allSounds, cutSounds, readySounds, settled, soundsArrived, turn, until, HOURS, LEVELS, STARTED, UNCUT, WEBKIT } from './_app.mjs';
+import { openApp, openShell, breakStore, button, expectText, expectNoText, eventsOf, allSounds, cutSounds, readySounds, settled, soundsArrived, turn, until, watchAwake, HOURS, LEVELS, STARTED, UNCUT, WEBKIT } from './_app.mjs';
 
 const MONDAY = '2027-01-11T09:00';
 const EVENING = '2027-01-11T20:30';
@@ -483,12 +483,14 @@ test('the time spent on reading the sentences over counts', async () => {
 
 test('the screen stays on while a sound plays', async () => {
   const p = await openListen({ piece: 'u1', length: 20_000 });
-  await p.evaluate(() => {
-    window.awake = 0;
-    Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: { request: async () => { window.awake += 1; return { release: async () => { window.awake -= 1; } }; } } });
-  });
-  const awake = (n) => p.waitForFunction((n) => window.awake === n, n);
+  const awake = await watchAwake(p);
   await button(p, 'Dinle').click();
+  await awake(1);
+  await expectText(p, 'Çalıyor');
+  await turn(p, 'hidden'); // ses durur
+  await awake(0);
+  await turn(p, 'visible');
+  await button(p, 'Sürdür').click();
   await awake(1);
   await button(p, 'Kapat').click();
   await awake(0);

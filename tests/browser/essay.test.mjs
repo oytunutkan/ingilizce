@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ev } from '../_helpers.mjs';
-import { button, eventsOf, expectNoText, expectText, openApp, report, settled, HOURS, STARTED, WEAK_WRITING } from './_app.mjs';
+import { button, eventsOf, expectNoText, expectText, openApp, report, settled, turn, watchAwake, HOURS, STARTED, WEAK_WRITING } from './_app.mjs';
 
 const HABITS = 'Write about TWO good habits.'; // sıradaki yönerge sınav biçimindedir
 const SAVING = 'Write about TWO ways to save money.';
@@ -451,9 +451,71 @@ test('when the time is over writing goes on', async () => {
   assert.match(await p.getByRole('timer').innerText(), /^\+1:\d\d$/);
 });
 
+async function toPaper(p) {
+  await button(p, 'Kâğıda yazacağım').click();
+  await button(p, 'Burada yazacağım').waitFor();
+}
+
+test('on paper the clock goes on behind another window and with the screen off', async () => {
+  const p = await openWrite();
+  await toPaper(p);
+  await p.clock.runFor('10:00');
+  await turn(p, 'hidden');
+  await p.clock.fastForward('26:00');
+  await turn(p, 'visible');
+  await p.clock.runFor('00:01');
+  assert.match(await p.getByRole('timer').innerText(), /^\+1:0\d$/);
+  assert.deepEqual(await p.evaluate(() => window.spoken), ['Time is up.']);
+  await button(p, 'Yazdım').click();
+  await button(p, 'İstemi kopyala').waitFor();
+  const minutes = await p.evaluate(async () => (await window.app.store.meta('unfinished')).write.ms) / 60_000;
+  assert.ok(Math.abs(minutes - 36) < 0.5, `${minutes} dakika`);
+});
+
+test('the clock of a page on paper stops when the page is left', async () => {
+  const p = await openWrite();
+  await toPaper(p);
+  await p.clock.runFor('10:00');
+  await p.evaluate(() => { dispatchEvent(new Event('pagehide')); });
+  await p.clock.fastForward('02:00:00');
+  await p.evaluate(() => { dispatchEvent(new Event('pageshow')); });
+  assert.match(await p.getByRole('timer').innerText(), /^2[45]:\d\d$/);
+  await p.clock.runFor('02:00');
+  await button(p, 'Kapat').click();
+  await p.locator('.today').waitFor();
+  await p.clock.fastForward('20:00:00');
+  await p.evaluate(() => window.app.go('calis/write@2027-01-10'));
+  await button(p, 'Burada yazacağım').waitFor();
+  assert.match(await p.getByRole('timer').innerText(), /^2[23]:\d\d$/);
+});
+
+test('the screen stays on for someone writing on paper, but not for a forgotten page', async () => {
+  const p = await openWrite();
+  const awake = await watchAwake(p);
+  await toPaper(p);
+  await awake(1);
+  await turn(p, 'hidden');
+  await awake(0);
+  await turn(p, 'visible');
+  await awake(1);
+  await button(p, 'Yazdım').click();
+  await awake(0);
+  await button(p, 'Yazmaya dön').click();
+  await awake(1);
+  await p.clock.runFor('01:11:00');
+  await awake(0);
+  await turn(p, 'hidden');
+  await turn(p, 'visible');
+  await p.clock.runFor('00:05');
+  await awake(0);
+  await button(p, 'Burada yazacağım').click();
+  await page(p).waitFor();
+  await awake(0);
+});
+
 test('the end of the time is said aloud to someone writing on paper', async () => {
   const p = await openWrite();
-  await button(p, 'Kâğıda yazacağım').click();
+  await toPaper(p);
   await p.clock.fastForward('36:00');
   await expectText(p, 'Süre doldu');
   await p.clock.runFor('00:03');
