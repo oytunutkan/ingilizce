@@ -400,7 +400,7 @@ test('going back to a text makes the copied request invalid', async () => {
   assert.equal(await page(p).inputValue(), FIRST);
   await write(p, 'A new text.');
   await report(p, HINTS);
-  await expectText(p, 'Bu rapor başka bir göreve ait.');
+  await expectText(p, 'Bu rapor, bu cihazda son kopyaladığınız isteme ait değil.');
   await toRevise(p);
   await revise(p);
   await copy(p);
@@ -409,7 +409,7 @@ test('going back to a text makes the copied request invalid', async () => {
   await expectText(p, 'İpucu 1 / 3');
   await button(p, 'Düzelttim').click();
   await report(p, RIGHT);
-  await expectText(p, 'Bu rapor başka bir göreve ait.');
+  await expectText(p, 'Bu rapor, bu cihazda son kopyaladığınız isteme ait değil.');
 });
 
 test('another prompt can be asked for while the page is empty', async () => {

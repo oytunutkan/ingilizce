@@ -74,7 +74,7 @@ test('one report cannot count twice', async () => {
   const { report } = await pasteReport(p, 'B2');
   await expectText(p, 'Puan 2 / 2');
   await pasteReport(p, 'B2', { report });
-  await expectText(p, 'Bu rapor başka bir göreve ait. İstemi yeniden kopyalayın.');
+  await expectText(p, 'Bu rapor, bu cihazda son kopyaladığınız isteme ait değil.');
   assert.deepEqual(await levels(p), []);
 });
 

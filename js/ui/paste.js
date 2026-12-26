@@ -8,8 +8,11 @@ import { PRACTICED } from './parts.js';
 /** @typedef {{name: string, href: string|null, note?: string}} Tool `href` yoksa araç yalnızca anılır */
 /** @type {Tool[]} */
 export const TOOLS = [{ name: 'Claude', href: 'https://claude.ai/new' }, { name: 'ChatGPT', href: 'https://chatgpt.com' }, { name: 'Gemini', href: 'https://gemini.google.com/app' }];
-const OTHER = 'Bu rapor başka bir göreve ait. İstemi yeniden kopyalayın.';
 const UNREADABLE = 'Rapor okunamadı. Araçtan yalnızca JSON bloğunu yeniden isteyin.';
+const REFUSED = new Map([
+  ['task', 'Bu rapor başka bir göreve ait. İstemi yeniden kopyalayın.'],
+  ['code', 'Bu rapor, bu cihazda son kopyaladığınız isteme ait değil. İstemi öbür cihazda kopyaladıysanız raporu orada ekleyin, yoksa istemi yeniden kopyalayın.'],
+]);
 const UNREADABLE_AI = 'Gemini\'nin cevabı okunamadı. Yeniden deneyin ya da istemi başka bir araçta kullanın.';
 const ANY_TOOL = 'Hangisini kullandığınız fark etmez, uygulaması da olur.';
 const WHOLE = 'Cevabın tamamını kopyalayabilirsiniz, içindeki rapor bulunur.';
@@ -79,7 +82,7 @@ export async function pasteBox(el, ctx, { task, prompt, direct = true, hint = AN
   const report = h('textarea', { rows: 4, autocomplete: 'off', spellcheck: 'false', required: true });
   const problem = alert();
   const submit = async () => {
-    problem.textContent = await take(report.value, (reason) => (['task', 'code'].includes(reason) ? OTHER : UNREADABLE));
+    problem.textContent = await take(report.value, (reason) => REFUSED.get(reason) ?? UNREADABLE);
   };
   const leave = giveUp && h('button', { type: 'button', class: 'plain', onclick: giveUp.run }, giveUp.label);
   const form = h('form', { onsubmit: (event) => { event.preventDefault(); whileBusy(form, submit); } },

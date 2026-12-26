@@ -109,7 +109,7 @@ test('the request keeps its code until the right report is added', async () => {
   await addReport(p, 'Tabii, çevirdim!');
   await expectText(p, 'Rapor okunamadı. Araçtan yalnızca JSON bloğunu yeniden isteyin.');
   await addReport(p, right.replace(/"code":"\w+"/, '"code":"0000"'));
-  await expectText(p, 'Bu rapor başka bir göreve ait. İstemi yeniden kopyalayın.');
+  await expectText(p, 'Bu rapor, bu cihazda son kopyaladığınız isteme ait değil. İstemi öbür cihazda kopyaladıysanız raporu orada ekleyin, yoksa istemi yeniden kopyalayın.');
   await addReport(p, right.replace('"yakala"', '"level-writing"'));
   await expectText(p, 'Bu rapor başka bir göreve ait. İstemi yeniden kopyalayın.');
   await addReport(p, right.replace('tel-4', 'tel-9'));
