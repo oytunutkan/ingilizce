@@ -4,7 +4,7 @@ import { TASKS } from './schedule.js';
 
 /**
  * @typedef {{id: string, kind: 'long'|'short'|'notes', level: string, topic: 'cs'|'general', title: string}} Piece
- * @typedef {{index: Piece[], events: import('./events.js').Ev[], day: string, minutes: number, csShare?: number, ready?: Set<string>|null}} Choice
+ * @typedef {{index: Piece[], events: import('./events.js').Ev[], day: string, minutes: number, csShare: number, ready?: Set<string>|null}} Choice
  *   `ready`: internet yokken bu cihazda duran parçalar
  */
 
@@ -20,7 +20,7 @@ export const soundsOf = (id) => ['', '-1', '-2'].map((part) => `content/audio/li
 export const heardPieces = (index, events) => events.filter((e) => e.type === 'listen').flatMap((e) => index.find(({ id }) => id === e.data.id) ?? []);
 
 /** Bir oturumun parçaları. Sınava kadar türler sırayla gelir, sonra listenin sırası izlenir; hepsi dinlendiyse en eskisi döner. @param {Choice} choice @returns {string[]} */
-export function nextPieces({ index, events, day, minutes, csShare = 20, ready = null }) {
+export function nextPieces({ index, events, day, minutes, csShare, ready = null }) {
   const heard = heardPieces(index, events);
   const lastTime = (piece) => heard.lastIndexOf(piece);
   const here = index.filter(({ id }) => !ready || ready.has(id));
@@ -60,7 +60,7 @@ const NUMBERS = 'zero one two three four five six seven eight nine ten eleven tw
 const BARE = "i'm i've you're you've they're they've we've he's she's that's what's there's where's don't doesn't didn't isn't aren't wasn't weren't hasn't haven't hadn't wouldn't couldn't shouldn't mustn't can't won't";
 /** Kelime → aynı sayılan yazılışı. */
 const SPELLED = new Map([...NUMBERS.map((word, n) => [String(n), word]), ...BARE.split(' ').map((word) => [word.replace("'", ''), word])]);
-const IRREGULAR = new Map([["can't", 'can not'], ['cannot', 'can not'], ["won't", 'will not'], ["shan't", 'shall not']]);
+const IRREGULAR = new Map([["can't", 'can not'], ['cannot', 'can not'], ["won't", 'will not']]);
 const ENDINGS = [["n't", 'not'], ["'m", 'am'], ["'re", 'are'], ["'ve", 'have'], ["'ll", 'will'], ["'s", "'s"], ["'d", "'d"]];
 /** İki açılımı olan ekler; hangisi yazıldıysa o sayılır. */
 const MEANS = new Map([["'s", ['is', 'has', 'us']], ["'d", ['would', 'had']]]);

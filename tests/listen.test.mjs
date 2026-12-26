@@ -1,12 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ev } from './_helpers.mjs';
-import { compareWords, nextPieces, piecesAhead, soundsOf } from '../js/core/listen.js';
+import { compareWords, heardPieces, nextPieces, piecesAhead, soundsOf } from '../js/core/listen.js';
 
 const piece = (id, kind, topic = 'general') => ({ id, kind, topic, level: 'B1', title: id });
 const index = [piece('u1', 'long'), piece('u2', 'long'), piece('n1', 'notes'), ...['k1', 'k2', 'k3', 'k4'].map((id) => piece(id, 'short'))];
 const heard = (...ids) => ids.map((id) => ev('listen', { id, right: 1, total: 1, words: null }, '2027-01-08'));
-const next = (events, day, more) => nextPieces({ index, events, day, minutes: 20, ...more });
+const next = (events, day, more) => nextPieces({ index, events, day, minutes: 20, csShare: 20, ...more });
 
 test('until the exam: a long piece, two short ones, a lecture with notes, in turn', () => {
   assert.deepEqual(next([], '2027-01-11'), ['u1']);
@@ -48,6 +48,12 @@ test('what was heard long ago comes back first, offline too', () => {
   assert.deepEqual(next(all, '2027-02-05', { ready: new Set(['k4', 'k3', 'k1']) }), ['k3', 'k4']);
 });
 
+test('only pieces that are still on the list count as heard', () => {
+  const say = ev('say', { id: 'u1', grade: 3 }, '2027-01-08');
+  assert.deepEqual(heardPieces(index, [...heard('k2', 'gone'), say, ...heard('k2')]).map(({ id }) => id), ['k2', 'k2']);
+  assert.deepEqual(next([say, ...heard('u1', 'gone')], '2027-01-13'), ['k1', 'k2'], 'kaldırılmış parça sırayı bozmaz');
+});
+
 test('one piece in five is about computer engineering', () => {
   const mixed = [...index, piece('c1', 'short', 'cs'), piece('c2', 'short', 'cs')];
   const pick = (events, csShare) => nextPieces({ index: mixed, events, day: '2027-01-13', minutes: 20, csShare });
@@ -57,10 +63,10 @@ test('one piece in five is about computer engineering', () => {
 });
 
 test('the sounds of the coming sittings are known in advance', () => {
-  const ahead = (events, more) => piecesAhead({ index, events, day: '2027-01-11', minutes: 20, ...more });
+  const ahead = (events, more) => piecesAhead({ index, events, day: '2027-01-11', minutes: 20, csShare: 20, ...more });
   assert.deepEqual(ahead([]), [['u1'], ['k1', 'k2'], ['n1'], ['u2'], ['k3', 'k4'], ['u1']]);
   assert.deepEqual(ahead(heard('u1')).slice(0, 2), [['k1', 'k2'], ['n1']]);
-  assert.deepEqual(piecesAhead({ index: [], events: [], day: '2027-01-11', minutes: 20 }), []);
+  assert.deepEqual(ahead([], { index: [] }), []);
   assert.deepEqual(soundsOf('k1'), ['content/audio/listen/k1.mp3', 'content/audio/listen/k1-1.mp3', 'content/audio/listen/k1-2.mp3']);
 });
 
@@ -77,6 +83,7 @@ test('short and full forms are the same word', () => {
     ['I am late.', "I'm late"], ["Don't go!", 'do not go'], ["She can't come", 'she cannot come'], ["We won't stay", 'we will not stay'],
     ["He's been away", 'he has been away'], ["He's here", 'he is here'], ["I'd like that", 'I would like that'], ["I'd seen it", 'I had seen it'],
     ["Let's go", 'let us go'], ["They'll know", 'They will know'], ["You've changed", 'you have changed'],
+    ['It is late', "it's late"], ['He had gone', "he'd gone"],
   ]) assert.deepEqual(score(target, typed), [target.split(' ').length, target.split(' ').length], `${target} / ${typed}`);
 });
 
@@ -100,7 +107,7 @@ test('missing, wrong and extra words are told apart', () => {
   assert.deepEqual(words('I walked to work', 'I walked to the work')[3], { w: 'work', ok: true, typed: 'the' });
   assert.deepEqual(words('I walked', 'I walked home now'), [{ w: 'I', ok: true }, { w: 'walked', ok: true }, { w: '', ok: true, typed: 'home now' }]);
   assert.deepEqual(words('This is his bag', "this is he's bag")[2], { w: 'his', ok: false, typed: "he's" });
-  assert.deepEqual(compareWords('I walked home now', 'I walked home now and then').total, 4, 'fazla yazılan toplama girmez');
+  assert.deepEqual(score('I walked home now', 'I walked home now and then'), [4, 4], 'fazla yazılan toplama girmez');
 });
 
 test('words that programmers use are words like any other', () => {
