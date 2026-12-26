@@ -7,7 +7,7 @@ import { roundOf, roundsFor, roundStats, wholeTalks } from '../core/fluency.js';
 import { levelOf } from '../core/level.js';
 import { countdown } from './clock.js';
 import { h, popup, section, textField, typedIn, whileBusy } from './dom.js';
-import { LONG_PAUSE, mistakeList, paceRows, PRACTICED } from './parts.js';
+import { END_SHORT, LONG_PAUSE, mistakeList, paceRows, PRACTICED } from './parts.js';
 import { CUT, forgetCode, pasteBox } from './paste.js';
 import { recordingPlayer } from './player.js';
 import { besideView, finishView, minuteText, openSession, screenOf, sessionHead } from './session.js';
@@ -65,6 +65,14 @@ export async function render(el, ctx, { occ, size, signal }) {
     } }, 'Baştan başla'),
     h('button', { class: 'plain', onclick: close }, 'Vazgeç'))) }, 'Baştan başla');
 
+  const shortVersion = () => session.canEndShort() && h('button', { class: 'outline', onclick: chooseShort }, `Kısa sürüm (${short})`);
+  /** Son gün anlatılmış turlar kısa sürüme yeter. */
+  const endShort = (props = { type: 'button', onclick: () => endNow() }) => session.canEndShort() && h('button', { class: 'outline', ...props }, END_SHORT);
+  const endNow = () => whileBusy(el, () => {
+    session.tap(READING);
+    return finish('short');
+  });
+
   async function choose() {
     const plan = roundsFor(ctx.amounts.minutes[task]);
     const [first, second, third] = plan.map((seconds) => seconds / 60);
@@ -72,12 +80,12 @@ export async function render(el, ctx, { occ, size, signal }) {
       kinds: ['talk'],
       onPick: (topic) => turnTo('prepare', { topic, plan, notes: [], rounds: [], text: '', ms: 0, errors: [] }),
       body: [h('p', { class: 'lead' }, `Aynı konuyu üç kez anlatırsınız: ${first}, ${second} ve ${third} dakikada. Her turda daha az durursunuz.`), h('p', null, VOICE_GOES)],
-      actions: session.canEndShort() && h('button', { class: 'outline', onclick: chooseShort }, `Kısa sürüm (${short})`),
+      actions: shortVersion(),
     }));
   }
 
   const chooseShort = () => shortTalk(el, ctx, {
-    session, signal, seconds: SHORT_SECONDS, name: RECORDING, back: { label: 'Üç turu da yapacağım', run: choose },
+    session, signal, seconds: SHORT_SECONDS, name: RECORDING, back: { label: 'Üç turu da yapacağım', run: () => goOn() },
     record: (topic, spoken) => ctx.record('talk', { topic: topic.id, rounds: [roundOf(SHORT_SECONDS, spoken)], text: spoken.text }),
   });
 
@@ -103,7 +111,7 @@ export async function render(el, ctx, { occ, size, signal }) {
     const go = h('button', { class: 'solid', onclick: () => tellRound() }, 'Anlatmaya başla');
     show(besideView(ctx, `Tur 1 / ${state.plan.length}`, topicText(topic),
       clock.el, h('p', { class: 'lead' }, 'Aklınıza gelenleri not edin. Cümle yazmayın, sözcük yeter.'), h('div', { class: 'keys' }, boxes), status,
-      h('div', { class: 'pair' }, go, h('button', { class: 'plain', onclick: () => whileBusy(el, choose) }, 'Başka konu seç'))));
+      h('div', { class: 'pair' }, go, shortVersion(), h('button', { class: 'plain', onclick: () => whileBusy(el, choose) }, 'Başka konu seç'))));
     boxes[0].focus();
     clock.start();
   }
@@ -155,7 +163,7 @@ export async function render(el, ctx, { occ, size, signal }) {
         }) },
         onCopy: () => session.tap(READING),
         onReport: ({ errors }, partial) => turnTo('rest', { errors, partial }),
-      }), startOver()));
+      }), h('div', { class: 'pair' }, endShort(), startOver())));
   }
 
   /** Biten turun hızı; ölçülemediyse söylenmez. */
@@ -173,26 +181,26 @@ export async function render(el, ctx, { occ, size, signal }) {
       h('h1', null, `Şimdi ${nextMinutes()} dakikada`), h('p', { class: 'lead' }, first ? 'Aynı konuyu baştan, daha kısa sürede anlatın.' : 'Bu kez ayrıntıları atın, durmadan anlatın.'),
       focus && h('div', { class: 'focus' }, h('h2', null, 'Bu turda doğrusunu söyleyin'), mistakeList([focus])),
       first && partial && h('p', null, CUT), first && !errors.length && h('p', null, 'Raporda hata yok.'), paceLine(),
-      h('div', { class: 'pair' }, h('button', { class: 'solid', onclick: () => tellRound(focus) }, turnName()), startOver())));
+      h('div', { class: 'pair' }, h('button', { class: 'solid', onclick: () => tellRound(focus) }, turnName()), endShort(), startOver())));
   }
 
   /** Kullanıcının kendi dökümünde yanlış bulduğu ara. */
   function correct() {
     const { topic, text, errors, focus: waiting } = state;
     const problem = h('p', { role: 'alert', class: 'problem' });
-    const start = async () => {
+    const start = async (last) => {
       const { said, fix } = typedIn(form);
       problem.textContent = !said !== !fix ? 'İki kutuyu da doldurun ya da ikisini de boş bırakın.' : said && said === fix ? 'Doğrusu yanlışıyla aynı.' : '';
       if (problem.textContent) return;
       const focus = said ? { said, fix, type: null, tip: '' } : undefined;
       const others = waiting ? errors.slice(0, -1) : errors;
       await keep({ errors: focus ? [...others, focus] : others, focus });
-      await tellRound(focus); // tur boyunca form kilitli kalır, ikinci dokunuş hatayı iki kez yazmaz
+      await (last ? endNow() : tellRound(focus)); // tur boyunca form kilitli kalır, ikinci dokunuş hatayı iki kez yazmaz
     };
     const field = (name, label) => textField({ name, label, value: waiting?.[name], long: true }, { lang: 'en', maxlength: 300 });
-    const form = h('form', { onsubmit: (event) => { event.preventDefault(); whileBusy(form, start); } },
+    const form = h('form', { onsubmit: (event) => { event.preventDefault(); whileBusy(form, () => start(event.submitter?.value === 'son')); } },
       field('said', 'Yanlış cümle'), field('fix', 'Doğrusu'), h('p', null, 'Yanlış bulamadıysanız ikisini de boş bırakın.'), problem,
-      h('div', { class: 'pair' }, h('button', { class: 'solid' }, turnName()), startOver()));
+      h('div', { class: 'pair' }, h('button', { class: 'solid' }, turnName()), endShort({ value: 'son' }), startOver()));
     /** Dökümde fareyle seçilen yer iki kutuya da girer; doğrusu onun üstünde düzeltilir. */
     const pick = () => {
       const { said, fix } = form.elements;
@@ -210,28 +218,35 @@ export async function render(el, ctx, { occ, size, signal }) {
     show(view);
   }
 
-  async function finish() {
+  /** @param {'full'|'short'} [kind] `short`: turların hepsi anlatılmadan bitirildi */
+  async function finish(kind = 'full') {
     const { topic, rounds, text, errors, ms } = state;
-    const first = wholeTalks(ctx.events).find((talk) => talk.rounds.every((round, i) => round.seconds === rounds[i].seconds));
+    const first = wholeTalks(ctx.events).find((talk) => talk.rounds.every((round, i) => round.seconds === rounds[i]?.seconds));
     const recording = await ctx.store.getBlob(RECORDING);
     const { ts } = await ctx.record('talk', { topic: topic.id, rounds, text });
-    if (recording) await ctx.store.putBlob(recordingOf(ts), recording).catch(() => {}); // yer kalmadıysa sayılar yine de durur
+    if (recording && kind === 'full') await ctx.store.putBlob(recordingOf(ts), recording).catch(() => {}); // yer kalmadıysa sayılar yine de durur
     if (errors.length) await ctx.record('mistakes', { from: 'talk', items: errors });
-    await session.finish();
+    await session.finish(kind);
+    await forgetCode(ctx, 'talk');
     await keep(null);
     show(finishView(ctx, {
       text: `${minuteText(minutesOf(ms))} of talking.`,
-      notes: ['Son turunuzu bir kez dinleyin.', errors.length > 0 && PRACTICED],
+      notes: [`${rounds.length > 1 ? 'Son turunuzu' : 'Kendinizi'} bir kez dinleyin.`, errors.length > 0 && PRACTICED],
       more: [rounds.some((round) => roundStats(round).wpm !== null) && section('Akıcılık', paceTable(rounds, first), h('p', null, LONG_PAUSE)),
-        recording && section('Son turun kaydı', recordingPlayer(recording, signal)),
+        recording && section(rounds.length > 1 ? 'Son turun kaydı' : 'Kaydınız', recordingPlayer(recording, signal)),
         errors.length > 0 && section('Hatalarınız', mistakeList(errors))],
     }));
   }
 
+  /** Yarım kalan anlatım kaldığı yerden sürer. */
+  async function goOn() {
+    if (!state) await choose();
+    else if (state.rounds.length === state.plan.length) await whileBusy(el, finish); // bitmiş ama yazılamamış
+    else await steps[state.step]();
+  }
+
   if (size === 'kisa' && session.canEndShort()) await chooseShort();
-  else if (!state) await choose();
-  else if (state.rounds.length === state.plan.length) await whileBusy(el, finish); // bitmiş ama yazılamamış
-  else await steps[state.step]();
+  else await goOn();
 }
 
 /** Turların hızı ve duraklaması yan yana, varsa ilk oturumunki altta. @param {import('../core/fluency.js').Round[]} rounds @param {{day: string, rounds: import('../core/fluency.js').Round[]}} [first] */

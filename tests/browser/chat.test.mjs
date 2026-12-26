@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ev } from '../_helpers.mjs';
+import { FIXTURES } from '../fixtures/content.mjs';
 import { button, eventsOf, expectNoText, expectText, link, openApp, report, settled, HOURS, LEVELS, STARTED, WEBKIT } from './_app.mjs';
 
 const TRIP = 'A trip that went wrong';
@@ -282,6 +283,21 @@ test('a talk that the browser could not write down still counts', RECORDS, async
   await button(p, 'Bitirdim').click();
   await expectText(p, 'Done.');
   assert.deepEqual([(await dataOf(p, 'task'))[0].kind, (await dataOf(p, 'chat'))[0].summary], ['short', null]);
+});
+
+test('a chat that was only prepared leads to the short version on the last day', async () => {
+  const waiting = { meta: { chat: { topic: JSON.parse(FIXTURES['content/topics.json']).find((x) => x.id === 't1') } } };
+  const short = (p) => button(p, 'Kısa sürüm (3 dakika anlatım)');
+  const p = await openChat({ at: SUNDAY, ...waiting });
+  await button(p, 'İstemi kopyala').waitFor();
+  await short(p).click();
+  await expectText(p, '3 dakika anlatım');
+  await button(p, 'Sohbet yapacağım').waitFor();
+  for (const other of [{}, { at: SUNDAY, device: 'phone' }]) {
+    const page = await openChat({ ...other, ...waiting });
+    await button(page, 'İstemi kopyala').waitFor();
+    assert.equal(await short(page).count(), 0);
+  }
 });
 
 test('Today says where the short version is done', async () => {

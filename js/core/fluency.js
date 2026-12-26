@@ -4,6 +4,7 @@ import { countWords } from './bridge.js';
 import { dayOf } from './dates.js';
 
 const MEASURABLE_MS = 20_000; // birkaç saniyelik konuşmadan hız çıkmaz
+const WHOLE = 3; // daha az turlu oturum kısa sürümdür
 
 /** @typedef {{seconds: number, words: number, talkMs: number|null, longPauses: number|null}} Round `seconds` tura ayrılan süre; seste ölçülemeyen null */
 
@@ -20,9 +21,9 @@ export function roundStats({ words, talkMs, longPauses }) {
   return { wpm: words ? Math.round(words / minutes) : null, pauses: Math.round((longPauses / minutes) * 10) / 10 };
 }
 
-/** Bütün turları yapılmış, son turu ölçülmüş oturumlar; tek turluk kısa sürüm bunlarla karşılaştırılamaz. @param {import('./events.js').Ev[]} events sıralı olaylar @returns {{ts: number, day: string, rounds: Round[]}[]} */
+/** Bütün turları yapılmış, son turu ölçülmüş oturumlar; kısa sürümler bunlarla karşılaştırılamaz. @param {import('./events.js').Ev[]} events sıralı olaylar @returns {{ts: number, day: string, rounds: Round[]}[]} */
 export const wholeTalks = (events) => events
-  .filter(({ type, data }) => type === 'talk' && data.rounds.length > 1 && roundStats(data.rounds.at(-1)).wpm !== null)
+  .filter(({ type, data }) => type === 'talk' && data.rounds.length >= WHOLE && roundStats(data.rounds.at(-1)).wpm !== null)
   .map(({ ts, data }) => ({ ts, day: dayOf(ts), rounds: data.rounds }));
 
 /** Oturumların son turu, eskiden yeniye. @param {import('./events.js').Ev[]} events sıralı olaylar @returns {{ts: number, day: string, wpm: number, pauses: number}[]} */

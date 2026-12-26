@@ -8,6 +8,7 @@ import { addWordButton } from './addword.js';
 import { askBlanks, explainedList, GUESS, questionList, rightCount } from './choices.js';
 import { h, whileBusy } from './dom.js';
 import { loadWords, tappable } from './gloss.js';
+import { END_SHORT } from './parts.js';
 import { freePlayer, player, stopSound } from './player.js';
 import { finishedSince, finishView, half, minuteText, openSession, screenOf, sessionHead } from './session.js';
 
@@ -15,7 +16,6 @@ const STATE = 'listen';
 const TAP_MS = 15_000; // ses çalarken geçen süre dokunulmadan da sayılır
 const SHORT_MINUTES = 10;
 const DICTATION_TURNS = 3;
-const END_SHORT = 'Kısa sürümü bitir';
 const HOW = {
   short: ['Önce metinsiz dinleyin. Soru ses bitince gelir.'],
   notes: ['Sorular ders bitince gelir. Not alın.', 'Kâğıda da yazabilirsiniz.'],

@@ -140,7 +140,7 @@ test('Escape in the question about an empty answer goes back to the answer', asy
   await button(p, 'Sonraki soru').click();
   await p.getByRole('dialog', { name: 'Cevap boş' }).waitFor();
   await p.keyboard.press('Escape');
-  await p.getByRole('dialog').waitFor({ state: 'detached' });
+  await p.waitForFunction(() => document.activeElement.matches('textarea')); // yeni çizilen kutu yazmaya hazırdır
   await said(p).fill('I went to Izmir.');
   await next(p);
   await expectText(p, 'Soru 3 / 5');

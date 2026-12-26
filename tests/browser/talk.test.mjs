@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ev } from '../_helpers.mjs';
+import { FIXTURES } from '../fixtures/content.mjs';
 import { button, eventsOf, expectNoText, expectText, openApp, report, settled, HOURS, STARTED } from './_app.mjs';
 
 const TRIP = 'A trip that went wrong';
@@ -379,6 +380,55 @@ test('the short version counts the rounds told before it, not the hours spent wa
   await expectText(p, '2 minutes of talking.');
   const [{ minutes, voice }] = await dataOf(p, 'task');
   assert.deepEqual([minutes, voice].map(Math.round), [14, 6]);
+});
+
+const round = (seconds) => ({ seconds, words: 200, talkMs: 200_000, longPauses: 3 });
+/** İlk turları anlatılmış, yarım kalmış oturum. */
+const halfDone = (step, seconds, more) => ({ meta: { talk: { topic: JSON.parse(FIXTURES['content/topics.json']).find((x) => x.id === 't1'), step, plan: [240, 180, 120], notes: ['train'],
+  rounds: seconds.map(round), text: 'I am agree with him', ms: 200_000, errors: [], ...more } } });
+
+test('on the last day the rounds told so far are enough', async () => {
+  const whole = ev('talk', { topic: 't2', rounds: [240, 180, 120].map(round), text: '' }, '2027-01-02');
+  const p = await openTalk({ at: SUNDAY, events: [...STARTED, whole], ...halfDone('rest', [240], { errors: [{ said: 'I am agree', fix: 'I agree', type: 'verb', tip: '' }] }) });
+  await button(p, 'İkinci tur').waitFor();
+  await p.evaluate(() => window.app.store.putBlob('talk', new Blob(['ses'])));
+  await button(p, 'Kısa sürümü bitir').click();
+  await expectText(p, 'Done.');
+  await expectText(p, '3 minutes of talking.');
+  await p.getByLabel('Kaydınız').waitFor();
+  assert.equal(await p.evaluate(async () => {
+    const { ts } = window.app.events.findLast((e) => e.type === 'talk');
+    return window.app.store.getBlob(`talk-${ts}`);
+  }) ?? null, null, 'Gelişim yalnızca bütün turları anlatılmış oturumun kaydını çalar');
+  assert.deepEqual((await dataOf(p, 'task')).map((t) => [t.occ, t.kind]), [['talk@2027-01-10', 'short']]);
+  assert.deepEqual((await dataOf(p, 'talk')).map((t) => [t.topic, t.rounds.length]), [['t2', 3], ['t1', 1]]);
+  assert.deepEqual((await dataOf(p, 'mistakes')).map((m) => m.items.length), [1]);
+  assert.equal(await kept(p) ?? null, null);
+  assert.deepEqual(p.errors, []);
+});
+
+test('a mistake written just before the short end is not lost', async () => {
+  const p = await openTalk({ at: SUNDAY, ...halfDone('own', [240, 180], { own: true }) });
+  await p.getByLabel('Yanlış cümle').fill('I am agree');
+  await button(p, 'Kısa sürümü bitir').click();
+  await expectText(p, 'İki kutuyu da doldurun');
+  await p.getByLabel('Doğrusu').fill('I agree');
+  await button(p, 'Kısa sürümü bitir').click();
+  await expectText(p, 'Done.');
+  assert.deepEqual((await dataOf(p, 'mistakes')).flatMap((m) => m.items.map((x) => x.fix)), ['I agree']);
+  assert.deepEqual((await dataOf(p, 'task')).map((t) => t.kind), ['short']);
+});
+
+test('the short version is offered on every screen of a half-done talk, on the last day only', async () => {
+  const short = (p) => p.getByRole('button', { name: /^Kısa sürüm/ });
+  for (const [step, seconds, screen, name] of [['prepare', [], 'Anlatmaya başla', 'Kısa sürüm (2 dakika)'], ['ask', [240], 'İstemi kopyala', 'Kısa sürümü bitir']]) {
+    const p = await openTalk({ at: SUNDAY, ...halfDone(step, seconds) });
+    await button(p, screen).waitFor();
+    assert.deepEqual(await short(p).allInnerTexts(), [name]);
+    const before = await openTalk(halfDone(step, seconds));
+    await button(before, screen).waitFor();
+    assert.equal(await short(before).count(), 0);
+  }
 });
 
 test('before the last day there is no short version', async () => {

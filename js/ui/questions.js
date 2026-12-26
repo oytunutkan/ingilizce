@@ -14,23 +14,25 @@ const lengthText = (seconds) => (seconds % 60 ? `${seconds} seconds` : plural(se
  * @param {HTMLElement} el @param {any} ctx
  * @param {{questions: {id: string, seconds: number, prepare?: number, text: string}[], state?: {answers?: import('./parts.js').Answer[], draft?: import('./voice.js').Spoken},
  *   keep: (state: {answers: import('./parts.js').Answer[], draft?: import('./voice.js').Spoken}) => any, name: (id: string) => string, blank: string, nothing: string,
- *   counts?: (answer: {text: string, typed?: boolean}) => boolean, guard?: boolean, tap?: (options: {spoken?: number, max?: number}) => void, signal: AbortSignal}} options
+ *   counts?: (answer: {text: string, typed?: boolean}) => boolean, guard?: boolean, instead?: (answers: import('./parts.js').Answer[]) => {label: string, run: () => any}|null, tap?: (options: {spoken?: number, max?: number}) => void, signal: AbortSignal}} options
  *   `state` yarım kalmış cevaplar, `draft` onaylanmamış olanı, `keep` onları saklar; `name` kaydın saklandığı ad; `blank` boş bırakılan cevapta, `nothing` hiç cevap yokken söylenen, `counts` neyin cevap sayıldığı;
- *   `guard`: sessiz ya da hemen bitirilmiş cevap yeniden kaydettirilir; `tap` çalışma süresini tutar
+ *   `guard`: sessiz ya da hemen bitirilmiş cevap yeniden kaydettirilir; `instead` sıradaki soru yerine önerilen iş; `tap` çalışma süresini tutar
  * @returns {Promise<import('./parts.js').Answer[]>} bütün cevaplar; hiç cevap yoksa ve baştan başlanacaksa boş liste
  */
-export async function askQuestions(el, ctx, { questions, state: { answers = [], draft } = {}, keep, name, blank, nothing, counts = ({ text }) => text !== '', guard = false, tap = () => {}, signal }) {
+export async function askQuestions(el, ctx, { questions, state: { answers = [], draft } = {}, keep, name, blank, nothing, counts = ({ text }) => text !== '', guard = false, instead = () => null, tap = () => {}, signal }) {
   const { take, tell, check } = voiceSteps(el, ctx, signal);
   let mayType = false; // mikrofon bu açılışta açılamadıysa sonraki sorularda da yazılabilir
 
   /** Soru, mikrofon açılana kadar gizli durur. @returns {Promise<boolean>} söylemek yerine yazılacak mı */
   const ready = ({ place, seconds, prepare }, number) => new Promise((resolve) => {
+    const other = instead(answers);
     el.replaceChildren(h('div', { class: 'study start' },
       sessionHead(ctx, place),
       opening(`Question ${number}.`, `${prepare ? `${lengthText(prepare)} to prepare, ` : ''}${lengthText(seconds)} to talk.`),
       half('tr', h('p', { class: 'lead' }, prepare ? 'Hazır olunca soru görünür. Hazırlık süresi bitince kayıt başlar.' : 'Hazır olunca soru görünür ve kayıt başlar.'),
         h('button', { class: 'solid', onclick: () => resolve(false) }, 'Hazırım'),
-        mayType && h('button', { class: 'outline', onclick: () => resolve(true) }, 'Söylediğimi yazacağım'))));
+        mayType && h('button', { class: 'outline', onclick: () => resolve(true) }, 'Söylediğimi yazacağım'),
+        other && h('button', { class: 'outline', onclick: other.run }, other.label))));
     scrollTo(0, 0);
   });
 

@@ -8,7 +8,7 @@ import { askBlanks, explainedList, flipButton, GUESS, questionList, rightCount }
 import { countdown, whileVisible } from './clock.js';
 import { h, whileBusy } from './dom.js';
 import { loadWords, tappable } from './gloss.js';
-import { fewSentences } from './parts.js';
+import { END_SHORT, fewSentences } from './parts.js';
 import { finishedSince, finishView, minuteText, openSession, plural, screenOf, sessionHead } from './session.js';
 
 const STATE = 'read';
@@ -19,7 +19,6 @@ const QUIET_MS = 5 * 60_000; // uzun metin bu kadar süre dokunulmadan okunabili
 const TAP_MS = 5_000;
 const SENTENCES = 2;
 const SUMMARY_MAX = 600;
-const END_SHORT = 'Kısa sürümü bitir';
 const NEW_TEXT = { step: 'ask', answers: null, left: CLOCK_MS, summary: '' };
 
 /**

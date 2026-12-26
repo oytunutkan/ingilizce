@@ -42,6 +42,7 @@ export async function render(el, ctx, { occ, size, signal }) {
   let state = (await ctx.store.meta(STATE)) ?? null;
   const keep = (next) => ctx.keep(STATE, state = next);
   const shortOpen = () => ctx.device === 'pc' && session.canEndShort();
+  const shortVersion = () => shortOpen() && h('button', { class: 'outline', onclick: chooseShort }, 'Kısa sürüm (3 dakika anlatım)');
   const talkMinutes = Math.max(TALK_LEAST, ctx.amounts.minutes.chat - AROUND);
 
   async function choose() {
@@ -52,13 +53,13 @@ export async function render(el, ctx, { occ, size, signal }) {
         await talk();
       },
       body: h('p', { class: 'lead' }, `Bir yapay zekâ aracıyla yaklaşık ${talkMinutes} dakika sesli konuşacaksınız.`),
-      actions: shortOpen() && h('button', { class: 'outline', onclick: chooseShort }, 'Kısa sürüm (3 dakika anlatım)'),
+      actions: shortVersion(),
     });
     show(sessionHead(ctx, 'Yapay zekâ sohbeti'), picker);
   }
 
   const chooseShort = () => shortTalk(el, ctx, {
-    session, signal, seconds: SHORT_SECONDS, name: RECORDING, back: { label: 'Sohbet yapacağım', run: choose },
+    session, signal, seconds: SHORT_SECONDS, name: RECORDING, back: { label: 'Sohbet yapacağım', run: () => goOn() },
     record: (topic, { text }, minutes) => ctx.record('chat', { topic: topic.id, minutes, turns: null, mode: 'voice', summary: text || null }),
   });
 
@@ -82,7 +83,7 @@ export async function render(el, ctx, { occ, size, signal }) {
       giveUp: { label: 'Rapor alamadım', run: () => end({ lost: true }) },
       onCopy: () => keep({ ...state, copiedAt: ctx.now() }),
       onReport: ({ turns, errors, words }, partial) => end({ report: { turns, errors, words, partial } }),
-    }), h('button', { class: 'plain', onclick: choose }, 'Başka konu seç'));
+    }), h('div', { class: 'pair' }, shortVersion(), h('button', { class: 'plain', onclick: choose }, 'Başka konu seç')));
   }
 
   /** Rapor geldi ya da gelmeyecek: sohbet sesli miydi, ne kadar sürdü? */
@@ -130,8 +131,13 @@ export async function render(el, ctx, { occ, size, signal }) {
     }));
   }
 
+  /** Yarım kalan sohbet kaldığı yerden sürer. */
+  async function goOn() {
+    if (!state) await choose();
+    else if (state.report || state.lost) ask();
+    else await talk();
+  }
+
   if (size === 'kisa' && shortOpen()) await chooseShort();
-  else if (!state) await choose();
-  else if (state.report || state.lost) ask();
-  else await talk();
+  else await goOn();
 }

@@ -9,7 +9,7 @@ import { briefly, markText, nextWriting, questionOf, writingsLeft } from '../cor
 import { addWordButton } from './addword.js';
 import { countdown, whileVisible } from './clock.js';
 import { h, section, whileBusy } from './dom.js';
-import { fewSentences, mistakeList, paperView, paragraphs } from './parts.js';
+import { END_SHORT, fewSentences, mistakeList, paperView, paragraphs } from './parts.js';
 import { CUT, forgetCode, pasteBox, reportNotes } from './paste.js';
 import { besideView, finishView, minuteText, openSession, plural, screenOf } from './session.js';
 
@@ -128,7 +128,7 @@ export async function render(el, ctx, { occ, signal }) {
       body: state.paper
         ? [h('p', { class: 'lead' }, 'Kâğıda elle yazın, sınavda da böyle yazılır. Bitince fotoğrafını bir yapay zekâ okur.'), clock.el, late, choices]
         : [h('label', null, 'Metniniz', page), h('div', { class: 'pair' }, count, late), problem,
-          session.canEndShort() && h('div', { class: 'pair' }, h('p', null, 'Vaktiniz yoksa üç cümle de yeter.'), h('button', { class: 'outline', onclick: endShort }, 'Kısa sürümü bitir')), choices],
+          session.canEndShort() && h('div', { class: 'pair' }, h('p', null, 'Vaktiniz yoksa üç cümle de yeter.'), h('button', { class: 'outline', onclick: endShort }, END_SHORT)), choices],
       action: 'Yazdım', onNext: submit,
     }));
     refresh();

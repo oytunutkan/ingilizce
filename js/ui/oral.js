@@ -5,7 +5,7 @@ import { oralPrompt } from '../core/bridge.js';
 import { levelOf } from '../core/level.js';
 import { nextOral } from '../core/practice.js';
 import { h, section, whileBusy } from './dom.js';
-import { mistakeList, opening } from './parts.js';
+import { END_SHORT, mistakeList, opening } from './parts.js';
 import { forgetCode, pasteBox, reportNotes } from './paste.js';
 import { answerList, askQuestions } from './questions.js';
 import { besideView, finishView, half, listenButton, minuteText, openSession, plural, screenOf, sessionHead } from './session.js';
@@ -17,6 +17,8 @@ const SHORT_QUESTION = 3; // hazırlıksız görüş sorusu
 const FEW = [0, 2, 4]; // kısa haftanın soruları, her türden biri
 const READING = { max: 180_000 };
 const recordingName = (id) => `oral-${id}`;
+/** Cevapların yarısından çoğu sesli mi? Yazılanlar görevi bitirmez. @param {import('./parts.js').Answer[]} answers */
+const isAloud = (answers) => answers.filter(({ typed }) => !typed).length > answers.length / 2;
 
 /**
  * Cihazda duran yarım oturum; `draft` onaylanmamış cevap, `few`: kısa haftada başlandı.
@@ -49,11 +51,19 @@ export async function render(el, ctx, { occ, size, signal }) {
       half('tr', h('p', { class: 'lead' }, `Sınavdaki sırayla: ${fresh.few ? 'kişisel bir soru, bir görüş sorusu' : 'iki kişisel soru, iki görüş sorusu'}, sonda hazırlık süreli geniş bir konu.`),
         h('p', null, 'Not almak için kâğıt kalem alın.'), h('p', null, VOICE_GOES),
         h('button', { class: 'solid', onclick: () => { state = fresh; run(); } }, 'Başla'),
-        session.canEndShort() && h('button', { class: 'outline', onclick: runShort }, 'Kısa sürüm (1 soru)'))));
+        session.canEndShort() && h('button', { class: 'outline', onclick: shortButton.run }, shortButton.label))));
+  }
+
+  const shortButton = { label: 'Kısa sürüm (1 soru)', run: () => runShort() };
+
+  /** Son gün yarım kalmış oturum: sesli verilmiş cevaplar kısa sürüme yeter. */
+  function endingShort(answers) {
+    if (!answers.length || !session.canEndShort()) return null;
+    return isAloud(answers) ? { label: END_SHORT, run: () => whileBusy(el, () => finish('short')) } : shortButton;
   }
 
   async function run() {
-    const answers = await ask(questionsOf(state), { state, keep, name: recordingName });
+    const answers = await ask(questionsOf(state), { state, keep, name: recordingName, instead: endingShort });
     if (!answers.length) {
       await keep(null);
       begin();
@@ -66,7 +76,7 @@ export async function render(el, ctx, { occ, size, signal }) {
     const name = () => 'oral-short'; // yarım kalmış tam sürümün kaydına dokunmaz
     const answers = await ask(questions, { keep: () => {}, name });
     if (answers.length) await whileBusy(el, async () => show(await close({ set: null, answers }, { kind: 'short', questions, name })));
-    else begin();
+    else await goOn();
   }
 
   async function feedback() {
@@ -86,14 +96,15 @@ export async function render(el, ctx, { occ, size, signal }) {
       })));
   }
 
-  async function finish() {
-    const view = await close(state, { kind: 'full', questions: questionsOf(state), name: recordingName });
+  /** @param {'full'|'short'} [kind] */
+  async function finish(kind = 'full') {
+    const view = await close(state, { kind, questions: questionsOf(state), name: recordingName });
     await forgetCode(ctx, 'oral');
     await keep(null);
     show(view);
   }
 
-  /** Cevapları ve varsa raporu yazar, sonuç ekranını verir. Görev, cevapların yarısından çoğu sesliyse biter. */
+  /** Cevapları ve varsa raporu yazar, sonuç ekranını verir. */
   async function close({ set, answers, report }, { kind, questions, name }) {
     const { errors = [], focus = [] } = report ?? {};
     const better = answers[report?.better?.n - 1] ? report.better : null;
@@ -101,7 +112,7 @@ export async function render(el, ctx, { occ, size, signal }) {
     session.tap(READING);
     await ctx.record('oral', { set, answers, better, focus });
     if (errors.length) await ctx.record('mistakes', { from: 'oral', items: errors });
-    const aloud = answers.filter(({ typed }) => !typed).length > answers.length / 2;
+    const aloud = isAloud(answers);
     const opened = !aloud && await session.finishTyped();
     if (aloud) await session.finish(kind);
 
@@ -123,8 +134,13 @@ export async function render(el, ctx, { occ, size, signal }) {
     });
   }
 
+  /** Yarım kalan oturum kaldığı yerden sürer. */
+  async function goOn() {
+    if (!state) begin();
+    else if (state.report) await whileBusy(el, finish); // raporu gelmiş ama yazılamamış
+    else await run();
+  }
+
   if (size === 'kisa' && session.canEndShort()) await runShort();
-  else if (!state) begin();
-  else if (state.report) await whileBusy(el, finish); // raporu gelmiş ama yazılamamış
-  else await run();
+  else await goOn();
 }

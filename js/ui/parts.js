@@ -18,6 +18,9 @@ export const APPROXIMATE = 'Bu bir tahmindir, resmî belge yerine geçmez.';
 /** Raporlardan gelen hatalar kaydedilince söylenen. */
 export const PRACTICED = 'Hatalarınız sonraki günlerde "Bunu İngilizce söyle" alıştırmasında sorulacak.';
 
+/** Son gün, yapılmış kadarı kısa sürüme yetince görevi bitiren düğme. */
+export const END_SHORT = 'Kısa sürümü bitir';
+
 /** Yazılan cümleler yetmeyince söylenen. @param {string} least sayının yazılışı */
 export const fewSentences = (least) => `En az ${least} cümle yazın, her cümlede en az üç sözcük olsun.`;
 

@@ -3,6 +3,7 @@ import { minutesOf } from '../core/effort.js';
 import { nextSet, resultsOf, scoreSet } from '../core/practice.js';
 import { countdown, whileVisible } from './clock.js';
 import { h, onKeys, popup, whileBusy } from './dom.js';
+import { END_SHORT } from './parts.js';
 import { ownWork, recordPractice, shortWeek } from './practice.js';
 import { half, minuteText, openSession, plural, sessionHead } from './session.js';
 import { langOf, solutions, TYPES } from './solutions.js';
@@ -108,7 +109,7 @@ export async function render(el, ctx, { occ, size, signal }) {
       aside.replaceChildren(...[
         at < lastAt && !empty.length && offer('Bitir', end),
         seenEnd && others.length && offer('Sonraki boş soru', () => go(others.find((k) => k > at) ?? others[0])),
-        empty.length && answers.length > SHORT && answered >= SHORT && session.canEndShort() && offer('Kısa sürümü bitir', () => finish(lastAnswered + 1)),
+        empty.length && answers.length > SHORT && answered >= SHORT && session.canEndShort() && offer(END_SHORT, () => finish(lastAnswered + 1)),
       ].filter(Boolean));
     }
 

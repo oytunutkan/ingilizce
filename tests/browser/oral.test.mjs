@@ -357,7 +357,33 @@ test('a half-finished session is not touched by the short version', async () => 
   await expectText(p, 'Soru 5 / 5');
 });
 
+/** İlk `count` sorusu cevaplanmış, yarım kalmış oturum; `typed` ise cevaplar yazılmıştır. */
+const halfDone = (count, typed) => ({ meta: { oral: { set: 'o1', answers: Array.from({ length: count }, (_, i) => ({ id: `o1-${i + 1}`, text: HOME, metrics: null, ...(typed && { typed }) })) } } });
+
+test('on the last day the answers given so far are enough', async () => {
+  const p = await openOral({ at: SUNDAY, ...halfDone(2) });
+  await expectText(p, 'Soru 3 / 5');
+  await button(p, 'Kısa sürümü bitir').click();
+  await expectText(p, 'Done.');
+  await expectText(p, '2 answers');
+  assert.deepEqual((await dataOf(p, 'task')).map((t) => [t.occ, t.kind]), [['oral@2027-01-10', 'short']]);
+  assert.deepEqual((await dataOf(p, 'oral')).map((o) => [o.set, o.answers.length]), [['o1', 2]], 'görülen takım bir daha hemen gelmez');
+  assert.equal(await kept(p) ?? null, null);
+  assert.deepEqual(p.errors, []);
+});
+
+test('typed answers do not end it, one spoken question does', async () => {
+  const p = await openOral({ at: SUNDAY, ...halfDone(2, true) });
+  await expectText(p, 'Soru 3 / 5');
+  assert.equal(await button(p, 'Kısa sürümü bitir').count(), 0);
+  await button(p, 'Kısa sürüm (1 soru)').click();
+  await expectText(p, 'Soru 1 / 1');
+});
+
 test('before the last day there is no short version', async () => {
+  const half = await openOral(halfDone(2));
+  await expectText(half, 'Soru 3 / 5');
+  assert.equal(await half.getByRole('button', { name: /^Kısa sürüm/ }).count(), 0);
   const p = await openOral();
   await button(p, 'Başla').waitFor();
   assert.equal(await button(p, 'Kısa sürüm (1 soru)').count(), 0);
