@@ -109,7 +109,7 @@ function pauseSection(ctx, signal) {
   const form = h('form', { onsubmit: (event) => { event.preventDefault(); whileBusy(form, save); } },
     h('div', { class: 'choices' }, date('from', 'İlk gün'), date('to', 'Son gün')), problem,
     h('button', { class: 'outline' }, 'Molayı kaydet'));
-  return section('Mola', h('p', null, 'O günlerde görev, kilit ve mail olmaz. Sekiz haftada en çok 14 gün mola verebilirsiniz.'), box, form);
+  return section('Mola', h('p', null, 'O günlerde görev, kilit ve mail olmaz; en az dört günü mola olan haftanın haftalık görevleri de istenmez. Sekiz haftada en çok 14 gün mola verebilirsiniz.'), box, form);
 }
 
 /** Son günü geçmemiş başvurular; hiçbiri kalmadıysa bölüm yoktur. */

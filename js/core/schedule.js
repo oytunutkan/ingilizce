@@ -30,7 +30,7 @@ export const TASKS = [
 ];
 
 const DAILY_SHORT_FROM = '20:00';
-const FIRST_WEEKLY_AFTER = 3;
+const WORK_DAYS = 4; // haftalık görev, haftasında en az bu kadar çalışma günü varsa istenir
 const MAIL_DAYS = 14;
 const PAUSE = { days: 14, window: 56 };
 
@@ -57,6 +57,13 @@ const without = ({ from, to }, cut) => [
 
 const paused = (log, day) => log.pauses.some((p) => p.from <= day && day <= p.to);
 
+/** İki gün arasındaki (ikisi de içinde) çalışma günleri: başlangıçtan önceki ve moladaki günler sayılmaz. */
+function workDays(log, from, to) {
+  let count = 0;
+  for (let day = from; day <= to; day = addDays(day, 1)) if (day >= log.start && !paused(log, day)) count += 1;
+  return count;
+}
+
 /** O gün süren molanın son günü; mola yoksa null. @param {Log} log @param {string} day @returns {string|null} */
 export function pauseEnd(log, day) {
   if (!paused(log, day)) return null;
@@ -79,8 +86,7 @@ export function occurrences(log, from, to) {
 function isDue(log, task, day) {
   if (task.first > day) return false;
   if (!task.weekly) return task.days.includes(weekday(day));
-  return weekday(day) === 0 && (!task.last || day <= task.last)
-    && day >= addDays(log.start, FIRST_WEEKLY_AFTER);
+  return weekday(day) === 0 && (!task.last || day <= task.last) && workDays(log, mondayOf(day), day) >= WORK_DAYS;
 }
 
 const sundayOf = (day) => addDays(mondayOf(day), 6);
@@ -111,12 +117,10 @@ export function suggestFor(log, ts) {
   const today = dayOf(ts);
   const sunday = sundayOf(today);
   if (paused(log, today)) return [];
-  let daysLeft = 0;
-  for (let day = today; day <= sunday; day = addDays(day, 1)) if (!paused(log, day)) daysLeft += 1;
   const week = occurrences(log, sunday, sunday).filter(weeklyIn(log)).map((o) => o.id);
   const open = week.filter((id) => !log.done.has(id));
   const doneToday = week.filter((id) => log.done.get(id)?.some((d) => dayOf(d.ts) === today)).length;
-  return open.slice(0, Math.max(0, Math.ceil((open.length + doneToday) / daysLeft) - doneToday));
+  return open.slice(0, Math.max(0, Math.ceil((open.length + doneToday) / workDays(log, today, sunday)) - doneToday));
 }
 
 /** @param {{ts: number, device: 'pc'|'phone', log: Log}} options @returns {{missed: Occ|null, locked: boolean, today: Row[], week: Row[]}} */

@@ -319,6 +319,19 @@ test('days off are not counted as days left, and nothing is suggested on them', 
   assert.deepEqual(suggested('2027-01-15', log), ['chat', 'talk', 'write']);
 });
 
+test('a week that is mostly a break asks for no weekly tasks', () => {
+  const log = (...pauses) => ({ ...week(), pauses: pauses.map(([from, to]) => ({ from, to })) });
+  const asked = (l) => idsBetween(l, '2027-01-17', '2027-01-17', 'chat');
+  assert.deepEqual(asked(log(['2027-01-11', '2027-01-13'])), ['chat@2027-01-17'], 'dört çalışma günü yeter');
+  assert.deepEqual(asked(log(['2027-01-11', '2027-01-14'])), []);
+  assert.deepEqual(asked(log(['2027-01-11', '2027-01-12'], ['2027-01-15', '2027-01-16'])), [], 'bölünmüş mola da sayılır');
+
+  const back = log(['2027-01-02', '2027-01-15']); // cumartesi dönen, yedi görevi iki güne sıkıştırmaz
+  assert.deepEqual(suggested('2027-01-16', back), []);
+  assert.equal(aimOf({ ts: T('2027-01-16'), log: back, task: 'chat' }), null, 'yapılan fazladan sayılır');
+  assert.equal(todayView({ ts: T('2027-01-18'), device: 'pc', log: back }).missed, null);
+});
+
 test('a week without weekly tasks suggests nothing', () => {
   assert.deepEqual(suggestFor(logFrom([START], SEVEN.map((t) => ({ ...t, first: '2027-02-07' }))), T('2027-01-11')), []);
 });
