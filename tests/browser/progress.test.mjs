@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ev } from '../_helpers.mjs';
-import { openApp, arrive, button, link, expectText, expectNoText, eventsOf, settled, turn, STARTED } from './_app.mjs';
+import { openApp, arrive, button, link, expectText, expectNoText, eventsOf, settled, turn, STARTED, WEBKIT } from './_app.mjs';
 
 const DAY = '2027-01-06';
 const task = (name, day, minutes, voice = 0) => ev('task', { task: name, occ: `${name}@${day}`, kind: 'full', minutes, voice }, day);
@@ -151,7 +151,7 @@ test('the first session stands alone until there is a second', async () => {
   await expectNoText(p, 'Bütün oturumlar');
 });
 
-test('the recordings of the first and the last session can be heard on this computer', async () => {
+test('the recordings of the first and the last session can be heard on this computer', { skip: WEBKIT && 'bu motor geçici oturumda ses saklayamaz' }, async () => {
   const [first, middle, last] = [talk('2027-01-02', 152, 7), talk('2027-01-04', 180, 5), talk('2027-01-05', 216, 3)];
   const p = await open([first, middle, last], { device: 'pc', route: '' });
   const record = ({ ts }) => p.evaluate((ts) => window.app.store.putBlob(`talk-${ts}`, new Blob(['ses'], { type: 'audio/webm' })), ts);
