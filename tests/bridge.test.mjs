@@ -292,6 +292,8 @@ test('a text with quotes in it is read to its end or not at all', () => {
   const better = 'My friend said, “Come home, please,” and I laughed.';
   const cut = (text) => `{"v":1,"task":"write","code":"K7P2","errors":[{"said":"He go","fix":"He goes"}],"better":"${text}","good_tr":"Güz`;
   assert.equal(readFix(cut(better)).data.better, better);
+  const told = 'She said “yes”, then she left.';
+  assert.equal(readFix(cut(told)).data.better, told, 'virgülden önceki kıvrık tırnak alanı bitirmez');
   assert.equal(readFix(cut(better.replace(/[“”]/g, '\\"'))).data.better, better.replace(/[“”]/g, '"'));
   const { data } = readFix(cut(better.replace(/[“”]/g, '"')));
   assert.deepEqual([data.better, data.errors.length], [null, 1], 'ilk tırnakta kesilmiş metin doğrusu diye gösterilmez');
