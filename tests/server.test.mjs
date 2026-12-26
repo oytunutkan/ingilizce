@@ -228,6 +228,19 @@ test('a refusal of Google reaches the app as it is', () => {
   assert.deepEqual(ask(), { ok: true, status: 429, body: '{"error":{"status":"RESOURCE_EXHAUSTED"}}' });
 });
 
+test('when Google cannot reach Gemini the script itself is not old', () => {
+  giveKey('k');
+  gas.reply(() => { throw new Error('Address unavailable: https://generativelanguage.googleapis.com/v1beta/models/gemini-x:generateContent'); });
+  assert.deepEqual(ask(), { ok: false, error: 'ai' });
+  assert.equal(gas.state.errors.length, 1); // nedeni betiğin kayıtlarında durur
+});
+
+test('a script that was never allowed to reach Gemini has to be set up again', () => {
+  giveKey('k');
+  gas.reply(() => { throw new Error('You do not have permission to call UrlFetchApp.fetch. Required permissions: https://www.googleapis.com/auth/script.external_request'); });
+  assert.deepEqual(ask(), { ok: false, error: 'bad' });
+});
+
 test('a removed Gemini key is forgotten', () => {
   giveKey('k');
   assert.deepEqual(giveKey(null), { ok: true });

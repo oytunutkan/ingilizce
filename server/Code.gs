@@ -126,13 +126,19 @@ const geminiKey = () => PropertiesService.getScriptProperties().getProperty('gem
 function askGemini(req) {
   if (!geminiKey()) return fail('ai-none');
   if (!/^[a-z0-9.-]+$/.test(req.model)) return fail('bad'); // anahtar başka adrese gitmesin
-  const response = UrlFetchApp.fetch(GEMINI + req.model + ':generateContent', {
-    method: 'post',
-    contentType: 'application/json',
-    headers: { 'x-goog-api-key': geminiKey() },
-    payload: JSON.stringify(req.body),
-    muteHttpExceptions: true,
-  });
+  let response;
+  try {
+    response = UrlFetchApp.fetch(GEMINI + req.model + ':generateContent', {
+      method: 'post',
+      contentType: 'application/json',
+      headers: { 'x-goog-api-key': geminiKey() },
+      payload: JSON.stringify(req.body),
+      muteHttpExceptions: true,
+    });
+  } catch (err) {
+    console.error(err);
+    return fail(/external_request/.test(err.message) ? 'bad' : 'ai'); // izin verilmemişse kurulum yeniden çalıştırılmalı, yoksa Gemini'ye ulaşılamadı
+  }
   return { ok: true, status: response.getResponseCode(), body: response.getContentText() };
 }
 
