@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { TASKS } from '../../js/core/schedule.js';
 import { ev } from '../_helpers.mjs';
 import { openApp, button, link, expectText, expectNoText, eventsOf, STARTED, DUE, PILE, HOURS, WEAK_WRITING } from './_app.mjs';
 
@@ -120,6 +121,21 @@ test('the lock says how long the task takes this week', async () => {
   await button(usual, 'Tam sürüm (25 dk)').waitFor();
   await button(short, 'Tam sürüm (15 dk)').waitFor();
   await button(essay, 'Tam sürüm (30 dk)').waitFor(); // iki yazının biri
+});
+
+/** Kısa sürümün ilk ekranında yazan. */
+const SHORTER = {
+  chat: '3 dakika anlatım', talk: '2 dakika anlatım', retell: '2 dakika anlatım', write: 'Vaktiniz yoksa üç cümle de yeter.', oral: 'Soru 1 / 1',
+  read: 'Trains question 1', iys: 'Vaktiniz yoksa 10 dakika da yeter.', yokdil: '5 questions, 11 minutes.',
+};
+
+test('the short button of the lock leads to the short version of every weekly task', async () => {
+  assert.deepEqual(Object.keys(SHORTER).sort(), TASKS.filter((t) => t.weekly).map((t) => t.id).sort());
+  for (const [task, sign] of Object.entries(SHORTER)) {
+    const p = await openApp({ ...LATE, weekly: [task] });
+    await p.getByRole('button', { name: /^Kısa sürüm \(/ }).click();
+    await expectText(p, sign);
+  }
 });
 
 test('the first unfinished task stands out, the others follow', async () => {

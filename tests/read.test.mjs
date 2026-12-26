@@ -12,10 +12,21 @@ test('until the exam one of the two texts has the length of the exam', () => {
   assert.deepEqual(next([], '2027-01-15'), ['i1', 'r1']);
   assert.deepEqual(next([], '2027-01-15', 40), ['i1', 'r1']);
   assert.deepEqual(next([], '2027-01-15', 45), ['i1', 'r1', 'r2']);
-  assert.deepEqual(next([], '2027-01-15', 15), ['r1']);
+  assert.deepEqual(next(read('i1'), '2027-01-15'), ['i2', 'r1']);
   assert.deepEqual(next([], '2027-02-24'), ['i1', 'r1']);
   assert.deepEqual(next([], '2027-02-25'), ['r1', 'r2']);
   assert.deepEqual(next([], '2027-03-01'), ['r1', 'r2']);
+});
+
+test('when there is time for one text only, every other one has the length of the exam', () => {
+  const next = (events, day = '2027-01-15', minutes = 15) => nextTexts({ index: SHELF, events, day, minutes, csShare: 20, level: 'B1' });
+  assert.deepEqual(next([]), ['i1']);
+  assert.deepEqual(next(read('i1')), ['r1']);
+  assert.deepEqual(next(read('i1', 'r1')), ['i2']);
+  assert.deepEqual(next(read('i1', 'r1', 'i2')), ['r2']);
+  assert.deepEqual(next([], '2027-02-24'), ['i1']);
+  assert.deepEqual(next([], '2027-02-25'), ['r1']);
+  assert.deepEqual(next([], '2027-01-15', 10), ['r1'], 'uzun metin on beş dakika ister');
 });
 
 test('a text is not read twice while there is a new one', () => {

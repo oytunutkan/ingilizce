@@ -11,6 +11,7 @@ import { loadWords, tappable } from './gloss.js';
 import { finishedSince, finishView, minuteText, openSession, plural, screenOf, sessionHead } from './session.js';
 
 const STATE = 'read';
+const SHORT_STATE = 'read-short';
 const CLOCK_MINUTES = 15;
 const CLOCK_MS = CLOCK_MINUTES * 60_000;
 const QUIET_MS = 5 * 60_000; // uzun metin bu kadar süre dokunulmadan okunabilir
@@ -21,17 +22,19 @@ const END_SHORT = 'Kısa sürümü bitir';
 const NEW_TEXT = { step: 'ask', answers: null, left: CLOCK_MS, summary: '' };
 
 /**
- * Cihazda duran yarım oturum: metinleri ve açık olanın nerede kaldığı. `left` saatin kalanı, milisaniye.
- * @typedef {{ids: string[], at: number, began: number, step: 'ask'|'answers', answers: (number|null)[]|null, left: number, summary: string}} State
+ * Cihazda duran yarım oturum: metinleri ve açık olanın nerede kaldığı. `left` saatin kalanı, milisaniye; `occ` kısa sürümün bitireceği görev.
+ * @typedef {{ids: string[], at: number, occ?: string|null, began: number, step: 'ask'|'answers', answers: (number|null)[]|null, left: number, summary: string}} State
  */
 
-/** @param {HTMLElement} el @param {any} ctx @param {{occ: string|null, signal: AbortSignal}} options */
-export async function render(el, ctx, { occ, signal }) {
+/** @param {HTMLElement} el @param {any} ctx @param {{occ: string|null, size?: string, signal: AbortSignal}} options */
+export async function render(el, ctx, { occ, size, signal }) {
   const index = await ctx.content.loadJson('read/index.json');
   const session = await openSession(ctx, { task: 'read', occ, signal });
   const show = screenOf(el, signal);
-  const keep = (state) => ctx.keep(STATE, state);
-  const choose = (list, minutes) => nextTexts({ index: list, events: ctx.events, day: dayOf(ctx.now()), minutes, csShare: ctx.settings.csShare, level: levelOf(ctx.events, 'reading') });
+  const begin = (list, minutes) => ({
+    ids: nextTexts({ index: list, events: ctx.events, day: dayOf(ctx.now()), minutes, csShare: ctx.settings.csShare, level: levelOf(ctx.events, 'reading') }),
+    at: 0, began: ctx.now(), ...NEW_TEXT,
+  });
 
   let touched = 0;
   function tap() {
@@ -48,17 +51,25 @@ export async function render(el, ctx, { occ, signal }) {
     return { ...rest, title, passage: h('article', { class: 'passage', lang: 'en' }, h('h1', null, title), tappable(ctx, text, words, signal), h('div', { lang: 'tr' }, addWordButton(ctx))) };
   }
 
-  async function start() {
-    const kept = await ctx.store.meta(STATE);
+  /** Yarım oturum; sıradaki metni uygulamadan kalktıysa ya da bu arada okunduysa null. @param {string} key @returns {Promise<State|null>} */
+  async function unfinished(key) {
+    const kept = await ctx.store.meta(key);
     const id = kept?.ids[kept.at];
-    if (index.some((text) => text.id === id) && !finishedSince(ctx, 'read', id, kept.began)) return open(kept, keep);
-    await open({ ids: choose(index, ctx.amounts.minutes.read), at: 0, began: ctx.now(), ...NEW_TEXT }, keep);
+    return index.some((text) => text.id === id) && !finishedSince(ctx, 'read', id, kept.began) ? kept : null;
   }
 
-  const again = () => whileBusy(el, start);
+  const openFull = async () => open(await unfinished(STATE) ?? begin(index, ctx.amounts.minutes.read));
 
-  /** Kısa sürüm ayrı bir metindir; yarım kalan uzun metin yerinde durur. */
-  const startShort = () => whileBusy(el, () => open({ ids: choose(index.filter(({ kind }) => kind === 'normal'), 0), at: 0, began: ctx.now(), ...NEW_TEXT }, () => {}, true));
+  /** Kısa sürüm ayrı bir metindir. Yarım kalan tam sürüm yerinde durur, sıradaki metinleri de ona kalır. */
+  async function openShort() {
+    const waiting = await unfinished(STATE);
+    const normal = index.filter(({ kind }) => kind === 'normal');
+    const others = normal.filter(({ id }) => !waiting?.ids.includes(id));
+    await open(await unfinished(SHORT_STATE) ?? { ...begin(others.length ? others : normal, 0), occ: session.goal }, true);
+  }
+
+  const again = () => whileBusy(el, openFull);
+  const startShort = () => whileBusy(el, openShort);
 
   /** Okunmuş bir metin, kullanıcının özetiyle. */
   const reopen = (id) => whileBusy(el, async () => {
@@ -69,8 +80,9 @@ export async function render(el, ctx, { occ, signal }) {
       passage, h('div', { class: 'questions solutions' }, h('h2', null, 'Özetiniz'), h('p', { class: 'mine', lang: 'en' }, summary))));
   });
 
-  /** @param {State} state yerinde değişir @param {(state: State|null) => any} keep @param {boolean} [brief] kısa sürüm */
-  async function open(state, keep, brief = false) {
+  /** @param {State} state yerinde değişir @param {boolean} [brief] kısa sürüm */
+  async function open(state, brief = false) {
+    const keep = (value) => ctx.keep(brief ? SHORT_STATE : STATE, value);
     const { id, kind, questions, passage } = await load(state.ids[state.at]);
     state.answers ??= questions.map(() => null);
     const clock = kind === 'iys' && state.step === 'ask' && countdown(ctx, { left: state.left, past: true, signal });
@@ -99,9 +111,9 @@ export async function render(el, ctx, { occ, signal }) {
     }
 
     function ask() {
-      const short = session.canEndShort() && (state.at ? h('button', { class: 'outline', onclick: endHere }, END_SHORT)
-        : kind === 'iys' && h('button', { class: 'outline', onclick: () => { pause(); startShort(); } }, `Kısa sürüm (${ctx.log.tasks.find((t) => t.id === 'read').short})`));
-      draw('text', [questionList({ questions, answers: state.answers, onChoose: change }), short, !brief && readList((other) => { pause(); reopen(other); })],
+      const other = brief ? h('button', { class: 'outline', onclick: again }, 'Tam sürümü yapacağım')
+        : session.canEndShort() && (state.at ? h('button', { class: 'outline', onclick: endHere }, END_SHORT) : kind === 'iys' && h('button', { class: 'outline', onclick: () => { pause(); startShort(); } }, `Kısa sürüm (${ctx.log.tasks.find((t) => t.id === 'read').short})`));
+      draw('text', [questionList({ questions, answers: state.answers, onChoose: change }), other, !brief && readList((id) => { pause(); reopen(id); })],
         h('button', { class: 'main', onclick: () => askBlanks(el, { answers: state.answers, why: GUESS, onGo: explain }) }, 'Cevapları göster'));
       if (clock) whileVisible(clock, { signal, save });
     }
@@ -127,7 +139,7 @@ export async function render(el, ctx, { occ, signal }) {
       if (last) await session.finish(brief ? 'short' : 'full');
       const next = last ? null : { ...state, ...NEW_TEXT, at: state.at + 1 };
       await keep(next);
-      if (next) await open(next, keep);
+      if (next) await open(next);
       else show(finishView(ctx, { title: brief ? 'Done, short version.' : 'Done.', text: `${plural(state.ids.length, 'text')}, ${minuteText(session.minutes)}.`, actions: [!brief && h('button', { class: 'outline', onclick: again }, 'Bir metin daha')] }));
     });
 
@@ -149,5 +161,7 @@ export async function render(el, ctx, { occ, signal }) {
       h('ul', null, texts.map(({ id, title }) => h('li', { lang: 'en' }, h('button', { class: 'plain', onclick: () => onOpen(id) }, title)))));
   }
 
-  await start();
+  const goesOn = async () => (await unfinished(SHORT_STATE))?.occ === session.goal;
+  if (session.canEndShort() && size !== 'tam' && (size === 'kisa' || await goesOn())) await openShort();
+  else await openFull();
 }

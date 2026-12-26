@@ -98,7 +98,8 @@ export async function render(el, ctx, { occ, signal }) {
       half('tr',
         h('h1', null, title),
         h('p', { class: 'lead' }, `${minutes} dakika${total ? `, ${total} soru` : ''}`),
-        brief && h('p', null, 'Haftanız kısa: 10 dakika yeter, kalanı sonraki haftaya durur.'),
+        brief ? h('p', null, 'Haftanız kısa: 10 dakika yeter, kalanı sonraki haftaya durur.')
+          : session.canEndShort() && h('p', null, 'Vaktiniz yoksa 10 dakika da yeter.'),
         h('p', null, 'Dosyalar ODTÜ\'nün sayfasında, ', h('a', { href: link, target: '_blank', rel: 'noopener' }, page), ' başlığında. İndirdiyseniz klasörü: ', folders.join(', '), '.'),
         clock.el,
         started ? [controls, score()] : [h('button', { class: 'solid', onclick: start }, 'Süreyi başlat'), ownWork(el, ctx, { exam: 'iys', session })]),

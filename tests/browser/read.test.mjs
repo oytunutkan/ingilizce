@@ -18,6 +18,7 @@ async function openRead({ events = [], ...more } = {}) {
 }
 const dataOf = async (p, type) => (await eventsOf(p, type)).map((e) => e.data);
 const kept = (p) => p.evaluate(() => window.app.store.meta('read'));
+const keptShort = (p) => p.evaluate(() => window.app.store.meta('read-short'));
 const choose = (p, name) => p.getByRole('radio', { name, exact: true }).check();
 /** Soruların hepsinde ilk şıkkı seçer. */
 const chooseFirst = async (p, name, count) => { for (let n = 1; n <= count; n++) await choose(p, `${name} ${n} first`); };
@@ -390,26 +391,79 @@ test('a half-read text that is no longer in the app gives way to the next one', 
   assert.deepEqual(p.errors, []);
 });
 
-test('on the last day one normal text is enough', async () => {
+test('on the last day one normal text is enough, and it is not one that waits in the full version', async () => {
   const p = await openRead({ at: SUNDAY });
   await button(p, SHORT).click();
-  await expectText(p, 'Trains question 1');
+  await expectText(p, 'Bread question 1');
+  assert.deepEqual((await kept(p)).ids, ['i1', 't1']);
   await p.locator('.bar').getByText('Okuma', { exact: true }).waitFor();
   assert.equal(await button(p, SHORT).count(), 0);
-  await finishText(p, 'Trains', 4, 'Kısa sürümü bitir');
+  await finishText(p, 'Bread', 4, 'Kısa sürümü bitir');
   await expectText(p, 'Done, short version.');
   await expectText(p, '1 text, 1 minute.');
   assert.equal(await button(p, 'Bir metin daha').count(), 0);
   assert.deepEqual((await dataOf(p, 'task')).map((x) => [x.occ, x.kind]), [['read@2027-01-17', 'short']]);
-  assert.deepEqual((await dataOf(p, 'read')).map((x) => x.id), ['t1']);
-  assert.equal((await kept(p))?.ids[0], 'i1', 'yarım kalan uzun metin yerinde durur');
+  assert.deepEqual((await dataOf(p, 'read')).map((x) => x.id), ['t2']);
+  await reopen(p);
+  await expectText(p, 'Metin 1 / 2');
+  await expectText(p, 'Town question 1');
+});
+
+test('a short version left half done goes on where it was, the full one can still be chosen', async () => {
+  const p = await openRead({ at: SUNDAY });
+  await button(p, SHORT).click();
+  await expectText(p, 'Bread question 1');
+  await chooseFirst(p, 'Bread', 4);
+  await until(() => keptShort(p), (state) => state?.answers?.[3] === 0);
+  await reopen(p);
+  await expectText(p, 'Bread question 1');
+  assert.ok(await p.getByRole('radio', { name: 'Bread 4 first', exact: true }).isChecked());
+  await button(p, 'Tam sürümü yapacağım').click();
+  await expectText(p, 'Town question 1');
+  await button(p, SHORT).click();
+  await button(p, 'Cevapları göster').click();
+  await p.getByLabel('Kısa özet').fill('Bread was cheap');
+  await until(() => keptShort(p), (state) => state?.summary === 'Bread was cheap');
+  await reopen(p);
+  assert.equal(await p.getByLabel('Kısa özet').inputValue(), 'Bread was cheap');
+  await p.getByLabel('Kısa özet').fill(SUMMARY);
+  await button(p, 'Kısa sürümü bitir').click();
+  await expectText(p, 'Done, short version.');
+  await reopen(p);
+  await expectText(p, 'Town question 1');
+  assert.equal(await keptShort(p) ?? null, null);
+});
+
+test('a short version left in an earlier week does not come by itself', async () => {
+  const p = await openRead({ at: SUNDAY, meta: { 'read-short': { ids: ['t2'], at: 0, occ: 'read@2027-01-10', began: 0, step: 'ask', answers: [1, null, null, null], left: 900_000, summary: '' } } });
+  await expectText(p, 'Town question 1');
+  await button(p, SHORT).click();
+  assert.ok(await p.getByRole('radio', { name: 'Bread 1 second', exact: true }).isChecked());
+});
+
+test('the lock opens the version that was asked for', async () => {
+  const locked = () => openApp({ at: '2027-01-18T10:00', first: '2027-01-17', weekly: ['read'], events: STARTED });
+  const p = await locked();
+  await button(p, SHORT).click();
+  await expectText(p, 'Trains question 1');
+  await choose(p, 'Trains 1 second');
+  await until(() => keptShort(p), (state) => state?.answers?.[0] === 1);
+  await button(p, 'Kapat').click();
+  await button(p, 'Tam sürüm (30 dk)').click();
+  await expectText(p, 'Town question 1');
+  await button(p, 'Kapat').click();
+  await button(p, SHORT).click();
+  assert.ok(await p.getByRole('radio', { name: 'Trains 1 second', exact: true }).isChecked());
+  await finishText(p, 'Trains', 4, 'Kısa sürümü bitir');
+  await expectText(p, 'Done, short version.');
+  assert.deepEqual((await dataOf(p, 'task')).map((x) => [x.occ, x.kind]), [['read@2027-01-17', 'short']]);
 });
 
 test('the short version is a normal text even when all of them have been read', async () => {
   const p = await openRead({ at: SUNDAY, events: readOn('t1', 't2') });
   await expectText(p, 'Town question 1');
   await button(p, SHORT).click();
-  await expectText(p, 'Trains question 1');
+  await expectText(p, 'Bread question 1'); // en eskisi tam sürümün ikinci metnidir
 });
 
 test('on the last day the second text may be left', async () => {
@@ -464,7 +518,7 @@ test('the clock waits while another text is open', async () => {
   await button(p, 'Geri').click();
   await expectText(p, '14:00');
   await button(p, SHORT).click();
-  await expectText(p, 'Bread question 1');
+  await expectText(p, 'Trains question 1');
   await expectNoText(p, 'Okuduklarınız');
   await p.clock.runFor(5 * 60_000);
   await reopen(p);
