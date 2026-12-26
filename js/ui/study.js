@@ -31,8 +31,12 @@ const SECOND = { talk: 'retell' };
 const exerciseOf = (task) => Object.keys(SECOND).find((name) => SECOND[name] === task) ?? task;
 
 const taskOf = (ctx, id) => ctx.log.tasks.find((t) => t.id === id);
-/** Çalışmanın sayılacağı görev; birincisi bittiyse ikincisi. */
-const goalOf = (ctx, name) => [name, SECOND[name]].filter(Boolean).map((task) => aimOf({ ts: ctx.now(), log: ctx.log, task })).find(Boolean) ?? null;
+/** Çalışmanın sayılacağı görev; haftada iki kez yapılanda önce kaçan, sonra hiç yapılmamış, sonra yalnızca kısası yapılmış olan. */
+function goalOf(ctx, name) {
+  const goals = [name, SECOND[name]].filter(Boolean).map((task) => aimOf({ ts: ctx.now(), log: ctx.log, task })).filter(Boolean);
+  return goals.find((id) => isPast(ctx, id)) ?? goals.find((id) => !ctx.log.done.has(id)) ?? goals[0] ?? null;
+}
+const isPast = (ctx, id) => id.split('@')[1] < dayOf(ctx.now());
 const elsewhere = (ctx, id) => taskOf(ctx, id).pcOnly && ctx.device === 'phone';
 
 /** @param {HTMLElement} el @param {any} ctx @param {{args: string[], signal: AbortSignal}} options */
@@ -60,6 +64,6 @@ const exercises = (ctx) => h('div', { class: 'today exercises' }, h('header', { 
 function countsAs(ctx, name) {
   const goal = goalOf(ctx, name);
   if (!goal) return 'Fazladan çalışma olarak sayılır';
-  if (goal.split('@')[1] < dayOf(ctx.now())) return 'Son tarihi geçen görev';
+  if (isPast(ctx, goal)) return 'Son tarihi geçen görev';
   return taskOf(ctx, name).weekly ? 'Bu haftanın görevi' : 'Bugünün görevi';
 }

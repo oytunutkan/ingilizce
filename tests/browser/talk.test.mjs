@@ -397,6 +397,28 @@ test('from March the second talk of the week counts for its own task', async () 
   assert.deepEqual([task, occ], ['retell', 'retell@2027-03-14']);
 });
 
+/** Mart'ın ilk haftasında iki anlatım da yapılmış; `more` ondan sonrası. */
+const inMarch = (at, ...more) => openTalk({ at, heard: 'last summer', weekly: ['talk', 'retell'], first: '2027-03-07', route: 'calis',
+  events: [...STARTED, talkDone('talk', '2027-03-07', 'full', '2027-03-05'), ...more] });
+const talkDone = (task, sunday, kind, day) => ev('task', { task, occ: `${task}@${sunday}`, kind, minutes: 24, voice: 9 }, day);
+
+test('on the last day a second short talk counts for the second task, not for the first one again', async () => {
+  const p = await inMarch('2027-03-14T19:00', talkDone('retell', '2027-03-07', 'full', '2027-03-06'), talkDone('talk', '2027-03-14', 'short', '2027-03-14'));
+  await button(p, '4/3/2 anlatım').click();
+  await button(p, 'Kısa sürüm (2 dakika)').click();
+  await button(p, TRIP).click();
+  await button(p, 'Konuşmaya başla').click();
+  await speak(p, '01:58');
+  await expectText(p, 'Done.');
+  const { occ, kind } = (await dataOf(p, 'task')).at(-1);
+  assert.deepEqual([occ, kind], ['retell@2027-03-14', 'short']);
+});
+
+test('a missed second talk is done before the first one of the new week', async () => {
+  const p = await inMarch('2027-03-09T19:00', ev('unlock', { occ: 'retell@2027-03-07', text: 'I will do it tomorrow.' }, '2027-03-09'));
+  await p.locator('.block', { has: button(p, '4/3/2 anlatım') }).getByText('Son tarihi geçen görev').waitFor();
+});
+
 test('the phone says that the talk is done on the computer', async () => {
   const p = await openTalk({ device: 'phone', at: SUNDAY, route: '' });
   const block = p.locator('[data-task=talk]');
