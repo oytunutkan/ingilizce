@@ -2,9 +2,8 @@
 import { levelPrompt } from '../core/bridge.js';
 import { mergeLevels } from '../core/level.js';
 import { h } from './dom.js';
-import { paragraphs } from './parts.js';
 import { pasteBox } from './paste.js';
-import { recordingPlayer } from './player.js';
+import { answerList } from './questions.js';
 import { sessionHead } from './session.js';
 
 const MODEL = 'Claude Opus 5.6';
@@ -72,16 +71,6 @@ export async function score(el, ctx, { part, set, answers, signal, onDone, onCan
   await draw();
 }
 
-const secondsText = (ms) => (ms / 1000).toLocaleString('tr', { maximumFractionDigits: 1 });
-
-/** Ölçülen konuşma süresi ve duraklamalar; yazıda, ölçülemeyen ve sessiz kayıtta null. */
-function measuredText({ metrics, typed }) {
-  if (typed) return 'Yazarak cevapladınız.';
-  if (!metrics?.talkMs) return null;
-  const { talkMs, longPauses, longestMs } = metrics;
-  return `Konuşmanız ${Math.round(talkMs / 1000)} saniye sürdü${longPauses ? `, ${longPauses} kez bir saniyeden uzun durdunuz. En uzunu ${secondsText(longestMs)} saniye.` : ', uzun duraklama yok.'}`;
-}
-
 /**
  * Sonuç ekranında öneriler, puanlar ve cevaplar.
  * @param {any} ctx @param {any} result
@@ -108,17 +97,6 @@ export async function ratings(ctx, { part, set, detail: { answers, reports }, mo
       model && h('p', null, `Puanlayan: ${model}`),
       h('button', { class: 'outline', onclick: () => score(el, ctx, { part, set, answers, signal, onDone: again, onCancel: again }) }, 'Yeniden puanlat')),
     h('section', { class: 'solutions' },
-      h('h2', null, 'Cevaplarınız'),
-      answers.map((answer, i) => {
-        const [first, ...rest] = questionOf(answer.id).split('\n\n');
-        const measured = measuredText(answer);
-        return h('details', null,
-          h('summary', null, h('b', null, i + 1), h('span', { class: 'asks', lang: 'en' }, first)),
-          h('div', { class: 'body' },
-            rest.length > 0 && h('div', { lang: 'en' }, paragraphs(rest.join('\n\n'))),
-            recordings[i] && recordingPlayer(recordings[i], signal),
-            h('p', { class: 'mine', lang: answer.text ? 'en' : 'tr' }, answer.text || 'Boş bıraktınız.'),
-            measured && h('p', null, measured)));
-      })),
+      h('h2', null, 'Cevaplarınız'), answerList(answers.map((answer, i) => ({ ...answer, question: questionOf(answer.id), recording: recordings[i] })), { signal })),
   ];
 }

@@ -5,6 +5,7 @@ import * as cards from './cards.js';
 import * as chat from './chat.js';
 import * as essay from './essay.js';
 import * as iys from './iys.js';
+import * as oral from './oral.js';
 import * as say from './say.js';
 import * as talk from './talk.js';
 import * as yokdil from './yokdil.js';
@@ -16,6 +17,7 @@ const EXERCISES = {
   chat: { screen: chat, text: 'Claude, ChatGPT ya da Gemini ile İngilizce konuşun.' },
   talk: { screen: talk, text: 'Aynı konuyu üç kez, her seferinde daha kısa sürede anlatın.' },
   write: { screen: essay, text: 'Yazın, ipuçlarıyla düzeltin, doğrusunu görün.' },
+  oral: { screen: oral, text: 'Sınav biçiminde beş soru, sonra geri bildirim.' },
   yokdil: { screen: yokdil, text: 'Sınav hızında 12 soru, sonunda açıklamalar.' },
   iys: { screen: iys, text: 'ODTÜ\'nün resmî örnekleriyle süreli çalışma.' },
 };

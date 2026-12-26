@@ -134,6 +134,19 @@ test('an answer left empty is asked about first', async () => {
   await expectText(p, 'Soru 3 / 5');
 });
 
+test('Escape in the question about an empty answer goes back to the answer', async () => {
+  const p = await openLevel('speaking', { heard: '', answered: 1 });
+  await speakOnce(p);
+  await button(p, 'Sonraki soru').click();
+  await p.getByRole('dialog', { name: 'Cevap boş' }).waitFor();
+  await p.keyboard.press('Escape');
+  await p.getByRole('dialog').waitFor({ state: 'detached' });
+  await said(p).fill('I went to Izmir.');
+  await next(p);
+  await expectText(p, 'Soru 3 / 5');
+  assert.equal((await kept(p)).answers[1].text, 'I went to Izmir.');
+});
+
 test('the last answer may stay empty when there are others', async () => {
   const p = await openLevel('speaking', { heard: '', answered: 4 });
   await button(p, 'Hazırım').click();

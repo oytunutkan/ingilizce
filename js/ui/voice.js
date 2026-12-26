@@ -26,6 +26,9 @@ export const VOICE_GOES = 'Ses, yazıya dökülmek için tarayıcınızın şirk
  *   `metrics` seste ölçülen, `ms` saatle tutulan konuşma süresi
  */
 
+/** Kaydedilmemiş, kullanıcının yazacağı cevap. @type {Spoken} */
+export const TYPED = { text: '', metrics: null, heard: false, ms: 0, typed: true };
+
 /** Ekrandan çıkılınca mikrofon kapanır, bekleyen adım sonuç vermez. @param {HTMLElement} el @param {any} ctx @param {AbortSignal} signal */
 export function voiceSteps(el, ctx, signal) {
   let release = () => {}; // açık mikrofonu ve ses tanımayı kapatır
@@ -35,6 +38,7 @@ export function voiceSteps(el, ctx, signal) {
   const halt = ({ place }, title, text, ...buttons) => el.replaceChildren(sessionHead(ctx, place), h('div', { class: 'page' },
     h('h1', null, title), h('p', { class: 'lead' }, text), h('div', { class: 'pair' }, buttons)));
   const later = () => h('button', { class: 'plain', onclick: ctx.leave }, 'Sonra yap');
+  const typing = ({ mayType }, choose) => mayType && h('button', { class: 'outline', onclick: () => choose(TYPED) }, 'Söylediğimi yazacağım');
 
   /** Kullanıcı konuşup bitirince söylediğini verir. @param {Turn} turn @param {boolean} [again] soru daha önce görüldüyse hazırlık süresi verilmez @returns {Promise<Spoken>} */
   const take = (turn, again = false) => new Promise((resolve) => {
@@ -54,7 +58,7 @@ export function voiceSteps(el, ctx, signal) {
       release();
       halt(turn, 'Mikrofon açılamadı', REFUSED[name] ?? IN_USE,
         h('button', { class: 'solid', onclick: () => open(retry) }, 'Yeniden dene'),
-        turn.mayType && h('button', { class: 'outline', onclick: () => resolve({ text: '', metrics: null, heard: false, ms: 0, typed: true }) }, 'Söylediğimi yazacağım'),
+        typing(turn, resolve),
         later());
     }
 
@@ -112,16 +116,16 @@ export function voiceSteps(el, ctx, signal) {
     for (let again = false; ; again = true) {
       const spoken = await take(turn, again);
       const silent = !spoken.heard && !spoken.metrics?.talkMs;
-      if (!silent && spoken.ms >= turn.seconds * 1000 * LEAST) return spoken;
-      const enough = await new Promise((resolve) => {
-        const retry = (name) => h('button', { class: 'solid', onclick: () => resolve(false) }, name);
-        if (silent) halt(turn, 'Ses duyulmadı', 'Mikrofonun açık ve doğru mikrofonun seçili olduğuna bakın.', retry('Yeniden kaydet'), later());
+      if (spoken.typed || (!silent && spoken.ms >= turn.seconds * 1000 * LEAST)) return spoken;
+      const chosen = await new Promise((resolve) => {
+        const retry = (name) => h('button', { class: 'solid', onclick: () => resolve(null) }, name);
+        if (silent) halt(turn, 'Ses duyulmadı', 'Mikrofonun açık ve doğru mikrofonun seçili olduğuna bakın.', retry('Yeniden kaydet'), typing(turn, resolve), later());
         else {
-          halt(turn, 'Çok kısa sürdü', `Ayrılan ${turn.seconds / 60} dakikanın ${Math.max(1, Math.round(spoken.ms / 1000))} saniyesini kullandınız. Yanlışlıkla bitirdiyseniz yeniden anlatın.`,
-            retry('Yeniden anlat'), h('button', { class: 'outline', onclick: () => resolve(true) }, 'Böyle devam et'));
+          halt(turn, 'Çok kısa sürdü', `Ayrılan ${(turn.seconds / 60).toLocaleString('tr')} dakikanın ${Math.max(1, Math.round(spoken.ms / 1000))} saniyesini kullandınız. Yanlışlıkla bitirdiyseniz yeniden anlatın.`,
+            retry('Yeniden anlat'), h('button', { class: 'outline', onclick: () => resolve(spoken) }, 'Böyle devam et'));
         }
       });
-      if (enough) return spoken;
+      if (chosen) return chosen;
     }
   }
 
@@ -136,7 +140,7 @@ export function voiceSteps(el, ctx, signal) {
       onChange(spoken);
     };
     for (;;) {
-      const blob = await ctx.store.getBlob(turn.name);
+      const blob = spoken.typed ? null : await ctx.store.getBlob(turn.name);
       if (signal.aborted) return new Promise(() => {});
       const accepted = await new Promise((resolve) => {
         const { text, typed, heard } = spoken;

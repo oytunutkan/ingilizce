@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { ev } from './_helpers.mjs';
-import { nextSet, resultsOf, scoreSet, solvedText } from '../js/core/practice.js';
+import { nextOral, nextSet, resultsOf, scoreSet, solvedText } from '../js/core/practice.js';
 
 const done = (exam, set, day, more = {}) => ev('practice', { exam, set, right: 8, total: 12, minutes: 30, wrong: [], ...more }, day);
 
@@ -17,6 +17,15 @@ test('the other exam and work from own books do not use up a set', () => {
   const events = [done('iys', 1, '2027-01-08'), done('yokdil', null, '2027-01-10', { right: 60, total: 80 })];
   assert.equal(nextSet(events, 'yokdil', [1, 2]), 1);
   assert.equal(nextSet(events, 'iys', [1, 2]), 2);
+});
+
+test('oral questions come set by set, a single question does not use one up', () => {
+  const spoken = (set, day) => ev('oral', { set, answers: [], better: null, focus: [] }, day);
+  assert.equal(nextOral([], ['o1', 'o2']), 'o1');
+  assert.equal(nextOral([spoken('o1', '2027-01-08'), spoken(null, '2027-01-17')], ['o1', 'o2']), 'o2');
+  assert.equal(nextOral([spoken(null, '2027-01-10')], ['o1', 'o2']), 'o1');
+  assert.equal(nextOral([spoken('o1', '2027-01-08'), spoken('o2', '2027-01-15'), spoken('o1', '2027-01-22')], ['o1', 'o2']), 'o2');
+  assert.equal(nextOral([done('iys', 'o1', '2027-01-08')], ['o1', 'o2']), 'o1', 'sınav denemesi başka bir iştir');
 });
 
 test('a score counts what was answered and names the questions to go back to', () => {

@@ -25,17 +25,18 @@ test('the published calendar has a practice of each exam on eight Sundays, one f
   const sundays = ['2027-01-03', '2027-01-10', '2027-01-17', '2027-01-24', '2027-01-31', '2027-02-07', '2027-02-14', '2027-02-21'];
   assert.deepEqual(days('yokdil'), sundays);
   assert.deepEqual(days('iys'), sundays);
+  assert.deepEqual(days('oral'), sundays);
 });
 
 test('writing, the recorded talks and the exam practice are done on the computer', () => {
-  assert.deepEqual(TASKS.filter((t) => t.pcOnly).map((t) => t.id), ['talk', 'write', 'retell', 'iys']);
-  assert.deepEqual(TASKS.filter((t) => t.voice).map((t) => t.id), ['chat', 'talk', 'retell'], 'yalnızca sesli yapılınca biter');
+  assert.deepEqual(TASKS.filter((t) => t.pcOnly).map((t) => t.id), ['talk', 'write', 'oral', 'retell', 'iys']);
+  assert.deepEqual(TASKS.filter((t) => t.voice).map((t) => t.id), ['chat', 'talk', 'oral', 'retell'], 'yalnızca sesli yapılınca biter');
 });
 
 test('the weekly conversation comes first in the week and goes on after the exams', () => {
   const published = logFrom([ev('start', { day: '2026-12-27' }, '2026-12-27')]);
   const week = (day) => todayView({ ts: T(day), device: 'pc', log: published }).week.map((r) => r.occ.id);
-  assert.deepEqual(week('2027-01-06'), ['chat@2027-01-10', 'talk@2027-01-10', 'write@2027-01-10', 'iys@2027-01-10', 'yokdil@2027-01-10']);
+  assert.deepEqual(week('2027-01-06'), ['chat@2027-01-10', 'talk@2027-01-10', 'write@2027-01-10', 'oral@2027-01-10', 'iys@2027-01-10', 'yokdil@2027-01-10']);
   assert.deepEqual(week('2027-06-16'), ['chat@2027-06-20', 'talk@2027-06-20', 'write@2027-06-20', 'retell@2027-06-20']);
   assert.equal(occurrences(published, '2026-12-27', '2027-03-31').find((o) => o.task === 'retell').day, '2027-03-07', 'ikinci anlatım Mart\'ta başlar');
   assert.equal(occurrences(published, '2026-12-27', '2027-01-31').find((o) => o.task === 'chat').day, '2027-01-03');

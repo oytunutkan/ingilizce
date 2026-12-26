@@ -66,6 +66,11 @@ const speaking = {
   full: [spoken('s1', 60, 'Where do you study?'), spoken('s2', 60, 'What did you do last weekend?'), spoken('s3', 90, 'Compare cities and villages.'), spoken('s4', 90, 'Should phones be banned in class?'), spoken('s5', 120, 'Talk about a person who helped you.', 60)],
   short1: [spoken('s6', 60, 'What do you eat in the morning?')],
 };
+const saying = (set, texts) => texts.map((text, i) => spoken(`${set}-${i + 1}`, [60, 60, 90, 90, 120][i], text, i === 4 && 60));
+const oral = {
+  o1: saying('o1', ['Do you like tea?', 'Describe a time when you were late.', 'Do you prefer the sea or the mountains?', 'Should shops close on Sundays?', 'How will schools change?\n\nYou may talk about:\n– teachers\n– buildings']),
+  o2: saying('o2', ['Do you like coffee?', 'Describe a time when you were early.', 'Do you prefer tea or coffee?', 'Should buses be free?', 'How will cities change?']),
+};
 const scale = (name) => ({
   criteria: { task: `${name} task`, range: `${name} range`, accuracy: `${name} accuracy`, coherence: `${name} coherence` },
   levels: { A2: 'simple', B1: 'clear', B2: 'detailed', C1: 'precise' },
@@ -109,6 +114,7 @@ export const FIXTURES = Object.fromEntries(Object.entries({
   'content/topics.json': topics,
   'content/write.json': write,
   'content/practice/yokdil-1.json': yokdil,
+  'content/practice/oral.json': oral,
   'content/level/reading.json': reading,
   'content/level/listening.json': listening,
   'content/level/writing.json': writing,

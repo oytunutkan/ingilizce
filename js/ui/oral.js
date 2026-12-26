@@ -1,0 +1,126 @@
+// İYS biçiminde konuşma: beş soru sınavdaki sırası ve süreleriyle sorulur, sonra cevapların hepsine birden geri bildirim alınır.
+// Kısa sürümü tek sorudur, geri bildirim istemez.
+import { oralPrompt } from '../core/bridge.js';
+import { levelOf } from '../core/level.js';
+import { nextOral } from '../core/practice.js';
+import { h, section, whileBusy } from './dom.js';
+import { mistakeList, opening, PRACTICED } from './parts.js';
+import { CUT, forgetCode, pasteBox } from './paste.js';
+import { answerList, askQuestions } from './questions.js';
+import { besideView, finishView, half, listenButton, minuteText, openSession, plural, screenOf, sessionHead } from './session.js';
+import { VOICE_GOES } from './voice.js';
+
+const STATE = 'oral';
+const NAME = 'İYS konuşması';
+const SHORT_QUESTION = 3; // hazırlıksız görüş sorusu
+const READING = { max: 180_000 };
+const recordingName = (id) => `oral-${id}`;
+
+/**
+ * Cihazda duran yarım oturum; `draft` onaylanmamış cevap.
+ * @typedef {{set: string, answers: import('./parts.js').Answer[], draft?: import('./voice.js').Spoken,
+ *   report?: {errors: import('../core/mistakes.js').Mistake[], better: {n: number, text: string}|null, focus: string[], partial: boolean}}} State
+ */
+
+/** @param {HTMLElement} el @param {any} ctx @param {{occ: string|null, size?: string, signal: AbortSignal}} options */
+export async function render(el, ctx, { occ, size, signal }) {
+  const [sets, kept] = await Promise.all([ctx.content.loadJson('practice/oral.json'), ctx.store.meta(STATE)]);
+  const session = await openSession(ctx, { task: 'oral', occ, signal });
+  const show = screenOf(el, signal);
+  /** @type {State|null} */
+  let state = kept ?? null;
+  const keep = (more) => ctx.keep(STATE, state = more && { ...state, ...more });
+  const nextSet = () => nextOral(ctx.events, Object.keys(sets));
+
+  const ask = (questions, options) => askQuestions(el, ctx, {
+    questions, guard: true, counts: ({ text, typed }) => text !== '' || !typed, tap: session.tap, signal,
+    blank: 'Boş cevaba geri bildirim gelmez.', nothing: 'Hiçbir soruya cevap vermediniz, kaydedilecek bir şey yok.', ...options,
+  });
+
+  function begin() {
+    const set = nextSet();
+    const seconds = sets[set].reduce((sum, question) => sum + question.seconds + (question.prepare ?? 0), 0);
+    show(h('div', { class: 'study start' }, sessionHead(ctx, NAME),
+      opening('Speaking.', `${plural(sets[set].length, 'question')}, ${minuteText(seconds / 60)}.`),
+      half('tr', h('p', { class: 'lead' }, 'Sınavdaki sırayla: iki kişisel soru, iki görüş sorusu, sonda hazırlık süreli geniş bir konu.'),
+        h('p', null, 'Not almak için kâğıt kalem alın.'), h('p', null, VOICE_GOES),
+        h('button', { class: 'solid', onclick: () => { state = { set, answers: [] }; run(); } }, 'Başla'),
+        session.canEndShort() && h('button', { class: 'outline', onclick: runShort }, 'Kısa sürüm (1 soru)'))));
+  }
+
+  async function run() {
+    const answers = await ask(sets[state.set], { state, keep, name: recordingName });
+    if (!answers.length) {
+      await keep(null);
+      begin();
+    } else if (answers.some(({ text }) => text)) await feedback();
+    else await whileBusy(el, finish);
+  }
+
+  async function runShort() {
+    const questions = [sets[nextSet()][SHORT_QUESTION]];
+    const name = () => 'oral-short'; // yarım kalmış tam sürümün kaydına dokunmaz
+    const answers = await ask(questions, { keep: () => {}, name });
+    if (answers.length) await whileBusy(el, async () => show(await close({ set: null, answers }, { kind: 'short', questions, name })));
+    else begin();
+  }
+
+  async function feedback() {
+    const asked = state.answers.map((answer, i) => ({ ...answer, question: sets[state.set][i].text, seconds: sets[state.set][i].seconds }));
+    show(besideView(ctx, NAME, asked.map(({ question, text }) => text && h('div', { class: 'told' }, h('h2', null, question.split('\n\n')[0]), h('p', { class: 'written' }, text))),
+      h('h1', null, 'Önce neye çalışmalı?'), h('p', { class: 'lead' }, 'Araç cevaplarınızın hepsine birden bakar: neye çalışacağınızı söyler, birini geliştirir, hatalarınızı gösterir.'),
+      await pasteBox(ctx, {
+        task: 'oral',
+        prompt: (code) => oralPrompt({ code, level: levelOf(ctx.events, 'speaking'), answers: asked }),
+        giveUp: { label: 'Rapor almadan bitir', run: () => whileBusy(el, finish) },
+        onCopy: () => session.tap(READING),
+        onReport: async ({ errors, better, focus }, partial) => {
+          await keep({ report: { errors, better, focus, partial } });
+          await finish();
+        },
+      })));
+  }
+
+  async function finish() {
+    const view = await close(state, { kind: 'full', questions: sets[state.set], name: recordingName });
+    await forgetCode(ctx, 'oral');
+    await keep(null);
+    show(view);
+  }
+
+  /** Cevapları ve varsa raporu yazar, sonuç ekranını verir. Görev, cevapların yarısından çoğu sesliyse biter. */
+  async function close({ set, answers, report }, { kind, questions, name }) {
+    const { errors = [], focus = [], partial } = report ?? {};
+    const better = answers[report?.better?.n - 1] ? report.better : null;
+    const { goal } = session;
+    session.tap(READING);
+    await ctx.record('oral', { set, answers, better, focus });
+    if (errors.length) await ctx.record('mistakes', { from: 'oral', items: errors });
+    const aloud = answers.filter(({ typed }) => !typed).length > answers.length / 2;
+    const opened = !aloud && await session.finishTyped();
+    if (aloud) await session.finish(kind);
+
+    const recordings = await Promise.all(answers.map(({ id, typed }) => (typed ? undefined : ctx.store.getBlob(name(id)))));
+    return finishView(ctx, {
+      title: aloud ? 'Done.' : 'Saved.', text: `${plural(answers.length, 'answer')}, ${minuteText(session.minutes)}.`,
+      notes: [
+        !aloud && [goal && 'Görev sesli cevaplarla tamamlanır.', opened ? 'Kilit bugünlük açıldı.' : 'Bu çalışma fazladan sayıldı.'].filter(Boolean).join(' '),
+        partial && CUT,
+        errors.length > 0 ? PRACTICED : report && 'Raporda hata yok.',
+        !report && aloud && `${answers.length > 1 ? 'Cevaplarınızı' : 'Cevabınızı'} bir kez dinleyin.`,
+      ],
+      more: [
+        focus.length > 0 && section('Önce bunlara çalışın', h('ul', { class: 'focuses' }, focus.map((text) => h('li', null, text)))),
+        better && section('Böyle de söylenebilir', h('h3', { lang: 'en' }, questions[better.n - 1].text.split('\n\n')[0]),
+          h('p', { class: 'mine', lang: 'en' }, better.text), listenButton(ctx, better.text), h('p', null, 'Sesli okuyun, sonra bakmadan kendi sözlerinizle söyleyin.')),
+        errors.length > 0 && section('Hatalarınız', mistakeList(errors)),
+        section(answers.length > 1 ? 'Cevaplarınız' : 'Cevabınız', answerList(answers.map((answer, i) => ({ ...answer, question: questions[i].text, recording: recordings[i] })), { open: answers.length === 1, signal })),
+      ],
+    });
+  }
+
+  if (size === 'kisa' && session.canEndShort()) await runShort();
+  else if (!state) begin();
+  else if (state.report) await whileBusy(el, finish); // raporu gelmiş ama yazılamamış
+  else await run();
+}

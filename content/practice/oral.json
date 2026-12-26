@@ -1,0 +1,58 @@
+{
+  "o1": [
+    {"id":"o1-1","seconds":60,"text":"What kind of gifts do you like to give? Explain."},
+    {"id":"o1-2","seconds":60,"text":"Describe a time when you felt proud of yourself. What made you proud? Why was it important to you?"},
+    {"id":"o1-3","seconds":90,"text":"Do you prefer to have a few close friends or a lot of friends? Why?"},
+    {"id":"o1-4","seconds":90,"text":"Should university students have a part-time job? Why or why not?"},
+    {"id":"o1-5","seconds":120,"prepare":60,"text":"How will people's jobs change in the next twenty years?\n\nYou may talk about:\n– the skills people will need\n– the jobs that may disappear\n– or your own idea"}
+  ],
+  "o2": [
+    {"id":"o2-1","seconds":60,"text":"What kind of weather do you like most? Explain."},
+    {"id":"o2-2","seconds":60,"text":"Describe a time when you lost something important. What was it? What did you do?"},
+    {"id":"o2-3","seconds":90,"text":"Do you prefer life in a big city or in a small town? Why?"},
+    {"id":"o2-4","seconds":90,"text":"Is it a good idea to buy used things? Why or why not?"},
+    {"id":"o2-5","seconds":120,"prepare":60,"text":"How have people's eating habits changed in recent years?\n\nYou may talk about:\n– cooking at home\n– eating out\n– or your own idea"}
+  ],
+  "o3": [
+    {"id":"o3-1","seconds":60,"text":"What do you usually eat when you are in a hurry? Explain."},
+    {"id":"o3-2","seconds":60,"text":"Describe a time when your plans changed at the last minute. What happened? What did you do instead?"},
+    {"id":"o3-3","seconds":90,"text":"Do you prefer to read the news or to watch it? Why?"},
+    {"id":"o3-4","seconds":90,"text":"Should teachers give homework every day? Why or why not?"},
+    {"id":"o3-5","seconds":120,"prepare":60,"text":"How can sports bring people together?\n\nYou may talk about:\n– big international events\n– local teams\n– or your own idea"}
+  ],
+  "o4": [
+    {"id":"o4-1","seconds":60,"text":"How do you keep in touch with people who live far away? Explain."},
+    {"id":"o4-2","seconds":60,"text":"Describe a time when something surprised you. What happened? How did you react?"},
+    {"id":"o4-3","seconds":90,"text":"Do you prefer to do one thing at a time or several things at once? Why?"},
+    {"id":"o4-4","seconds":90,"text":"Should public transportation be free in big cities? Why or why not?"},
+    {"id":"o4-5","seconds":120,"prepare":60,"text":"What can ordinary people do to protect the environment?\n\nYou may talk about:\n– food and shopping\n– energy at home\n– or your own idea"}
+  ],
+  "o5": [
+    {"id":"o5-1","seconds":60,"text":"What time of day do you work or study best? Explain."},
+    {"id":"o5-2","seconds":60,"text":"Describe a time when you celebrated something. What were you celebrating? What did you do?"},
+    {"id":"o5-3","seconds":90,"text":"Do you prefer to travel alone or with friends? Why?"},
+    {"id":"o5-4","seconds":90,"text":"Is it good for people to work from home? Why or why not?"},
+    {"id":"o5-5","seconds":120,"prepare":60,"text":"How has technology changed the way people enjoy music and movies?\n\nYou may talk about:\n– listening and watching at home\n– going to concerts and movie theaters\n– or your own idea"}
+  ],
+  "o6": [
+    {"id":"o6-1","seconds":60,"text":"What kind of clothes do you feel best in? Explain."},
+    {"id":"o6-2","seconds":60,"text":"Describe a time when you made a mistake. What happened? What did you do about it?"},
+    {"id":"o6-3","seconds":90,"text":"Do you prefer to lead a group or to follow someone else? Why?"},
+    {"id":"o6-4","seconds":90,"text":"Is it right to keep wild animals in zoos? Why or why not?"},
+    {"id":"o6-5","seconds":120,"prepare":60,"text":"What could bring younger and older people closer together?\n\nYou may talk about:\n– family visits\n– neighborhood activities\n– or your own idea"}
+  ],
+  "o7": [
+    {"id":"o7-1","seconds":60,"text":"What kind of housework do you like least? Explain."},
+    {"id":"o7-2","seconds":60,"text":"Describe a time when you had to wait a long time for something. What were you waiting for? How did you feel?"},
+    {"id":"o7-3","seconds":90,"text":"Do you prefer to spend money on things or on experiences, such as trips and concerts? Why?"},
+    {"id":"o7-4","seconds":90,"text":"Should children learn a foreign language before they start school? Why or why not?"},
+    {"id":"o7-5","seconds":120,"prepare":60,"text":"How can a country protect its old buildings and traditions?\n\nYou may talk about:\n– schools\n– tourism\n– or your own idea"}
+  ],
+  "o8": [
+    {"id":"o8-1","seconds":60,"text":"What games did you like to play as a child? Explain."},
+    {"id":"o8-2","seconds":60,"text":"Describe a time when you saw a friend again after a long time. Where did you meet? What did you talk about?"},
+    {"id":"o8-3","seconds":90,"text":"Do you prefer to make decisions quickly or to take your time? Why?"},
+    {"id":"o8-4","seconds":90,"text":"Is it fair to base students' grades only on exams? Why or why not?"},
+    {"id":"o8-5","seconds":120,"prepare":60,"text":"How does advertising influence people?\n\nYou may talk about:\n– what people buy\n– how people see themselves\n– or your own idea"}
+  ]
+}

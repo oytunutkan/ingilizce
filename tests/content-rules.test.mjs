@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { orderFrom, formsFrom } from '../tools/import-lists.mjs';
 import { packsOf } from '../js/core/packs.js';
-import { checkWord, checkPack, checkSay, checkChoices, checkVocab, checkQuestion, checkSession, checkSounds, checkTips, checkTexts, checkPrompts, checkRubric, checkTopics, checkWritings } from '../tools/check-content.mjs';
+import { checkWord, checkPack, checkSay, checkChoices, checkVocab, checkQuestion, checkSession, checkSounds, checkTips, checkTexts, checkOral, checkPrompts, checkRubric, checkTopics, checkWritings } from '../tools/check-content.mjs';
 import { INTERESTS } from '../js/core/topics.js';
 import { markOf } from '../tools/make-audio.mjs';
 
@@ -250,6 +250,24 @@ test('an exam prompt asks for two ideas, as the exam does', () => {
   assert.deepEqual(found('Give TWO reasons for your opinion.'), []);
   assert.deepEqual(found('Discuss the advantages of this.'), ['i1: iki fikir istemiyor']);
   assert.deepEqual(found('Explain ONE advantage of this.'), ['i1: iki fikir istemiyor']);
+});
+
+const oral = (change = (list) => list) => Object.fromEntries(Array.from({ length: 8 }, (_, i) => `o${i + 1}`).map((set) => [set, change([60, 60, 90, 90, 120].map((seconds, n) => ({
+  id: `${set}-${n + 1}`, seconds, ...(n === 4 && { prepare: 60 }), text: `Question ${set}-${n + 1}?${n === 4 ? '\n\nYou may talk about:\n– schools\n– teachers' : ''}`,
+})), set)]));
+
+test('every set of oral questions has the times of the exam and questions that are asked nowhere else', () => {
+  const found = (more, level = []) => checkOral(oral((list, set) => (set === 'o2' ? list.map((x, n) => ({ ...x, ...more[n] })) : list)), level);
+  assert.deepEqual(found({}), []);
+  assert.deepEqual(found({ 0: { seconds: 90 } }), ['o2: süreler 90, 60, 90, 90, 120 (60)']);
+  assert.deepEqual(found({ 4: { prepare: undefined } }), ['o2: süreler 60, 60, 90, 90, 120']);
+  assert.deepEqual(found({ 1: { id: 'o2-1' } }), ['o2-1: 2 kez']);
+  assert.deepEqual(found({ 1: { text: 'Question o1-3?' } }), ['iki kez: Question o1-3?']);
+  assert.deepEqual(found({ 1: { text: 'Do  you like tea?' } }), ['o2-2: fazla boşluk']);
+  assert.deepEqual(found({ 4: { text: 'How?\n\n– schools ' } }), ['o2-5: fazla boşluk']);
+  assert.deepEqual(found({}, ['Question o2-3?']), ['o2-3: seviye sınavında da soruluyor']);
+  const { o8, ...seven } = oral();
+  assert.deepEqual(checkOral(seven, []), ['7 takım']);
 });
 
 const ask = (n, turn = 0) => ({ q: `Question ${n}?`, options: ['aa', 'bb', 'cc', 'dd'], answer: ([0, 0, 1, 2, 3][n] + turn) % 4, why: 'Metinde yazıyor.' });

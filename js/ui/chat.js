@@ -112,12 +112,8 @@ export async function render(el, ctx, { occ, size, signal }) {
     const { goal } = session;
     await ctx.record('chat', { topic: topic.id, minutes, turns: report?.turns ?? null, mode: voice ? 'voice' : 'text', summary: lost ? summary.trim() : null });
     if (report?.errors.length) await ctx.record('mistakes', { from: 'chat', items: report.errors });
-    const missed = goal !== null && goal.split('@')[1] < dayOf(ctx.now());
+    const opened = !voice && await session.finishTyped(minutes, 0);
     if (voice) await session.finish('full', minutes, minutes);
-    else {
-      await ctx.record('task', { task: 'chat', occ: null, kind: 'extra', minutes, voice: 0 });
-      if (missed) await ctx.record('unlock', { occ: goal });
-    }
     if (lost) await forgetCode(ctx, 'chat');
     await keep(null);
 
@@ -125,7 +121,7 @@ export async function render(el, ctx, { occ, size, signal }) {
     show(finishView(ctx, {
       title: voice ? 'Done.' : 'Saved.', text: `${minuteText(minutes)} of conversation.`,
       notes: [
-        !voice && [goal && 'Görev sesli sohbetle tamamlanır.', missed ? 'Yazıştığınız için kilit bugünlük açıldı.' : 'Yazışmanız fazladan çalışma sayıldı.'].filter(Boolean).join(' '),
+        !voice && [goal && 'Görev sesli sohbetle tamamlanır.', opened ? 'Yazıştığınız için kilit bugünlük açıldı.' : 'Yazışmanız fazladan çalışma sayıldı.'].filter(Boolean).join(' '),
         partial && CUT,
         errors.length > 0 ? PRACTICED : report && 'Raporda hata yok.',
       ],

@@ -5,12 +5,17 @@
  * @typedef {{type: QuestionType, passage?: string, stem: string, options: string[], answer: number, why: string}} Question
  */
 
-/** İlk kullanılmamış takım; hepsi çözüldüyse üstünden en çok zaman geçen. @template Id @param {import('./events.js').Ev[]} events sıralı olaylar @param {'iys'|'yokdil'} exam @param {Id[]} sets @returns {Id} */
-export function nextSet(events, exam, sets) {
-  const last = new Map();
-  for (const { type, ts, data } of events) if (type === 'practice' && data.exam === exam) last.set(data.set, ts);
+/** İlk kullanılmamış takım; hepsi kullanıldıysa üstünden en çok zaman geçen. @template Id @param {import('./events.js').Ev[]} used takımların kullanıldığı olaylar, sıralı @param {Id[]} sets @returns {Id} */
+function leastUsed(used, sets) {
+  const last = new Map(used.map(({ ts, data }) => [data.set, ts]));
   return sets.find((id) => !last.has(id)) ?? [...sets].sort((a, b) => last.get(a) - last.get(b))[0];
 }
+
+/** @template Id @param {import('./events.js').Ev[]} events sıralı olaylar @param {'iys'|'yokdil'} exam @param {Id[]} sets @returns {Id} */
+export const nextSet = (events, exam, sets) => leastUsed(events.filter(({ type, data }) => type === 'practice' && data.exam === exam), sets);
+
+/** Konuşma sorularının takımı. @param {import('./events.js').Ev[]} events sıralı olaylar @param {string[]} sets @returns {string} */
+export const nextOral = (events, sets) => leastUsed(events.filter(({ type }) => type === 'oral'), sets);
 
 const GAP = '----';
 const ODD = /\((?:I|II|III|IV|V)\)[^(]*/g;

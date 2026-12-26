@@ -38,6 +38,9 @@ const TOPIC_MAX = 70;
 const TOPIC_POINTS = 3;
 const EASY_PER_INTEREST = 4;
 const SAME_KIND = 3;
+const ORAL_SETS = 8;
+/** İYS konuşmasının her takımdaki süreleri, saniye; hazırlık ayraç içinde. */
+const ORAL_TIMES = '60, 60, 90, 90, 120 (60)';
 const PROMPTS = { writing: { full: 2, short1: 1 }, speaking: { full: 5, short1: 5 } };
 
 const untidy = (text) => /^\s|\s$|\s{2}/.test(text);
@@ -245,6 +248,20 @@ export function checkPrompts(prompts, part) {
   return problems;
 }
 
+/** İYS biçimindeki konuşma soruları. Seviye sınavının sorusu burada çalışılmaz, yoksa sınav çalışılmış cevabı ölçerdi. @param {Record<string, any[]>} sets @param {string[]} level seviye sınavının soruları @returns {string[]} */
+export function checkOral(sets, level) {
+  const all = Object.values(sets).flat();
+  const times = (list) => list.map(({ seconds, prepare }) => (prepare ? `${seconds} (${prepare})` : seconds)).join(', ');
+  return [
+    ...(Object.keys(sets).length === ORAL_SETS ? [] : [`${Object.keys(sets).length} takım`]),
+    ...Object.entries(sets).filter(([, list]) => times(list) !== ORAL_TIMES).map(([set, list]) => `${set}: süreler ${times(list)}`),
+    ...repeated(all.map((x) => x.id)),
+    ...[...tally(all.map((x) => x.text))].filter(([, n]) => n > 1).map(([text]) => `iki kez: ${text}`),
+    ...all.filter(({ text }) => text.split('\n').some(untidy)).map(({ id }) => `${id}: fazla boşluk`),
+    ...all.filter(({ text }) => level.includes(text)).map(({ id }) => `${id}: seviye sınavında da soruluyor`),
+  ];
+}
+
 /** Yazma ve konuşmanın puanlama ölçeği. @param {any} rubric @returns {string[]} */
 export function checkRubric({ version, ...parts }) {
   const problems = version ? [] : ['sürüm yok'];
@@ -386,6 +403,9 @@ async function check() {
   const { sessions } = await read('practice/iys.json');
   add('iys', sessions.flatMap((s) => checkSession(s).map((p) => `${s.title}: ${p}`)));
 
+  const oral = await read('practice/oral.json');
+  add('oral', checkOral(oral, Object.values(await read('level/speaking.json')).flat().map((x) => x.text)));
+
   const tips = await read('tips.json');
   add('tips', checkTips(tips));
   const topics = await read('topics.json');
@@ -394,7 +414,7 @@ async function check() {
   add('write', checkWritings(writings));
 
   if (problems.length) console.error(problems.join('\n'));
-  console.log(`${words} kelime, ${say.length} cümle, ${asked.length} kelime sınavı sorusu, ${texts.reading.length} okuma ve ${texts.listening.length} dinleme metni, ${questions.length} YÖKDİL sorusu, ${sessions.length} İYS oturumu, ${tips.length} ipucu, ${topics.length} konu, ${writings.length} yazma yönergesi. ${problems.length} sorun`);
+  console.log(`${words} kelime, ${say.length} cümle, ${asked.length} kelime sınavı sorusu, ${texts.reading.length} okuma ve ${texts.listening.length} dinleme metni, ${questions.length} YÖKDİL sorusu, ${sessions.length} İYS oturumu, ${Object.values(oral).flat().length} İYS konuşma sorusu, ${tips.length} ipucu, ${topics.length} konu, ${writings.length} yazma yönergesi. ${problems.length} sorun`);
   if (problems.length) process.exit(1);
 }
 

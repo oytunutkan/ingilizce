@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ev } from './_helpers.mjs';
-import { newCode, capturePrompt, chatPrompt, fixPrompt, hintPrompt, levelPrompt, parseReport, talkPrompt, waitingCaptures, translated, capturedItems, translateDue } from '../js/core/bridge.js';
+import { newCode, capturePrompt, chatPrompt, fixPrompt, hintPrompt, levelPrompt, oralPrompt, parseReport, talkPrompt, waitingCaptures, translated, capturedItems, translateDue } from '../js/core/bridge.js';
 
 const YAKALA = { task: 'yakala', code: 'K7P2' };
 const report = (more = {}) => JSON.stringify({ v: 1, ...YAKALA, items: [{ id: 'tel-4', en: 'I missed the bus.', alts: ['I missed my bus.'], note: 'kaçırmak = miss' }], ...more });
@@ -166,6 +166,45 @@ test('the request about a talk is no report, a cut answer after it is', () => {
   assert.equal(readTalk(text).ok, false);
   const { ok, partial, data } = readTalk(`Siz: ${text}\n\nClaude: {"v":1,"task":"talk","code":"K7P2","errors":[{"said":"I go","fix":"I went","type":"tense","tip_tr":""},{"said":"He sa`);
   assert.deepEqual([ok, partial, data.errors.map((x) => x.fix)], [true, true, ['I went']]);
+});
+
+const ORAL = { task: 'oral', code: 'K7P2' };
+const readOral = (more) => parseReport(typeof more === 'string' ? more : JSON.stringify({ v: 1, ...ORAL, ...more }), ORAL);
+const askOral = (answers) => oralPrompt({ code: 'K7P2', level: 'B1', answers });
+const TOLD = { question: 'Do you like tea?', seconds: 60, text: 'yes i like very much', metrics: { talkMs: 41_200, longPauses: 3, longestMs: 2350 } };
+
+test('the request about the oral exam gives the questions, what was said and how the exam grades it', () => {
+  const text = askOral([TOLD, { question: 'What do you do with friends?', seconds: 90, text: 'We play games.', metrics: null, typed: true }]);
+  for (const part of ['my speaking level is about B1', 'Topic development', 'Language', 'Delivery', '<answer n="1">', 'Do you like tea?', '60 seconds', 'yes i like very much',
+    'Measured: 41 seconds of talking, 5 words, 7 words a minute, 3 pauses of a second or longer', '<answer n="2">', '90 seconds', 'Typed by the learner', 'speech recognition', 'do not mention pronunciation',
+    'Do not give a score', 'at most two', '"task":"oral","code":"K7P2"', 'article, preposition, verb, tense, word choice, word order, literal translation']) assert.ok(text.includes(part), part);
+});
+
+test('a question left blank is not sent, the others keep their numbers', () => {
+  const text = askOral([TOLD, { ...TOLD, question: 'What did you lose?', text: '' }, { ...TOLD, question: 'City or village?' }]);
+  assert.ok(!text.includes('What did you lose?'));
+  assert.deepEqual([...text.matchAll(/<answer n="(\d)">/g)].map((m) => m[1]), ['1', '3']);
+});
+
+test('the oral report brings what to work on, one better answer and the mistakes', () => {
+  const { ok, data } = readOral({ focus_tr: ['Nedenini söyleyin.', '...', 'Örnek verin.', 'Uzatın.'], better: { n: 2, text: ' We play games online. ' }, errors: [slip('I go', 'I went')] });
+  assert.equal(ok, true);
+  assert.deepEqual([data.focus, data.better, data.errors.map((x) => x.fix)], [['Nedenini söyleyin.', 'Örnek verin.'], { n: 2, text: 'We play games online.' }, ['I went']]);
+  for (const better of [undefined, null, 'We play.', { n: 0, text: 'We play.' }, { n: 1.5, text: 'We play.' }, { n: 'iki', text: 'We play.' }, { n: 2, text: '...' }]) {
+    assert.deepEqual(readOral({ focus_tr: ['Örnek verin.'], better, errors: [] }).data, { ...ORAL, errors: [], better: null, focus: ['Örnek verin.'] }, JSON.stringify(better));
+  }
+  assert.equal(readOral({ focus_tr: ['...'], better: { n: 1, text: '...' }, errors: [] }).reason, 'shape', 'boş biçim rapor değildir');
+});
+
+test('the oral request is no report, a cut answer after it still gives what can be read', () => {
+  const text = askOral([TOLD]);
+  assert.equal(readOral(text).ok, false);
+  const cut = '{"v":1,"task":"oral","code":"K7P2","focus_tr":["Nedenini söyleyin.","Örnek verin."],"better":{"n":1,"text":"Yes, I like it very much."},"errors":[{"said":"I like very much","fix":"I like it very much","type":"verb","tip_tr":""},{"said":"He sa';
+  const { ok, partial, data } = readOral(`Siz: ${text}\n\nClaude: ${cut}`);
+  assert.deepEqual([ok, partial, data.focus, data.better, data.errors.length], [true, true, ['Nedenini söyleyin.', 'Örnek verin.'], { n: 1, text: 'Yes, I like it very much.' }, 1]);
+  assert.deepEqual(readOral('{"v":1,"task":"oral","code":"K7P2","focus_tr":["Nedenini söyleyin.","Örnek ver').data.focus, ['Nedenini söyleyin.'], 'yarım kalan cümle alınmaz');
+  const late = '{"v":1,"task":"oral","code":"K7P2","errors":[{"said":"I like very much","fix":"I like it very much","type":"verb","tip_tr":""}],"better":{"n":1,"text":"Yes, I like it."},"focus_tr":["Ned';
+  assert.deepEqual(readOral(late).data.better, { n: 1, text: 'Yes, I like it.' }, 'sırası değişse de bulunur');
 });
 
 const HINTS = { task: 'write-hints', code: 'K7P2' };

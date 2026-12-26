@@ -1,5 +1,6 @@
 // Bir çalışma oturumunun ortak yanları: etkin süre, görevin bitmesi, yarım kalan dakikalar, başlık ve bitiş ekranı.
 import { startEffort, addEffort, minutesOf } from '../core/effort.js';
+import { dayOf } from '../core/dates.js';
 import { shortOpen } from '../core/schedule.js';
 import { h } from './dom.js';
 
@@ -29,12 +30,13 @@ export async function openSession(ctx, { task, occ, signal }) {
       effort = addEffort(effort, ctx.now(), options);
       keep();
     },
-    /** Görevi yazar; oturum sürerse kalanı fazladan sayılır. Süreyi kendi saatiyle tutan ekranlar dakikaları kendileri verir. @param {'full'|'short'} [kind] @param {number} [minutes] @param {number} [voice] sesli konuşulan kısım */
+    /** Görevi yazar; oturum sürerse kalanı fazladan sayılır. Süreyi kendi saatiyle tutan ekranlar dakikaları kendileri verir. @param {'full'|'short'|'extra'} [kind] @param {number} [minutes] @param {number} [voice] sesli konuşulan kısım */
     async finish(kind = 'full', minutes, voice) {
       if (goal === null && !minutes && !effort.ms) return;
       const before = { goal, written, effort };
-      const data = { task, occ: goal, kind: goal ? kind : 'extra', minutes: Math.max(0.1, minutes ?? minutesOf(effort.ms)), voice: voice ?? minutesOf(effort.voiceMs) };
-      goal = null;
+      const extra = goal === null || kind === 'extra';
+      const data = { task, occ: extra ? null : goal, kind: extra ? 'extra' : kind, minutes: Math.max(0.1, minutes ?? minutesOf(effort.ms)), voice: voice ?? minutesOf(effort.voiceMs) };
+      if (!extra) goal = null;
       written += effort.ms;
       effort = startEffort(ctx.now());
       try {
@@ -46,7 +48,14 @@ export async function openSession(ctx, { task, occ, signal }) {
         keep();
         throw error;
       }
-      ctx.finished = before.goal ?? ctx.finished;
+      ctx.finished = data.occ ?? ctx.finished;
+    },
+    /** Sesli yapılacak iş yazarak yapıldı: çalışma fazladan sayılır, görev açık kalır; son tarihi geçmişse bilgisayar bugünlük açılır. @param {number} [minutes] @param {number} [voice] @returns {Promise<boolean>} kilit açıldı mı */
+    async finishTyped(minutes, voice) {
+      await session.finish('extra', minutes, voice);
+      const missed = goal !== null && goal.split('@')[1] < dayOf(ctx.now());
+      if (missed) await ctx.record('unlock', { occ: goal });
+      return missed;
     },
   };
   signal.addEventListener('abort', () => { if (goal === null) session.finish(); });

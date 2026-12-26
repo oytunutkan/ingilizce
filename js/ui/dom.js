@@ -76,9 +76,9 @@ export const sentenceBox = (props, value) => h('textarea', { autocomplete: 'off'
 export const textField = ({ name, label, value = '', long = false }, more) => h('label', null, label,
   long ? sentenceBox({ name, rows: 3, ...more }, value) : h('input', { name, value, autocomplete: 'off', ...more }));
 
-/** Açılan pencere; kapanınca ekrandan kalkar. @param {HTMLElement} el içinde açılacağı ekran @param {string} title @param {(close: () => void) => any} body */
-export function popup(el, title, body) {
-  const dialog = h('dialog', { 'aria-label': title, onclose: () => dialog.remove() }, h('h2', null, title));
+/** Açılan pencere; kapanınca ekrandan kalkar. @param {HTMLElement} el içinde açılacağı ekran @param {string} title @param {(close: () => void) => any} body @param {() => void} [onClose] Escape ile kapatılınca da çağrılır */
+export function popup(el, title, body, onClose = () => {}) {
+  const dialog = h('dialog', { 'aria-label': title, onclose: () => { dialog.remove(); onClose(); } }, h('h2', null, title));
   dialog.append(body(() => dialog.close()));
   el.append(dialog);
   dialog.showModal();

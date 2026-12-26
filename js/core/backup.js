@@ -25,6 +25,8 @@ const DETAILS = { vocab: has({ bands: object, start: text }), reading: TEXTS, li
 const likeDefault = (key) => (Array.isArray(DEFAULTS[key]) ? listOf(text) : (x) => typeof x === typeof DEFAULTS[key]);
 const LEVEL = has({ part: oneOf(PARTS), level: oneOf(LEVELS) });
 
+const SPOKEN = has({ id: text, text, metrics: orNull(has({ talkMs: number, longPauses: number, longestMs: number })) });
+
 /** Her kayıt türünde ekranların güvendiği alanlar. Bozuk bir kayıt içeri girseydi uygulama her açılışta takılırdı. */
 const RECORDS = {
   start: has({ day }),
@@ -44,6 +46,7 @@ const RECORDS = {
   mistakes: has({ from: text, items: listOf(has({ said: text, fix: text, type: orNull(text), tip: text })) }),
   chat: has({ topic: orNull(text), minutes: number, turns: orNull(number), mode: text, summary: orNull(text) }),
   talk: has({ topic: orNull(text), rounds: listOf(has({ seconds: number, words: number, talkMs: orNull(number), longPauses: orNull(number) })), text }),
+  oral: has({ set: orNull(text), answers: listOf(SPOKEN), better: orNull(has({ n: number, text })), focus: listOf(text) }),
   write: has({ id: text, kind: text, text, revised: orNull(text), better: orNull(text), paper: flag }),
   outside: has({ kind: text, minutes: number }),
   outside_drop: has({ id: text }),

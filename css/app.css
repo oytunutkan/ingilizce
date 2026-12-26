@@ -205,6 +205,9 @@ a { color: inherit; }
 .solutions summary { cursor: pointer; font-weight: 600; }
 .solutions > details > summary { display: flex; align-items: center; gap: 12px; min-height: 60px; font-size: 19px; }
 .solutions summary b { flex: none; width: 32px; font-size: 25px; }
+:is(.solutions > details > summary, summary:has(> b))::after { content: ""; flex: none; width: 12px; height: 12px; margin: 0 4px 0 auto; border: solid; border-width: 0 3px 3px 0; transform: translateY(-3px) rotate(45deg); }
+[open] > :is(.solutions > details > summary, summary:has(> b))::after { transform: translateY(3px) rotate(-135deg); }
+summary:has(> .mark)::after { margin-left: 4px; }
 .solutions .mark { flex: none; margin-left: auto; padding: 2px 10px; }
 .solutions .wrong .mark { background: var(--coral); }
 .solutions > h2 + p { margin-top: -10px; padding: 0 var(--edge) 16px; }
@@ -212,7 +215,7 @@ a { color: inherit; }
 .solutions audio { width: 100%; max-width: 520px; }
 .solutions .body { display: grid; gap: 14px; padding: 4px 0 26px; max-width: 72ch; }
 .solutions .body summary { min-height: 48px; align-content: center; }
-.solutions .body :is([lang=en] p, .mine) { white-space: pre-line; }
+.body :is([lang=en] p, .mine) { white-space: pre-line; }
 .solved { font-size: 21px; line-height: 1.4; }
 .solved del { text-decoration: line-through 3px var(--coral); }
 
@@ -331,6 +334,16 @@ ul.tools { display: grid; margin: 0; padding: 0; list-style: none; }
 .focus { display: grid; gap: 16px; }
 .focus h2 { font-size: 26px; }
 .focus .mistakes :is(.said, .fix) { font-size: 26px; letter-spacing: -.015em; }
+
+/* --- İYS konuşması */
+
+.told { display: grid; gap: 6px; }
+.told h2 { font-size: 21px; }
+.told + .told { padding-top: 18px; border-top: 2px solid rgb(255 255 255 / .35); }
+.sections summary:has(.asks) { display: flex; align-items: center; gap: 12px; }
+.sections summary b { flex: none; width: 26px; font-size: 22px; }
+.focuses { display: grid; gap: 16px; font-size: 19px; }
+.focuses li { padding-left: 14px; border-left: 6px solid var(--tr); }
 
 /* --- Yazma */
 
