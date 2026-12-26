@@ -25,6 +25,8 @@ const say = [
   sentence('s6', 'tr-en', 'Bana bir iyilik yapar mısın?', 'Can you do me a favor?'),
   sentence('s7', 'en-tr', 'I would rather stay home.', 'Evde kalmayı tercih ederim.'),
   sentence('s8', 'tr-en', 'Film sandığımdan uzundu.', 'The film was longer than I thought.'),
+  // Seviyeden uzak oldukları için sıraları en sonda gelir; onlar olmasa cümleler bitiyor sayılırdı.
+  ...Array.from({ length: 12 }, (_, i) => sentence(`s${i + 9}`, 'tr-en', `Zor cümle ${i + 9}.`, `Hard sentence ${i + 9}.`, { level: 'C1' })),
 ];
 
 const question = (type, stem, options, answer, why, passage) => ({ type, ...(passage && { passage }), stem, options, answer, why });

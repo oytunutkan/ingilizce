@@ -45,6 +45,7 @@ const RECORDS = {
   card_fix: has({ w: text, tr: optional(text), ex: optional(text), col: optional(text) }),
   word_add: has({ w: text, tr: text, ex: text }),
   say: has({ s: text, mark: text }),
+  say_add: has({ items: listOf(has({ tr: text, en: text, alts: listOf(text), note: text })) }),
   capture: has({ tr: text }),
   capture_drop: has({ id: text }),
   captured: has({ items: listOf(has({ id: text, tr: text, en: text, alts: listOf(text), note: text })) }),

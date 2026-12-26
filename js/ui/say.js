@@ -1,10 +1,11 @@
 // Bunu İngilizce söyle: cümle görünür, 20 saniye içinde söylenir ya da yazılır, sonra örnek cevapla karşılaştırılır.
-import { capturedItems } from '../core/bridge.js';
+import { capturedItems, sentencesPrompt } from '../core/bridge.js';
 import { dayOf } from '../core/dates.js';
 import { levelsFrom } from '../core/level.js';
 import { mistakeItems } from '../core/mistakes.js';
-import { pickSay, sayFrom } from '../core/say.js';
+import { addedItems, pickSay, recentSentences, sayFrom } from '../core/say.js';
 import { h, onKeys, whileBusy } from './dom.js';
+import { CUT, pasteBox, requestPage } from './paste.js';
 import { finishView, half, listenButton, minuteText, openSession, plural, seen, sessionHead } from './session.js';
 
 const ANSWER_MS = 20_000;
@@ -15,8 +16,15 @@ const MARKS = [['Yanlış', 'wrong'], ['Anlam aynı', 'meaning'], ['Aynı', 'sam
 /** O gün cevaplanan cümle sayısı. @param {any} ctx @param {string} day */
 export const saidOn = (ctx, day) => ctx.events.filter((e) => e.type === 'say' && dayOf(e.ts) === day).length;
 
-/** @param {HTMLElement} el @param {any} ctx @param {{occ: string|null, signal: AbortSignal}} options */
-export async function render(el, ctx, { occ, signal }) {
+/** Konuşmanın seviyesi ölçülmediyse kelimeninki. @param {any} ctx */
+function levelNow({ events }) {
+  const levels = levelsFrom(events);
+  return (levels.speaking ?? levels.vocab)?.level ?? 'B1';
+}
+
+/** @param {HTMLElement} el @param {any} ctx @param {{occ: string|null, size?: string, signal: AbortSignal}} options `size` "iste": yeni cümle isteme */
+export async function render(el, ctx, { occ, size, signal }) {
+  if (size === 'iste') return renderRequest(el, ctx);
   const session = await openSession(ctx, { task: 'say', occ, signal });
   const pool = await ctx.content.loadSay();
   const day = dayOf(ctx.now());
@@ -26,10 +34,9 @@ export async function render(el, ctx, { occ, signal }) {
   signal.addEventListener('abort', () => clearTimeout(timer));
 
   function begin(count) {
-    const levels = levelsFrom(ctx.events);
     items = pickSay({
-      items: pool, captured: capturedItems(ctx.events), mistakes: mistakeItems(ctx.events, day), state: sayFrom(ctx.events), day, count, csShare: ctx.settings.csShare,
-      level: (levels.speaking ?? levels.vocab)?.level ?? 'B1',
+      items: [...pool, ...addedItems(ctx.events)], captured: capturedItems(ctx.events), mistakes: mistakeItems(ctx.events, day), state: sayFrom(ctx.events), day, count, csShare: ctx.settings.csShare,
+      level: levelNow(ctx),
     });
     saidBefore = saidOn(ctx, day);
     at = 0;
@@ -116,4 +123,22 @@ export async function render(el, ctx, { occ, signal }) {
   }
 
   begin(session.goal ? Math.max(0, ctx.settings.sayPerDay - saidOn(ctx, session.goal.split('@')[1])) : MORE);
+}
+
+/** Hazır cümleler biterken yenilerini isteme (`calis/say/iste`). @param {HTMLElement} el @param {any} ctx */
+async function renderRequest(el, ctx) {
+  const show = (...body) => requestPage(el, ctx, h('div', { class: 'page' }, ...body));
+  const recent = recentSentences(await ctx.content.loadSay(), ctx.events);
+
+  async function onReport({ code, items }, partial) {
+    await ctx.record('say_add', { code, items });
+    show(h('h1', null, `${items.length} cümle eklendi`),
+      partial && h('p', null, CUT),
+      h('p', { class: 'lead' }, 'Sırası gelince "Bunu İngilizce söyle" alıştırmasında sorulur.'),
+      h('button', { class: 'solid', onclick: ctx.leave }, 'Tamam'));
+  }
+
+  const prompt = (code) => sentencesPrompt({ code, level: levelNow(ctx), csShare: ctx.settings.csShare, recent });
+  const box = await pasteBox(ctx, { task: 'sentences', prompt, onReport });
+  show(h('h1', null, 'Yeni cümle isteyin'), h('p', { class: 'lead' }, 'Bir yapay zekâ aracı seviyenize göre 20 cümle yazar. Onlar da alıştırmada hazır cümleler gibi sorulur.'), box);
 }

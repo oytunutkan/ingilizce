@@ -17,12 +17,13 @@ const ERRORS_MAX = 5;
 const TALK_ERRORS_MAX = 3; // iki arada birer tane görülür, üçüncüsü sonda
 const WORDS_MAX = 5;
 const HINTS_MAX = 8;
+const SENTENCES = 20; // bir kerede istenen cümle
 /** Kullanıcının yazdığı ya da söylediği bir metin en çok bu kadar karakterdir; olaylar tabloda tek hücreye sığmalıdır. */
 export const TEXT_MAX = 5000;
 const NEAREST = { A1: 'A2', 'A1+': 'A2', 'C1+': 'C1', C2: 'C1' }; // ölçeğin dışındaki seviyeler en yakın uca sayılır
 
 /**
- * @typedef {'yakala'|'level-writing'|'level-speaking'|'chat'|'write-hints'|'write'|'talk'|'oral'} ReportTask
+ * @typedef {'yakala'|'sentences'|'level-writing'|'level-speaking'|'chat'|'write-hints'|'write'|'talk'|'oral'} ReportTask
  * @typedef {{id: string, tr: string}} Waiting
  * @typedef {{id: string, tr: string, en: string, alts: string[], note: string}} Translated
  * @typedef {{level: string, criteria: {task: string, range: string, accuracy: string, coherence: string}, focus: string[]}} Rating
@@ -256,6 +257,33 @@ ${ONE_BLOCK}
 {"v":1,"task":"oral","code":"${code}","focus_tr":["..."],"better":{"n":N,"text":"..."},"errors":[{"said":"...","fix":"...","type":"...","tip_tr":"..."}]}
 `;
 
+/** Hazır cümleler biterken yenilerini isteyen istem. @param {{code: string, level: string, csShare: number, recent: string[]}} options `csShare`: bilgisayar mühendisliğinin yüzdesi; `recent`: son söylenen cümlelerin İngilizcesi @returns {string} */
+export function sentencesPrompt({ code, level, csShare, recent }) {
+  const cs = Math.round((SENTENCES * csShare) / 100);
+  return `${learner(level, 'speaking')} I practice speaking with single sentences: I see a Turkish sentence, say it in English within 20 seconds and compare it with the right answer. Write ${SENTENCES} new sentences for me.
+
+# What the sentences are like
+- They come from real talk: at home, with friends, at work, in class, on the phone, in a store, on the road, in a series. Mix reactions, requests, refusals, excuses, plans, opinions and small stories. No textbook examples and no proverbs.
+- ${cs ? `${cs} of the ${SENTENCES} are things that a computer engineer says at work or in class${cs < SENTENCES ? ', spread over the list; the others have nothing to do with computers' : ''}.` : 'None of them is about computers.'}
+- In English they are at my level or just above it, five to fifteen words long and easy to say in one breath.
+- Each one holds something that Turkish speakers often get wrong: a tense, an article, a preposition, the order of the words, a verb that goes with a certain noun, or a phrase that cannot be translated word for word. Use a different one in every sentence.
+${recent.length ? `
+# Sentences I already know
+Do not use these again, not even with a small change.
+${recent.map((x) => `- ${x}`).join('\n')}
+` : ''}
+# What to write for each sentence
+- "tr": natural spoken Turkish that is clear without any context and leads to your English sentence. Turkish does not show "he" or "she"; when it matters, name the person in both sentences.
+- "en": what a native speaker would say in that situation, with the same details but not word for word. Use American spelling.
+- "alts": at most two other natural ways to say the same thing. If there are none, write [].
+- "note": one sentence in Turkish, at most 140 characters: the mistake that is most likely here, or the pattern to remember.
+
+${ONE_BLOCK}
+
+{"v":1,"task":"sentences","code":"${code}","items":[{"tr":"...","en":"...","alts":["..."],"note":"..."}]}
+`;
+}
+
 const isText = (x) => typeof x === 'string' && x.trim() !== '';
 const texts = (list) => (Array.isArray(list) ? list.filter(isText).map((x) => x.trim()) : []);
 
@@ -308,6 +336,13 @@ const READERS = {
     if (!Array.isArray(items) || !items.length || !items.every((x) => isText(x?.id) && isText(x?.en))) return null;
     return { items: items.map(({ id, en, alts, note }) => ({ id: id.trim(), en: en.trim(), alts: texts(alts).slice(0, ALTS_MAX), note: isText(note) ? note.trim() : '' })) };
   },
+  sentences({ items }) {
+    const usable = (Array.isArray(items) ? items : [])
+      .map((x) => ({ tr: plain(x?.tr), en: plain(x?.en), alts: texts(x?.alts).filter(hasWords).slice(0, ALTS_MAX), note: plain(x?.note) }))
+      .filter(({ tr, en }) => tr && en)
+      .slice(0, SENTENCES);
+    return usable.length ? { items: usable } : null;
+  },
   'level-writing': readRating,
   'level-speaking': readRating,
   chat({ turns, errors, words }) {
@@ -333,7 +368,7 @@ const READERS = {
     return holds(data) ? data : null;
   },
 };
-const RESCUED = ['chat', 'write-hints', 'write', 'talk', 'oral']; // satır satır da işe yarayan raporlar
+const RESCUED = ['sentences', 'chat', 'write-hints', 'write', 'talk', 'oral']; // satır satır da işe yarayan raporlar
 const FIELDS = ['text', 'better', 'good_tr']; // satırların dışında kalan metinler
 
 /** Raporda işe yarar bir şey var mı? */
@@ -386,7 +421,7 @@ function rescue(text, { task, code }) {
   const rest = whole.slice(last?.index ?? 0);
   const rows = [...rest.matchAll(/\{[^{}]*\}/g)].map(([row]) => parseObject(row));
   const fields = Object.fromEntries(FIELDS.map((name) => [name, fieldIn(rest, name)]));
-  const data = READERS[task]({ errors: rows, words: rows, hints: rows, ...fields, better: fields.better ?? rows.find((row) => row?.n), focus_tr: listIn(rest, 'focus_tr') });
+  const data = READERS[task]({ items: rows, errors: rows, words: rows, hints: rows, ...fields, better: fields.better ?? rows.find((row) => row?.n), focus_tr: listIn(rest, 'focus_tr') });
   return data && holds(data) ? { ok: true, partial: true, data: { task, code, ...data } } : { ok: false, reason: 'json' };
 }
 

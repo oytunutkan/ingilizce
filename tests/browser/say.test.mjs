@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ev } from '../_helpers.mjs';
-import { openApp, button, expectText, eventsOf, settled, tapTwice, STARTED } from './_app.mjs';
+import { openApp, button, expectNoText, expectText, eventsOf, report, settled, tapTwice, STARTED } from './_app.mjs';
 
 const open = async (more = {}) => {
   const p = await openApp({ device: 'pc', at: '2027-01-05T10:00', events: STARTED, ...more });
@@ -135,6 +135,8 @@ test('the chosen share of computer topics decides which sentences come', async (
   const share = async (value) => {
     const p = await openApp({ at: '2027-01-05T10:00', events: [...STARTED, ev('setting', { key: 'csShare', value }, '2027-01-02')] });
     await p.route('**/content/say.json', (route) => route.fulfill({ json: pool }));
+    await p.reload(); // Bugün ekranı cümleleri açılışta okur
+    await p.waitForFunction(() => window.app?.ready);
     await p.evaluate(() => window.app.go('calis/say'));
     for (let i = 0; i < 4; i++) {
       await button(p, 'Sesli söyledim').click();
@@ -144,4 +146,55 @@ test('the chosen share of computer topics decides which sentences come', async (
     return (await says(p)).filter(({ s }) => 'abcd'.includes(s)).length;
   };
   assert.deepEqual(await Promise.all([share(0), share(50)]), [0, 2]);
+});
+
+/** İçerikteki yirmi cümleden ilk `count` tanesi dün söylenmiş. */
+const saidBefore = (count) => Array.from({ length: count }, (_, i) => ev('say', { s: `s${i + 1}`, mark: 'same', mode: 'voice', sec: 5 }, '2027-01-04'));
+const NEW = { task: 'sentences', items: [{ tr: 'Geç kalma.', en: 'Don\'t be late.', alts: ['Be on time.'], note: 'Olumsuz emir.' }, { tr: 'Boş ver.', en: 'Never mind.', alts: [], note: '' }] };
+
+test('when few sentences are left Today offers to ask a tool for more', async () => {
+  const plenty = await openApp({ at: '2027-01-05T10:00', events: [...STARTED, ...saidBefore(10)] });
+  await button(plenty, 'Bunu İngilizce söyle').waitFor();
+  assert.equal(await button(plenty, 'Yeni cümle isteyin').count(), 0);
+
+  const p = await openApp({ at: '2027-01-05T10:00', events: [...STARTED, ...saidBefore(11), ev('level_manual', { part: 'speaking', level: 'B1+' }, '2027-01-02'), ev('setting', { key: 'csShare', value: 50 }, '2027-01-02')] });
+  await expectText(p, 'Hiç sorulmamış 9 cümle kaldı.');
+  await button(p, 'Yeni cümle isteyin').click();
+  await button(p, 'İstemi kopyala').click();
+  const text = await p.evaluate(() => window.copied.at(-1));
+  for (const part of ['about B1+', '10 of the 20', '- Hard sentence 11.\n- Hard sentence 10.', '- It depends on the weather.']) assert.ok(text.includes(part), part);
+
+  await report(p, NEW);
+  await expectText(p, '2 cümle eklendi');
+  await expectNoText(p, 'Rapor yarım gelmiş');
+  assert.equal(await p.getByText('Never mind.').count(), 0, 'cevaplar sorulmadan görünmez');
+  const [{ id, data }] = await eventsOf(p, 'say_add');
+  assert.deepEqual(data.items, NEW.items);
+  assert.ok(text.includes(`"code":"${data.code}"`));
+  await button(p, 'Tamam').click();
+  await button(p, 'Bunu İngilizce söyle').waitFor();
+  assert.equal(await button(p, 'Yeni cümle isteyin').count(), 0, 'on bir cümle oldu');
+
+  await button(p, 'Bunu İngilizce söyle').click();
+  await p.getByRole('heading', { name: 'Geç kalma.' }).waitFor();
+  await button(p, 'Sesli söyledim').click();
+  for (const shown of ['Don\'t be late.', 'Be on time.', 'Olumsuz emir.']) await expectText(p, shown);
+  await button(p, 'Aynı').click();
+  await p.getByRole('heading', { name: 'Boş ver.' }).waitFor();
+  assert.equal((await says(p)).at(-1).s, `${id}/0`);
+  assert.deepEqual(p.errors, []);
+});
+
+test('when every sentence has been asked Today says so, a cut answer still gives some', async () => {
+  const p = await openApp({ device: 'phone', at: '2027-01-05T10:00', events: [...STARTED, ...saidBefore(20)] });
+  await expectText(p, 'Bütün cümleler en az bir kez soruldu.');
+  await button(p, 'Yeni cümle isteyin').click();
+  await button(p, 'İstemi kopyala').click();
+  const code = /"code":"(\w{4})"/.exec(await p.evaluate(() => window.copied.at(-1)))[1];
+  await p.getByLabel('Rapor').fill(`{"v":1,"task":"sentences","code":"${code}","items":[${JSON.stringify(NEW.items[0])},{"tr":"Boş ver.","en":"Nev`);
+  await button(p, 'Raporu ekle').click();
+  await expectText(p, '1 cümle eklendi');
+  await expectText(p, 'Rapor yarım gelmiş, okunabilen satırları alındı.');
+  await button(p, 'Kapat').click();
+  await expectText(p, 'Hiç sorulmamış 1 cümle kaldı.');
 });

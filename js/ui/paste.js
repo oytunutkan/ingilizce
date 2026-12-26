@@ -21,6 +21,12 @@ const keyOf = (task) => `code-${task}`;
 /** Kopyalanmış istemi geçersiz kılar: raporu gelmeden biten görevin geç gelen raporu sonrakine sayılmasın. @param {any} ctx @param {import('../core/bridge.js').ReportTask} task */
 export const forgetCode = (ctx, task) => ctx.keep(keyOf(task), null);
 
+/** İstemin ve sonucunun sayfası; sekmelerin yerinde yalnızca "Kapat" durur. @param {HTMLElement} el @param {any} ctx @param {...any} body */
+export function requestPage(el, ctx, ...body) {
+  el.replaceChildren(h('header', { class: 'bar' }, h('button', { class: 'plain', onclick: ctx.leave }, 'Kapat')), ...body.flat());
+  scrollTo(0, 0);
+}
+
 const toolList = (tools) => {
   const link = ({ name, href }) => h('a', { class: 'outline', href, target: '_blank', rel: 'noopener' }, name);
   if (!tools.some((tool) => tool.note)) return h('div', { class: 'tools' }, tools.map(link));

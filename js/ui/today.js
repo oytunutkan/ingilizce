@@ -2,6 +2,7 @@
 import { translateDue, waitingCaptures } from '../core/bridge.js';
 import { addDays, at, dayLabel, dayOf, ofDay, timeLabel, weekdayLabel } from '../core/dates.js';
 import { CARD_LIMIT, cardMinutes } from '../core/effort.js';
+import { fewLeft } from '../core/say.js';
 import { openApplications, pauseEnd, suggestFor, todayView } from '../core/schedule.js';
 import { writingsLeft, wroteOn } from '../core/write.js';
 import { block, h } from './dom.js';
@@ -60,7 +61,7 @@ async function beforeStart(ctx, day) {
 
 async function started(ctx, now) {
   const day = dayOf(now);
-  const [queue, exams, tips] = await Promise.all([cardQueue(ctx, { day }), ctx.content.loadJson('exams.json'), ctx.content.loadJson('tips.json')]);
+  const [queue, exams, tips, ready] = await Promise.all([cardQueue(ctx, { day }), ctx.content.loadJson('exams.json'), ctx.content.loadJson('tips.json'), ctx.content.loadSay()]);
   const view = () => todayView({ ts: now, device: ctx.device, log: ctx.log });
 
   const cards = view().today.find((row) => row.occ.task === 'cards');
@@ -84,6 +85,7 @@ async function started(ctx, now) {
   const [due, fresh] = [queue.due.length, queue.fresh.length];
   const long = cardMinutes({ due, fresh }) > CARD_LIMIT;
   const sentences = Math.max(1, ctx.settings.sayPerDay - saidOn(ctx, day));
+  const unasked = fewLeft(ready, ctx.events);
   const amount = {
     cards: long ? `${CARD_LIMIT} dakika yeter`
       : [due && `${due} tekrar`, fresh && `${fresh} yeni kelime`, `${cardMinutes({ due, fresh })} dakika`].filter(Boolean).join(', '),
@@ -127,6 +129,9 @@ async function started(ctx, now) {
     openApplications(exams, ctx.log, day).map((exam) => application(ctx, exam)),
     translateDue(ctx.events, day) && block({
       kind: 'notice', title: 'Yakaladıklarınızı çevirtin', text: `${waitingCaptures(ctx.events).length} cümle bekliyor.`, open: () => ctx.go('yakala/cevir'), go: 'Çevirt',
+    }),
+    unasked !== null && block({
+      kind: 'notice', title: 'Yeni cümle isteyin', text: unasked ? `Hiç sorulmamış ${unasked} cümle kaldı.` : 'Bütün cümleler en az bir kez soruldu.', open: () => ctx.go('calis/say/iste'), go: 'İste',
     }),
     tipBlock(ofDay(tips, day)),
     h('a', { class: 'catch', href: '#/yakala' }, 'Bunu İngilizce nasıl derim?'));

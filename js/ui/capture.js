@@ -2,7 +2,7 @@
 import { capturedItems, capturePrompt, translated, waitingCaptures } from '../core/bridge.js';
 import { addWord } from './addword.js';
 import { h, popup, sentenceBox, textField, typedIn, whileBusy } from './dom.js';
-import { pasteBox } from './paste.js';
+import { pasteBox, requestPage } from './paste.js';
 import { half, listenButton } from './session.js';
 
 const REQUEST_MAX = 10; // bir istemdeki cümle sayısı
@@ -87,10 +87,7 @@ const more = ({ alts, note }) => [
 /** Bekleyen cümlelerin toplu çevirisi (`yakala/cevir`). @param {HTMLElement} el @param {any} ctx */
 async function renderRequest(el, ctx) {
   const items = waitingCaptures(ctx.events).slice(0, REQUEST_MAX);
-  const show = (...body) => {
-    el.replaceChildren(h('header', { class: 'bar' }, h('button', { class: 'plain', onclick: ctx.leave }, 'Kapat')), ...body.flat());
-    scrollTo(0, 0);
-  };
+  const show = (...body) => requestPage(el, ctx, ...body);
   if (!items.length) return show(h('div', { class: 'page' }, h('h1', null, 'Hepsi çevrildi')));
 
   async function onReport(report) {

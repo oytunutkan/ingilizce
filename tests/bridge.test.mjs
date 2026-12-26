@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ev } from './_helpers.mjs';
-import { newCode, capturePrompt, chatPrompt, fixPrompt, hintPrompt, levelPrompt, oralPrompt, parseReport, talkPrompt, waitingCaptures, translated, capturedItems, translateDue } from '../js/core/bridge.js';
+import { newCode, capturePrompt, chatPrompt, fixPrompt, hintPrompt, levelPrompt, oralPrompt, parseReport, sentencesPrompt, talkPrompt, waitingCaptures, translated, capturedItems, translateDue } from '../js/core/bridge.js';
 
 const YAKALA = { task: 'yakala', code: 'K7P2' };
 const report = (more = {}) => JSON.stringify({ v: 1, ...YAKALA, items: [{ id: 'tel-4', en: 'I missed the bus.', alts: ['I missed my bus.'], note: 'kaçırmak = miss' }], ...more });
@@ -397,4 +397,37 @@ test('the request names every sentence, the code and the rules of the answer', (
   const prompt = capturePrompt({ code: 'K7P2', items: [{ id: 'tel-4', tr: 'Otobüsü "yine"\nkaçırdım.' }, { id: 'tel-6', tr: 'Sana kalmış.' }] });
   for (const part of ['{"id":"tel-4","tr":"Otobüsü \\"yine\\"\\nkaçırdım."}', '{"id":"tel-6","tr":"Sana kalmış."}', '"code":"K7P2"', 'yalnızca', '140 karakter']) assert.ok(prompt.includes(part), part);
   assert.deepEqual(translated(caught, parseReport(prompt, YAKALA).data ?? { items: [] }), [], 'istemin kendisi yapıştırılırsa kayıt oluşmaz');
+});
+
+const SENTENCES = { task: 'sentences', code: 'K7P2' };
+const readSentences = (more) => parseReport(typeof more === 'string' ? more : JSON.stringify({ v: 1, ...SENTENCES, ...more }), SENTENCES);
+const askSentences = (more) => sentencesPrompt({ code: 'K7P2', level: 'B1+', csShare: 20, recent: ['It is up to you.', 'I missed the bus.'], ...more });
+const LATE = { tr: 'Geç kalma.', en: 'Don\'t be late.', alts: ['Be on time.'], note: 'Olumsuz emir: don\'t + fiil.' };
+
+test('the request for new sentences gives the level, the share of computer topics and what is known already', () => {
+  const text = askSentences();
+  for (const part of ['my speaking level is about B1+', '20 new sentences', '4 of the 20', '- It is up to you.\n- I missed the bus.', '140 characters', '"task":"sentences","code":"K7P2"']) assert.ok(text.includes(part), part);
+  assert.ok(askSentences({ csShare: 50 }).includes('10 of the 20'));
+  assert.ok(askSentences({ csShare: 0 }).includes('None of them is about computers'));
+  assert.ok(askSentences({ csShare: 100 }).includes('20 of the 20'));
+  assert.ok(text.includes('spread over the list; the others') && !askSentences({ csShare: 100 }).includes('spread'), 'bilgisayar cümleleri aynı güne yığılmasın');
+  assert.ok(text.includes('name the person in both sentences') && text.includes('with the same details'), 'iki cümle aynı şeyi söylesin');
+  const first = askSentences({ recent: [] });
+  for (const other of ['undefined', 'null', 'false', 'already know']) assert.ok(!first.includes(other), other);
+});
+
+test('new sentences need their Turkish and their English, twenty are enough', () => {
+  const { ok, data } = readSentences({ items: [{ ...LATE, alts: ['Be on time.', '', 'Come early.', 'Hurry.'] }, { tr: 'Yarın.' }, { en: 'Tomorrow.' }, { tr: ' Boş ver. ', en: ' Never mind. ' }] });
+  assert.equal(ok, true);
+  assert.deepEqual(data.items, [{ ...LATE, alts: ['Be on time.', 'Come early.'] }, { tr: 'Boş ver.', en: 'Never mind.', alts: [], note: '' }]);
+  assert.equal(readSentences({ items: Array(25).fill(LATE) }).data.items.length, 20);
+  assert.equal(readSentences({ items: [] }).reason, 'shape');
+  assert.equal(readSentences({ items: 'yok' }).reason, 'shape');
+});
+
+test('the request for sentences is no report, a cut answer after it is', () => {
+  const text = askSentences();
+  assert.equal(readSentences(text).ok, false);
+  const { ok, partial, data } = readSentences(`Siz: ${text}\n\nClaude: {"v":1,"task":"sentences","code":"K7P2","items":[${JSON.stringify(LATE)},{"tr":"Boş ver.","en":"Never mi`);
+  assert.deepEqual([ok, partial, data.items], [true, true, [LATE]]);
 });

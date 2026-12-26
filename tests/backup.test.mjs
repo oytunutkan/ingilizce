@@ -40,6 +40,8 @@ const RECORDS = {
   card_fix: [{ w: 'abandon', tr: 'bırakmak' }, { tr: 'bırakmak' }, { w: 'abandon', tr: 5 }, { w: 'abandon', ex: null }, { w: 'abandon', col: [] }],
   word_add: [{ w: 'nudge', tr: 'dürtmek', ex: '' }, { w: 'nudge', ex: '' }, { w: 'nudge', tr: 'dürtmek' }],
   say: [{ s: 's1', mark: 'right', mode: 'voice', sec: 9 }, { mark: 'right' }, { s: 's1' }],
+  say_add: [{ code: 'K7P2', items: [{ tr: 'Geç kalma.', en: 'Don\'t be late.', alts: [], note: '' }] }, { code: 'K7P2' }, { items: [null] }, { items: [{ tr: 'Geç kalma.', alts: [], note: '' }] }, { items: [{ en: 'Don\'t be late.', alts: [], note: '' }] },
+    { items: [{ tr: 'Geç kalma.', en: 'Don\'t be late.', note: '' }] }, { items: [{ tr: 'Geç kalma.', en: 'Don\'t be late.', alts: [] }] }],
   capture: [{ tr: 'Otobüsü kaçırdım.' }, { tr: 3 }],
   capture_drop: [{ id: 'pc1-3' }, {}],
   captured: [{ code: null, items: [{ id: 'pc1-3', tr: 'Kaçırdım.', en: 'I missed it.', alts: ['I did miss it.'], note: '' }] }, { code: 'ABCD' }, { code: 'ABCD', items: [null] },
