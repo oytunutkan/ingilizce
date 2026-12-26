@@ -75,12 +75,8 @@ export function placeTestlets(results) {
 
 /** Sıradaki metin: önce istenen düzeyde okunmamış olan, yoksa bir üstü, sonra bir altı. Hepsi okunduysa yeniden sorulur. @template {{id: string, level: string}} T @param {T[]} texts @param {string} level @param {string[]} used okunanların id'leri @returns {T} */
 export function pickText(texts, level, used) {
-  const far = (text) => {
-    const steps = TEXT_LEVELS.indexOf(text.level) - TEXT_LEVELS.indexOf(level);
-    return steps > 0 ? 2 * steps - 1 : -2 * steps;
-  };
   const unread = texts.filter((x) => !used.includes(x.id));
-  return [...(unread.length ? unread : texts)].sort((a, b) => far(a) - far(b))[0];
+  return nearestFirst(unread.length ? unread : texts, level)[0];
 }
 
 /** Bir bölümün ilk metninin düzeyi: tam sınavda B1, kısa sınavda son seviye. @param {import('./events.js').Ev[]} events @param {string} set @param {Part} part @returns {string} */
