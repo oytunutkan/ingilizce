@@ -1,5 +1,6 @@
 // Birden çok ekranın kullandığı parçalar: sınav bölümlerinin adları, ilk ekranı, sonuç başlığı, seviye çubukları, hata listesi ve akıcılık sayıları.
 import { LEVELS } from '../core/level.js';
+import { textsIn } from '../core/write.js';
 import { h } from './dom.js';
 import { fit, half, sessionHead } from './session.js';
 
@@ -24,6 +25,23 @@ export const mistakeList = (rows) => h('ul', { class: 'mistakes' }, rows.map(({ 
   h('p', { class: 'said', lang: 'en' }, said),
   h('p', { class: 'fix', lang: 'en' }, fix),
   tip && h('p', null, tip))));
+
+/** Haftalık görevin bir oturumu, dakika; iki yazılık haftada yazmanın süresi ikiye bölünür. @param {any} ctx @param {string} task */
+export function sittingOf(ctx, task) {
+  const minutes = ctx.amounts.minutes[task];
+  return task === 'write' ? minutes / textsIn(minutes) : minutes;
+}
+
+const GETS = { speaking: 'konuşmaya', listening: 'dinlemeye', writing: 'yazmaya', reading: 'okumaya', vocab: 'kelimeye' };
+const GIVES = { vocab: 'kelimeden', reading: 'okumadan', writing: 'yazmadan' };
+
+/** En zayıf beceriye ne kadar süre geçtiği; geçen yoksa null. @param {any} ctx */
+export function movedLine(ctx) {
+  const { moved } = ctx.amounts;
+  if (!moved) return null;
+  const from = moved.from.map((part) => GIVES[part]).join(' ve ');
+  return h('p', null, `Haftada ${moved.minutes} dakika ${GETS[moved.to]} eklendi${from && `; ${from} alındı`}.`);
+}
 
 export const LONG_PAUSE = 'Uzun duraklama, bir saniye ya da daha uzun susmaktır. Cümle aralarında olağandır, azalması gereken cümle ortasındakilerdir.';
 

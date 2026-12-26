@@ -107,6 +107,20 @@ a { color: inherit; }
 .missed .go { background: var(--ink); }
 .done { background: var(--en); color: #fff; min-height: 104px; }
 .block.notice { flex-grow: 0; background: var(--paper); border-top: var(--line); }
+/* Haftanın kalanı: tek satırlık liste */
+.block.agenda { flex-grow: 0; gap: 8px; }
+.agenda header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; width: 100%; }
+.agenda ul { width: 100%; margin: 0; padding: 0; list-style: none; }
+.agenda li { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; border-top: 2px solid; }
+.agenda li:first-child { border-top: 0; }
+.agenda li > :first-child { font-size: 19px; font-weight: 700; line-height: 1.2; letter-spacing: -.01em; }
+.agenda li > span { flex: none; font-weight: 600; }
+.agenda button { text-decoration: underline; text-underline-offset: 4px; }
+.agenda button::after { content: ""; position: absolute; inset: 0; }
+.agenda button:focus-visible { outline: 0; }
+.agenda button:focus-visible::after { outline: 3px solid var(--coral); outline-offset: -2px; }
+.agenda li[lang=en] { color: var(--en); border-color: var(--ink); }
+
 .done.turn { animation: turn .6s cubic-bezier(.2, .8, .2, 1) backwards; }
 @keyframes turn { from { background: var(--tr); clip-path: inset(0 100% 0 0); } }
 
@@ -509,7 +523,12 @@ input, select, :is(.sections, .steps, .page, dialog) textarea { width: 100%; min
   .next > p { font-size: 23px; }
   .next .go { margin-top: 10px; }
   .then h2, .done h2 { font-size: clamp(36px, 3.7vw, 52px); }
-  .missed { flex: 1 0 100%; min-height: 0; }
+  .missed, .block.agenda { flex: 1 0 100%; min-height: 0; }
+  .block.agenda { flex-direction: row; gap: 40px; }
+  .agenda header { flex: none; flex-direction: column; justify-content: flex-start; gap: 10px; width: 200px; }
+  .agenda ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 48px; margin-top: -10px; }
+  .agenda li:nth-child(2) { border-top: 0; }
+  .agenda li > :first-child { font-size: 21px; }
   .missed h2 { font-size: 46px; }
   .block.notice { flex-grow: 1; border-top: 0; }
   .catch { flex: 1 0 30%; min-height: 96px; font-size: 21px; }

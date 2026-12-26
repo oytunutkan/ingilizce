@@ -13,7 +13,18 @@ test('merge does not depend on order, drops duplicates, last setting wins', () =
 
 test('settings start from the defaults', () => {
   const s = settingsFrom([ev('setting', { key: 'voice', value: 'en-GB' }, '2027-01-04')]);
-  assert.deepEqual([s.newPerDay, s.sayPerDay, s.voice, s.rate, s.interests, s.csShare], [10, 5, 'en-GB', 0.95, [], 20]);
+  assert.deepEqual([s.newPerDay, s.sayPerDay, s.voice, s.rate, s.interests, s.csShare], [null, null, 'en-GB', 0.95, [], 20]);
+  assert.equal(s.weekHours, 6);
+});
+
+test('amounts nobody chose come from the plan of the week', () => {
+  const chosen = (key, value, time) => ev('setting', { key, value }, '2027-01-04', time);
+  const amounts = { newPerDay: 7, sayPerDay: 8 };
+  const read = (...events) => { const { newPerDay, sayPerDay } = settingsFrom(events, amounts); return [newPerDay, sayPerDay]; };
+  assert.deepEqual(read(), [7, 8]);
+  assert.deepEqual(read(chosen('newPerDay', 20, '10:00')), [20, 8]);
+  assert.deepEqual(read(chosen('sayPerDay', 3, '10:00')), [7, 3]);
+  assert.deepEqual(read(chosen('newPerDay', 20, '10:00'), chosen('newPerDay', null, '11:00')), [7, 8], 'geri uygulamaya bırakıldı');
 });
 
 test('two events in the same millisecond keep one order on every device', () => {

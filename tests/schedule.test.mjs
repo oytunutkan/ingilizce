@@ -2,7 +2,7 @@ import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { T, ev } from './_helpers.mjs';
-import { TASKS, logFrom, openApplications, occurrences, occAt, aimOf, shortOpen, todayView, pauseEnd, pauseError, countSentences, mailPlan } from '../js/core/schedule.js';
+import { TASKS, logFrom, openApplications, occurrences, occAt, aimOf, shortOpen, todayView, pauseEnd, pauseError, countSentences, mailPlan, suggestFor } from '../js/core/schedule.js';
 
 const exams = JSON.parse(await readFile(new URL('../content/exams.json', import.meta.url), 'utf8'));
 // Takvimin kuralları bu dört görevle denenir; sonradan eklenen görevler beklenenleri değiştirmez.
@@ -73,6 +73,15 @@ test('a finished task remembers how it was done', () => {
   add('task', { task: 'say', occ: 'say@2027-01-05', kind: 'short', minutes: 2, voice: 1 }, '2027-01-05');
   add('task', { task: 'say', occ: 'say@2027-01-05', kind: 'full', minutes: 4, voice: 2 }, '2027-01-05');
   assert.equal(row(V('2027-01-05', '13:00').today, 'say').minutes, 6, 'kısa sürümden sonra tamamlanınca süreler toplanır');
+});
+
+test('a row says which day its task was done', () => {
+  const on = () => row(V('2027-01-07', '13:00').week, 'iys').on;
+  assert.equal(on(), null);
+  done('iys@2027-01-10', 'short', '2027-01-05');
+  assert.equal(on(), '2027-01-05');
+  done('iys@2027-01-10', 'full', '2027-01-06');
+  assert.equal(on(), '2027-01-06');
 });
 
 test('a session that began before 20:00 can still end as a short one', () => {
@@ -268,4 +277,38 @@ test('finished tasks and sent applications leave the mail plan', () => {
 test('applications are in the plan even before the first task', () => {
   const m = mailPlan({ ts: T('2026-12-28'), log: logFrom([], OPEN), exams });
   assert.equal(m.length, 4, 'üç başvuru ve YÖKDİL\'in geç başvurusu');
+});
+
+// Haftalık öneri yedi görevle denenir; sonradan eklenen görevler beklenenleri değiştirmez.
+const SEVEN = ['chat', 'talk', 'write', 'oral', 'read', 'iys', 'yokdil'].map((id) => ({ id, label: id, en: id, weekly: true, first: '2027-01-03', short: '' }));
+const START = ev('start', { day: '2027-01-01' }, '2027-01-01');
+/** 11-17 Ocak haftası; `finished` biten görevler: [görev, gün]. */
+const week = (...finished) => logFrom([START, ...finished.map(([task, day]) => ev('task', { task, occ: `${task}@2027-01-17`, kind: 'full', minutes: 25, voice: 0 }, day))], SEVEN);
+const suggested = (day, log) => suggestFor(log, T(day, '10:00')).map((id) => id.split('@')[0]);
+
+test('the weekly tasks still open are spread over the days left', () => {
+  const [monday, thursday, sunday] = ['2027-01-11', '2027-01-14', '2027-01-17'];
+  assert.deepEqual(suggestFor(week(), T(monday)), ['chat@2027-01-17']);
+  assert.deepEqual(suggested(monday, week(['chat', monday])), [], 'günün işi bitti');
+  assert.deepEqual(suggested(monday, week(['chat', monday], ['talk', monday])), [], 'fazlası da yapıldı');
+  assert.deepEqual(suggested(thursday, week(['chat', monday])), ['talk', 'write']);
+  assert.deepEqual(suggested(thursday, week(['chat', monday], ['write', thursday])), ['talk'], 'öbürü bugün yapıldı');
+  assert.deepEqual(suggested(sunday, week(['chat', monday])), ['talk', 'write', 'oral', 'read', 'iys', 'yokdil']);
+  assert.deepEqual(suggested(sunday, week(['chat', monday], ['talk', sunday])), ['write', 'oral', 'read', 'iys', 'yokdil']);
+});
+
+test('a short version closes the task for the suggestion too', () => {
+  const log = logFrom([START, ev('task', { task: 'chat', occ: 'chat@2027-01-17', kind: 'short', minutes: 3, voice: 3 }, '2027-01-11')], SEVEN);
+  assert.deepEqual(suggested('2027-01-12', log), ['talk']);
+});
+
+test('days off are not counted as days left, and nothing is suggested on them', () => {
+  const log = { ...week(), pauses: [{ from: '2027-01-12', to: '2027-01-14' }] };
+  assert.deepEqual(suggested('2027-01-11', log), ['chat', 'talk'], 'yedi görev dört güne');
+  assert.deepEqual(suggested('2027-01-13', log), []);
+  assert.deepEqual(suggested('2027-01-15', log), ['chat', 'talk', 'write']);
+});
+
+test('a week without weekly tasks suggests nothing', () => {
+  assert.deepEqual(suggestFor(logFrom([START], SEVEN.map((t) => ({ ...t, first: '2027-02-07' }))), T('2027-01-11')), []);
 });

@@ -4,11 +4,12 @@ import { nextSet } from '../core/practice.js';
 import { addWordButton } from './addword.js';
 import { countdown } from './clock.js';
 import { h, typedIn, whileBusy } from './dom.js';
-import { ownWork, recordPractice, scoreText } from './practice.js';
+import { ownWork, recordPractice, scoreText, shortWeek } from './practice.js';
 import { finishView, half, openSession, sessionHead } from './session.js';
 
 const SHORT_MS = 10 * 60_000;
-const STATE = 'iys-test'; // cihazda duran {set, left, since}; `since` doluysa saat uygulama kapalıyken de işler
+/** Cihazda duran {set, left, since, from}. `since` doluysa saat uygulama kapalıyken de işler; `from` önceki kısa haftanın bıraktığı yer, o zamana kadarki süre bu haftaya sayılmaz. */
+const STATE = 'iys-test';
 
 /** @param {HTMLElement} el @param {any} ctx @param {{occ: string|null, signal: AbortSignal}} options */
 export async function render(el, ctx, { occ, signal }) {
@@ -20,8 +21,9 @@ export async function render(el, ctx, { occ, signal }) {
     const { title, minutes, total, link, document: page, folders, steps } = sessions.find((s) => s.id === id);
     const full = minutes * 60_000;
     const kept = await ctx.store.meta(STATE);
-    const { left, since } = kept?.set === id ? kept : { left: full, since: null };
+    const { left, since, from = full } = kept?.set === id ? kept : { left: full, since: null };
     const session = await openSession(ctx, { task: 'iys', occ: goal, signal });
+    const brief = shortWeek(ctx, session, 'iys');
     if (signal.aborted) return;
 
     const clock = countdown(ctx, { left, since, signal, onTick: refresh });
@@ -30,8 +32,8 @@ export async function render(el, ctx, { occ, signal }) {
     let timeUp = clock.left <= 0; // uygulama kapalıyken dolduysa duyurulmaz
     let shown;
 
-    const keep = (state) => ctx.keep(STATE, { set: id, ...state });
-    const spent = () => Math.max(0.1, Math.min(minutes, minutesOf(full - clock.left)));
+    const keep = (state) => ctx.keep(STATE, { set: id, from, ...state });
+    const spent = () => Math.max(0.1, Math.min(minutes, minutesOf(from - clock.left)));
 
     async function turn(action) {
       action();
@@ -41,7 +43,7 @@ export async function render(el, ctx, { occ, signal }) {
 
     async function restart() {
       clock.end();
-      await keep({ left: full, since: ctx.now() });
+      await keep({ left: full, since: ctx.now(), from: full });
       await open(goal);
     }
 
@@ -51,7 +53,7 @@ export async function render(el, ctx, { occ, signal }) {
         timeUp = true;
         ctx.speak('Time is up.');
       }
-      const enough = session.canEndShort() && full - clock.left >= SHORT_MS;
+      const enough = (brief || session.canEndShort()) && from - clock.left >= SHORT_MS;
       const now = [timeUp, clock.running, enough].join();
       if (now === shown) return;
       shown = now;
@@ -60,14 +62,14 @@ export async function render(el, ctx, { occ, signal }) {
         timeUp && h('p', { class: 'lead', role: 'status' }, 'Süre doldu.'),
         timeUp ? button('Süreyi yeniden başlat', restart)
           : clock.running ? button('Süreyi durdur', () => turn(clock.stop)) : button('Süreyi sürdür', () => turn(clock.start)),
-        enough && button('Kısa sürümü bitir', endShort),
+        enough && button(brief ? 'Bu haftalık yeter' : 'Kısa sürümü bitir', endShort),
       ].filter(Boolean));
     }
 
     const endShort = () => whileBusy(el, async () => {
       clock.end();
-      await session.finish('short', spent());
-      await ctx.keep(STATE, null);
+      await session.finish(brief ? 'full' : 'short', spent());
+      await ctx.keep(STATE, brief ? { set: id, left: clock.left, since: null, from: clock.left } : null);
       ctx.go('bugun');
     });
 
@@ -96,6 +98,7 @@ export async function render(el, ctx, { occ, signal }) {
       half('tr',
         h('h1', null, title),
         h('p', { class: 'lead' }, `${minutes} dakika${total ? `, ${total} soru` : ''}`),
+        brief && h('p', null, 'Haftanız kısa: 10 dakika yeter, kalanı sonraki haftaya durur.'),
         h('p', null, 'Dosyalar ODTÜ\'nün sayfasında, ', h('a', { href: link, target: '_blank', rel: 'noopener' }, page), ' başlığında. İndirdiyseniz klasörü: ', folders.join(', '), '.'),
         clock.el,
         started ? [controls, score()] : [h('button', { class: 'solid', onclick: start }, 'Süreyi başlat'), ownWork(el, ctx, { exam: 'iys', session })]),

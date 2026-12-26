@@ -1,12 +1,13 @@
 // Bilgisayarda kaçan haftalık görev bitene kadar görünen ekran.
 import { countSentences } from '../core/schedule.js';
 import { h } from './dom.js';
+import { sittingOf } from './parts.js';
 
 const SENTENCES = 5;
 
 /** @param {HTMLElement} el @param {any} ctx @param {{missed: import('../core/schedule.js').Occ, signal: AbortSignal}} options */
 export function render(el, ctx, { missed, signal }) {
-  const { label, minutes, short, voice } = ctx.log.tasks.find((t) => t.id === missed.task);
+  const { label, short, voice } = ctx.log.tasks.find((t) => t.id === missed.task);
   const start = (size) => () => ctx.go(`calis/${missed.id}/${size}`);
   // Görev öbür cihazda bitmiş olabilir; yazılmakta olan cümleler silinmez.
   ctx.changes.addEventListener('arrived', () => { if (!el.querySelector('textarea')?.value) ctx.go('bugun'); }, { signal });
@@ -17,7 +18,7 @@ export function render(el, ctx, { missed, signal }) {
       h('p', { class: 'lead' }, 'Son tarihi geçti. Bitince her şey açılır, kısa sürüm de sayılır.')),
     h('div', null,
       h('div', { class: 'choices' },
-        h('button', { class: 'solid', onclick: start('tam') }, `Tam sürüm (${minutes} dk)`),
+        h('button', { class: 'solid', onclick: start('tam') }, `Tam sürüm (${sittingOf(ctx, missed.task)} dk)`),
         h('button', { class: 'outline', onclick: start('kisa') }, `Kısa sürüm (${short})`)),
       h('button', { class: 'plain', onclick: askSentences }, voice ? 'Şimdi konuşamam' : 'Bugün yapamam'),
       h('p', null, 'Telefonda kartlar ve cümleler açık.'))));

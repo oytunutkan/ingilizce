@@ -1,16 +1,18 @@
 // Ayarlar. Her bölüm kendi kutusunu çizer; biri değişince öbürlerinde yazılanlar kaybolmaz.
 import { dayLabel, dayOf, rangeLabel } from '../core/dates.js';
+import { settingsFrom } from '../core/events.js';
 import { LEVELS, levelsFrom, PARTS } from '../core/level.js';
 import { pauseError } from '../core/schedule.js';
 import { backupSection } from './backup.js';
 import { connectionSection, renderSetup } from './connect.js';
 import { h, section, typedIn, whileBusy } from './dom.js';
 import { geminiSection } from './gemini.js';
-import { SECTIONS as SKILLS } from './parts.js';
+import { movedLine, SECTIONS as SKILLS } from './parts.js';
 import { interestPicks } from './topic.js';
 
 const SECTIONS = [connectionSection, geminiSection, amountSection, topicSection, voiceSection, pauseSection, examSection, levelSection, backupSection, deviceSection, versionSection];
 
+const HOURS = [6, 5, 4, 3].map((hours) => [hours, `${hours} saat`]);
 const WORDS = [5, 10, 15, 20, 25, 30];
 const SENTENCES = [3, 5, 8, 10, 15, 20];
 const CS_SHARES = [0, 10, 20, 35, 50].map((share) => [share, `%${share}`]);
@@ -45,9 +47,17 @@ const select = (label, options, chosen, onPick) => h('label', null, label, h('se
 const setting = (ctx, key, value) => ctx.record('setting', { key, value });
 
 function amountSection(ctx, signal) {
-  const amount = (label, key, list) => select(label, list.map((n) => [n, n]), ctx.settings[key], (value) => setting(ctx, key, Number(value)));
-  const { box } = live(ctx, signal, () => [h('div', { class: 'choices' }, amount('Günde yeni kelime', 'newPerDay', WORDS), amount('Günde cümle', 'sayPerDay', SENTENCES))]);
-  return section('Günlük miktar', box,
+  const change = async (key, value) => {
+    await setting(ctx, key, value === '' ? null : Number(value));
+    draw(); // süre değişince uygulamanın ayarladığı sayılar da değişir
+  };
+  const amount = (label, key, list) => select(label, [['', `Uygulama ayarlasın (${ctx.amounts[key]})`], ...list.map((n) => [n, n])],
+    settingsFrom(ctx.events)[key] ?? '', (value) => change(key, value));
+  const { box, draw } = live(ctx, signal, () => [
+    h('div', { class: 'choices' }, select('Haftalık süre', HOURS, ctx.settings.weekHours, (value) => change('weekHours', value)),
+      amount('Günde yeni kelime', 'newPerDay', WORDS), amount('Günde cümle', 'sayPerDay', SENTENCES)),
+    movedLine(ctx)]);
+  return section('Çalışma süresi', h('p', null, 'Görevler bu süreye göre kısalır. Daha çok vaktiniz varsa Çalış\'tan devam edin, fazlası da sayılır.'), box,
     h('p', null, 'Her yeni kelime, ilerideki tekrarlarıyla birlikte günde yaklaşık bir dakika ekler. Her cümle de bir dakika sürer.'));
 }
 

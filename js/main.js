@@ -3,7 +3,9 @@ import { openContent } from './io/content.js';
 import { speak, wakeSpeech } from './io/speech.js';
 import { openStore } from './io/store.js';
 import { startSync } from './io/sync.js';
+import { weekAmounts } from './core/balance.js';
 import { mergeEvents, settingsFrom } from './core/events.js';
+import { levelsFrom } from './core/level.js';
 import { logFrom, mailPlan, TASKS, todayView } from './core/schedule.js';
 import * as capture from './ui/capture.js';
 import { h, UNREACHABLE } from './ui/dom.js';
@@ -41,6 +43,8 @@ const ctx = {
   events: [],
   log: null,
   settings: null,
+  /** Haftanın düzeni: günlük sayılar, görevlerin dakikası ve en zayıf beceriye geçen süre. */
+  amounts: null,
   /** Son eşitleme: {at, error, ai}. `ai`: Google tarafında Gemini anahtarı var mı; betik eskiyse null. */
   synced,
   get ai() { return ctx.synced?.ai === true; },
@@ -126,7 +130,8 @@ function calm() { $('sorun').hidden = true; }
 function derive(events) {
   ctx.events = events;
   ctx.log = logFrom(events, tasks);
-  ctx.settings = settingsFrom(events);
+  ctx.amounts = weekAmounts({ levels: levelsFrom(events), hours: settingsFrom(events).weekHours });
+  ctx.settings = settingsFrom(events, ctx.amounts);
 }
 
 let inSession = false;

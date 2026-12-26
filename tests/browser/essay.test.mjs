@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ev } from '../_helpers.mjs';
-import { button, eventsOf, expectNoText, expectText, openApp, report, settled, STARTED } from './_app.mjs';
+import { button, eventsOf, expectNoText, expectText, openApp, report, settled, HOURS, STARTED, WEAK_WRITING } from './_app.mjs';
 
 const HABITS = 'Write about TWO good habits.'; // sıradaki yönerge sınav biçimindedir
 const SAVING = 'Write about TWO ways to save money.';
@@ -453,4 +453,47 @@ test('a second text in the same week is extra work', async () => {
   await expectText(p, 'Done.');
   assert.deepEqual((await dataOf(p, 'task')).slice(1).map((t) => [t.occ, t.kind]), [[null, 'extra']]);
   assert.equal((await dataOf(p, 'write')).length, 1);
+});
+
+test('in a short week eighty words in ten minutes are enough', async () => {
+  const p = await openWrite({ events: [...STARTED, HOURS(3)] });
+  await expectText(p, STREET); // sınav biçimi sığmaz
+  await expectText(p, 'Write 80-100 words.');
+  assert.match(await p.getByRole('timer').innerText(), /^(10:00|9:5\d)$/);
+  await write(p);
+  await p.evaluate(() => window.app.record('setting', { key: 'weekHours', value: 6 }));
+  await p.reload();
+  await copy(p);
+  assert.ok((await prompt(p)).includes('Write 80-100 words.'), 'başlanan yazının uzunluğu değişmez');
+});
+
+/** Yazıyı araçsız bitirir. */
+async function finishAlone(p) {
+  await write(p);
+  await button(p, 'Araç kullanamıyorum').click();
+  await page(p).fill(FIXED);
+  await button(p, 'Düzelttim').click();
+  await expectText(p, 'Done.');
+}
+const goals = async (p) => (await dataOf(p, 'task')).map((t) => [t.occ, t.kind]);
+
+test('an hour of writing is two texts, the second one finishes the week', async () => {
+  const p = await openWrite({ events: [...STARTED, ...WEAK_WRITING] });
+  await expectText(p, HABITS);
+  await finishAlone(p);
+  await expectText(p, 'Bu hafta bir yazı daha var.');
+  assert.deepEqual(await goals(p), [[null, 'extra']]);
+  await button(p, 'İkinci yazı').click();
+  await expectText(p, STREET);
+  await finishAlone(p);
+  await expectNoText(p, 'Bu hafta bir yazı daha var.');
+  assert.equal(await button(p, 'İkinci yazı').count(), 0);
+  assert.deepEqual(await goals(p), [[null, 'extra'], ['write@2027-01-10', 'full']]);
+});
+
+test('on the last day the first of two texts is enough', async () => {
+  const p = await openWrite({ at: '2027-01-10T15:00', events: [...STARTED, ...WEAK_WRITING] });
+  await finishAlone(p);
+  assert.deepEqual(await goals(p), [['write@2027-01-10', 'short']]);
+  await expectNoText(p, 'Bu hafta bir yazı daha var.');
 });

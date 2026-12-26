@@ -47,6 +47,7 @@ test('when everything is done the levels stand together', async () => {
   for (const [name, level] of [['Kelime', 'B1'], ['Okuma', 'B2+'], ['Dinleme', 'A2+'], ['Yazma', 'B1'], ['Konuşma', 'B1']]) await row(p, name).getByText(level, { exact: true }).waitFor();
   await expectText(p, 'İYS 65\'in yaklaşık karşılığı');
   await expectText(p, 'En zayıf beceriniz dinleme.');
+  await expectText(p, 'Haftada 30 dakika dinlemeye eklendi; okumadan ve kelimeden alındı.');
   await expectText(p, 'Bu bir tahmindir, resmî belge yerine geçmez.');
   await expectText(p, 'Sıradaki kısa sınav: 3 Mart.');
   await row(p, 'Okuma').getByRole('link').click();
@@ -60,6 +61,18 @@ test('skills at the same low level are named together', async () => {
   await expectText(three, 'En zayıf becerileriniz okuma, dinleme ve konuşma.');
   const all = await open('sinav', { events: byHand({ vocab: 'B1', reading: 'B1', listening: 'B1', writing: 'B1', speaking: 'B1' }) });
   await expectText(all, 'Bütün becerileriniz aynı düzeyde.');
+  await expectNoText(all, 'eklendi');
+});
+
+test('the added time names the skill that gets it and those that give', async () => {
+  const said = [
+    [{ vocab: 'B2', reading: 'B2', listening: 'B1', writing: 'B1+', speaking: 'A2' }, 'Haftada 30 dakika konuşmaya eklendi; kelimeden ve okumadan alındı.'],
+    [{ vocab: 'B1', reading: 'B1', listening: 'B1', writing: 'A2', speaking: 'B1' }, 'Haftada 30 dakika yazmaya eklendi; kelimeden ve okumadan alındı.'],
+    [{ vocab: 'B1', reading: 'A2', listening: 'B1', writing: 'B2', speaking: 'B1' }, 'Haftada 30 dakika okumaya eklendi; yazmadan ve kelimeden alındı.'],
+    [{ vocab: 'A2', reading: 'B1', listening: 'B1', writing: 'A2', speaking: 'B1' }, 'Haftada 15 dakika yazmaya eklendi; okumadan alındı.'],
+    [{ vocab: 'A2', reading: 'B1', listening: 'B1', writing: 'B1', speaking: 'B1' }, 'Haftada 30 dakika kelimeye eklendi; okumadan ve yazmadan alındı.'],
+  ];
+  await Promise.all(said.map(async ([levels, text]) => expectText(await open('sinav', { events: byHand(levels) }), text)));
 });
 
 test('a bar reaches the line exactly at B2 and the end at C1', async () => {

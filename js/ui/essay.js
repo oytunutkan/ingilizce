@@ -1,10 +1,11 @@
 // Yazma: yönerge solda, kâğıt sağda. Önce yalnızca nereye bakılacağı sorulur, kullanıcı metnini düzeltince doğrusu istenir.
 // Sınav biçimindeki yazı kâğıda elle de yazılabilir; o zaman metni yapay zekâ fotoğraftan okur.
+import { isBrief } from '../core/balance.js';
 import { countWords, fixPrompt, hintPrompt, TEXT_MAX } from '../core/bridge.js';
 import { dayOf } from '../core/dates.js';
 import { levelOf } from '../core/level.js';
 import { countSentences } from '../core/schedule.js';
-import { markText, nextWriting, questionOf } from '../core/write.js';
+import { briefly, markText, nextWriting, questionOf, writingsLeft } from '../core/write.js';
 import { addWordButton } from './addword.js';
 import { countdown, whileVisible } from './clock.js';
 import { h, section, whileBusy } from './dom.js';
@@ -25,10 +26,12 @@ const CHECKS = [
 ];
 
 /**
- * Cihazda duran yarım yazı. `hints` null ise araç kullanılamadı, metin tek başına düzeltiliyor; `partial`: ipuçlarının raporu yarım geldi.
- * @typedef {{id: string, step: 'write'|'hints'|'revise'|'fix', text: string, left: number, paper: boolean,
+ * Cihazda duran yarım yazı. `brief`: kısa haftada başlandı, daha az sözcük istenir. `hints` null ise araç kullanılamadı, metin tek başına düzeltiliyor; `partial`: ipuçlarının raporu yarım geldi.
+ * @typedef {{id: string, step: 'write'|'hints'|'revise'|'fix', text: string, left: number, paper: boolean, brief?: boolean,
  *   hints?: {quote: string, tip: string}[]|null, partial?: boolean, revised?: string}} State
  */
+
+const sized = (prompt, brief) => (brief ? briefly(prompt) : prompt);
 
 /** @param {HTMLElement} el @param {any} ctx @param {{occ: string|null, signal: AbortSignal}} options */
 export async function render(el, ctx, { occ, signal }) {
@@ -39,12 +42,14 @@ export async function render(el, ctx, { occ, signal }) {
   /** @type {State} */
   let state = prompts.some((x) => x.id === kept?.id) ? kept : blankPage();
   const keep = (more) => ctx.keep(STATE, state = { ...state, ...more });
-  const prompt = () => prompts.find((x) => x.id === state.id);
+  const prompt = () => sized(prompts.find((x) => x.id === state.id), state.brief);
   const place = () => (prompt().kind === 'iys' ? 'Yazma, İYS biçimi' : 'Yazma');
 
   function blankPage(after) {
-    const { id, seconds } = nextWriting({ prompts, events: ctx.events, day: dayOf(ctx.now()), after });
-    return { id, step: 'write', text: '', left: seconds * 1000, paper: false };
+    const { write: minutes } = ctx.amounts.minutes;
+    const next = nextWriting({ prompts, events: ctx.events, day: dayOf(ctx.now()), after, minutes });
+    const brief = isBrief(minutes);
+    return { id: next.id, step: 'write', text: '', left: sized(next, brief).seconds * 1000, paper: false, brief };
   }
 
   async function turnTo(step, more) {
@@ -254,9 +259,11 @@ export async function render(el, ctx, { occ, signal }) {
   async function finish({ errors, better, good }, partial) {
     const { id, text, revised, paper } = state;
     session.tap();
+    const another = session.goal !== null && writingsLeft(ctx.events, { minutes: ctx.amounts.minutes.write, sunday: session.goal.split('@')[1] }) > 1;
     await ctx.record('write', { id, kind: prompt().kind, text: text || revised, revised, better, paper });
     if (errors.length) await ctx.record('mistakes', { from: 'write', items: errors });
-    await session.finish();
+    await session.finish(!another ? 'full' : session.canEndShort() ? 'short' : 'extra'); // iki yazılık haftanın ilki görevi ancak son gün bitirir
+    const open = session.goal !== null;
     await forgetCode(ctx, 'write');
     await ctx.keep(STATE, null);
 
@@ -265,8 +272,8 @@ export async function render(el, ctx, { occ, signal }) {
     const version = (title, body) => h('div', null, h('h3', null, title), h('p', { lang: 'en' }, body));
     show(finishView(ctx, {
       text: `${plural(countWords(revised), 'word')}, ${minuteText(session.minutes)}.`,
-      notes: [good, partial && CUT, errors.length > 0 ? PRACTICED : better && 'Raporda hata yok.'],
-      actions: [addWordButton(ctx)],
+      notes: [good, partial && CUT, errors.length > 0 ? PRACTICED : better && 'Raporda hata yok.', open && 'Bu hafta bir yazı daha var.'],
+      actions: [addWordButton(ctx), open && h('button', { class: 'outline', onclick: () => ctx.go('calis/write') }, 'İkinci yazı')],
       more: [rows.length > 0 && section('Hatalarınız', mistakeList(rows)),
         better && section('Karşılaştırın', h('div', { class: 'versions' }, version('Sizin metniniz', revised), version('Daha doğal hâli', better)))],
     }));

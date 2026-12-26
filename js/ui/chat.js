@@ -15,7 +15,8 @@ import { topicPicker, topicText } from './topic.js';
 
 const STATE = 'chat';
 const RECORDING = 'chat-short';
-const TALK_MINUTES = 20;
+const AROUND = 10; // istem, rapor ve hatalar için; görevin kalanı konuşmadır
+const TALK_LEAST = 10;
 const GUESS_MAX = 60; // unutulan sohbet saatlerce sayılmasın
 const MINUTES_MAX = 240;
 const BRING_BACK = 2; // istemde doğrusu kullandırılan hata sayısı
@@ -41,6 +42,7 @@ export async function render(el, ctx, { occ, size, signal }) {
   let state = (await ctx.store.meta(STATE)) ?? null;
   const keep = (next) => ctx.keep(STATE, state = next);
   const shortOpen = () => ctx.device === 'pc' && session.canEndShort();
+  const talkMinutes = Math.max(TALK_LEAST, ctx.amounts.minutes.chat - AROUND);
 
   async function choose() {
     const picker = await topicPicker(ctx, {
@@ -49,7 +51,7 @@ export async function render(el, ctx, { occ, size, signal }) {
         await keep({ topic });
         await talk();
       },
-      body: h('p', { class: 'lead' }, `Bir yapay zekâ aracıyla yaklaşık ${TALK_MINUTES} dakika sesli konuşacaksınız.`),
+      body: h('p', { class: 'lead' }, `Bir yapay zekâ aracıyla yaklaşık ${talkMinutes} dakika sesli konuşacaksınız.`),
       actions: shortOpen() && h('button', { class: 'outline', onclick: chooseShort }, 'Kısa sürüm (3 dakika anlatım)'),
     });
     show(sessionHead(ctx, 'Yapay zekâ sohbeti'), picker);
@@ -73,8 +75,8 @@ export async function render(el, ctx, { occ, size, signal }) {
     const mistakes = commonMistakes(ctx.events, dayOf(ctx.now())).slice(0, BRING_BACK).map((x) => x.last);
     beside(await pasteBox(ctx, {
       task: 'chat', direct: false,
-      prompt: (code) => chatPrompt({ code, topic, level: levelOf(ctx.events, 'speaking'), minutes: TALK_MINUTES, mistakes }),
-      hint: `İstemi gönderin, sonra aynı sohbette sesli konuşmayı açın. Yaklaşık ${TALK_MINUTES} dakika konuşun.`,
+      prompt: (code) => chatPrompt({ code, topic, level: levelOf(ctx.events, 'speaking'), minutes: talkMinutes, mistakes }),
+      hint: `İstemi gönderin, sonra aynı sohbette sesli konuşmayı açın. Yaklaşık ${talkMinutes} dakika konuşun.`,
       tools: toolsOn(ctx.device),
       askHint: 'Bitince sesli konuşmayı kapatıp RAPOR yazın, gelen cevabın tamamını yapıştırın.',
       giveUp: { label: 'Rapor alamadım', run: () => end({ lost: true }) },

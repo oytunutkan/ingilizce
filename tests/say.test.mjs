@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { ev } from './_helpers.mjs';
 import { sayFrom, pickSay } from '../js/core/say.js';
 
-const item = (id, level = 'B1', dir = 'tr-en') => ({ id, dir, q: 'S', a: 'A', alts: [], note: '', level, topic: 'general' });
+const item = (id, level = 'B1', dir = 'tr-en', topic = 'general') => ({ id, dir, q: 'S', a: 'A', alts: [], note: '', level, topic });
 const items = (...ids) => ids.map((id) => item(id));
 const ids = (list) => list.map((x) => x.id);
 
@@ -31,6 +31,24 @@ test('new sentences start from the ones closest to the level', () => {
   const pick = (level) => ids(pickSay({ items: pool, captured: [], state: new Map(), day: '2027-01-05', count: 4, level }));
   assert.deepEqual(pick('B1'), ['c', 'a', 'b', 'd']);
   assert.deepEqual(pick('B1+'), ['b', 'c', 'd', 'a']);
+});
+
+test('new sentences keep to the chosen share of computer engineering', () => {
+  const pool = [...'abcdefghij'].map((id, i) => item(id, 'B1', 'tr-en', i < 4 ? 'cs' : 'general'));
+  const pick = (csShare, state = new Map(), count = 5) => pickSay({ items: pool, captured: [], state, day: '2027-01-05', count, level: 'B1', csShare }).filter((x) => x.topic === 'cs').length;
+  assert.deepEqual([pick(0), pick(20), pick(50)], [0, 1, 2]);
+  const general = sayFrom([...'efghi'].map((s) => ev('say', { s, mark: 'same' }, '2027-01-04')));
+  assert.equal(pick(20, general), 4, 'havuzda kalan tek genel cümle ve dört mühendislik cümlesi');
+  const both = sayFrom([...'ae'].map((s) => ev('say', { s, mark: 'same' }, '2027-01-04')));
+  assert.deepEqual([pick(20, both, 3), pick(50, both, 3)], [0, 1], 'daha önce söylenenler de sayılır');
+});
+
+test('a share that fell behind is not made up for in one day', () => {
+  const pool = [...'abcdefghijklmnopqrstuvwxyz'].map((id, i) => item(id, 'B1', 'tr-en', i < 6 ? 'cs' : 'general'));
+  const state = sayFrom([...'ghijklmnop'].map((s) => ev('say', { s, mark: 'same' }, '2027-01-04')));
+  const picked = (count) => pickSay({ items: pool, captured: [], state, day: '2027-01-05', count, level: 'B1' }).map((x) => x.id);
+  assert.deepEqual(picked(5), ['a', 'q', 'r', 's', 't'], 'on genel cümleden sonra bile günde bir');
+  assert.deepEqual(picked(3), ['a', 'q', 'r'], 'az cümlede de sırası gelir');
 });
 
 test('sentences answered today are not repeated when the pool runs out', () => {

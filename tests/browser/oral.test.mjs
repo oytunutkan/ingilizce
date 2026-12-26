@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ev } from '../_helpers.mjs';
-import { button, eventsOf, expectNoText, expectText, openApp, report, settled, STARTED } from './_app.mjs';
+import { button, eventsOf, expectNoText, expectText, openApp, report, settled, HOURS, STARTED } from './_app.mjs';
 
 const FRIDAY = '2027-01-08T19:00';
 const SUNDAY = '2027-01-10T12:00';
@@ -374,4 +374,31 @@ test('after the exam it stays as extra practice', async () => {
 test('the phone says that it is done on the computer', async () => {
   const p = await openOral({ device: 'phone', route: '' });
   await p.locator('[data-task=oral]').getByText('Bilgisayarda yapılır.').waitFor();
+});
+
+test('in a short week three questions are asked, the last one with time to prepare', async () => {
+  const p = await openOral({ events: [...STARTED, HOURS(3)] });
+  await expectText(p, '3 questions, 6 minutes.');
+  await expectText(p, 'Sınavdaki sırayla: kişisel bir soru, bir görüş sorusu, sonda hazırlık süreli geniş bir konu.');
+  await measured(p, 40);
+  await button(p, 'Başla').click();
+  await expectText(p, 'Soru 1 / 3');
+  await answerAloud(p, 2);
+  await p.evaluate(() => window.app.record('setting', { key: 'weekHours', value: 6 }));
+  await p.reload(); // başlanan oturum üç soruda kalır
+  await measured(p, 40);
+  await expectText(p, 'Soru 3 / 3');
+  await answerAloud(p, 1);
+  await copyCode(p);
+  const prompt = await p.evaluate(() => window.copied.at(-1));
+  const asked = ['Do you like tea?', 'Do you prefer the sea or the mountains?', 'How will schools change?'];
+  for (const text of asked) assert.ok(prompt.includes(text), text);
+  assert.ok(!prompt.includes('Describe a time when you were late.'));
+  await answer(p);
+  const better = p.locator('.sections section', { hasText: 'Böyle de söylenebilir' });
+  await better.getByText('Do you prefer the sea or the mountains?').waitFor();
+  assert.deepEqual((await p.locator('details summary').allInnerTexts()).map((text) => text.split('\n')[1]), asked);
+  assert.deepEqual((await dataOf(p, 'oral'))[0].answers.map((a) => a.id), ['o1-1', 'o1-3', 'o1-5']);
+  const [task] = await dataOf(p, 'task');
+  assert.deepEqual([task.occ, task.kind], ['oral@2027-01-10', 'full']);
 });

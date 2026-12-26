@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { ev } from '../_helpers.mjs';
-import { openApp, arrive, button, link, expectText, expectNoText, eventsOf, settled, STARTED, DUE } from './_app.mjs';
+import { openApp, arrive, button, link, expectText, expectNoText, eventsOf, settled, HOURS, STARTED, DUE } from './_app.mjs';
+import { FULL } from './_level.mjs';
 
 const TODAY = '2027-01-05';
 const open = (more) => openApp({ device: 'phone', at: `${TODAY}T10:00`, events: STARTED, route: 'ayarlar', ...more });
@@ -76,8 +77,45 @@ test('the daily amount decides how many new words and sentences come', async () 
   await expectText(p, '8 cümle, 8 dakika');
   await link(p, 'Ayarlar').click();
   assert.deepEqual([await p.getByLabel('Günde yeni kelime').inputValue(), await p.getByLabel('Günde cümle').inputValue()], ['15', '8']);
-  const range = (label) => p.getByLabel(label).locator('option').evaluateAll((list) => [list[0].value, list.at(-1).value]);
+  const range = (label) => p.getByLabel(label).locator('option').evaluateAll((list) => [list[1].value, list.at(-1).value]); // ilki "Uygulama ayarlasın"
   assert.deepEqual([await range('Günde yeni kelime'), await range('Günde cümle')], [['5', '30'], ['3', '20']]);
+});
+
+test('fewer hours shorten the days, a number picked by hand stays until the app sets it again', async () => {
+  const p = await open();
+  const [hours, words, sentences] = ['Haftalık süre', 'Günde yeni kelime', 'Günde cümle'].map((label) => p.getByLabel(label));
+  const chosen = (list) => list.locator('option:checked').innerText();
+  assert.deepEqual(await hours.locator('option').allInnerTexts(), ['6 saat', '5 saat', '4 saat', '3 saat']);
+  assert.deepEqual([await chosen(hours), await chosen(words), await chosen(sentences)], ['6 saat', 'Uygulama ayarlasın (10)', 'Uygulama ayarlasın (5)']);
+  await hours.selectOption('3');
+  await p.waitForFunction(() => window.app.settings.sayPerDay === 3);
+  await settled(p);
+  assert.deepEqual([await chosen(hours), await chosen(words), await chosen(sentences)], ['3 saat', 'Uygulama ayarlasın (5)', 'Uygulama ayarlasın (3)']);
+  await toToday(p);
+  await expectText(p, '3 cümle, 3 dakika');
+  await expectText(p, '5 yeni kelime');
+
+  await link(p, 'Ayarlar').click();
+  await words.selectOption('10');
+  await hours.selectOption('4');
+  await p.waitForFunction(() => window.app.settings.weekHours === 4);
+  await toToday(p);
+  await expectText(p, '10 yeni kelime');
+  await link(p, 'Ayarlar').click();
+  assert.equal(await chosen(words), '10');
+  await words.selectOption({ label: 'Uygulama ayarlasın (7)' });
+  await p.waitForFunction(() => window.app.settings.newPerDay === 7);
+  assert.deepEqual((await dataOf(p, 'setting')).map((d) => [d.key, d.value]), [['weekHours', 3], ['newPerDay', 10], ['weekHours', 4], ['newPerDay', null]]);
+});
+
+test('the settings say where the time for the weakest skill comes from', async () => {
+  const p = await open({ at: '2027-01-10T10:00', events: FULL });
+  await expectText(p, 'Haftada 30 dakika dinlemeye eklendi; okumadan ve kelimeden alındı.');
+  await p.getByLabel('Haftalık süre').selectOption('3');
+  await expectText(p, 'Haftada 15 dakika dinlemeye eklendi; kelimeden alındı.'); // okuma zaten en kısa hâlinde
+  const plain = await open({ events: [...STARTED, HOURS(3)] });
+  await plain.getByLabel('Haftalık süre').waitFor();
+  await expectNoText(plain, 'eklendi');
 });
 
 test('the interests and the share of computer topics can be changed', async () => {

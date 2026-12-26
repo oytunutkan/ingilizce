@@ -1,6 +1,10 @@
 // Sınav denemelerinin ortak yanı: sonucun yazılması ve başka kaynaktan yapılan çalışma.
+import { isBrief } from '../core/balance.js';
 import { h, typedIn, whileBusy } from './dom.js';
 import { finishView, plural } from './session.js';
+
+/** Haftanın süresi yalnızca kısa sürüme mi yetiyor? O zaman kısa sürüm görevi hafta boyunca tam bitirir. @param {any} ctx @param {import('./session.js').Session} session @param {'iys'|'yokdil'} exam */
+export const shortWeek = (ctx, session, exam) => session.goal !== null && isBrief(ctx.amounts.minutes[exam]);
 
 /**
  * Denemeyi ve bitirdiği görevi yazar.

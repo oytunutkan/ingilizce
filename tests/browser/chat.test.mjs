@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ev } from '../_helpers.mjs';
-import { button, eventsOf, expectNoText, expectText, link, openApp, report, settled, STARTED, WEBKIT } from './_app.mjs';
+import { button, eventsOf, expectNoText, expectText, link, openApp, report, settled, HOURS, LEVELS, STARTED, WEBKIT } from './_app.mjs';
 
 const TRIP = 'A trip that went wrong';
 const COMPUTER = 'My first computer';
@@ -54,6 +54,17 @@ test('the request knows the speaking level and brings back recent mistakes', asy
   const text = await prompt(p);
   for (const part of ['about B1+', 'about 20 minutes', 'Role play', 'Returning broken headphones', 'where it was; what happened; how it ended', '"advice"', '"on Monday"']) assert.ok(text.includes(part), part);
   assert.ok(!text.includes('He goes'), 'en çok iki hata');
+});
+
+test('the chat is as long as the week allows and the speaking level asks for', async () => {
+  const weak = LEVELS({ vocab: 'B2', reading: 'B2', listening: 'B1+', writing: 'B1+', speaking: 'B1' });
+  for (const [minutes, ...more] of [[10, HOURS(3)], [35, ...weak]]) {
+    const p = await openChat({ events: [...STARTED, ...more] });
+    await expectText(p, `Bir yapay zekâ aracıyla yaklaşık ${minutes} dakika sesli konuşacaksınız.`);
+    await start(p);
+    await expectText(p, `Yaklaşık ${minutes} dakika konuşun.`);
+    assert.ok((await prompt(p)).includes(`about ${minutes} minutes`));
+  }
 });
 
 test('a typed chat keeps the errors and opens the lock, the task stays open', async () => {

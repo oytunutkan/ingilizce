@@ -22,7 +22,12 @@ const has = (fields) => (x) => object(x) && Object.entries(fields).every(([name,
 const TEXTS = has({ texts: listOf(has({ id: text })) });
 const RATED = has({ answers: Array.isArray, reports: Array.isArray });
 const DETAILS = { vocab: has({ bands: object, start: text }), reading: TEXTS, listening: TEXTS, writing: RATED, speaking: RATED };
-const likeDefault = (key) => (Array.isArray(DEFAULTS[key]) ? listOf(text) : (x) => typeof x === typeof DEFAULTS[key]);
+/** Seçilmemişken boş duran ayar bir sayıdır. */
+function likeDefault(key) {
+  const value = DEFAULTS[key];
+  if (value === null) return orNull(number);
+  return Array.isArray(value) ? listOf(text) : (x) => typeof x === typeof value;
+}
 const LEVEL = has({ part: oneOf(PARTS), level: oneOf(LEVELS) });
 
 const SPOKEN = has({ id: text, text, metrics: orNull(has({ talkMs: number, longPauses: number, longestMs: number })) });

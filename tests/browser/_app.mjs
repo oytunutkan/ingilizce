@@ -178,6 +178,12 @@ export const STARTED = [
   ev('level', { set: 'full', part: 'vocab', level: 'B1', detail: { bands: { N1: 1, N2: 0.9, N3: 0.4, A: 0 }, estimate: 2224, start: 'N3', mixNawl: false } }, '2027-01-01'),
   ev('start', { day: '2027-01-01' }, '2027-01-01'),
 ];
+/** Haftada çalışılacak saat. */
+export const HOURS = (value) => ev('setting', { key: 'weekHours', value }, '2027-01-02');
+/** Elle seçilmiş seviyeler. */
+export const LEVELS = (levels) => Object.entries(levels).map(([part, level]) => ev('level_manual', { part, level }, '2027-01-02'));
+/** Yazma en zayıf, okuma ve kelime ondan güçlü: haftada bir saat yazma. */
+export const WEAK_WRITING = LEVELS({ speaking: 'B1', listening: 'B1', writing: 'A2', reading: 'B1' });
 /** Tekrarı o gün gelen kart. */
 export const DUE = (w, day = '2027-01-05') => {
   const before = new Date(`${day}T12:00:00Z`);

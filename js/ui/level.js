@@ -2,7 +2,7 @@
 import { dayLabel, dayOf } from '../core/dates.js';
 import { levelsFrom, MINUTES, nextTestDay, openTest, PARTS, resultsFor, LEVELS } from '../core/level.js';
 import { block, h } from './dom.js';
-import { APPROXIMATE, levelHead, meters, SECTIONS, stateKey } from './parts.js';
+import { APPROXIMATE, levelHead, meters, movedLine, SECTIONS, stateKey } from './parts.js';
 import * as speaking from './speaking.js';
 import * as texts from './texts.js';
 import { render as renderVocab, unfinishedVocab } from './vocab.js';
@@ -50,6 +50,7 @@ async function showSections(el, ctx, signal) {
         meters(known.map((part) => ({ part, level: levels[part].level, route: routeOfResult(ctx, part) }))),
         h('div', { class: 'notes' },
           known.length === PARTS.length && h('p', { class: 'lead' }, lowest(levels)),
+          movedLine(ctx),
           h('p', null, APPROXIMATE),
           next && !test && h('p', null, `Sıradaki kısa sınav: ${dayLabel(next)}.`))),
       left.length > 0 && h('div', { class: 'blocks' }, left)));

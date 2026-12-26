@@ -3,7 +3,7 @@ import { minutesOf } from '../core/effort.js';
 import { nextSet, resultsOf, scoreSet } from '../core/practice.js';
 import { countdown, whileVisible } from './clock.js';
 import { h, onKeys, popup, whileBusy } from './dom.js';
-import { ownWork, recordPractice } from './practice.js';
+import { ownWork, recordPractice, shortWeek } from './practice.js';
 import { half, minuteText, openSession, plural, sessionHead } from './session.js';
 import { langOf, solutions, TYPES } from './solutions.js';
 
@@ -30,10 +30,11 @@ export async function render(el, ctx, { occ, size, signal }) {
 
   async function start(goal, kept = null) {
     const session = await openSession(ctx, { task: 'yokdil', occ: goal, signal });
-    const set = kept?.set ?? nextSet(ctx.events, 'yokdil', SETS);
+    const brief = shortWeek(ctx, session, 'yokdil');
+    const { set, from } = kept ?? (brief ? await restOfSet() : null) ?? { set: nextSet(ctx.events, 'yokdil', SETS), from: 0 };
     const { items } = await load(set);
     if (signal.aborted) return;
-    const state = kept ?? firstState({ set, from: 0, to: goal && size === 'kisa' ? SHORT : items.length });
+    const state = kept ?? firstState({ set, from, to: from === 0 && (brief || (goal && size === 'kisa')) ? SHORT : items.length });
     const count = state.to - state.from;
     const answered = state.answers.filter((a) => a !== null).length;
     const left = Math.ceil(state.left / 60_000);
@@ -44,11 +45,20 @@ export async function render(el, ctx, { occ, size, signal }) {
       half('en', h('h1', { class: 'huge' }, `Set ${set}.`), h('p', { class: 'lead' }, `${plural(count, 'question')}, ${plural(minutesAtPace(count), 'minute')}.`)),
       half('tr',
         h('p', { class: 'lead' }, kept ? `${answered} soru cevaplandı, ${left > 0 ? `${left} dakika kaldı` : 'süre doldu'}.` : 'Süre sınavdaki hızla işler. Yanlış cevap puan götürmez, boş bırakmayın.'),
+        brief && !kept && h('p', null, 'Haftanız kısa, bu kadarı yeter.'),
         h('button', { class: 'solid', onclick: () => ask(goal, session, items, state) }, kept ? 'Devam et' : 'Başla'),
         finishedSets.length > 0 && h('div', { class: 'sets' }, h('p', null, 'Açıklamaları yeniden okuyun:'),
           finishedSets.map((id) => h('button', { class: 'plain', onclick: () => reread(id, () => start(goal, kept)) }, `${id}. takım`))),
         ownWork(el, ctx, { exam: 'yokdil', session }))));
     scrollTo(0, 0);
+  }
+
+  /** Kısa haftada yarım bırakılan takımın kalanı; son takım bittiyse null. */
+  async function restOfSet() {
+    const last = ctx.events.findLast(({ type, data }) => type === 'practice' && data.exam === 'yokdil' && data.set !== null)?.data.set;
+    if (!last) return null;
+    const from = resultsOf(ctx.events, 'yokdil', last).length;
+    return from < (await load(last)).items.length ? { set: last, from } : null;
   }
 
   const firstState = ({ set, from, to }) => ({ set, from, to, answers: Array(to - from).fill(null), at: 0, left: (to - from) * PACE_MS, began: ctx.now() });
@@ -133,7 +143,7 @@ export async function render(el, ctx, { occ, size, signal }) {
       const minutes = Math.max(0.1, minutesOf(Math.min(planned - clock.left, LONGEST * planned)));
       const score = scoreSet({ items }, given, from);
       const whole = from + count === items.length;
-      await recordPractice(ctx, session, whole ? 'full' : 'short', { exam: 'yokdil', set, from, minutes, ...score });
+      await recordPractice(ctx, session, whole || shortWeek(ctx, session, 'yokdil') ? 'full' : 'short', { exam: 'yokdil', set, from, minutes, ...score });
       await ctx.keep(STATE, null);
 
       const { right, total } = score;

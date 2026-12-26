@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ev } from '../_helpers.mjs';
-import { button, eventsOf, expectNoText, expectText, openApp, report, settled, STARTED } from './_app.mjs';
+import { button, eventsOf, expectNoText, expectText, openApp, report, settled, HOURS, STARTED } from './_app.mjs';
 
 const TRIP = 'A trip that went wrong';
 const FRIDAY = '2027-01-08T19:00';
@@ -88,6 +88,12 @@ test('key words, three rounds and one correction in each break', async () => {
   assert.equal(await kept(p) ?? null, null);
   assert.ok(await p.evaluate(async () => (await window.app.store.getBlob('talk-2027-01-08')).size > 0));
   assert.deepEqual(p.errors, []);
+});
+
+test('in a short week the three rounds are shorter, in both talks of the week', async () => {
+  const second = { weekly: ['retell'], route: 'calis/retell@2027-01-10' };
+  for (const more of [{}, second]) await expectText(await openTalk({ ...more, events: [...STARTED, HOURS(3)] }), '3, 2 ve 1 dakikada');
+  await expectText(await openTalk(), '4, 3 ve 2 dakikada');
 });
 
 test('three minutes for key words, not for sentences', async () => {

@@ -36,7 +36,7 @@ export const recordingOf = (day) => `${RECORDING}-${day}`;
 /** @param {HTMLElement} el @param {any} ctx @param {{occ: string|null, size?: string, signal: AbortSignal}} options */
 export async function render(el, ctx, { occ, size, signal }) {
   const task = occ?.split('@')[0] ?? 'talk'; // haftanın ikinci anlatımı ayrı görevdir
-  const { minutes, short } = ctx.log.tasks.find((t) => t.id === task);
+  const { short } = ctx.log.tasks.find((t) => t.id === task);
   const session = await openSession(ctx, { task, occ, signal });
   const voice = voiceSteps(el, ctx, signal);
   const show = screenOf(el, signal);
@@ -64,7 +64,7 @@ export async function render(el, ctx, { occ, size, signal }) {
     h('button', { class: 'plain', onclick: close }, 'Vazgeç'))) }, 'Baştan başla');
 
   async function choose() {
-    const plan = roundsFor(minutes);
+    const plan = roundsFor(ctx.amounts.minutes[task]);
     const [first, second, third] = plan.map((seconds) => seconds / 60);
     show(sessionHead(ctx, '4/3/2 anlatım'), await topicPicker(ctx, {
       kinds: ['talk'],

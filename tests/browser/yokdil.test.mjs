@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ev } from '../_helpers.mjs';
-import { openApp, button, expectText, expectNoText, eventsOf, turn, STARTED } from './_app.mjs';
+import { openApp, button, expectText, expectNoText, eventsOf, turn, HOURS, STARTED } from './_app.mjs';
 
 // Hafta içi, son gün ve son günden sonraki sabah. Örnek takımda hep ilk şıkkı seçen 1, 3, 5, 8, 10 ve 12. soruları doğru yapar.
 const FRIDAY = '2027-01-08T15:00';
@@ -75,6 +75,54 @@ test('on Sunday five questions are enough and the rest can follow', async () => 
   await solution(p, 7).getByText('Parçanın konusu camdır.').waitFor();
   assert.deepEqual((await dataOf(p, 'practice')).map((d) => [d.set, d.from, d.total, d.wrong]), [[1, 0, 5, [1, 3]], [1, 5, 7, [5, 6, 8, 10]]]);
   assert.deepEqual((await dataOf(p, 'task')).at(-1).kind, 'full', 'takım bitince görev tam sayılır');
+});
+
+test('in a short week five questions finish the task, the next week brings the rest of the set', async () => {
+  const p = await open('phone', FRIDAY, { route: 'calis/yokdil', events: [HOURS(3)] });
+  await expectText(p, '5 questions, 11 minutes.');
+  await expectText(p, 'Haftanız kısa, bu kadarı yeter.');
+  await button(p, 'Başla').click();
+  await answer(p, 1, 5, 5);
+  await button(p, 'Bitir').click();
+  await expectText(p, '5 sorudan 3 doğru');
+  await button(p, 'Bugün').click();
+  await button(p, 'Kartlar').waitFor();
+
+  await p.clock.fastForward(7 * 86_400_000);
+  await p.evaluate(() => window.app.go('calis/yokdil'));
+  await expectText(p, 'Set 1.');
+  await expectText(p, '7 questions, 16 minutes.');
+  await button(p, 'Başla').click();
+  await answer(p, 6, 12);
+  await button(p, 'Bitir').click();
+  await expectText(p, '7 sorudan 3 doğru');
+  assert.deepEqual((await dataOf(p, 'task')).filter((t) => t.task === 'yokdil').map((t) => [t.occ, t.kind]), [['yokdil@2027-01-10', 'full'], ['yokdil@2027-01-17', 'full']]);
+});
+
+test('in a short week the set left open is finished first, a whole one makes way for the next', async () => {
+  const week = (...events) => open('phone', FRIDAY, { route: 'calis/yokdil', events: [HOURS(3), ...events] });
+  const five = practiced({ right: 3, total: 5, minutes: 11, wrong: [1, 3] }, '2027-01-04');
+  const own = practiced({ set: null, right: 15, total: 20, minutes: 45 }, '2027-01-05');
+  const [left, whole] = await Promise.all([week(five, own), week(practiced({}, '2027-01-04'))]);
+  await left.getByRole('heading', { name: 'Set 1.' }).waitFor();
+  await expectText(left, '7 questions, 16 minutes.'); // kendi kaynağından çalışması takımı unutturmaz
+  await whole.getByRole('heading', { name: 'Set 2.' }).waitFor();
+  await expectText(whole, '5 questions, 11 minutes.');
+});
+
+test('a practice begun before the week got short goes on whole', async () => {
+  const answers = [0, ...Array(11).fill(null)];
+  const p = await open('phone', FRIDAY, { route: 'calis/yokdil', events: [HOURS(3)], meta: { 'yokdil-test': { set: 1, from: 0, to: 12, answers, at: 1, left: 20 * 60_000, began: Date.parse('2027-01-07T15:00') } } });
+  await expectText(p, '1 soru cevaplandı, 20 dakika kaldı.');
+  await expectText(p, '12 questions, 27 minutes.');
+  await expectNoText(p, 'Haftanız kısa');
+});
+
+test('extra practice in a short week has the whole set', async () => {
+  const done = ev('task', { task: 'yokdil', occ: 'yokdil@2027-01-10', kind: 'full', minutes: 11, voice: 0 }, '2027-01-07');
+  const p = await open('phone', FRIDAY, { route: 'calis/yokdil', events: [HOURS(3), done] });
+  await expectText(p, '12 questions, 27 minutes.');
+  await expectNoText(p, 'Haftanız kısa');
 });
 
 test('before Sunday there is no short version', async () => {

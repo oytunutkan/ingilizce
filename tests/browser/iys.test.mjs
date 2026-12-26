@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ev } from '../_helpers.mjs';
-import { openApp, button, link, expectText, eventsOf, STARTED } from './_app.mjs';
+import { openApp, button, link, expectText, expectNoText, eventsOf, HOURS, STARTED } from './_app.mjs';
 
 const FRIDAY = '2027-01-08T15:00';
 const SUNDAY = '2027-01-10T15:00';
@@ -84,6 +84,64 @@ test('ten minutes are enough for the short version, the session waits for the ne
   await p.goto(p.url().replace(/#.*/, '#/calis/iys'));
   await p.getByRole('heading', { name: 'Dinleme 1' }).waitFor();
   await button(p, 'Süreyi başlat').waitFor();
+});
+
+test('in a short week ten minutes finish the task, the next week goes on from there', async () => {
+  const p = await open('pc', FRIDAY, { route: 'calis/iys', weekly: ['iys'], events: [HOURS(3)] });
+  const ENOUGH = 'Bu haftalık yeter';
+  await expectText(p, 'Haftanız kısa: 10 dakika yeter, kalanı sonraki haftaya durur.');
+  await button(p, 'Süreyi başlat').click();
+  await p.clock.fastForward('09:00');
+  assert.equal(await button(p, ENOUGH).count(), 0);
+  await p.clock.fastForward('01:01');
+  await button(p, ENOUGH).click();
+  await button(p, 'Kartlar').waitFor();
+
+  await p.clock.fastForward(7 * 86_400_000);
+  await p.evaluate(() => window.app.go('calis/iys'));
+  await p.getByRole('heading', { name: 'Dinleme 1' }).waitFor();
+  await clock(p, /^1[45]:\d\d$/);
+  assert.equal(await button(p, ENOUGH).count(), 0, 'geçen haftanın on dakikası bu haftaya sayılmaz');
+  await button(p, 'Süreyi sürdür').click();
+  await button(p, 'Süreyi durdur').click();
+  await p.evaluate(() => window.app.go('bugun'));
+  await button(p, 'İYS denemesi').click();
+  await button(p, 'Süreyi sürdür').waitFor();
+  assert.equal(await button(p, ENOUGH).count(), 0, 'çıkıp dönünce de sayılmaz');
+  await button(p, 'Süreyi sürdür').click();
+  await p.clock.fastForward('10:01');
+  await button(p, ENOUGH).click();
+  await button(p, 'Kartlar').waitFor();
+  assert.deepEqual((await dataOf(p, 'task')).filter((t) => t.task === 'iys').map((t) => [t.occ, t.kind, Math.round(t.minutes)]), [['iys@2027-01-10', 'full', 10], ['iys@2027-01-17', 'full', 10]]);
+
+  await p.clock.fastForward(7 * 86_400_000);
+  await p.evaluate(() => window.app.go('calis/iys'));
+  await p.getByLabel('Doğru sayısı').first().fill('12');
+  await button(p, 'Bitti').click();
+  await expectText(p, '12 out of 16');
+  assert.deepEqual((await dataOf(p, 'practice')).map((d) => [d.set, d.right]), [[1, 12]]);
+});
+
+test('a session started over in a short week counts from its new beginning', async () => {
+  const p = await open('pc', FRIDAY, { route: 'calis/iys', weekly: ['iys'], events: [HOURS(3)], meta: { 'iys-test': { set: 1, left: 5 * 60_000, since: null, from: 5 * 60_000 } } });
+  await button(p, 'Süreyi sürdür').click();
+  await p.clock.fastForward('05:01');
+  await button(p, 'Süreyi yeniden başlat').click();
+  await clock(p, /^2[45]:\d\d$/);
+  await p.clock.fastForward('10:01');
+  await button(p, 'Bu haftalık yeter').click();
+  await button(p, 'Kartlar').waitFor();
+  assert.deepEqual((await dataOf(p, 'task')).map((t) => [t.kind, Math.round(t.minutes)]), [['full', 10]]);
+});
+test('extra practice in a short week is not cut', async () => {
+  const done = ev('task', { task: 'iys', occ: 'iys@2027-01-10', kind: 'full', minutes: 10, voice: 0 }, '2027-01-07');
+  const p = await open('pc', FRIDAY, { route: 'calis/iys', events: [HOURS(3), done] });
+  await button(p, 'Süreyi başlat').waitFor();
+  await expectNoText(p, 'Haftanız kısa');
+  await button(p, 'Süreyi başlat').click();
+  await p.clock.fastForward('12:00');
+  await clock(p, /^1[23]:\d\d$/);
+  assert.equal(await button(p, 'Bu haftalık yeter').count(), 0);
 });
 
 test('the clock of a session finished on the other device is not carried to the next one', async () => {

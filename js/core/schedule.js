@@ -2,13 +2,13 @@
 import { addDays, at, dayLabel, dayOf, mondayOf, weekday } from './dates.js';
 
 /**
- * Haftalık görevde `first` ilk, `last` son son tarihtir. Günlük görevin dakikası o günün kart ve cümle sayısından çıkar.
+ * Haftalık görevde `first` ilk, `last` son son tarihtir. Görevlerin süresi burada değil, `balance.js`tedir.
  * `exam` gününden sonra kaçan deneme artık istenmez. `voice` görev yalnızca sesli yapılınca biter.
  * `en` biten görevin ekrandaki İngilizce adıdır.
- * @typedef {{id: string, label: string, en: string, minutes?: number, short: string, days?: number[], weekly?: boolean,
+ * @typedef {{id: string, label: string, en: string, short: string, days?: number[], weekly?: boolean,
  *   first?: string, last?: string, exam?: string, voice?: boolean, pcOnly?: boolean}} Task
  * @typedef {{id: string, task: string, day: string}} Occ
- * @typedef {{occ: Occ, done: false|'full'|'short', minutes: number, short: boolean, nudge: string|null}} Row `minutes` göreve harcanan
+ * @typedef {{occ: Occ, done: false|'full'|'short', on: string|null, minutes: number, short: boolean, nudge: string|null}} Row `on` bittiği gün, `minutes` göreve harcanan
  * @typedef {{id: string, label: string, open: string, close: string, late?: string, exam?: string, url: string}} Exam
  * @typedef {{tasks: Task[], start: string|null, done: Map<string, {kind: 'full'|'short', ts: number, minutes: number}[]>,
  *   unlocks: Set<string>, pauses: {from: string, to: string}[], applied: Set<string>}} Log
@@ -18,13 +18,13 @@ import { addDays, at, dayLabel, dayOf, mondayOf, weekday } from './dates.js';
 export const TASKS = [
   { id: 'cards', label: 'Kartlar', en: 'Cards', days: [0, 1, 2, 3, 4, 5, 6], short: '5 kart' },
   { id: 'say', label: 'Bunu İngilizce söyle', en: 'Say it in English', days: [1, 2, 3, 4, 5, 6], short: '2 cümle' },
-  { id: 'chat', label: 'Yapay zekâ sohbeti', en: 'Conversation', weekly: true, first: '2027-01-03', minutes: 30, short: '3 dakika anlatım', voice: true },
-  { id: 'talk', label: '4/3/2 anlatım', en: '4/3/2 talk', weekly: true, first: '2027-01-03', minutes: 25, short: '2 dakika', voice: true, pcOnly: true },
-  { id: 'write', label: 'Yazma', en: 'Writing', weekly: true, first: '2027-01-03', minutes: 30, short: '3 cümle', pcOnly: true },
-  { id: 'oral', label: 'İYS konuşması', en: 'İYS speaking', weekly: true, first: '2027-01-03', last: '2027-02-21', exam: '2027-02-25', minutes: 25, short: '1 soru', voice: true, pcOnly: true },
-  { id: 'retell', label: '4/3/2 anlatım, ikinci konu', en: '4/3/2 talk, second topic', weekly: true, first: '2027-03-07', minutes: 25, short: '2 dakika', voice: true, pcOnly: true },
-  { id: 'iys', label: 'İYS denemesi', en: 'İYS practice', weekly: true, first: '2027-01-03', last: '2027-02-21', exam: '2027-02-25', minutes: 30, short: '10 dakika', pcOnly: true },
-  { id: 'yokdil', label: 'YÖKDİL denemesi', en: 'YÖKDİL practice', weekly: true, first: '2027-01-03', last: '2027-02-21', exam: '2027-02-28', minutes: 30, short: '5 soru' },
+  { id: 'chat', label: 'Yapay zekâ sohbeti', en: 'Conversation', weekly: true, first: '2027-01-03', short: '3 dakika anlatım', voice: true },
+  { id: 'talk', label: '4/3/2 anlatım', en: '4/3/2 talk', weekly: true, first: '2027-01-03', short: '2 dakika', voice: true, pcOnly: true },
+  { id: 'write', label: 'Yazma', en: 'Writing', weekly: true, first: '2027-01-03', short: '3 cümle', pcOnly: true },
+  { id: 'oral', label: 'İYS konuşması', en: 'İYS speaking', weekly: true, first: '2027-01-03', last: '2027-02-21', exam: '2027-02-25', short: '1 soru', voice: true, pcOnly: true },
+  { id: 'retell', label: '4/3/2 anlatım, ikinci konu', en: '4/3/2 talk, second topic', weekly: true, first: '2027-03-07', short: '2 dakika', voice: true, pcOnly: true },
+  { id: 'iys', label: 'İYS denemesi', en: 'İYS practice', weekly: true, first: '2027-01-03', last: '2027-02-21', exam: '2027-02-25', short: '10 dakika', pcOnly: true },
+  { id: 'yokdil', label: 'YÖKDİL denemesi', en: 'YÖKDİL practice', weekly: true, first: '2027-01-03', last: '2027-02-21', exam: '2027-02-28', short: '5 soru' },
 ];
 
 const DAILY_SHORT_FROM = '20:00';
@@ -103,6 +103,19 @@ export function shortOpen(id, ts) {
   return ts >= at(day, TASKS.find((t) => t.id === task).weekly ? '00:00' : DAILY_SHORT_FROM);
 }
 
+/** Bugün için önerilen haftalık görevler: açık olanlar kalan günlere bölünür, mola günleri sayılmaz. @param {Log} log @param {number} ts @returns {string[]} görevlerin kimlikleri */
+export function suggestFor(log, ts) {
+  const today = dayOf(ts);
+  const sunday = sundayOf(today);
+  if (paused(log, today)) return [];
+  let daysLeft = 0;
+  for (let day = today; day <= sunday; day = addDays(day, 1)) if (!paused(log, day)) daysLeft += 1;
+  const week = occurrences(log, sunday, sunday).filter(weeklyIn(log)).map((o) => o.id);
+  const open = week.filter((id) => !log.done.has(id));
+  const doneToday = week.filter((id) => log.done.get(id)?.some((d) => dayOf(d.ts) === today)).length;
+  return open.slice(0, Math.max(0, Math.ceil((open.length + doneToday) / daysLeft) - doneToday));
+}
+
 /** @param {{ts: number, device: 'pc'|'phone', log: Log}} options @returns {{missed: Occ|null, locked: boolean, today: Row[], week: Row[]}} */
 export function todayView({ ts, device, log }) {
   const today = dayOf(ts);
@@ -113,8 +126,9 @@ export function todayView({ ts, device, log }) {
     const done = doneAs(log, occ.id);
     const before = `${occ.task}@${addDays(today, -1)}`;
     const skipped = occ.task === 'cards' && !done && yesterday.has(before) && !log.done.has(before);
-    const minutes = (log.done.get(occ.id) ?? []).reduce((sum, d) => sum + d.minutes, 0);
-    return { occ, done, minutes, short: !done && shortOpen(occ.id, ts), nudge: skipped ? 'Dün kaçtı: önce 5 kart' : null };
+    const times = log.done.get(occ.id) ?? [];
+    const minutes = times.reduce((sum, d) => sum + d.minutes, 0);
+    return { occ, done, on: times.length ? dayOf(times.at(-1).ts) : null, minutes, short: !done && shortOpen(occ.id, ts), nudge: skipped ? 'Dün kaçtı: önce 5 kart' : null };
   };
 
   return {

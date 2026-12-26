@@ -1,4 +1,5 @@
 // "Bunu İngilizce söyle" cümlelerinin sırası.
+import { mixTopics } from './balance.js';
 import { addDays, dayOf } from './dates.js';
 import { LEVELS } from './level.js';
 
@@ -24,12 +25,23 @@ export function sayFrom(events) {
   return state;
 }
 
+/** Bir günün yeni cümleleri, konuların payına göre tek tek seçilir. Geride kalan pay bir günde kapatılmaz. */
+function inTurn(items, { done, count, csShare }) {
+  const most = Math.ceil((count * csShare) / 100);
+  const picked = [];
+  while (picked.length < Math.min(count, items.length)) {
+    const full = picked.filter((x) => x.topic === 'cs').length >= most;
+    picked.push(mixTopics(items.filter((x) => !picked.includes(x)), [...done, ...picked], full ? 0 : csShare)[0]);
+  }
+  return picked;
+}
+
 /**
  * Bugünün cümleleri: dönen yanlışlar, günün hataları, Yakala'dan gelenler, seviyeye en yakın yeniler; havuz biterse en eski cevaplananlar.
- * @param {{items: SayItem[], captured: SayItem[], mistakes?: SayItem[], state: Map<string, SayState>, day: string, count: number, level: string}} options
+ * @param {{items: SayItem[], captured: SayItem[], mistakes?: SayItem[], state: Map<string, SayState>, day: string, count: number, level: string, csShare?: number}} options `csShare`: yeniler içinde bilgisayar mühendisliğinin yüzdesi
  * @returns {SayItem[]}
  */
-export function pickSay({ items, captured, mistakes = [], state, day, count, level }) {
+export function pickSay({ items, captured, mistakes = [], state, day, count, level, csShare = 20 }) {
   const all = [...captured, ...items];
   const by = (key) => (a, b) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0);
   const isNew = (x) => !state.has(x.id);
@@ -42,7 +54,7 @@ export function pickSay({ items, captured, mistakes = [], state, day, count, lev
   const drills = [...mistakes.filter(isDue), ...again, ...mistakes.filter(isNew)].slice(0, Math.max(0, room));
 
   const returning = [...drills, ...all].filter(isDue).sort(by((x) => state.get(x.id).due));
-  const fresh = items.filter(isNew).sort(by(distance));
+  const fresh = inTurn(items.filter(isNew).sort(by(distance)), { done: items.filter((x) => !isNew(x)), count, csShare });
   const oldest = all.filter((x) => state.get(x.id)?.closed && lastDay(x) < day).sort(by(lastDay));
   return [...new Set([...returning, ...drills, ...captured.filter(isNew), ...fresh, ...oldest])].slice(0, count);
 }

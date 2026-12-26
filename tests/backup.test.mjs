@@ -79,6 +79,12 @@ test('a setting that holds a list is checked item by item', () => {
   assert.deepEqual(came('setting', { key: 'csShare', value: ['film'] }), [3, 1]);
 });
 
+test('an amount left to the app is empty, other settings never are', () => {
+  const kept = (key, value) => came('setting', { key, value })[1] === 0;
+  assert.deepEqual([kept('newPerDay', null), kept('sayPerDay', null), kept('sayPerDay', 8), kept('weekHours', 4)], [true, true, true, true]);
+  assert.deepEqual([kept('sayPerDay', 'çok'), kept('weekHours', null), kept('voice', null)], [false, false, false]);
+});
+
 test('a record that would stop a screen never comes in, so the app always opens again', () => {
   for (const [type, [good, ...bad]] of Object.entries(RECORDS)) {
     assert.deepEqual(came(type, good), [4, 0], `${type} ${JSON.stringify(good)}`);

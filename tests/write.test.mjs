@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ev } from './_helpers.mjs';
-import { markText, nextWriting, questionOf } from '../js/core/write.js';
+import { briefly, markText, nextWriting, questionOf, writingsLeft, wroteOn } from '../js/core/write.js';
 
 const PROMPTS = [{ id: 'y1', kind: 'short' }, { id: 'y2', kind: 'short' }, { id: 'i1', kind: 'iys' }, { id: 'i2', kind: 'iys' }];
 const wrote = (...ids) => ids.map((id, i) => ev('write', { id, kind: id[0] === 'i' ? 'iys' : 'short', revised: 'x' }, `2027-01-${10 + i * 7}`));
@@ -27,6 +27,35 @@ test('another prompt of the same kind can be asked for', () => {
   assert.equal(next([], '2027-01-08', { after: 'i1' }), 'i2');
   assert.equal(next([], '2027-01-08', { after: 'i2' }), 'i1');
   assert.equal(next(wrote('i1'), '2027-01-15', { after: 'y1' }), 'y2');
+});
+
+test('the time of the week decides the kind of text', () => {
+  const kind = (minutes, written, day = '2027-01-15') => nextWriting({ prompts: PROMPTS, events: written, day, minutes }).kind;
+  const later = '2027-03-10';
+  assert.deepEqual([kind(15, []), kind(15, wrote('y1'))], ['short', 'short'], 'on beş dakikaya sınav biçimi sığmaz');
+  assert.deepEqual([kind(20, []), kind(40, wrote('i1'))], ['iys', 'short']);
+  assert.deepEqual([kind(45, wrote('i1')), kind(50, wrote('i1')), kind(45, wrote('i1'), later)], ['iys', 'iys', 'iys'], 'her hafta sınav biçimi');
+  assert.deepEqual([kind(60, []), kind(60, wrote('i1')), kind(60, wrote('y1'), later)], ['iys', 'short', 'iys'], 'iki yazıdan biri');
+  assert.equal(kind(30, wrote('y1'), later), 'short');
+});
+
+const text = (day, revised = 'x') => ev('write', { id: 'y1', kind: 'short', revised }, day);
+
+test('an hour a week holds two texts', () => {
+  const left = (minutes, ...written) => writingsLeft(written, { minutes, sunday: '2027-01-17' });
+  assert.deepEqual([left(45), left(60)], [1, 2]);
+  assert.deepEqual([left(60, text('2027-01-10')), left(60, text('2027-01-11')), left(60, text('2027-01-17')), left(60, text('2027-01-18'))], [2, 1, 1, 2]);
+  assert.equal(left(60, text('2027-01-11', null)), 2, 'üç cümle bir yazı değildir');
+  assert.deepEqual([left(45, text('2027-01-11')), left(60, text('2027-01-11'), text('2027-01-12'))], [1, 1], 'açık görev en az bir yazı ister');
+});
+
+test('a day with a finished text is known', () => {
+  const written = [text('2027-01-11'), text('2027-01-12', null)];
+  assert.deepEqual(['2027-01-11', '2027-01-12', '2027-01-13'].map((day) => wroteOn(written, day)), [true, false, false]);
+});
+
+test('a short week asks for fewer words in less time', () => {
+  assert.deepEqual(briefly({ id: 'y1', kind: 'short', text: 'Describe your street.', words: [120, 150], seconds: 1200 }), { id: 'y1', kind: 'short', text: 'Describe your street.', words: [80, 100], seconds: 600 });
 });
 
 test('the question says how long the text is and, in the exam format, who reads it', () => {

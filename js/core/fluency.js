@@ -1,14 +1,14 @@
 // 4/3/2 anlatımın turları: ne kadar sürer, ne kadar hızlı ve kaç duraklamayla anlatıldı.
+import { isBrief } from './balance.js';
 import { countWords } from './bridge.js';
 import { dayOf } from './dates.js';
 
-const WHOLE_FROM = 20; // dakika; daha azı ayrılan haftada turlar birer dakika kısadır
 const MEASURABLE_MS = 20_000; // birkaç saniyelik konuşmadan hız çıkmaz
 
 /** @typedef {{seconds: number, words: number, talkMs: number|null, longPauses: number|null}} Round `seconds` tura ayrılan süre; seste ölçülemeyen null */
 
-/** Turların süresi, saniye. @param {number} minutes oturuma ayrılan süre @returns {number[]} */
-export const roundsFor = (minutes) => (minutes < WHOLE_FROM ? [180, 120, 60] : [240, 180, 120]);
+/** Turların süresi, saniye; kısa haftada birer dakika azdır. @param {number} minutes oturuma ayrılan süre @returns {number[]} */
+export const roundsFor = (minutes) => (isBrief(minutes) ? [180, 120, 60] : [240, 180, 120]);
 
 /** @param {number} seconds @param {Pick<import('../ui/voice.js').Spoken, 'text'|'metrics'>} spoken @returns {Round} */
 export const roundOf = (seconds, { text, metrics }) => ({ seconds, words: countWords(text), talkMs: metrics?.talkMs ?? null, longPauses: metrics?.longPauses ?? null });

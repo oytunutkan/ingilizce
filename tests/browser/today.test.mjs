@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ev } from '../_helpers.mjs';
-import { openApp, button, link, expectText, expectNoText, eventsOf, STARTED, DUE, PILE } from './_app.mjs';
+import { openApp, button, link, expectText, expectNoText, eventsOf, STARTED, DUE, PILE, HOURS, WEAK_WRITING } from './_app.mjs';
 
 const FOUR = 'I was tired last night. I did not open the app. Today I will finish it. My plan is simple now.';
 const FIVE = `${FOUR} I start with ten minutes.`;
@@ -18,6 +18,93 @@ test('today lists what is due, how long it takes and what the week brings', asyn
   await button(p, 'YÖKDİL denemesi').waitFor();
 });
 
+const [MONDAY, WEDNESDAY, THURSDAY, SUNDAY] = ['2027-01-11', '2027-01-13', '2027-01-14', '2027-01-17'];
+const WEEKLY = ['chat', 'talk', 'write', 'oral', 'iys', 'yokdil'];
+/** Bitmiş haftalık görev; verilmezse son günü 17 Ocak. */
+const finished = (task, day, sunday = SUNDAY) => ev('task', { task, occ: `${task}@${sunday}`, kind: 'full', minutes: 28, voice: 0 }, day, '09:00');
+const daily = (day) => ['cards', 'say'].map((task) => ev('task', { task, occ: `${task}@${day}`, kind: 'full', minutes: 5, voice: 0 }, day, '09:00'));
+/** 11 Ocak haftası; geçen haftanın işleri bitmiş. */
+const openWeek = (day, { done = [], ...more } = {}) => openApp({
+  at: `${day}T10:00`, first: '2027-01-01', weekly: WEEKLY, events: [...STARTED, ...WEEKLY.map((task) => finished(task, '2027-01-09', '2027-01-10')), ...done], ...more,
+});
+const tile = (p, task) => p.locator(`.block[data-task=${task}]`);
+const line = (p, task) => p.locator(`li[data-task=${task}]`);
+/** Listenin satırları; satır içindeki parçalar boşlukla ayrılır. */
+const lines = async (p) => (await p.locator('li[data-task]').allInnerTexts()).map((text) => text.replace(/\s+/g, ' ').trim());
+/** Alanların sırası ve biçimi. */
+const tiles = (p) => p.locator('.block[data-task]').evaluateAll((list) => list.map((el) => `${el.dataset.task} ${el.className.replace('block ', '')}`));
+
+test('one weekly task is suggested, the others wait in a list and open too', async () => {
+  const p = await openWeek(MONDAY);
+  await tile(p, 'chat').getByText('Bugün için öneri, 30 dakika').waitFor();
+  assert.deepEqual(await tiles(p), ['cards next', 'say then', 'chat then']);
+  await expectText(p, 'Bu hafta');
+  await expectText(p, 'Pazar 21.00\'e kadar');
+  assert.deepEqual(await lines(p), ['4/3/2 anlatım 25 dakika', 'Yazma 30 dakika', 'İYS konuşması 25 dakika', 'İYS denemesi 30 dakika', 'YÖKDİL denemesi 30 dakika']);
+  for (const task of WEEKLY.slice(1)) {
+    await line(p, task).getByRole('button').click();
+    assert.equal(await p.evaluate(() => location.hash), `#/calis/${task}@${SUNDAY}`);
+    await p.evaluate(() => window.app.go('bugun'));
+  }
+});
+
+test('a task finished today keeps its place, one finished earlier becomes a line', async () => {
+  const p = await openWeek(THURSDAY, { done: [finished('chat', MONDAY), finished('write', THURSDAY), ...daily(THURSDAY)] });
+  await tile(p, 'write').getByText('Done. 28 minutes.').waitFor();
+  assert.deepEqual(await tiles(p), ['talk next', 'cards done', 'say done', 'write done']);
+  assert.deepEqual(await lines(p), ['İYS konuşması 25 dakika', 'İYS denemesi 30 dakika', 'YÖKDİL denemesi 30 dakika', 'Conversation Done. 28 minutes.']);
+  assert.equal(await line(p, 'chat').getAttribute('lang'), 'en');
+});
+
+test('on the phone the list fits the screen and says what the computer is for', async () => {
+  const p = await openWeek(MONDAY, { device: 'phone' });
+  await line(p, 'write').getByText('Bilgisayarda').waitFor();
+  assert.equal(await line(p, 'write').getByRole('button').count(), 0);
+  assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 414);
+  const { height } = await line(p, 'yokdil').boundingBox();
+  assert.ok(height >= 48, `parmakla basılacak satır ${height} piksel`);
+  await line(p, 'yokdil').click({ position: { x: 230, y: 8 } }); // satırın boş yeri de düğmedir
+  await expectText(p, 'YÖKDİL denemesi');
+  assert.equal(await p.evaluate(() => location.hash), `#/calis/yokdil@${SUNDAY}`);
+});
+
+test('what can be done on the phone comes first there', async () => {
+  const done = [finished('chat', MONDAY), finished('talk', WEDNESDAY), ...daily(SUNDAY)];
+  const [phone, pc] = await Promise.all([openWeek(SUNDAY, { done, device: 'phone' }), openWeek(SUNDAY, { done })]);
+  await tile(phone, 'yokdil').waitFor();
+  assert.deepEqual((await tiles(phone)).slice(0, 4), ['yokdil next', 'write then', 'oral then', 'iys then']);
+  assert.deepEqual((await tiles(pc)).slice(0, 4), ['write next', 'oral then', 'iys then', 'yokdil then']);
+  const only = await openWeek(WEDNESDAY, { done: [finished('chat', MONDAY), ...daily(WEDNESDAY)], device: 'phone' });
+  await tile(only, 'talk').getByText('Bilgisayarda yapılır.').waitFor();
+  assert.equal((await tiles(only))[0], 'talk then', 'telefonda başlatılamayan iş büyük alanı almaz');
+});
+
+test('the day is over when its suggestion is done too', async () => {
+  const [open, over] = await Promise.all([openWeek(MONDAY, { done: daily(MONDAY) }), openWeek(MONDAY, { done: [...daily(MONDAY), finished('chat', MONDAY)] })]);
+  const head = (p) => p.locator('.day').innerText().then((text) => text.replace(/\s+/g, ' '));
+  await expectText(open, 'Bu hafta');
+  assert.equal(await head(open), '11 Ocak Pazartesi Daily tasks done');
+  await expectText(over, 'Bu hafta');
+  assert.equal(await head(over), '11 Ocak Pazartesi All done for today');
+  await line(over, 'talk').getByText('25 dakika').waitFor();
+});
+
+test('a week with nothing left does not name a deadline', async () => {
+  const p = await openWeek(WEDNESDAY, { weekly: ['chat'], done: [finished('chat', MONDAY)] });
+  await line(p, 'chat').getByText('Done. 28 minutes.').waitFor();
+  await expectNoText(p, 'Pazar 21.00\'e kadar');
+});
+
+test('an hour of writing is two texts on two days', async () => {
+  const text = ev('write', { id: 'y1', kind: 'short', text: 'a', revised: 'a', better: null, paper: false }, WEDNESDAY, '09:00');
+  const done = [...WEAK_WRITING, finished('chat', MONDAY), finished('talk', '2027-01-12')];
+  const [before, after, tomorrow, sunday] = await Promise.all([[WEDNESDAY], [WEDNESDAY, text], [THURSDAY, text], [SUNDAY, text]].map(([day, ...more]) => openWeek(day, { done: [...done, ...more], ...(day === SUNDAY && { at: `${SUNDAY}T10:00` }) })));
+  await tile(before, 'write').getByText('Bugün için öneri, 2 yazı, 60 dakika').waitFor();
+  await line(after, 'write').getByText('1 yazı kaldı, 30 dakika').waitFor();
+  await tile(tomorrow, 'write').getByText('Bugün için öneri, 1 yazı kaldı, 30 dakika').waitFor();
+  await tile(sunday, 'write').getByText('Bugün son gün, 1 yazı kaldı, 30 dakika').waitFor();
+});
+
 test('the computer shows only the missed task, the phone shows everything', async () => {
   const [pc, tel] = await Promise.all([openApp({ device: 'pc', ...LATE }), openApp({ device: 'phone', ...LATE })]);
   await expectText(pc, 'Önce bu: İYS denemesi');
@@ -25,6 +112,14 @@ test('the computer shows only the missed task, the phone shows everything', asyn
   await expectText(tel, 'İYS denemesi');
   await button(tel, 'Kartlar').waitFor();
   await button(tel, 'Bunu İngilizce söyle').waitFor();
+});
+
+test('the lock says how long the task takes this week', async () => {
+  const locked = (task, ...events) => openApp({ ...LATE, weekly: [task], events: [...STARTED, ...events] });
+  const [usual, short, essay] = await Promise.all([locked('talk'), locked('talk', HOURS(3)), locked('write', ...WEAK_WRITING)]);
+  await button(usual, 'Tam sürüm (25 dk)').waitFor();
+  await button(short, 'Tam sürüm (15 dk)').waitFor();
+  await button(essay, 'Tam sürüm (30 dk)').waitFor(); // iki yazının biri
 });
 
 test('the first unfinished task stands out, the others follow', async () => {
@@ -128,13 +223,16 @@ test('a late application says so', async () => {
 test('after nine the day still counts until midnight', async () => {
   const p = await openApp({ device: 'phone', at: '2027-01-05T21:10', events: STARTED, first: '2027-01-01' });
   await p.locator('[data-task=cards]').getByText('Gece yarısına kadar sayılır').waitFor();
-  await p.locator('[data-task=yokdil]').getByText('Pazar 21.00\'e kadar').waitFor();
+  await p.locator('[data-task=iys]').getByText('Bugün için öneri, 30 dakika.').waitFor();
+  await expectText(p, 'Pazar 21.00\'e kadar');
 });
 
 test('after nine on Sunday the week still counts until midnight', async () => {
   const p = await openApp({ device: 'pc', at: '2027-01-10T20:58', events: STARTED, first: '2027-01-01' });
   const week = p.locator('[data-task=iys]');
-  await week.getByText('Pazar 21.00\'e kadar, 30 dakika').waitFor();
+  await week.getByText('Bugün son gün, 30 dakika').waitFor();
+  await expectText(p, 'Kısa sürüm yeter: 10 dakika');
+  await expectNoText(p, 'Bu hafta');
   await p.clock.fastForward('03:00');
   await week.getByText('Gece yarısına kadar sayılır, 30 dakika').waitFor();
 });

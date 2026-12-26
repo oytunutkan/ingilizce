@@ -1,10 +1,12 @@
-// Bugün: kaçan görev, bugünün görevleri, bu hafta ve sınav başvuruları. Biten görev İngilizceye döner.
+// Bugün: kaçan görev, bugünün görevleri ve haftadan önerilen iş, haftanın kalanı ve sınav başvuruları. Biten görev İngilizceye döner.
 import { translateDue, waitingCaptures } from '../core/bridge.js';
 import { addDays, at, dayLabel, dayOf, ofDay, timeLabel, weekdayLabel } from '../core/dates.js';
 import { CARD_LIMIT, cardMinutes } from '../core/effort.js';
-import { openApplications, pauseEnd, todayView } from '../core/schedule.js';
+import { openApplications, pauseEnd, suggestFor, todayView } from '../core/schedule.js';
+import { writingsLeft, wroteOn } from '../core/write.js';
 import { block, h } from './dom.js';
 import { testBlock } from './level.js';
+import { sittingOf } from './parts.js';
 import { cardQueue } from './queue.js';
 import { saidOn } from './say.js';
 import { closeWaiting, minuteText } from './session.js';
@@ -71,7 +73,12 @@ async function started(ctx, now) {
   const { finished } = ctx;
   ctx.finished = null;
   const { missed, today, week } = view();
-  const rows = [...today].sort((a, b) => Boolean(a.done) - Boolean(b.done)); // ilk sıradaki, yapılacak ilk iştir
+  const wanted = suggestFor(ctx.log, now).filter((id) => !(id.startsWith('write@') && wroteOn(ctx.events, day))); // aynı gün ikinci yazı önerilmez
+  const away = (row) => elsewhere(ctx, row.occ);
+  const suggested = week.filter((row) => wanted.includes(row.occ.id)).sort((a, b) => away(a) - away(b));
+  const todo = [...today.filter((row) => !row.done), ...suggested]; // ilk sıradaki, yapılacak ilk iştir
+  const over = [...today, ...week].filter((row) => row.done && row.on === day);
+  const rest = week.filter((row) => !wanted.includes(row.occ.id) && row.on !== day);
   const late = now >= at(day, '21:00');
   const pause = pauseEnd(ctx.log, day);
   const [due, fresh] = [queue.due.length, queue.fresh.length];
@@ -90,22 +97,30 @@ async function started(ctx, now) {
     row.short && shortHint(ctx, row.occ),
   ].filter(Boolean).join(' ');
 
-  const doneBlock = ({ occ, done, minutes }) => h('section', { class: `block done${occ.id === finished ? ' turn' : ''}`, lang: 'en', 'data-task': occ.task },
-    h('h2', null, taskOf(ctx, occ).en),
-    h('p', null, minutes ? `${done === 'short' ? 'Done, short version.' : 'Done.'} ${minuteText(minutes)}.` : answered ? 'Done.' : 'No cards today.'));
+  const doneBlock = (row) => h('section', { class: `block done${row.occ.id === finished ? ' turn' : ''}`, lang: 'en', 'data-task': row.occ.task },
+    h('h2', null, taskOf(ctx, row.occ).en),
+    h('p', null, row.minutes || answered ? doneText(row) : 'No cards today.'));
+
+  const dailyBlock = (row, kind) => taskBlock(ctx, row.occ, { kind, text: amount[row.occ.task], hint: waitingFor(row) });
+  const weeklyBlock = (row, kind) => taskBlock(ctx, row.occ, {
+    kind, text: `${row.occ.day > day ? 'Bugün için öneri' : late ? 'Gece yarısına kadar sayılır' : 'Bugün son gün'}, ${lengthOf(ctx, row.occ)}`, hint: row.short && shortHint(ctx, row.occ),
+  });
+
+  const status = () => {
+    if (pause) return h('p', null, `Mola: son gün ${dayLabel(pause)}`);
+    if (!todo.length) return h('p', { lang: 'en' }, 'All done for today');
+    if (todo.every((row) => row.occ.day > day)) return h('p', { lang: 'en' }, 'Daily tasks done');
+    return h('p', null, late ? 'Son tarih geçti' : '21.00\'e kadar');
+  };
 
   return screen(
-    dayHead(day, pause ? h('p', null, `Mola: son gün ${dayLabel(pause)}`)
-      : rows.every((r) => r.done) ? h('p', { lang: 'en' }, 'All done for today') : h('p', null, late ? 'Son tarih geçti' : '21.00\'e kadar')),
+    dayHead(day, status()),
     pause && block({ kind: 'next', title: 'Bugün görev yok', text: 'Çalışırsanız fazladan sayılır.', open: () => ctx.go('calis'), go: 'Çalış' }),
     missed && taskBlock(ctx, missed, { kind: 'missed', text: 'Son tarihi geçti. Bitince kapanır, kısa sürüm de sayılır.' }),
-    rows.map((row, i) => (row.done ? doneBlock(row) : taskBlock(ctx, row.occ, {
-      kind: i ? 'then' : 'next', text: amount[row.occ.task], hint: waitingFor(row),
-    }))),
+    todo.map((row, i) => (suggested.includes(row) ? weeklyBlock : dailyBlock)(row, i || away(row) ? 'then' : 'next')),
+    over.map(doneBlock),
     testBlock(ctx, day),
-    week.map((row) => (row.done ? doneBlock(row) : taskBlock(ctx, row.occ, {
-      kind: 'week', text: `${late && row.occ.day === day ? 'Gece yarısına kadar sayılır' : 'Pazar 21.00\'e kadar'}, ${taskOf(ctx, row.occ).minutes} dakika`, hint: row.short && shortHint(ctx, row.occ),
-    }))),
+    rest.length > 0 && weekList(ctx, rest),
     isApart(ctx) && h('section', { class: 'block notice' }, h('h2', null, 'Cihazlar eşitlenmiyor'),
       h('p', null, ctx.synced.at ? `Son eşitleme: ${timeLabel(ctx.synced.at, now)}` : 'Henüz eşitlenmedi.'), h('a', { class: 'plain', href: '#/ayarlar' }, 'Nedenine bakın')),
     openApplications(exams, ctx.log, day).map((exam) => application(ctx, exam)),
@@ -119,6 +134,28 @@ async function started(ctx, now) {
 const dayHead = (day, right) => h('header', { class: 'day' }, h('h1', null, `${dayLabel(day)} ${weekdayLabel(day)}`), right);
 
 const taskOf = (ctx, occ) => ctx.log.tasks.find((t) => t.id === occ.task);
+const elsewhere = (ctx, occ) => Boolean(taskOf(ctx, occ).pcOnly) && ctx.device === 'phone';
+
+const doneText = ({ done, minutes }) => `${done === 'short' ? 'Done, short version.' : 'Done.'}${minutes ? ` ${minuteText(minutes)}.` : ''}`;
+
+/** Haftalık görevin kalan süresi. */
+function lengthOf(ctx, { task, day }) {
+  const [sitting, minutes] = [sittingOf(ctx, task), ctx.amounts.minutes[task]];
+  if (sitting === minutes) return `${minutes} dakika`;
+  const left = writingsLeft(ctx.events, { minutes, sunday: day });
+  return `${left === 1 ? '1 yazı kaldı' : `${left} yazı`}, ${left * sitting} dakika`;
+}
+
+/** Haftanın bugün önerilmeyen görevleri, her biri bir satır; önceki günlerde bitenler sonda. */
+const weekList = (ctx, rows) => h('section', { class: 'block agenda' },
+  h('header', null, h('h2', null, 'Bu hafta'), rows.some((row) => !row.done) && h('p', null, 'Pazar 21.00\'e kadar')),
+  h('ul', null, [...rows].sort((a, b) => Boolean(a.done) - Boolean(b.done)).map((row) => {
+    const { label, en } = taskOf(ctx, row.occ);
+    const line = (props, name, text) => h('li', { 'data-task': row.occ.task, ...props }, name, h('span', null, text));
+    if (row.done) return line({ lang: 'en' }, h('b', null, en), doneText(row));
+    if (elsewhere(ctx, row.occ)) return line(null, h('b', null, label), 'Bilgisayarda');
+    return line(null, h('button', { onclick: () => ctx.go(`calis/${row.occ.id}`) }, label), lengthOf(ctx, row.occ));
+  })));
 
 /** Telefonda da yapılabilen sesli görevin kısa sürümü kaydedilir, kayıt bilgisayardadır. */
 function shortHint(ctx, occ) {
@@ -127,12 +164,11 @@ function shortHint(ctx, occ) {
 }
 
 function taskBlock(ctx, occ, options) {
-  const { label, pcOnly } = taskOf(ctx, occ);
-  const elsewhere = pcOnly && ctx.device === 'phone';
+  const away = elsewhere(ctx, occ);
   return block({
-    ...options, title: label, task: occ.task,
-    text: elsewhere ? `${options.text} Bilgisayarda yapılır.`.replace(/(\d+ dakika) /, '$1. ') : options.text,
-    open: elsewhere ? null : () => ctx.go(`calis/${occ.id}`),
+    ...options, title: taskOf(ctx, occ).label, task: occ.task,
+    text: away ? `${options.text} Bilgisayarda yapılır.`.replace(/(\d+ dakika) /, '$1. ') : options.text,
+    open: away ? null : () => ctx.go(`calis/${occ.id}`),
   });
 }
 

@@ -128,3 +128,19 @@ test('a mistake is shown as it was said and answered aloud', async () => {
   assert.equal((await eventsOf(p, 'task'))[0].data.voice, 0.2, 'doğrusunu söylemek İngilizce konuşmaktır');
   assert.deepEqual(p.errors, []);
 });
+
+test('the chosen share of computer topics decides which sentences come', async () => {
+  const pool = [...'abcdefgh'].map((id, i) => ({ id, dir: 'tr-en', q: `${i < 4 ? 'Bilgisayar' : 'Günlük'} ${id}`, a: id, alts: [], note: '', level: 'B1', topic: i < 4 ? 'cs' : 'general' }));
+  const share = async (value) => {
+    const p = await openApp({ at: '2027-01-05T10:00', events: [...STARTED, ev('setting', { key: 'csShare', value }, '2027-01-02')] });
+    await p.route('**/content/say.json', (route) => route.fulfill({ json: pool }));
+    await p.evaluate(() => window.app.go('calis/say'));
+    for (let i = 0; i < 4; i++) {
+      await button(p, 'Sesli söyledim').click();
+      await button(p, 'Aynı').click();
+      await settled(p);
+    }
+    return (await says(p)).filter(({ s }) => 'abcd'.includes(s)).length;
+  };
+  assert.deepEqual(await Promise.all([share(0), share(50)]), [0, 2]);
+});

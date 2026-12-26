@@ -1,4 +1,5 @@
 // Konuşma konuları: hangileri kullanıldı, sırada hangileri önerilir.
+import { csDue } from './balance.js';
 import { LEVELS } from './level.js';
 
 const SHOWN = 3;
@@ -26,8 +27,7 @@ export function suggestTopics({ topics, used, interests, csShare, level, kinds, 
   const fitting = topics.filter((x) => kinds.includes(x.kind) && (hard || x.level === 'B1')).sort((a, b) => place(a) - place(b));
 
   const cs = new Set(topics.filter((x) => x.topic === 'cs').map((x) => x.id));
-  const due = used.filter((id) => cs.has(id)).length * 100 < csShare * Math.max(1, used.length);
-  const list = [...(due ? fitting.filter((x) => cs.has(x.id)).slice(0, 1) : []), ...fitting.filter((x) => !cs.has(x.id))];
+  const list = [...(csDue(used.filter((id) => cs.has(id)).length, used.length, csShare) ? fitting.filter((x) => cs.has(x.id)).slice(0, 1) : []), ...fitting.filter((x) => !cs.has(x.id))];
   const from = (page % Math.ceil(list.length / SHOWN)) * SHOWN;
   return list.slice(from, from + SHOWN);
 }

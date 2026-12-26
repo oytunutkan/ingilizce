@@ -1,5 +1,6 @@
 // İYS biçiminde konuşma: beş soru sınavdaki sırası ve süreleriyle sorulur, sonra cevapların hepsine birden geri bildirim alınır.
-// Kısa sürümü tek sorudur, geri bildirim istemez.
+// Kısa haftada üç soru sorulur. Kısa sürümü tek sorudur, geri bildirim istemez.
+import { isBrief } from '../core/balance.js';
 import { oralPrompt } from '../core/bridge.js';
 import { levelOf } from '../core/level.js';
 import { nextOral } from '../core/practice.js';
@@ -13,12 +14,13 @@ import { VOICE_GOES } from './voice.js';
 const STATE = 'oral';
 const NAME = 'İYS konuşması';
 const SHORT_QUESTION = 3; // hazırlıksız görüş sorusu
+const FEW = [0, 2, 4]; // kısa haftanın soruları, her türden biri
 const READING = { max: 180_000 };
 const recordingName = (id) => `oral-${id}`;
 
 /**
- * Cihazda duran yarım oturum; `draft` onaylanmamış cevap.
- * @typedef {{set: string, answers: import('./parts.js').Answer[], draft?: import('./voice.js').Spoken,
+ * Cihazda duran yarım oturum; `draft` onaylanmamış cevap, `few`: kısa haftada başlandı.
+ * @typedef {{set: string, few?: boolean, answers: import('./parts.js').Answer[], draft?: import('./voice.js').Spoken,
  *   report?: {errors: import('../core/mistakes.js').Mistake[], better: {n: number, text: string}|null, focus: string[], partial: boolean}}} State
  */
 
@@ -31,6 +33,7 @@ export async function render(el, ctx, { occ, size, signal }) {
   let state = kept ?? null;
   const keep = (more) => ctx.keep(STATE, state = more && { ...state, ...more });
   const nextSet = () => nextOral(ctx.events, Object.keys(sets));
+  const questionsOf = ({ set, few }) => (few ? FEW.map((i) => sets[set][i]) : sets[set]);
 
   const ask = (questions, options) => askQuestions(el, ctx, {
     questions, guard: true, counts: ({ text, typed }) => text !== '' || !typed, tap: session.tap, signal,
@@ -38,18 +41,19 @@ export async function render(el, ctx, { occ, size, signal }) {
   });
 
   function begin() {
-    const set = nextSet();
-    const seconds = sets[set].reduce((sum, question) => sum + question.seconds + (question.prepare ?? 0), 0);
+    const fresh = { set: nextSet(), few: isBrief(ctx.amounts.minutes.oral), answers: [] };
+    const questions = questionsOf(fresh);
+    const seconds = questions.reduce((sum, question) => sum + question.seconds + (question.prepare ?? 0), 0);
     show(h('div', { class: 'study start' }, sessionHead(ctx, NAME),
-      opening('Speaking.', `${plural(sets[set].length, 'question')}, ${minuteText(seconds / 60)}.`),
-      half('tr', h('p', { class: 'lead' }, 'Sınavdaki sırayla: iki kişisel soru, iki görüş sorusu, sonda hazırlık süreli geniş bir konu.'),
+      opening('Speaking.', `${plural(questions.length, 'question')}, ${minuteText(seconds / 60)}.`),
+      half('tr', h('p', { class: 'lead' }, `Sınavdaki sırayla: ${fresh.few ? 'kişisel bir soru, bir görüş sorusu' : 'iki kişisel soru, iki görüş sorusu'}, sonda hazırlık süreli geniş bir konu.`),
         h('p', null, 'Not almak için kâğıt kalem alın.'), h('p', null, VOICE_GOES),
-        h('button', { class: 'solid', onclick: () => { state = { set, answers: [] }; run(); } }, 'Başla'),
+        h('button', { class: 'solid', onclick: () => { state = fresh; run(); } }, 'Başla'),
         session.canEndShort() && h('button', { class: 'outline', onclick: runShort }, 'Kısa sürüm (1 soru)'))));
   }
 
   async function run() {
-    const answers = await ask(sets[state.set], { state, keep, name: recordingName });
+    const answers = await ask(questionsOf(state), { state, keep, name: recordingName });
     if (!answers.length) {
       await keep(null);
       begin();
@@ -66,7 +70,8 @@ export async function render(el, ctx, { occ, size, signal }) {
   }
 
   async function feedback() {
-    const asked = state.answers.map((answer, i) => ({ ...answer, question: sets[state.set][i].text, seconds: sets[state.set][i].seconds }));
+    const questions = questionsOf(state);
+    const asked = state.answers.map((answer, i) => ({ ...answer, question: questions[i].text, seconds: questions[i].seconds }));
     show(besideView(ctx, NAME, asked.map(({ question, text }) => text && h('div', { class: 'told' }, h('h2', null, question.split('\n\n')[0]), h('p', { class: 'written' }, text))),
       h('h1', null, 'Önce neye çalışmalı?'), h('p', { class: 'lead' }, 'Araç cevaplarınızın hepsine birden bakar: neye çalışacağınızı söyler, birini geliştirir, hatalarınızı gösterir.'),
       await pasteBox(ctx, {
@@ -82,7 +87,7 @@ export async function render(el, ctx, { occ, size, signal }) {
   }
 
   async function finish() {
-    const view = await close(state, { kind: 'full', questions: sets[state.set], name: recordingName });
+    const view = await close(state, { kind: 'full', questions: questionsOf(state), name: recordingName });
     await forgetCode(ctx, 'oral');
     await keep(null);
     show(view);

@@ -28,7 +28,7 @@ export async function render(el, ctx, { occ, signal }) {
   function begin(count) {
     const levels = levelsFrom(ctx.events);
     items = pickSay({
-      items: pool, captured: capturedItems(ctx.events), mistakes: mistakeItems(ctx.events, day), state: sayFrom(ctx.events), day, count,
+      items: pool, captured: capturedItems(ctx.events), mistakes: mistakeItems(ctx.events, day), state: sayFrom(ctx.events), day, count, csShare: ctx.settings.csShare,
       level: (levels.speaking ?? levels.vocab)?.level ?? 'B1',
     });
     saidBefore = saidOn(ctx, day);
