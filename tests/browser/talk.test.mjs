@@ -366,6 +366,21 @@ test('the short version is one round of two minutes, without a tool', async () =
   assert.deepEqual([talk.topic, talk.rounds.map((r) => [r.seconds, r.words]), talk.text], ['t1', [[120, 7]], 'last summer we went to the sea']);
 });
 
+test('the short version counts the rounds told before it, not the hours spent waiting for the microphone', async () => {
+  const p = await openTalk({ at: SUNDAY, mic: 'denied', heard: 'last summer we went to the sea', meta: { unfinished: { talk: { ms: 600_000, voiceMs: 240_000 } } } });
+  await button(p, 'Kısa sürüm (2 dakika)').click();
+  await button(p, TRIP).click();
+  await expectText(p, 'Mikrofon açılamadı');
+  await p.clock.fastForward('03:00:00');
+  await p.evaluate(() => { window.mic = 'works'; });
+  await button(p, 'Yeniden dene').click();
+  await button(p, 'Konuşmaya başla').click();
+  await speak(p, '01:58');
+  await expectText(p, '2 minutes of talking.');
+  const [{ minutes, voice }] = await dataOf(p, 'task');
+  assert.deepEqual([minutes, voice].map(Math.round), [14, 6]);
+});
+
 test('before the last day there is no short version', async () => {
   const p = await openTalk();
   await button(p, TRIP).waitFor();

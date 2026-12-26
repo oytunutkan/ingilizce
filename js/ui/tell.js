@@ -13,23 +13,22 @@ const PREPARE = 60;
  * @param {HTMLElement} el @param {any} ctx
  * @param {{session: import('./session.js').Session, signal: AbortSignal, seconds: number, name: string, back: {label: string, run: () => void},
  *   record: (topic: import('../core/topics.js').Topic, spoken: import('./voice.js').Spoken, minutes: number) => Promise<any>}} options
- *   `name` kaydın saklandığı ad, `back` tam sürüme dönüş, `record` anlatımın kendi olayını yazar
+ *   `name` kaydın saklandığı ad, `back` tam sürüme dönüş, `record` anlatımın kendi olayını yazar, `minutes` hazırlıkla birlikte geçen süre
  */
 export async function shortTalk(el, ctx, { session, signal, seconds, name, back, record }) {
   const show = screenOf(el, signal);
   const place = `${seconds / 60} dakika anlatım`;
 
   async function tell(topic) {
-    const from = ctx.now();
+    session.tap();
     const spoken = await voiceSteps(el, ctx, signal).tell({ place, ask: topicLines(topic), seconds, prepare: PREPARE, name });
+    session.tap({ spoken: spoken.ms, max: (PREPARE + seconds + 60) * 1000 }); // mikrofon beklenen saatler çalışma sayılmaz
     await whileBusy(el, async () => {
-      const minutes = minutesOf(ctx.now() - from);
-      const voice = minutesOf(spoken.ms);
-      await record(topic, spoken, minutes);
-      await session.finish('short', minutes, voice);
+      await record(topic, spoken, session.minutes);
+      await session.finish('short');
       const recording = await ctx.store.getBlob(name);
       show(finishView(ctx, {
-        text: `${minuteText(voice)} of talking.`,
+        text: `${minuteText(minutesOf(spoken.ms))} of talking.`,
         notes: ['Kendinizi bir kez dinleyin. Söyleyemediğiniz bir şey olduysa Türkçesini Yakala\'ya yazın, İngilizcesi alıştırma olur.'],
         more: [recording && section('Kaydınız', recordingPlayer(recording, signal))],
       }));
