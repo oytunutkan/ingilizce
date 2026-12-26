@@ -86,7 +86,6 @@ test('key words, three rounds and one correction in each break', async () => {
   assert.ok(Math.abs(task.voice - 4.5) < 0.2 && task.minutes >= task.voice, JSON.stringify(task));
   assert.deepEqual((await dataOf(p, 'mistakes')).map((m) => [m.from, m.items.map((x) => x.fix)]), [['talk', ['I agree', 'on Monday', 'some advice']]]);
   assert.equal(await kept(p) ?? null, null);
-  assert.ok(await p.evaluate(async () => (await window.app.store.getBlob('talk-2027-01-08')).size > 0));
   assert.deepEqual(p.errors, []);
 });
 
@@ -187,23 +186,6 @@ test('a correction written before a round that was not told waits in its boxes',
   await speak(p);
   await expectText(p, 'Done.');
   assert.deepEqual((await dataOf(p, 'mistakes'))[0].items.map((x) => [x.said, x.fix]), [['I go there', 'I went there twice']]);
-});
-
-test('a last round that passes midnight keeps its recording', async () => {
-  const p = await openTalk({ at: '2027-01-08T23:55', heard: 'last summer' });
-  await firstRound(p);
-  await button(p, 'Kendim düzelteceğim').click();
-  await button(p, 'İkinci tur').click();
-  await speak(p);
-  await button(p, 'Üçüncü tur').click();
-  await speak(p, '01:58');
-  await expectText(p, 'Done.');
-  await p.getByLabel('Kaydınız').waitFor();
-  assert.equal(await p.evaluate(async () => {
-    const { ts } = (await window.app.store.all()).find((e) => e.type === 'talk');
-    return new Date(ts).toLocaleDateString('sv');
-  }), '2027-01-09');
-  assert.ok(await p.evaluate(async () => (await window.app.store.getBlob('talk-2027-01-09')).size > 0));
 });
 
 test('the wrong words are picked from the transcript', async () => {
@@ -325,6 +307,28 @@ test('a talk told to the end but not stored yet is finished at the next opening'
   await expectText(p, '3 minutes of talking.');
   assert.deepEqual((await dataOf(p, 'task')).map((t) => [t.occ, t.kind]), [['talk@2027-01-10', 'full']]);
   assert.equal(await kept(p) ?? null, null);
+});
+
+test('two talks on one day keep a recording each', async () => {
+  const p = await openTalk({ route: '', at: '2027-01-08T10:00' });
+  /** Son turu da anlatılmış oturumu `sound` kaydıyla bitirir. */
+  const tell = async (sound) => {
+    await p.evaluate(async (sound) => {
+      const { app } = window;
+      const plan = [240, 180, 120];
+      await app.store.putBlob('talk', new Blob([sound]));
+      await app.keep('talk', { topic: { id: 't1' }, step: 'rest', plan, notes: [], rounds: plan.map((seconds) => ({ seconds, words: 90, talkMs: 60_000, longPauses: 1 })), text: '', ms: 0, errors: [] });
+      app.go('calis/talk');
+    }, sound);
+    await expectText(p, 'Done.');
+    await p.evaluate(() => window.app.go(''));
+    await p.locator('.today').waitFor();
+  };
+  await tell('first');
+  await tell('second');
+  await p.evaluate(() => window.app.go('gelisim'));
+  await p.getByLabel('Kaydınız').nth(1).waitFor();
+  assert.deepEqual(await p.getByLabel('Kaydınız').evaluateAll((list) => Promise.all(list.map(async ({ src }) => (await fetch(src)).text()))), ['first', 'second']);
 });
 
 test('starting over asks first, and an old report does not count for the new talk', async () => {

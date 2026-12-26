@@ -1,7 +1,7 @@
 // 4/3/2 anlatım: aynı konu üç kez, her seferinde daha kısa sürede anlatılır; aralarda bir hata düzeltilir.
 // Hataları yapay zekâ seçer ya da kullanıcı kendi dökümünden bulur. Kısa sürümü tek turdur.
 import { talkPrompt } from '../core/bridge.js';
-import { dayLabel, dayOf } from '../core/dates.js';
+import { dayLabel } from '../core/dates.js';
 import { minutesOf } from '../core/effort.js';
 import { roundOf, roundsFor, roundStats, wholeTalks } from '../core/fluency.js';
 import { levelOf } from '../core/level.js';
@@ -23,8 +23,8 @@ const SHORT_SECONDS = 120;
 const TURNS = ['Birinci', 'İkinci', 'Üçüncü'];
 const READING = { max: 180_000 }; // aralarda okunur, dokunulmadan geçen süre de sayılır
 
-/** Son turun kaydı günüyle saklanır, Gelişim ilk ve son oturumunkini çalar. @param {string} day */
-export const recordingOf = (day) => `${RECORDING}-${day}`;
+/** Son turun kaydı oturumun zamanıyla saklanır, Gelişim ilk ve son oturumunkini çalar. @param {number} ts */
+export const recordingOf = (ts) => `${RECORDING}-${ts}`;
 
 /**
  * Cihazda duran yarım anlatım. `text` son turun dökümü, `draft` ilk turun onaylanmamış hâli, `ms` konuşulan süre;
@@ -215,7 +215,7 @@ export async function render(el, ctx, { occ, size, signal }) {
     const first = wholeTalks(ctx.events).find((talk) => talk.rounds.every((round, i) => round.seconds === rounds[i].seconds));
     const recording = await ctx.store.getBlob(RECORDING);
     const { ts } = await ctx.record('talk', { topic: topic.id, rounds, text });
-    if (recording) await ctx.store.putBlob(recordingOf(dayOf(ts)), recording).catch(() => {}); // yer kalmadıysa sayılar yine de durur
+    if (recording) await ctx.store.putBlob(recordingOf(ts), recording).catch(() => {}); // yer kalmadıysa sayılar yine de durur
     if (errors.length) await ctx.record('mistakes', { from: 'talk', items: errors });
     await session.finish();
     await keep(null);

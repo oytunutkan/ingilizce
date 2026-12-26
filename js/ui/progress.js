@@ -124,10 +124,10 @@ function skills(ctx) {
 /** İlk ve son anlatım. @param {any} ctx @returns {ReturnType<typeof talkTrend>} */
 const talkEnds = (ctx) => talkTrend(ctx.events).filter((_, i, all) => i === 0 || i === all.length - 1);
 
-/** İlk ve son anlatımın bu bilgisayardaki kaydı, gününe göre. @param {any} ctx @param {AbortSignal} signal */
+/** İlk ve son anlatımın bu bilgisayardaki kaydı, zamanına göre. @param {any} ctx @param {AbortSignal} signal */
 async function talkPlayers(ctx, signal) {
-  const found = await Promise.all(talkEnds(ctx).map(async ({ day }) => [day, await ctx.store.getBlob(recordingOf(day))]));
-  return new Map(found.filter(([, blob]) => blob).map(([day, blob]) => [day, recordingPlayer(blob, signal)]));
+  const found = await Promise.all(talkEnds(ctx).map(async ({ ts }) => [ts, await ctx.store.getBlob(recordingOf(ts))]));
+  return new Map(found.filter(([, blob]) => blob).map(([ts, blob]) => [ts, recordingPlayer(blob, signal)]));
 }
 
 function fluency(ctx, players) {
@@ -137,7 +137,7 @@ function fluency(ctx, players) {
     h('table', { class: 'pace' },
       h('thead', null, h('tr', null, h('td'), ends.map(({ day }, i) => h('th', { scope: 'col' }, `${i ? 'Son' : 'İlk'} oturum, ${dayLabel(day)}`)))),
       h('tbody', null, paceRows(ends),
-        players.size > 0 && h('tr', null, h('th', { scope: 'row' }, 'Son turun kaydı'), ends.map(({ day }) => h('td', null, players.get(day) ?? h('small', null, 'Bu bilgisayarda yok')))))),
+        players.size > 0 && h('tr', null, h('th', { scope: 'row' }, 'Son turun kaydı'), ends.map(({ ts }) => h('td', null, players.get(ts) ?? h('small', null, 'Bu bilgisayarda yok')))))),
     h('p', null, `Sayılar 4/3/2 anlatımının son turundandır. ${LONG_PAUSE}`),
     all.length > ends.length && h('details', null, h('summary', null, 'Bütün oturumlar'), h('table', null,
       h('thead', null, h('tr', null, ['Gün', 'Dakikada sözcük', 'Dakikada uzun duraklama'].map((name) => h('th', { scope: 'col' }, name)))),

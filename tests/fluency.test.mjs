@@ -31,7 +31,7 @@ test('the trend is made of the last rounds of whole sessions', () => {
   const [long, middle, last] = [round(240, 330, 220_000, 16), round(180, 270, 170_000, 9), round(120, 190, 110_000, 4)];
   const events = [talk('2027-01-08', long, middle, last), talk('2027-01-10', round(120, 150, 115_000, 6)), ev('chat', { topic: 't2' }, '2027-01-12'),
     talk('2027-01-15', long, middle, round(120, 0, null, null)), talk('2027-01-22', long, middle, round(120, 220, 110_000, 2))];
-  assert.deepEqual(talkTrend(events), [{ day: '2027-01-08', wpm: 104, pauses: 2.2 }, { day: '2027-01-22', wpm: 120, pauses: 1.1 }]);
-  assert.deepEqual(wholeTalks(events)[0], { day: '2027-01-08', rounds: [long, middle, last] });
+  assert.deepEqual(talkTrend(events), [{ ts: events[0].ts, day: '2027-01-08', wpm: 104, pauses: 2.2 }, { ts: events[4].ts, day: '2027-01-22', wpm: 120, pauses: 1.1 }]);
+  assert.deepEqual(wholeTalks(events)[0], { ts: events[0].ts, day: '2027-01-08', rounds: [long, middle, last] });
   assert.deepEqual(talkTrend([]), []);
 });

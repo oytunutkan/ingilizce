@@ -20,10 +20,10 @@ export function roundStats({ words, talkMs, longPauses }) {
   return { wpm: words ? Math.round(words / minutes) : null, pauses: Math.round((longPauses / minutes) * 10) / 10 };
 }
 
-/** Bütün turları yapılmış, son turu ölçülmüş oturumlar; tek turluk kısa sürüm bunlarla karşılaştırılamaz. @param {import('./events.js').Ev[]} events sıralı olaylar @returns {{day: string, rounds: Round[]}[]} */
+/** Bütün turları yapılmış, son turu ölçülmüş oturumlar; tek turluk kısa sürüm bunlarla karşılaştırılamaz. @param {import('./events.js').Ev[]} events sıralı olaylar @returns {{ts: number, day: string, rounds: Round[]}[]} */
 export const wholeTalks = (events) => events
   .filter(({ type, data }) => type === 'talk' && data.rounds.length > 1 && roundStats(data.rounds.at(-1)).wpm !== null)
-  .map(({ ts, data }) => ({ day: dayOf(ts), rounds: data.rounds }));
+  .map(({ ts, data }) => ({ ts, day: dayOf(ts), rounds: data.rounds }));
 
-/** Oturumların son turu, eskiden yeniye. @param {import('./events.js').Ev[]} events sıralı olaylar @returns {{day: string, wpm: number, pauses: number}[]} */
-export const talkTrend = (events) => wholeTalks(events).map(({ day, rounds }) => ({ day, ...roundStats(rounds.at(-1)) }));
+/** Oturumların son turu, eskiden yeniye. @param {import('./events.js').Ev[]} events sıralı olaylar @returns {{ts: number, day: string, wpm: number, pauses: number}[]} */
+export const talkTrend = (events) => wholeTalks(events).map(({ rounds, ...when }) => ({ ...when, ...roundStats(rounds.at(-1)) }));

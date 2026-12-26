@@ -152,10 +152,11 @@ test('the first session stands alone until there is a second', async () => {
 });
 
 test('the recordings of the first and the last session can be heard on this computer', async () => {
-  const p = await open([talk('2027-01-02', 152, 7), talk('2027-01-04', 180, 5), talk('2027-01-05', 216, 3)], { device: 'pc', route: '' });
-  const record = (day) => p.evaluate((day) => window.app.store.putBlob(`talk-${day}`, new Blob(['ses'], { type: 'audio/webm' })), day);
-  await record('2027-01-04');
-  await record('2027-01-05');
+  const [first, middle, last] = [talk('2027-01-02', 152, 7), talk('2027-01-04', 180, 5), talk('2027-01-05', 216, 3)];
+  const p = await open([first, middle, last], { device: 'pc', route: '' });
+  const record = ({ ts }) => p.evaluate((ts) => window.app.store.putBlob(`talk-${ts}`, new Blob(['ses'], { type: 'audio/webm' })), ts);
+  await record(middle);
+  await record(last);
   await link(p, 'Gelişim').click();
   await p.getByLabel('Kaydınız').waitFor();
   assert.deepEqual((await cells(p.getByRole('table')))[3], ['Son turun kaydı', 'Bu bilgisayarda yok', '']);
@@ -163,7 +164,7 @@ test('the recordings of the first and the last session can be heard on this comp
   await turn(p, 'visible');
   await settled(p);
   assert.equal(await p.evaluate(() => window.playing.isConnected), true, 'pencereye dönünce çalan kayıt kesilmez');
-  await record('2027-01-02');
+  await record(first);
   await link(p, 'Bugün').click();
   await link(p, 'Gelişim').click();
   await p.getByLabel('Kaydınız').nth(1).waitFor();
