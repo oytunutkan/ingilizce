@@ -101,14 +101,87 @@ test('a second press on the finish button changes nothing', async () => {
   assert.equal((await result(p)).text, 'hello there my friend');
 });
 
-test('leaving while talking closes the microphone', async () => {
-  const p = await open();
+/** Kaydı başlatır; açılan mikrofon `window.stream`dedir. */
+async function record(p, step, turn) {
   await p.evaluate(() => {
     const real = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
     navigator.mediaDevices.getUserMedia = async (wanted) => (window.stream = await real(wanted));
   });
-  await start(p, 'take');
+  await start(p, step, turn);
+  if (turn?.prepare) await button(p, 'Konuşmaya başla').click();
   await expectText(p, 'Kayıt sürüyor');
+}
+/** Kulaklık çekilmiş gibi: tarayıcı sesi bitirir ve haber verir. */
+const unplug = (p) => p.evaluate(() => {
+  const [track] = window.stream.getAudioTracks();
+  track.stop();
+  track.dispatchEvent(new Event('ended'));
+});
+
+test('a microphone lost while talking is told at once, and what was said so far can be used', async () => {
+  const p = await open();
+  await record(p, 'take', { seconds: 240 });
+  await p.clock.fastForward('01:30');
+  await p.waitForTimeout(500);
+  await unplug(p);
+  await expectText(p, 'Mikrofon kesildi');
+  await expectText(p, 'Buraya kadar söyledikleriniz kaydedildi.');
+  assert.equal(await p.evaluate(() => window.result), null, 'kullanıcıya sorulur');
+  await button(p, 'Böyle devam et').click();
+  const { text, heard, ms, metrics, ...more } = await result(p);
+  assert.deepEqual([text, heard, metrics !== null, more], ['hello there my friend', true, true, {}]);
+  assert.ok(ms >= 90_000 && ms < 100_000, String(ms));
+});
+
+test('after the microphone was lost the turn is recorded again without a new preparation', async () => {
+  const p = await open();
+  await p.evaluate(() => { window.mic = 'works'; });
+  await record(p, 'take', { seconds: 60, prepare: 60 });
+  await p.clock.fastForward('00:40');
+  await unplug(p);
+  await p.evaluate(() => { window.mic = 'missing'; });
+  await button(p, 'Yeniden kaydet').click();
+  await expectText(p, 'Bağlı mikrofon bulunamadı.');
+  await p.evaluate(() => { window.mic = 'works'; });
+  await button(p, 'Yeniden dene').click();
+  await expectText(p, 'Kayıt sürüyor');
+  await button(p, 'Bitirdim').click();
+  assert.ok((await result(p)).ms < 10_000, 'ölçüler yeni kaydındır');
+});
+
+test('a microphone lost before anything was said leaves nothing to go on with', async () => {
+  const p = await open({ heard: '' });
+  await p.evaluate(() => { OfflineAudioContext.prototype.decodeAudioData = async () => ({ getChannelData: () => new Float32Array(16_000) }); });
+  await record(p, 'take', { mayType: true });
+  await unplug(p);
+  await expectText(p, 'Mikrofon kesildi');
+  await expectNoText(p, 'Buraya kadar');
+  assert.equal(await button(p, 'Böyle devam et').count(), 0);
+  await button(p, 'Söylediğimi yazacağım').click();
+  assert.equal((await result(p)).typed, true);
+});
+
+test('a short turn cut by the microphone is asked about once', async () => {
+  const p = await open();
+  await record(p, 'tell', { seconds: 240 });
+  await p.clock.fastForward('00:10');
+  await unplug(p);
+  await button(p, 'Böyle devam et').click();
+  assert.equal((await result(p)).text, 'hello there my friend');
+});
+
+test('a microphone lost after the turn was finished is no news', async () => {
+  const p = await open();
+  await record(p, 'take');
+  await button(p, 'Bitirdim').click();
+  await expectText(p, 'Yazıya dökülüyor');
+  await unplug(p);
+  assert.equal((await result(p)).text, 'hello there my friend');
+});
+
+test('leaving while talking closes the microphone', async () => {
+  const p = await open();
+  await record(p, 'take');
   await p.evaluate(() => window.leaving.abort());
   await p.waitForFunction(() => window.listening === 0 && window.stream.getTracks().every((track) => track.readyState === 'ended'));
 });

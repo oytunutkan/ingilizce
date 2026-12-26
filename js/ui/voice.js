@@ -24,6 +24,7 @@ export const VOICE_GOES = 'Ses, yazıya dökülmek için tarayıcınızın şirk
  *   `ask` İngilizce yarıda, `hints` saatin altında durur; `name` kaydın saklandığı ad; `mayType`: mikrofon açılamazsa yazmak da önerilir
  * @typedef {{text: string, metrics: {talkMs: number, longPauses: number, longestMs: number}|null, heard: boolean, ms: number, typed?: true}} Spoken
  *   `metrics` seste ölçülen, `ms` saatle tutulan konuşma süresi
+ * @typedef {Spoken & {cut?: true}} Recorded `cut`: konuşurken mikrofon kesildi
  */
 
 /** Kaydedilmemiş, kullanıcının yazacağı cevap. @type {Spoken} */
@@ -40,8 +41,8 @@ export function voiceSteps(el, ctx, signal) {
   const later = () => h('button', { class: 'plain', onclick: ctx.leave }, 'Sonra yap');
   const typing = ({ mayType }, choose) => mayType && h('button', { class: 'outline', onclick: () => choose(TYPED) }, 'Söylediğimi yazacağım');
 
-  /** Kullanıcı konuşup bitirince söylediğini verir. @param {Turn} turn @param {boolean} [again] soru daha önce görüldüyse hazırlık süresi verilmez @returns {Promise<Spoken>} */
-  const take = (turn, again = false) => new Promise((resolve) => {
+  /** Bir kez kaydeder. @param {Turn} turn @param {boolean} again soru daha önce görüldüyse hazırlık süresi verilmez @returns {Promise<Recorded>} */
+  const recordOnce = (turn, again) => new Promise((resolve) => {
     const open = (retry) => whileBusy(el, async () => {
       try {
         const stream = await openMicrophone();
@@ -62,20 +63,24 @@ export function voiceSteps(el, ctx, signal) {
         later());
     }
 
-    /** Soru ve işleyen saat. */
+    /** Soru ve işleyen saat. @returns {(why?: 'cut') => void} saati dolmadan bitirir */
     function timed({ seconds, status, action, onEnd }) {
       const line = h('p', { class: 'lead', role: 'status' }, status);
       const clock = countdown(ctx, { left: seconds * 1000, signal, onTick: (left) => { if (left <= 0) end(); } });
-      const end = () => {
+      let ended = false; // süre dolarken "Bitirdim"e de basılmış, mikrofon da kopmuş olabilir
+      const end = (why) => {
+        if (ended) return;
+        ended = true;
         clock.end();
-        onEnd(line);
+        onEnd(line, why);
       };
       clock.el.className = 'huge';
       el.replaceChildren(h('div', { class: 'study speaking' },
         sessionHead(ctx, turn.place),
         half('en', turn.ask),
-        half('tr', line, clock.el, turn.hints, h('button', { class: 'solid', onclick: end }, action))));
+        half('tr', line, clock.el, turn.hints, h('button', { class: 'solid', onclick: () => end() }, action))));
       clock.start();
+      return end;
     }
 
     const prepare = (stream) => timed({
@@ -90,44 +95,56 @@ export function voiceSteps(el, ctx, signal) {
     });
 
     function record(stream) {
+      const [track] = stream.getAudioTracks();
       const recording = startRecording(stream);
-      const listening = transcribe(stream.getAudioTracks()[0]);
+      const listening = transcribe(track);
       const from = ctx.now();
       release = () => { listening.stop(); closeMicrophone(stream); };
-      timed({ seconds: turn.seconds, status: 'Kayıt sürüyor', action: 'Bitirdim', onEnd: async (line) => {
+      const end = timed({ seconds: turn.seconds, status: 'Kayıt sürüyor', action: 'Bitirdim', onEnd: async (line, why) => {
         const ms = ctx.now() - from;
         let spoken;
         await whileBusy(el, async () => {
-          line.textContent = 'Yazıya dökülüyor';
+          line.textContent = why ? 'Mikrofon kesildi, söyledikleriniz yazıya dökülüyor' : 'Yazıya dökülüyor';
           const [{ blob, db, frameMs }, text] = await Promise.all([recording.stop(), listening.stop()]);
           closeMicrophone(stream);
           release = () => {};
           await ctx.store.putBlob(turn.name, blob).catch(() => {}); // yer kalmadıysa metin yine de alınır
-          spoken = { text: text.slice(0, TEXT_MAX), metrics: db && analysePauses(db, frameMs), heard: text !== '', ms };
+          spoken = { text: text.slice(0, TEXT_MAX), metrics: db && analysePauses(db, frameMs), heard: text !== '', ms, ...(why && { cut: true }) };
         });
-        if (spoken) resolve(spoken); // süre dolarken "Bitirdim"e basıldıysa ikincisi boş döner
+        resolve(spoken); // ekran serbest kaldıktan sonra: sıradaki iş hemen kayda başlayabilir
       } });
+      track.addEventListener('ended', () => end('cut')); // aygıt çekildi; kaydı kendimiz bitirince bu olay gelmez
     }
     open(again);
   });
 
-  /** Bir konuyu anlattırır. Ses duyulmadıysa ya da kayıt hemen bitirildiyse yeniden anlatılabilir. @param {Turn} turn @returns {Promise<Spoken>} */
-  async function tell(turn) {
-    for (let again = false; ; again = true) {
-      const spoken = await take(turn, again);
+  /** Kaydeder; mikrofon kesildiyse ya da kayıt `guard`a takıldıysa kullanıcıya sorar. @param {Turn} turn @param {{again?: boolean, guard?: boolean}} options @returns {Promise<Spoken>} */
+  async function recordTurn(turn, { again = false, guard = false }) {
+    for (;; again = true) {
+      const { cut, ...spoken } = await recordOnce(turn, again);
       const silent = !spoken.heard && !spoken.metrics?.talkMs;
-      if (spoken.typed || (!silent && spoken.ms >= turn.seconds * 1000 * LEAST)) return spoken;
+      const brief = spoken.ms < turn.seconds * 1000 * LEAST;
+      if (spoken.typed || !(cut || (guard && (silent || brief)))) return spoken;
       const chosen = await new Promise((resolve) => {
         const retry = (name) => h('button', { class: 'solid', onclick: () => resolve(null) }, name);
-        if (silent) halt(turn, 'Ses duyulmadı', 'Mikrofonun açık ve doğru mikrofonun seçili olduğuna bakın.', retry('Yeniden kaydet'), typing(turn, resolve), later());
+        const goOn = () => h('button', { class: 'outline', onclick: () => resolve(spoken) }, 'Böyle devam et');
+        if (cut) {
+          halt(turn, 'Mikrofon kesildi', `Kulaklık çıkmış ya da mikrofon kapanmış olabilir.${silent ? '' : ' Buraya kadar söyledikleriniz kaydedildi.'}`,
+            retry('Yeniden kaydet'), silent ? typing(turn, resolve) : goOn(), later());
+        } else if (silent) halt(turn, 'Ses duyulmadı', 'Mikrofonun açık ve doğru mikrofonun seçili olduğuna bakın.', retry('Yeniden kaydet'), typing(turn, resolve), later());
         else {
           halt(turn, 'Çok kısa sürdü', `Ayrılan ${(turn.seconds / 60).toLocaleString('tr')} dakikanın ${Math.max(1, Math.round(spoken.ms / 1000))} saniyesini kullandınız. Yanlışlıkla bitirdiyseniz yeniden anlatın.`,
-            retry('Yeniden anlat'), h('button', { class: 'outline', onclick: () => resolve(spoken) }, 'Böyle devam et'));
+            retry('Yeniden anlat'), goOn());
         }
       });
       if (chosen) return chosen;
     }
   }
+
+  /** Kullanıcı konuşup bitirince söylediğini verir. @param {Turn} turn @param {boolean} [again] soru daha önce görüldü */
+  const take = (turn, again) => recordTurn(turn, { again });
+  /** Bir konuyu anlattırır. Ses duyulmadıysa ya da kayıt hemen bitirildiyse yeniden anlatılabilir. @param {Turn} turn */
+  const tell = (turn) => recordTurn(turn, { guard: true });
 
   /**
    * Yazıya dökülen metin düzeltilir; mikrofonsuz cevapta doğrudan yazılır.
