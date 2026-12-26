@@ -292,6 +292,13 @@ test('Today says where the short version is done', async () => {
   await hint(await openChat({ at: SUNDAY, route: '' }), 'chat', 'Kısa sürüm yeter: 3 dakika anlatım');
 });
 
+test('a missed task says it too', async () => {
+  const missed = async (task) => (await openChat({ device: 'phone', at: TUESDAY, weekly: [task], route: '' })).locator('.missed').innerText();
+  assert.deepEqual((await missed('chat')).split('\n').filter(Boolean), ['Yapay zekâ sohbeti', 'Son tarihi geçti, bitince kapanır.', 'Kısa sürüm bilgisayarda yapılır: 3 dakika anlatım', 'Başla']);
+  assert.deepEqual((await missed('talk')).split('\n').filter(Boolean), ['4/3/2 anlatım', 'Son tarihi geçti, bitince kapanır. Bilgisayarda yapılır.', 'Kısa sürüm yeter: 2 dakika']);
+  assert.deepEqual((await missed('read')).split('\n').filter(Boolean), ['Okuma', 'Son tarihi geçti, bitince kapanır.', 'Kısa sürüm yeter: 5 dakikalık metin', 'Başla']);
+});
+
 test('before the last day there is no short version', async () => {
   const p = await openChat();
   await button(p, TRIP).waitFor();

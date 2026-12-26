@@ -119,7 +119,7 @@ async function started(ctx, now) {
   return screen(
     dayHead(day, status()),
     pause && block({ kind: 'next', title: 'Bugün görev yok', text: 'Çalışırsanız fazladan sayılır.', open: () => ctx.go('calis'), go: 'Çalış' }),
-    missed && taskBlock(ctx, missed, { kind: 'missed', text: 'Son tarihi geçti. Bitince kapanır, kısa sürüm de sayılır.' }),
+    missed && taskBlock(ctx, missed, { kind: 'missed', text: 'Son tarihi geçti, bitince kapanır.', hint: shortHint(ctx, missed) }),
     todo.map((row, i) => (suggested.includes(row) ? weeklyBlock : dailyBlock)(row, i || away(row) ? 'then' : 'next')),
     over.map(doneBlock),
     testBlock(ctx, day),
