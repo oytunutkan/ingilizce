@@ -272,8 +272,8 @@ export const arrive = (page, ...events) => page.evaluate(async (list) => {
   window.app.changes.dispatchEvent(new Event('arrived'));
 }, events);
 
-/** Son dokunuşun kaydı bitti mi? */
-export const settled = (page) => page.locator('[aria-busy=true]').waitFor({ state: 'detached' });
+/** Son dokunuşun kaydı bitti mi? Rapor eklenirken hem form hem ekran meşguldür. */
+export const settled = (page) => page.locator('[aria-busy=true]').first().waitFor({ state: 'detached' });
 
 /** Son kopyalanan istemin koduyla raporu yapıştırır. @param {{task: string}} data */
 export async function report(page, data) {
