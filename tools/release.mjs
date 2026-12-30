@@ -33,13 +33,19 @@ export function publishedTexts(root) {
   return list('-co', '--exclude-standard').filter((n) => !deleted.has(n) && !BINARY.test(n));
 }
 
-/** Depoyla birlikte yayımlanan geçmiş: bütün commit iletileri ve değişen satırlar. @param {string} root @returns {string} */
+const logOf = (root) => (...args) => git(root, 'log', '--branches', '--tags', 'HEAD', ...args);
+const tagsOf = (root, format) => git(root, 'for-each-ref', 'refs/tags', `--format=${format}`);
+
+/** Depoyla birlikte yayımlanan geçmiş: bütün commit iletileri, etiketlerin yazıları ve değişen satırlar. @param {string} root @returns {string} */
 export function history(root) {
-  const log = (...args) => git(root, 'log', '--branches', '--tags', 'HEAD', ...args);
+  const log = logOf(root);
   // Dosya süzgeci konunca git bazı dalları atlar; --full-history hepsini gezdirir, iletiler ayrıca süzgeçsiz okunur.
   const changes = log('--full-history', '-p', '-m', '--text', '--no-ext-diff', '--no-textconv', '--format=', '--', '.', ...BINARIES.map((type) => `:!*.${type}`));
-  return log('--format=%B') + changes;
+  return log('--format=%B') + tagsOf(root, '%(contents)') + changes;
 }
+
+/** Geçmişteki bütün yazar, kaydeden ve etiketleyen adresleri, birer kez. @param {string} root @returns {string[]} */
+export const authors = (root) => [...new Set(`${logOf(root)('--format=%ae%n%ce')}\n${tagsOf(root, '%(taggeremail:trim)')}`.split('\n').filter(Boolean))];
 
 async function walk(root, name) {
   const full = path.join(root, name);
@@ -92,8 +98,7 @@ async function release() {
   await step('kişisel veri', async () =>
     (await Promise.all(publishedTexts('.').map(async (n) => scanPrivate(await readFile(n, 'utf8')).map((hit) => `${n}: ${hit}`)))).flat());
   await step('geçmişteki kişisel veri', () => [...new Set(scanPrivate(history('.')))]);
-  await step('commit adresleri', () =>
-    [...new Set(git('.', 'log', '--format=%ae%n%ce').split('\n').filter(Boolean))].filter((a) => a !== COMMITTER));
+  await step('commit adresleri', () => authors('.').filter((a) => a !== COMMITTER));
 
   if (problems.length) {
     console.error(`\nYayın hazır değil.\n${problems.join('\n')}`);

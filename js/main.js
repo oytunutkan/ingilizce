@@ -212,9 +212,10 @@ async function startWorker() {
     $('yeni-surum').replaceChildren('Yeni sürüm hazır. ', h('button', { onclick: () => { accepted = true; worker.postMessage('yenile'); } }, 'Yenile'));
     $('yeni-surum').hidden = false;
   };
-  const watch = (worker) => worker?.addEventListener('statechange', () => {
-    if (worker.state === 'installed' && navigator.serviceWorker.controller) offer(worker);
-  });
+  const watch = (worker) => {
+    const first = !registration.active; // ilk kurulum yeni sürüm değildir
+    worker?.addEventListener('statechange', () => { if (worker.state === 'installed' && !first) offer(worker); });
+  };
   if (registration.waiting) offer(registration.waiting);
   watch(registration.installing);
   registration.addEventListener('updatefound', () => watch(registration.installing));

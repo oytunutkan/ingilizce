@@ -160,6 +160,7 @@ export async function openShell(files = {}) {
   page.setDefaultTimeout(WAIT);
   await page.goto(`${server.url}/index.html?sw`);
   await page.waitForFunction(() => navigator.serviceWorker.controller);
+  if (await page.locator('#yeni-surum').isVisible()) throw new Error('İlk kurulum yeni sürüm sayıldı');
   closers.push(async () => { await context.close(); await server.close(); await rm(dir, { recursive: true, force: true }); });
   return { page, dir, release };
 }

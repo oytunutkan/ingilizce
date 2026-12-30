@@ -5,7 +5,7 @@ import { mkdtemp, mkdir, readFile, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { scanPrivate, publishedTexts, history, buildPrecache, stampWorker } from '../tools/release.mjs';
+import { scanPrivate, publishedTexts, history, authors, buildPrecache, stampWorker } from '../tools/release.mjs';
 import { makeCode } from '../js/io/sync.js';
 
 test('release refuses private data', () => {
@@ -154,7 +154,15 @@ test('every text that git would publish is checked, whatever its name or age', a
     git('commit', '-am', `yalnızca resim ${'p'.repeat(32)}`);
     assert.ok(history(repo).includes('n'.repeat(32)), 'içeriği alınmayan dal');
     assert.ok(history(repo).includes('p'.repeat(32)), 'yalnızca resim değiştiren commit iletisi');
+
+    assert.deepEqual(authors(repo), ['x@localhost']);
+    git('switch', '-c', 'başkası');
+    git('-c', 'user.email=dal@localhost', 'commit', '--allow-empty', '-m', 'başka adres');
+    git('switch', '-');
+    git('-c', 'user.email=etiket@localhost', 'tag', '-a', 's1', '-m', `etiket ${'t'.repeat(32)}`);
+    assert.deepEqual(authors(repo).sort(), ['dal@localhost', 'etiket@localhost', 'x@localhost'], 'öbür dallar ve etiketler de yayımlanır');
+    assert.ok(history(repo).includes('t'.repeat(32)), 'etiketin yazısı');
   } finally {
-    await rm(repo, { recursive: true, force: true });
+    await rm(repo, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }); // Windows klasörü bir an kilitli tutabilir
   }
 });
