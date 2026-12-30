@@ -1,5 +1,5 @@
 // Bu dosyayı `npm run release` yazar.
-export const VERSION = 'fa0d9af8';
+export const VERSION = '0ad9534a';
 export const FILES = {
  "content/LICENSES.md": "94ff50ce151c",
  "content/exams.json": "0c49d03e03a9",
@@ -212,7 +212,7 @@ export const FILES = {
  "js/io/sync.js": "3bb37355bbef",
  "js/io/tape.js": "09a275430fe3",
  "js/io/transcribe.js": "80a8d55131ec",
- "js/main.js": "ff28e40f27f4",
+ "js/main.js": "ecaa7694904f",
  "js/ui/addword.js": "7f52e228cc58",
  "js/ui/awake.js": "533ad6aaa553",
  "js/ui/backup.js": "6adfb3896a13",

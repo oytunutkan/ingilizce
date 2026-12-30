@@ -1,4 +1,4 @@
-// sürüm: fa0d9af8
+// sürüm: 0ad9534a
 // İnternetsiz açılış. Dosyalar içerikten türeyen işaretleriyle saklanır; yeni sürüm yalnızca değişenleri indirir.
 import { VERSION, FILES, AUDIO } from './precache.js';
 import { shouldHandle, sliceRange } from './js/io/sw-rules.js';
